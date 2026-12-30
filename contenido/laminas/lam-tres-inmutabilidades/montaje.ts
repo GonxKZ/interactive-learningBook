@@ -1,281 +1,828 @@
 /**
- * Tres mesas, y en cada una los clavos están en otro sitio. En la primera sujetan la flecha del nombre, y la lista a la
- * que señala crece. En la segunda, lo que hay en los huecos de la tupla, y crece la lista de dentro. En la tercera no se
- * cambia nada: se hace otra raíz, y entre las dos comparten casi todo el árbol.
+ * Tres mesas con las mismas cinco notas. Cada una es una grada de tres escalones: delante, las notas; detrás, los nombres
+ * por los que se llega a ellas; y en medio, el sitio de lo que se va haciendo nuevo. En cobre van las direcciones, cada
+ * una con su hilo hasta lo que señala, y lo que lleva una chincheta no se puede cambiar. En la primera mesa la lleva el
+ * nombre; en la segunda, los huecos de la tupla; y en la tercera, todos los nodos.
+ *
+ * Las notas son fichas con su propio `id`, así que al ordenar una lista se las ve cruzarse. El banderín que dice «Ana» no
+ * se mueve del primer sitio, y por él se ve quién se ha quedado con su nota y quién con la de otro.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import { caja, conCamara, enCuesta, flecha, letra, pasosDe, tarjeta } from '#dominio/montaje/formas.ts';
-import type { Mas } from '#dominio/montaje/formas.ts';
-import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import { anchoDeLetra } from '#dominio/montaje/camara.ts';
+import { caja, conCamara, dePie, enCuesta, enFila, flecha, letra, pasosDe } from '#dominio/montaje/formas.ts';
+import type { Mas, Placa } from '#dominio/montaje/formas.ts';
+import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
-/* ---- El árbol, como en `arbol.py` ---- */
+/* ---- Lo que hay en cada mesa ---- */
 
+type Notas = readonly number[];
+
+interface MesaDelNombre {
+  /** Con `final`, la dirección que guarda `notas` está sujeta. */
+  readonly conFinal: boolean;
+  readonly senala: 'lista' | 'otra';
+  readonly lista: Notas;
+  /** Una segunda lista, y el nombre por el que se llega a ella. */
+  readonly otra: { readonly nombre: string; readonly notas: Notas } | null;
+  /** Mientras se ejecuta `mediana`, la función tiene su propio nombre para la misma lista. */
+  readonly mediana: boolean;
+  readonly contesta: string | null;
+}
+
+interface MesaDelObjeto {
+  /** Las tuplas que hay, y a cuál señala `clase`. */
+  readonly tuplas: readonly ('corta' | 'larga')[];
+  readonly senala: 'corta' | 'larga';
+  readonly notas: Notas;
+  /** Si las notas van en otra tupla, tampoco se pueden cambiar. */
+  readonly notasSujetas: boolean;
+  readonly contesta: string | null;
+}
+
+type Version = 'version-vieja' | 'version-nueva' | 'comun';
 export interface Nodo {
-  readonly izquierda: Nodo | null;
-  readonly clave: number;
-  readonly derecha: Nodo | null;
+  readonly vale: number;
+  readonly sigue: string | null;
+  readonly pieza: Version;
+  readonly escalon: 'notas' | 'nuevo';
+  /** De izquierda a derecha, desde 0. */
+  readonly puesto: number;
+  /** Si se pudiera escribir en él. */
+  readonly sinChincheta?: boolean;
 }
-/** No toca el árbol que le dan. Copia los nodos del camino y aprovecha los demás. */
-export function inserta(arbol: Nodo | null, clave: number): Nodo {
-  if (arbol === null) return { izquierda: null, clave, derecha: null };
-  if (clave < arbol.clave) return { ...arbol, izquierda: inserta(arbol.izquierda, clave) };
-  if (clave > arbol.clave) return { ...arbol, derecha: inserta(arbol.derecha, clave) };
-  return arbol;
+type Nombre = 'antes' | 'ahora' | 'otra';
+interface MesaDeLaEstructura {
+  readonly nodos: Readonly<Record<string, Nodo>>;
+  /** A qué nodo señala cada nombre. */
+  readonly nombres: Readonly<Partial<Record<Nombre, string>>>;
 }
-export const nodosDe = (arbol: Nodo | null): readonly Nodo[] =>
-  arbol === null ? [] : [arbol, ...nodosDe(arbol.izquierda), ...nodosDe(arbol.derecha)];
 
-export const ANTES = [2, 6, 1, 3, 5].reduce(inserta, inserta(null, 4));
-export const AHORA = inserta(ANTES, 7);
-
-/* ---- El recorrido ---- */
-
-const PASOS = ['nombre', 'lista', 'objeto', 'dentro', 'version-nueva', 'comun'] as const;
-type Paso = (typeof PASOS)[number];
 export interface Estado {
-  /** Cuántos pasos se han dado. En el papel, todos. */
-  readonly van: number;
-  readonly toca: Paso | null;
+  readonly nombre: MesaDelNombre;
+  readonly objeto: MesaDelObjeto;
+  readonly estructura: MesaDeLaEstructura;
+  readonly luce: readonly string[];
 }
-export const REPOSO: Estado = { van: PASOS.length, toca: null };
-export const estadoDelPaso = pasosDe({
-  'que-se-mueve': PASOS.map((toca, i): Estado => ({ van: i + 1, toca })),
-}) satisfies EstadoDelPaso<Estado>;
-const luzDe = ({ toca }: Estado, paso: Paso): number => (toca === paso ? 1 : 0);
-const hecho = ({ van }: Estado, paso: Paso): boolean => van > PASOS.indexOf(paso);
 
-/* ---- Las mesas ---- */
+/** Ana, Leo, Eva, Iris y Hugo, como en `mediana` del capítulo. */
+export const NOTAS: Notas = [7, 4, 9, 5, 8];
+const JUNIO: Notas = [6, 8, 7, 5, 9];
+const deMenorAMayor = (notas: Notas): Notas => notas.toSorted((a, b) => a - b);
+const EN_ORDEN = deMenorAMayor(NOTAS);
 
-/** Cada mesa es un zócalo con su nombre en el canto. */
-const MESA = 1.6;
-/** Arriba, lo que señala. Abajo, lo señalado. */
-const BALDA = { y: MESA + 2, z: -3.2, fondo: 3.2 } as const;
-const DELANTE = BALDA.z + BALDA.fondo / 2;
-const FONDO = { centro: -0.3, mide: 9.4 } as const;
-const MESAS = {
-  nombre: { x: -12.2, ancho: 9.6, dice: 'el nombre' },
-  objeto: { x: -2, ancho: 9.6, dice: 'el objeto' },
-  estructura: { x: 10.1, ancho: 13.4, dice: 'la estructura' },
-} as const;
+/* ---- La tercera mesa: una lista en la que cada nodo señala al siguiente ---- */
 
-const mesas: readonly Solido[] = Object.entries(MESAS).flatMap(([cual, { x, ancho, dice }]) => [
-  caja(`mesa/${cual}`, null, [x, 0, FONDO.centro], [ancho, MESA, FONDO.mide], 'carton', { canto: 0.12 }),
-  caja(`balda/${cual}`, null, [x, MESA, BALDA.z], [ancho, BALDA.y - MESA, BALDA.fondo], 'carton'),
-  caja(
-    `rotulo/${cual}`,
-    null,
-    [x, MESA / 2, FONDO.centro + FONDO.mide / 2 + 0.08],
-    [ancho - 0.6, 0.1, 1.35],
-    'resina',
-    { giro: [90, 0, 0], impresos: [letra(dice, 1.15, [0, 0], { letra: 'interfaz', tinta: 'claro' })] },
+type Nodos = Readonly<Record<string, Nodo>>;
+/** Una fila de nodos, cada uno señalando al de su derecha, y el último, a donde se diga. */
+const enlazados = (
+  id: string,
+  notas: Notas,
+  comun: Pick<Nodo, 'pieza' | 'escalon'>,
+  final: string | null = null,
+): Nodos =>
+  Object.fromEntries(
+    notas.map((vale, puesto): [string, Nodo] => [
+      `${id}/${String(puesto)}`,
+      {
+        vale,
+        puesto,
+        sigue: puesto === notas.length - 1 ? final : `${id}/${String(puesto + 1)}`,
+        ...comun,
+      },
+    ]),
+  );
+const NUEVOS = { pieza: 'version-nueva', escalon: 'nuevo' } as const;
+const VIEJOS = enlazados('viejo', NOTAS, { pieza: 'comun', escalon: 'notas' });
+const PRIMERO = 'viejo/0';
+/** El 6 de quien acaba de llegar, delante de los demás. */
+const CON_UNO_MAS: Nodos = { ...VIEJOS, ...enlazados('nuevo', [6], NUEVOS, PRIMERO) };
+/** Las dos versiones, si en el nodo de Ana se pudiera escribir. */
+const conElDeAnaSinSujetar = (vale: number): Nodos => ({
+  ...CON_UNO_MAS,
+  [PRIMERO]: { vale, puesto: 0, sigue: 'viejo/1', pieza: 'comun', escalon: 'notas', sinChincheta: true },
+});
+/** La nota de Eva pasa de 9 a 10, y se rehacen los nodos que hay hasta ella. */
+const DE_EVA: Nodos = enlazados('nuevo', [7, 4, 10], NUEVOS, 'viejo/3');
+const CORREGIDA: MesaDeLaEstructura = {
+  nodos: { ...VIEJOS, ...DE_EVA },
+  nombres: { antes: PRIMERO, ahora: 'nuevo/0' },
+};
+const UNA_VERSION: MesaDeLaEstructura = { nodos: VIEJOS, nombres: { antes: PRIMERO, ahora: PRIMERO } };
+const DOS_VERSIONES: MesaDeLaEstructura = {
+  nodos: CON_UNO_MAS,
+  nombres: { antes: PRIMERO, ahora: 'nuevo/0' },
+};
+
+export const REPOSO: Estado = {
+  nombre: { conFinal: true, senala: 'lista', lista: NOTAS, otra: null, mediana: false, contesta: null },
+  objeto: { tuplas: ['corta'], senala: 'corta', notas: NOTAS, notasSujetas: false, contesta: null },
+  estructura: DOS_VERSIONES,
+  luce: [],
+};
+
+/* ---- Los casos ---- */
+
+interface Cambio {
+  readonly nombre?: Partial<MesaDelNombre>;
+  readonly objeto?: Partial<MesaDelObjeto>;
+  readonly estructura?: MesaDeLaEstructura;
+  readonly luce: readonly string[];
+}
+/** Lo que hay después de cada paso, si en cada uno solo cambia lo que se dice. La luz no se hereda. */
+function seguir(desde: Estado, ...cambios: readonly Cambio[]): readonly Estado[] {
+  let va = desde;
+  return cambios.map(({ nombre, objeto, estructura, luce }) => {
+    va = {
+      nombre: { ...va.nombre, ...nombre },
+      objeto: { ...va.objeto, ...objeto },
+      estructura: estructura ?? va.estructura,
+      luce,
+    };
+    return va;
+  });
+}
+const DESDE_UNA: Estado = { ...REPOSO, estructura: UNA_VERSION };
+const LA_COPIA = { nombre: 'copia', notas: NOTAS } as const;
+const LA_DE_JUNIO = { nombre: 'junio', notas: JUNIO } as const;
+
+const PASOS: Readonly<Record<string, readonly Estado[]>> = {
+  'ordenar-en-las-tres': seguir(
+    DESDE_UNA,
+    { nombre: { lista: EN_ORDEN }, luce: ['notas'] },
+    { objeto: { notas: EN_ORDEN }, luce: ['corta/direccion'] },
+    {
+      estructura: {
+        nodos: { ...VIEJOS, ...enlazados('nuevo', EN_ORDEN, NUEVOS) },
+        nombres: { antes: PRIMERO, ahora: 'nuevo/0' },
+      },
+      luce: ['ahora', 'nuevo'],
+    },
   ),
-]);
+  'otra-lista-para-el-nombre': seguir(
+    REPOSO,
+    { nombre: { otra: LA_DE_JUNIO }, luce: ['notas'] },
+    { nombre: { contesta: 'no compila' }, luce: ['notas', 'contesta'] },
+    { nombre: { conFinal: false, senala: 'otra', contesta: null }, luce: ['notas'] },
+  ),
+  'la-funcion-ordena': seguir(
+    REPOSO,
+    { nombre: { mediana: true }, luce: ['mediana'] },
+    { nombre: { lista: EN_ORDEN }, luce: ['lista'] },
+    { nombre: { mediana: false }, luce: ['notas'] },
+  ),
+  'ordenar-una-copia': seguir(
+    REPOSO,
+    { nombre: { otra: LA_COPIA }, luce: ['otra'] },
+    { nombre: { otra: { ...LA_COPIA, notas: EN_ORDEN } }, luce: ['otra'] },
+    { nombre: { otra: null }, luce: ['lista'] },
+  ),
+  'sumar-desde-el-hueco': seguir(
+    REPOSO,
+    { objeto: { notas: [...NOTAS, 6] }, luce: ['dentro/6'] },
+    { objeto: { contesta: 'TypeError' }, luce: ['corta', 'responde'] },
+  ),
+  'notas-en-otra-tupla': seguir(
+    REPOSO,
+    { objeto: { notasSujetas: true }, luce: ['dentro'] },
+    { objeto: { contesta: 'AttributeError' }, luce: ['dentro', 'responde'] },
+  ),
+  'una-tupla-mas-larga': seguir(
+    REPOSO,
+    { objeto: { tuplas: ['corta', 'larga'] }, luce: ['larga'] },
+    { objeto: { senala: 'larga' }, luce: ['clase'] },
+    { objeto: { tuplas: ['larga'] }, luce: ['larga/direccion', 'dentro'] },
+  ),
+  'una-nota-mas': seguir(
+    DESDE_UNA,
+    { luce: ['antes', 'ahora'] },
+    { estructura: { nodos: CON_UNO_MAS, nombres: UNA_VERSION.nombres }, luce: ['nuevo'] },
+    { estructura: DOS_VERSIONES, luce: ['ahora'] },
+  ),
+  'corregir-la-tercera': seguir(
+    DESDE_UNA,
+    {
+      estructura: {
+        nodos: { ...VIEJOS, 'nuevo/2': { ...NUEVOS, vale: 10, puesto: 2, sigue: 'viejo/3' } },
+        nombres: UNA_VERSION.nombres,
+      },
+      luce: ['nuevo/2'],
+    },
+    {
+      estructura: { nodos: { ...VIEJOS, ...DE_EVA }, nombres: UNA_VERSION.nombres },
+      luce: ['nuevo/0', 'nuevo/1'],
+    },
+    { estructura: CORREGIDA, luce: ['ahora'] },
+  ),
+  deshacer: seguir(
+    REPOSO,
+    { estructura: { nodos: CON_UNO_MAS, nombres: UNA_VERSION.nombres }, luce: ['ahora'] },
+    { estructura: UNA_VERSION, luce: ['antes', 'ahora'] },
+  ),
+  'soltar-la-de-antes': seguir(
+    { ...REPOSO, estructura: CORREGIDA },
+    {
+      estructura: { ...CORREGIDA, nombres: { ahora: 'nuevo/0' } },
+      luce: ['viejo/0', 'viejo/1', 'viejo/2'],
+    },
+    {
+      estructura: {
+        nodos: Object.fromEntries(
+          Object.entries(CORREGIDA.nodos).filter(
+            ([, { escalon, puesto }]) => escalon === 'nuevo' || puesto > 2,
+          ),
+        ),
+        nombres: { ahora: 'nuevo/0' },
+      },
+      luce: ['viejo/3', 'viejo/4'],
+    },
+  ),
+  'dos-siguientes': seguir(
+    DESDE_UNA,
+    { estructura: DOS_VERSIONES, luce: ['ahora', 'nuevo/0'] },
+    {
+      estructura: {
+        nodos: { ...CON_UNO_MAS, 'nuevo/1': { ...NUEVOS, vale: 10, puesto: 1, sigue: PRIMERO } },
+        nombres: { ...DOS_VERSIONES.nombres, otra: 'nuevo/1' },
+      },
+      luce: ['otra-version', 'nuevo/1'],
+    },
+  ),
+  'escribir-en-un-nodo': seguir(
+    REPOSO,
+    { estructura: { ...DOS_VERSIONES, nodos: conElDeAnaSinSujetar(7) }, luce: [PRIMERO] },
+    { estructura: { ...DOS_VERSIONES, nodos: conElDeAnaSinSujetar(4) }, luce: [PRIMERO] },
+  ),
+};
+export const estadoDelPaso = pasosDe(PASOS) satisfies EstadoDelPaso<Estado>;
 
-/** Una ficha con un número. Lo que se ha añadido es de otro color, y también los hilos que salen de ahí. */
-const NUEVO = 'laca';
-function numerada(
+/** Los nodos a los que se llega desde alguno de los nombres que hay. A los demás no los puede leer nadie. */
+export function alcanzados({ nodos, nombres }: MesaDeLaEstructura): ReadonlySet<string> {
+  const vistos = new Set<string>();
+  for (const primero of Object.values(nombres)) {
+    let va: string | null = primero;
+    while (va !== null && !vistos.has(va)) {
+      vistos.add(va);
+      va = nodos[va]?.sigue ?? null;
+    }
+  }
+  return vistos;
+}
+
+/* ---- Las gradas ---- */
+
+type Escalon = 'notas' | 'nuevo' | 'nombres';
+/** De cada escalón, su alto, por dónde empieza por detrás del de delante, y dónde se apoya lo que lleva. */
+const GRADA: Readonly<
+  Record<Escalon, { readonly y: number; readonly empieza: number; readonly pie: number }>
+> = {
+  notas: { y: 1.55, empieza: 5, pie: 4.4 },
+  nuevo: { y: 3.65, empieza: 1.3, pie: 0.8 },
+  nombres: { y: 5.05, empieza: -2.1, pie: -2.38 },
+};
+const DETRAS = -4.7;
+type Mesa = 'nombre' | 'objeto' | 'estructura';
+/** Las dos primeras van detrás de la tercera y más altas, como si la grada siguiera. */
+const MESAS: Readonly<
+  Record<Mesa, { x: number; ancho: number; y: number; z: number; dice: string; pieza: string | null }>
+> = {
+  nombre: { x: -7.85, ancho: 13.2, y: 5.7, z: -9.9, dice: 'el nombre', pieza: null },
+  objeto: { x: 7, ancho: 14.9, y: 5.7, z: -9.9, dice: 'el objeto', pieza: null },
+  estructura: { x: 0, ancho: 28.9, y: 0, z: 0, dice: 'la estructura', pieza: 'version-nueva' },
+};
+/** Un sitio de una mesa, en el borde de delante de lo que se ponga en él. */
+const sitio = (mesa: Mesa, escalon: Escalon, x: number, sube = 0): V3 => [
+  MESAS[mesa].x + x,
+  MESAS[mesa].y + GRADA[escalon].y + sube,
+  MESAS[mesa].z + GRADA[escalon].pie,
+];
+
+interface EnLaContrahuella {
+  readonly mesa: Mesa;
+  readonly escalon: Escalon;
+  readonly x: number;
+  readonly ancho: number;
+}
+const PLACA = { alto: 1.4, grueso: 0.12, echada: 15 } as const;
+const ATRAS = (PLACA.echada * Math.PI) / 180;
+/** Una placa apoyada en la contrahuella de un escalón, un poco echada hacia atrás para que se lea desde arriba. */
+function placa(
+  id: string,
+  pieza: string | null,
+  { mesa, escalon, x, ancho }: EnLaContrahuella,
+  dice: string,
+  mas: Pick<Placa, 'cuerpo' | 'letra' | 'luz'>,
+): Solido {
+  const { x: medio, y, z } = MESAS[mesa];
+  const { y: arriba, empieza } = GRADA[escalon];
+  const pie: V3 = [
+    medio + x,
+    y + arriba - 0.06 - PLACA.alto * Math.cos(ATRAS),
+    z + empieza + PLACA.alto * Math.sin(ATRAS),
+  ];
+  return dePie(id, pieza, pie, [ancho, PLACA.alto, PLACA.grueso], 'resina', {
+    ...mas,
+    renglones: [dice],
+    tinta: 'claro',
+    echada: PLACA.echada,
+  });
+}
+
+const lasMesas: readonly Solido[] = (['nombre', 'objeto', 'estructura'] as const).flatMap((mesa) => {
+  const { x, ancho, y, z, dice, pieza } = MESAS[mesa];
+  const escalones = (['notas', 'nuevo', 'nombres'] as const).map((escalon, i) => {
+    const { y: arriba, empieza } = GRADA[escalon];
+    const suelo = i === 0 ? 0 : y + GRADA[i === 1 ? 'notas' : 'nuevo'].y;
+    return caja(
+      `mesa/${mesa}/${escalon}`,
+      null,
+      [x, suelo, z + (empieza + DETRAS) / 2],
+      [ancho, y + arriba - suelo, empieza - DETRAS],
+      'carton',
+      { canto: 0.1, tono: i * 0.08 },
+    );
+  });
+  return [
+    ...escalones,
+    placa(
+      `mesa/${mesa}/rotulo`,
+      pieza,
+      { mesa, escalon: 'notas', x: 0, ancho: anchoDeLetra(dice, 1.4) + 0.5 },
+      dice,
+      { cuerpo: 1.4, letra: 'interfaz' },
+    ),
+  ];
+});
+
+/* ---- Fichas, direcciones y chinchetas ---- */
+
+const FICHA = { alto: 1.75, grueso: 0.35, cuesta: 35, cuerpo: 1.35 } as const;
+const EN_CUESTA = (FICHA.cuesta * Math.PI) / 180;
+const [SENO, COSENO] = [Math.sin(EN_CUESTA), Math.cos(EN_CUESTA)] as const;
+/** Un punto de la cara de una ficha que se apoya en `pie`: cuánto se corre y cuánto sube desde su centro. */
+const enLaCara = ([x, y, z]: V3, corre: number, sube = 0, encima = 0): V3 => {
+  const [largo, fuera] = [FICHA.alto / 2 + sube, FICHA.grueso + encima];
+  return [x + corre, y + largo * SENO + fuera * COSENO, z - largo * COSENO + fuera * SENO];
+};
+const TUMBADA = { giro: [FICHA.cuesta, 0, 0] } as const;
+
+const ficha = (
+  id: string,
+  pieza: string | null,
+  pie: V3,
+  ancho: number,
+  material: Material,
+  mas: Mas = {},
+): Solido => enCuesta(caja(id, pieza, pie, [ancho, FICHA.grueso, FICHA.alto], material, mas), FICHA.cuesta);
+
+const DIRECCION = { ancho: 0.85, grueso: 0.3 } as const;
+/** Una dirección: el taco de cobre del que sale el hilo. */
+const direccion = (id: string, pieza: string | null, pie: V3, corre: number, mas: Mas): Solido =>
+  caja(id, pieza, enLaCara(pie, corre), [DIRECCION.ancho, DIRECCION.grueso, DIRECCION.ancho], 'cobre', {
+    ...mas,
+    ...TUMBADA,
+  });
+/** De dónde sale el hilo de una dirección. */
+const saleDe = (pie: V3, corre: number): V3 => enLaCara(pie, corre, -0.2, DIRECCION.grueso);
+
+/** Una chincheta clavada en la cara de una ficha. */
+const chincheta = (id: string, pieza: string | null, en: V3, mas: Mas): readonly Solido[] =>
+  (
+    [
+      ['', [0.68, 0.14, 0.68], 0],
+      ['/cabeza', [0.4, 0.3, 0.4], 0.14],
+    ] as const
+  ).map(([cual, mide, sube]) => ({
+    ...mas,
+    ...TUMBADA,
+    id: `${id}/chincheta${cual}`,
+    pieza,
+    forma: 'cilindro',
+    en: [en[0], en[1] + sube * COSENO, en[2] + sube * SENO],
+    mide,
+    material: 'aluminio',
+  }));
+
+const HILO = { radio: 0.13, arco: 0.7 } as const;
+const SUELTA = -0.35;
+
+/** Un nombre: su letra y, en una punta, la dirección que guarda. */
+function nombre(
   id: string,
   pieza: string,
-  en: V3,
-  [ancho, grosor, alto]: V3,
-  { dice, nuevo, luz }: { readonly dice: number; readonly nuevo: boolean; readonly luz: number },
-): Solido {
-  return enCuesta(
-    caja(id, pieza, en, [ancho, grosor, alto], nuevo ? NUEVO : 'papel', {
-      luz,
-      impresos: [letra(String(dice), 1.35, [0, 0], nuevo ? { tinta: 'claro' } : {})],
-    }),
-  );
-}
-
-/** Un clavo con su cabeza. Lo que sujeta no se mueve en ningún paso. */
-function clavo(id: string, pieza: string, [x, y, z]: V3, luz: number): readonly Solido[] {
+  pie: V3,
+  { dice, ancho, punta, sujeta = false, ...mas }: Mas & Etiqueta,
+): readonly Solido[] {
+  const corre = (punta === 'izquierda' ? -1 : 1) * (ancho / 2 - 0.65);
   return [
-    { id, pieza, forma: 'cilindro', en: [x, y, z], mide: [0.24, 0.5, 0.24], material: 'aluminio', luz },
-    {
-      id: `${id}/cabeza`,
+    ficha(id, pieza, pie, ancho, 'papel', {
+      ...mas,
+      impresos: [letra(dice, 1.1, [punta === 'izquierda' ? 0.5 : -0.5, 0])],
+    }),
+    direccion(`${id}/direccion`, pieza, pie, corre, mas),
+    ...(sujeta ? chincheta(id, pieza, enLaCara(pie, corre, 0.05, DIRECCION.grueso), mas) : []),
+  ];
+}
+interface Etiqueta {
+  readonly dice: string;
+  readonly ancho: number;
+  /** En qué punta está la dirección. */
+  readonly punta: 'izquierda' | 'derecha';
+  readonly sujeta?: boolean;
+}
+const saleDelNombre = (pie: V3, { ancho, punta }: Pick<Etiqueta, 'ancho' | 'punta'>): V3 =>
+  saleDe(pie, (punta === 'izquierda' ? -1 : 1) * (ancho / 2 - 0.65));
+
+/* ---- Las bandejas: listas y tuplas ---- */
+
+const BANDEJA = { suelo: 0.25, lomo: 1.65, grueso: 0.35 } as const;
+const PASO = 2.1;
+const ANCHO_DE_NOTA = 1.9;
+/** El suelo de la bandeja y, detrás, un lomo que asoma por encima de las fichas, que es donde llegan los hilos. */
+function bandejaDe(
+  id: string,
+  pieza: string,
+  [x, y, z]: V3,
+  [desde, hasta]: readonly [number, number],
+  mas: Mas,
+): readonly Solido[] {
+  const [medio, ancho] = [x + (desde + hasta) / 2, hasta - desde];
+  const atras = z - FICHA.alto * COSENO - 0.35;
+  return [
+    caja(
+      `${id}/bandeja`,
       pieza,
-      forma: 'cilindro',
-      en: [x, y + 0.5, z],
-      mide: [0.8, 0.22, 0.8],
-      material: 'aluminio',
-      luz,
-    },
-  ];
-}
-
-const ELEMENTO = { paso: 2.05, ancho: 1.85, alto: 1.7 } as const;
-const LISTA_Z = 1.5;
-/** Una lista de Python o de Java en su bandeja. El 4 entra cuando le toca, y hasta entonces su sitio está vacío. */
-function lista(id: string, pieza: Paso, x: number, estado: Estado): readonly Solido[] {
-  const luz = luzDe(estado, pieza);
-  const y = MESA + 0.3;
-  return [
-    caja(`bandeja/${id}`, pieza, [x, MESA, LISTA_Z], [8.8, 0.3, 3], 'plastico', { luz: luz * 0.4 }),
-    ...[1, 2, 3, 4].map((numero, i) => {
-      const suyo = `${id}/${String(i)}`;
-      const en: V3 = [x + (i - 1.5) * ELEMENTO.paso, y, LISTA_Z + 1.2];
-      if (numero === 4 && !hecho(estado, pieza))
-        return caja(suyo, pieza, [en[0], MESA + 0.1, LISTA_Z], [0.6, 0.1, 0.6], NUEVO);
-      return numerada(suyo, pieza, en, [ELEMENTO.ancho, 0.4, ELEMENTO.alto], {
-        dice: numero,
-        nuevo: numero === 4,
-        luz,
-      });
-    }),
-  ];
-}
-/** Donde llega la flecha: la lista entera, y no uno de sus elementos. */
-const alPrincipio = (x: number): V3 => [x, MESA + 0.3, LISTA_Z - 1.05];
-
-function elNombre(estado: Estado): readonly Solido[] {
-  const { x } = MESAS.nombre;
-  const luz = luzDe(estado, 'nombre');
-  const sale: V3 = [x, BALDA.y + 0.2, DELANTE - 0.45];
-  return [
-    enCuesta(
-      caja('nombre', 'nombre', [x, BALDA.y, DELANTE - 0.9], [9.3, 0.25, 1.9], 'papel', {
-        luz,
-        // Corrido medio espacio, para que el clavo caiga entre las dos palabras.
-        impresos: [letra('final puntos', 1.2, [0.26, -0.12])],
-      }),
+      [medio, y, (z + 0.2 + atras) / 2],
+      [ancho, BANDEJA.suelo, z + 0.2 - atras],
+      'plastico',
+      mas,
     ),
-    ...flecha('flecha-del-nombre', 'nombre', sale, alPrincipio(x), { radio: 0.14, arco: 0.5 }, { luz }),
-    ...clavo('clavo-del-nombre', 'nombre', [x, BALDA.y, DELANTE - 0.45], luz),
-    ...clavo('clavo-de-la-lista', 'nombre', alPrincipio(x), luz),
-    ...lista('lista', 'lista', x, estado),
+    caja(`${id}/lomo`, pieza, [medio, y, atras], [ancho, BANDEJA.lomo, BANDEJA.grueso], 'plastico', mas),
   ];
 }
-
-const TUPLA = { ancho: 6.8, alto: 0.6, fondo: 2.7 } as const;
-function elObjeto(estado: Estado): readonly Solido[] {
-  const { x } = MESAS.objeto;
-  const luz = luzDe(estado, 'objeto');
-  const y = BALDA.y + TUPLA.alto;
-  const enHueco = (cual: 0 | 1): number => x + (cual - 0.5) * 3.1;
-  const esquinas = [-1, 1].flatMap((dx) =>
-    [-1, 1].map((dz): V3 => [x + dx * (TUPLA.ancho / 2 - 0.25), y, BALDA.z + dz * (TUPLA.fondo / 2 - 0.3)]),
-  );
-  return [
-    caja('objeto', 'objeto', [x, BALDA.y, BALDA.z], [TUPLA.ancho, TUPLA.alto, TUPLA.fondo], 'plastico', {
-      luz: luz * 0.4,
-    }),
-    caja('objeto/0', 'objeto', [enHueco(0), y, BALDA.z], [2.5, 0.3, 2], 'cobre', { luz }),
-    enCuesta(
-      caja('objeto/1', 'objeto', [enHueco(1), y, BALDA.z + 1], [2.5, 0.3, 1.9], 'papel', {
-        luz,
-        impresos: [letra('5', 1.35)],
-      }),
-    ),
-    ...esquinas.flatMap((en, i) => clavo(`clavo-de-la-tupla/${String(i)}`, 'objeto', en, luz)),
-    ...flecha(
-      'flecha-del-hueco',
-      'objeto',
-      [enHueco(0), y + 0.3, BALDA.z],
-      alPrincipio(enHueco(0)),
-      { radio: 0.14, arco: 1 },
-      { luz },
-    ),
-    ...clavo('clavo-de-la-de-dentro', 'objeto', alPrincipio(enHueco(0)), luz),
-    ...lista('dentro', 'dentro', x, estado),
-  ];
-}
-
-/* ---- Las dos versiones ---- */
-
-/** Dónde está cada nodo. Los niveles bajan hacia quien lee, y las copias van a la derecha de los de antes. */
-const NIVELES = [
-  { y: BALDA.y, z: DELANTE - 0.7 },
-  { y: MESA + 1, z: 1.1 },
-  { y: MESA, z: 3.6 },
-] as const;
-interface Sitio {
-  readonly x: number;
-  readonly nivel: 0 | 1 | 2;
-}
-const VIEJOS: Readonly<Record<number, Sitio>> = {
-  4: { x: -1.2, nivel: 0 },
-  2: { x: -3.3, nivel: 1 },
-  6: { x: 1.3, nivel: 1 },
-  1: { x: -4.9, nivel: 2 },
-  3: { x: -1.9, nivel: 2 },
-  5: { x: 1.9, nivel: 2 },
-};
-const NUEVOS: Readonly<Record<number, Sitio>> = {
-  4: { x: 1.4, nivel: 0 },
-  6: { x: 4.2, nivel: 1 },
-  7: { x: 5, nivel: 2 },
-};
-const CARA = { ancho: 1.8, alto: 1.7, grosor: 0.35 } as const;
-
-function lasVersiones(estado: Estado): readonly Solido[] {
-  const { x } = MESAS.estructura;
-  const [viejos, nuevos] = [nodosDe(ANTES), nodosDe(AHORA)];
-  const sitioDe = (nodo: Nodo): Sitio => {
-    const suyo = (viejos.includes(nodo) ? VIEJOS : NUEVOS)[nodo.clave];
-    if (suyo === undefined) throw new RangeError(`El ${String(nodo.clave)} no tiene sitio`);
-    return suyo;
-  };
-  const enSuSitio = (nodo: Nodo): V3 => {
-    const { x: corre, nivel } = sitioDe(nodo);
-    return [x + corre, NIVELES[nivel].y, NIVELES[nivel].z];
-  };
-  const piezaDe = (nodo: Nodo): 'comun' | 'version-vieja' | 'version-nueva' =>
-    !viejos.includes(nodo) ? 'version-nueva' : nuevos.includes(nodo) ? 'comun' : 'version-vieja';
-  const hay = hecho(estado, 'version-nueva');
-  const luzDeLa = (pieza: ReturnType<typeof piezaDe>): number =>
-    pieza === 'version-vieja' ? 0 : luzDe(estado, pieza);
-  const sobrantes = nuevos.filter((nodo) => !viejos.includes(nodo));
-
-  const dibuja = (nodo: Nodo): readonly Solido[] => {
-    const nuevo = !viejos.includes(nodo);
-    const id = `${nuevo ? 'nuevo' : 'viejo'}/${String(nodo.clave)}`;
-    const pieza = piezaDe(nodo);
-    const [en, luz] = [enSuSitio(nodo), luzDeLa(pieza)];
-    if (nuevo && !hay) return [caja(id, pieza, [en[0], MESA - 0.5, en[2] - 0.7], [0.5, 0.1, 0.5], NUEVO)];
-    const hijos = [nodo.izquierda, nodo.derecha].filter((hijo) => hijo !== null);
-    return [
-      numerada(id, pieza, en, [CARA.ancho, CARA.grosor, CARA.alto], { dice: nodo.clave, nuevo, luz }),
-      ...hijos.flatMap((hijo) => {
-        const [hx, hy, hz] = enSuSitio(hijo);
-        const lado = hx < en[0] ? -1 : 1;
-        return flecha(
-          `hilo/${id}/${String(hijo.clave)}`,
-          pieza,
-          [en[0] + lado * 0.5, en[1] + 0.25, en[2] + 0.05],
-          [hx, hy + 1.1, hz - 1.45],
-          { radio: 0.1, arco: 0.5, material: nuevo ? NUEVO : 'aluminio' },
-          { luz: Math.max(luz, piezaDe(hijo) === 'comun' ? luzDe(estado, 'comun') * 0.5 : 0) },
-        );
-      }),
-    ];
-  };
-  const etiqueta = (id: string, pieza: string, dice: string, corre: number, mas: Mas): Solido =>
-    enCuesta(
-      tarjeta(
-        id,
-        pieza,
-        [x + corre, BALDA.y, DELANTE - 0.7],
-        { renglones: [dice], cuerpo: 1.05, grosor: 0.2 },
-        mas,
-      ),
-    );
-  return [
-    caja('balda/en-medio', null, [x, MESA, 0], [MESAS.estructura.ancho, 1, 3.2], 'carton'),
-    ...[...viejos, ...sobrantes].flatMap(dibuja),
-    etiqueta('antes', 'version-vieja', 'antes', -4.4, { luz: 0 }),
-    ...(hay
-      ? [etiqueta('ahora', 'version-nueva', 'ahora', 4.6, { luz: luzDe(estado, 'version-nueva') })]
-      : []),
-  ];
-}
-
-const solidosDe = (estado: Estado): readonly Solido[] => [
-  ...mesas,
-  ...elNombre(estado),
-  ...elObjeto(estado),
-  ...lasVersiones(estado),
+/** Lo alto del lomo de una bandeja, a tanto de su centro. */
+const alLomo = ([x, y, z]: V3, corre: number): V3 => [
+  x + corre,
+  y + BANDEJA.lomo + HILO.radio * 2,
+  z - FICHA.alto * COSENO - 0.35,
 ];
+
+interface EnFila {
+  readonly notas: Notas;
+  /** Cuántos sitios tiene, haya nota en ellos o no. */
+  readonly sitios: number;
+  readonly sujetas?: boolean;
+  readonly suelta?: boolean;
+  /** Lo que se alarga la bandeja por la izquierda, para que llegue el hilo. */
+  readonly sobra?: number;
+  /** Las notas que ya estaban en el programa. Las demás son de otro color. */
+  readonly deAntes?: Notas;
+}
+function filaDeNotas(
+  id: string,
+  pieza: string,
+  pie: V3,
+  { notas, sitios, sujetas = false, suelta = false, sobra = 0, deAntes = NOTAS }: EnFila,
+  luz: Luz,
+): readonly Solido[] {
+  const mide = (sitios * PASO) / 2 + 0.2;
+  const tono = suelta ? { tono: SUELTA } : {};
+  const encima: V3 = [pie[0], pie[1] + BANDEJA.suelo, pie[2]];
+  const huecos = enFila(sitios, PASO, encima);
+  return [
+    ...bandejaDe(id, pieza, pie, [-mide - sobra, mide], {
+      luz: luz(`${id}/bandeja`) * 0.4,
+      aparte: [0, 0.3, 0.6],
+    }),
+    ...huecos.slice(notas.length).map((en, i) =>
+      ficha(`${id}/libre-${String(notas.length + i)}`, pieza, en, ANCHO_DE_NOTA, 'plastico', {
+        tono: 0.12,
+      }),
+    ),
+    ...notas.flatMap((vale, i) => {
+      const en = huecos[i] ?? encima;
+      const suyo = `${id}/${String(vale)}`;
+      const mas: Mas = { luz: luz(suyo), aparte: [0, 1.4, 1.2], ...tono };
+      const nueva = !deAntes.includes(vale);
+      return [
+        ficha(suyo, pieza, en, ANCHO_DE_NOTA, nueva ? 'laca' : 'papel', {
+          ...mas,
+          impresos: [letra(String(vale), FICHA.cuerpo, [0, 0], nueva ? { tinta: 'claro' } : {})],
+        }),
+        ...(sujetas ? chincheta(suyo, pieza, enLaCara(en, -0.6, 0.5), mas) : []),
+      ];
+    }),
+  ];
+}
+
+/** El banderín que dice de quién es la nota del primer sitio. Se queda donde está aunque la nota cambie. */
+const banderin = (id: string, pie: V3): Solido =>
+  enCuesta(
+    caja(id, null, pie, [1.95, FICHA.grueso, 1.22], 'papel', {
+      impresos: [letra('Ana', 1.1, [0, 0], { letra: 'interfaz' })],
+    }),
+    FICHA.cuesta,
+  );
+/** En una bandeja asoma por encima del lomo. */
+const sobreElPrimero = (id: string, pie: V3, sitios: number): Solido =>
+  banderin(id, alLomo(pie, (-(sitios - 1) * PASO) / 2 - 0.35));
+
+/* ---- La mesa del nombre ---- */
+
+type Luz = (id: string) => number;
+
+const DE_NOTAS = { ancho: 8.5, punta: 'izquierda' } as const;
+const DE_OTRA = { ancho: 4.5, punta: 'derecha' } as const;
+const DE_MEDIANA = { ancho: 8.1, punta: 'izquierda' } as const;
+function laDelNombre(estado: Estado, luz: Luz): readonly Solido[] {
+  const { conFinal, senala, lista, otra, mediana, contesta } = estado.nombre;
+  const [notas, suya, enMedio] = [
+    sitio('nombre', 'nombres', -2.3),
+    sitio('nombre', 'nombres', 4.3),
+    sitio('nombre', 'nuevo', 0.4),
+  ];
+  const [laLista, laOtra] = [sitio('nombre', 'notas', 0), sitio('nombre', 'nuevo', 0.4)];
+  const arriba: V3 = [0, 1.2, -0.6];
+  const desde = saleDelNombre(notas, DE_NOTAS);
+  return [
+    ...nombre('notas', 'nombre', notas, {
+      ...DE_NOTAS,
+      dice: conFinal ? 'final notas' : 'notas',
+      sujeta: conFinal,
+      luz: luz('notas'),
+      aparte: arriba,
+    }),
+    ...flecha(
+      'notas/hilo',
+      'nombre',
+      desde,
+      senala === 'lista'
+        ? [desde[0], laLista[1] + BANDEJA.suelo + HILO.radio * 2, laLista[2] - 0.7]
+        : alLomo(laOtra, -4.9),
+      HILO,
+      { luz: luz('notas'), aparte: arriba },
+    ),
+    ...filaDeNotas(
+      'lista',
+      'lista',
+      laLista,
+      { notas: lista, sitios: 5, sobra: 0.9, suelta: senala === 'otra' },
+      luz,
+    ),
+    sobreElPrimero('lista/ana', laLista, 5),
+    ...(otra === null
+      ? []
+      : [
+          ...filaDeNotas('otra', 'lista', laOtra, { notas: otra.notas, sitios: 5, deAntes: [] }, luz),
+          ...nombre('otra/nombre', 'lista', suya, {
+            ...DE_OTRA,
+            dice: otra.nombre,
+            luz: luz('otra/nombre'),
+            aparte: arriba,
+          }),
+          ...flecha('otra/hilo', 'lista', saleDelNombre(suya, DE_OTRA), alLomo(laOtra, 5), HILO, {
+            luz: luz('otra/hilo'),
+            aparte: arriba,
+          }),
+        ]),
+    ...(mediana
+      ? [
+          ...nombre('mediana', 'lista', enMedio, {
+            ...DE_MEDIANA,
+            dice: 'mediana(n)',
+            luz: luz('mediana'),
+            aparte: arriba,
+          }),
+          ...flecha(
+            'mediana/hilo',
+            'lista',
+            saleDelNombre(enMedio, DE_MEDIANA),
+            alLomo(laLista, -2.6),
+            HILO,
+            { luz: luz('mediana'), aparte: arriba },
+          ),
+        ]
+      : []),
+    ...(contesta === null
+      ? []
+      : [
+          placa('contesta', 'nombre', { mesa: 'nombre', escalon: 'nuevo', x: 2, ancho: 7.6 }, contesta, {
+            cuerpo: 1.05,
+            luz: luz('contesta'),
+          }),
+        ]),
+  ];
+}
+
+/* ---- La mesa del objeto ---- */
+
+const HUECO = { dato: 2.3, direccion: 1.9, entre: 0.15, margen: 0.25 } as const;
+const HUECOS = { corta: ['3B', null], larga: ['3B', null, '22'] } as const;
+/** Dónde empieza cada tupla por la izquierda. */
+const EMPIEZA = { corta: -7.1, larga: -0.5 } as const;
+/** Los huecos de una tupla, con lo que hay en cada uno y dónde cae su centro. Un `null` es la dirección de la lista. */
+function huecosDe(cual: 'corta' | 'larga') {
+  let x: number = EMPIEZA[cual] + HUECO.margen;
+  const huecos = HUECOS[cual].map((dice) => {
+    const ancho = dice === null ? HUECO.direccion : HUECO.dato;
+    const suyo = { dice, ancho, x: x + ancho / 2 };
+    x += ancho + HUECO.entre;
+    return suyo;
+  });
+  return { huecos, hasta: x - HUECO.entre + HUECO.margen };
+}
+const DE_CLASE = { ancho: 4.7, punta: 'derecha' } as const;
+
+function laDelObjeto(estado: Estado, luz: Luz): readonly Solido[] {
+  const { tuplas, senala, notas, notasSujetas, contesta } = estado.objeto;
+  const [clase, enMedio, laLista] = [
+    sitio('objeto', 'nombres', -4.7),
+    sitio('objeto', 'nuevo', 0),
+    sitio('objeto', 'notas', 0),
+  ];
+  const desde = saleDelNombre(clase, DE_CLASE);
+  const arriba: V3 = [0, 1.2, -0.6];
+  return [
+    ...nombre('clase', 'clase', clase, { ...DE_CLASE, dice: 'clase', luz: luz('clase'), aparte: arriba }),
+    ...flecha(
+      'clase/hilo',
+      'clase',
+      desde,
+      alLomo(enMedio, senala === 'corta' ? desde[0] - enMedio[0] : EMPIEZA.larga + 0.7),
+      HILO,
+      { luz: luz('clase'), aparte: arriba },
+    ),
+    ...tuplas.flatMap((cual) => {
+      const { huecos, hasta } = huecosDe(cual);
+      const tono =
+        senala === cual || !tuplas.includes(senala) ? {} : cual === 'corta' ? { tono: SUELTA } : {};
+      return [
+        ...bandejaDe(cual, 'objeto', enMedio, [EMPIEZA[cual], hasta], {
+          luz: luz(`${cual}/bandeja`) * 0.4,
+          aparte: [0, 0.6, 0.2],
+        }),
+        ...huecos.flatMap(({ dice, ancho, x }, i) => {
+          const pie: V3 = [enMedio[0] + x, enMedio[1] + BANDEJA.suelo, enMedio[2]];
+          const suyo = dice === null ? `${cual}/direccion` : `${cual}/${String(i)}`;
+          const mas: Mas = { luz: luz(suyo), aparte: [0, 1.3, 0.4], ...tono };
+          const nueva = cual === 'larga';
+          return [
+            ficha(suyo, 'objeto', pie, ancho, nueva ? 'laca' : 'papel', {
+              ...mas,
+              impresos:
+                dice === null ? [] : [letra(dice, 1.15, [0.15, 0.1], nueva ? { tinta: 'claro' } : {})],
+            }),
+            ...(dice === null
+              ? [
+                  direccion(`${suyo}/taco`, 'objeto', pie, 0.1, mas),
+                  ...flecha(`${suyo}/hilo`, 'objeto', saleDe(pie, 0.1), alLomo(laLista, x), HILO, mas),
+                ]
+              : []),
+            ...chincheta(suyo, 'objeto', enLaCara(pie, 0.3 - ancho / 2, 0.55), mas),
+          ];
+        }),
+      ];
+    }),
+    ...filaDeNotas(
+      'dentro',
+      'dentro',
+      laLista,
+      { notas, sitios: notasSujetas ? 5 : 6, sujetas: notasSujetas },
+      luz,
+    ),
+    sobreElPrimero('dentro/ana', laLista, notasSujetas ? 5 : 6),
+    ...(contesta === null
+      ? []
+      : [
+          placa(
+            'responde',
+            contesta === 'TypeError' ? 'objeto' : 'dentro',
+            { mesa: 'objeto', escalon: 'nuevo', x: 2.6, ancho: 9.2 },
+            contesta,
+            { cuerpo: 1.02, luz: luz('responde') },
+          ),
+        ]),
+  ];
+}
+
+/* ---- La mesa de la estructura ---- */
+
+const NODO = { ancho: 3, paso: 3.8, empieza: -10.8, direccion: 0.9 } as const;
+const pieDelNodo = ({ escalon, puesto }: Nodo): V3 =>
+  sitio('estructura', escalon, NODO.empieza + puesto * NODO.paso);
+
+const NOMBRES: Readonly<
+  Record<Nombre, Omit<Etiqueta, 'sujeta'> & { x: number; pieza: Version; id: string }>
+> = {
+  antes: { dice: 'antes', ancho: 4.7, punta: 'izquierda', x: -11.95, pieza: 'version-vieja', id: 'antes' },
+  ahora: { dice: 'ahora', ancho: 4.7, punta: 'izquierda', x: -6.7, pieza: 'version-nueva', id: 'ahora' },
+  otra: { dice: 'otra', ancho: 4, punta: 'izquierda', x: -2.1, pieza: 'version-nueva', id: 'otra-version' },
+};
+
+/** Qué quieren decir la chincheta y el cobre, en el sitio que dejan libre los nombres. */
+const laClave: readonly Solido[] = (
+  [
+    ['no cambia', 3.65],
+    ['dirección', 10.8],
+  ] as const
+).flatMap(([dice, x], i) => {
+  const pie = sitio('estructura', 'nombres', x);
+  const id = `clave/${String(i)}`;
+  return [
+    ficha(id, null, pie, 6.9, 'papel', {
+      impresos: [letra(dice, 1.1, [0.6, 0], { letra: 'interfaz' })],
+    }),
+    ...(i === 0
+      ? chincheta(id, null, enLaCara(pie, -2.75), {})
+      : [direccion(`${id}/taco`, null, pie, -2.75, {})]),
+  ];
+});
+
+function laDeLaEstructura({ estructura }: Estado, luz: Luz): readonly Solido[] {
+  const { nodos, nombres } = estructura;
+  const enUso = alcanzados(estructura);
+  const nuevos = Object.values(nodos).filter(({ escalon }) => escalon === 'nuevo').length;
+  const arribaDe = (nodo: Nodo, corre: number): V3 => {
+    const [x, y, z] = enLaCara(pieDelNodo(nodo), corre, FICHA.alto / 2);
+    return [x, y + HILO.radio * 2, z];
+  };
+  return [
+    ...(PRIMERO in nodos
+      ? [
+          banderin(
+            'estructura/ana',
+            enLaCara(sitio('estructura', 'notas', NODO.empieza), 0, FICHA.alto / 2, -0.2),
+          ),
+        ]
+      : []),
+    ficha('nuevos', 'version-nueva', sitio('estructura', 'nuevo', 9), 5.6, 'plastico', {
+      luz: luz('nuevos'),
+      impresos: [letra(`nuevos: ${String(nuevos)}`, 1.1, [0, 0], { tinta: 'claro' })],
+    }),
+    ...laClave,
+    ...Object.entries(nodos).flatMap(([id, nodo]) => {
+      const pie = pieDelNodo(nodo);
+      const nuevo = nodo.escalon === 'nuevo';
+      const mas: Mas = {
+        luz: luz(id),
+        aparte: nuevo ? [0, 1.5, 0] : [0, 1, 1.2],
+        ...(enUso.has(id) ? {} : { tono: SUELTA }),
+      };
+      const siguiente = nodo.sigue === null ? undefined : nodos[nodo.sigue];
+      const desde = saleDe(pie, NODO.direccion);
+      const llega = (al: Nodo): V3 => {
+        if (al.escalon === nodo.escalon) return enLaCara(pieDelNodo(al), -NODO.ancho / 2 - 0.15, 0, -0.1);
+        return arribaDe(al, al.puesto > nodo.puesto ? 0.35 - NODO.ancho / 2 : NODO.ancho / 2 - 0.35);
+      };
+      return [
+        ficha(id, nodo.pieza, pie, NODO.ancho, nuevo ? 'laca' : 'papel', {
+          ...mas,
+          impresos: [
+            letra(
+              String(nodo.vale),
+              nodo.vale > 9 ? 1.2 : FICHA.cuerpo,
+              [nodo.vale > 9 ? -0.2 : -0.35, 0],
+              nuevo ? { tinta: 'claro' } : {},
+            ),
+          ],
+        }),
+        ...(siguiente === undefined
+          ? []
+          : [
+              direccion(`${id}/direccion`, nodo.pieza, pie, NODO.direccion, mas),
+              ...flecha(`${id}/hilo`, nodo.pieza, desde, llega(siguiente), { ...HILO, arco: 0.4 }, mas),
+            ]),
+        ...(nodo.sinChincheta === true
+          ? []
+          : chincheta(id, nodo.pieza, enLaCara(pie, 0.4 - NODO.ancho / 2, 0.52), mas)),
+      ];
+    }),
+    ...Object.entries(NOMBRES).flatMap(([cual, { x, pieza, id, ...etiqueta }]) => {
+      const primero = cual === 'antes' || cual === 'ahora' || cual === 'otra' ? nombres[cual] : undefined;
+      const suyo = primero === undefined ? undefined : nodos[primero];
+      if (suyo === undefined) return [];
+      const pie = sitio('estructura', 'nombres', x);
+      const desde = saleDelNombre(pie, etiqueta);
+      const [medio] = pieDelNodo(suyo);
+      const borde = NODO.ancho / 2 - 0.35;
+      const corre = Math.max(-borde, Math.min(borde, desde[0] - medio));
+      const mas: Mas = { luz: luz(id), aparte: [0, 1.2, -0.6] };
+      return [
+        ...nombre(id, pieza, pie, { ...etiqueta, ...mas }),
+        ...flecha(`${id}/hilo`, pieza, desde, arribaDe(suyo, corre), HILO, mas),
+      ];
+    }),
+  ];
+}
+
+const solidosDe = (estado: Estado): readonly Solido[] => {
+  const luz: Luz = (id) => (estado.luce.some((uno) => id === uno || id.startsWith(`${uno}/`)) ? 1 : 0);
+  return [
+    ...lasMesas,
+    ...laDelNombre(estado, luz),
+    ...laDelObjeto(estado, luz),
+    ...laDeLaEstructura(estado, luz),
+  ];
+};
 
 const { pose } = conCamara(solidosDe(REPOSO), { grados: -8, altura: 42 });
 export const montaje = (estado: Estado): Montaje => ({ metros: 1e-2, pose, solidos: solidosDe(estado) });

@@ -2,14 +2,21 @@ import type { Pieza } from '#dominio/anatomia/anatomia.ts';
 import type { Lamina } from '#dominio/anatomia/lamina.ts';
 import type { Cita } from '#dominio/compartido/identificadores.ts';
 
-const NYSTROM: Cita = { recurso: '06-2021-nystrom-crafting-interpreters-04-scanning', lugar: '§4.7' };
-const PFENNING: Cita = { recurso: '06-2014-cmu-15411-pfenning-07-lexical-analysis', lugar: 'pág. L7.3' };
-const MOGENSEN: Cita = { recurso: '06-2010-mogensen-basics-of-compiler-design', lugar: '§2.9, pág. 40' };
-const FORTRAN: readonly Cita[] = [
-  { recurso: '06-2012-stanford-cs143-04-lexical-analysis', lugar: 'pág. 13' },
-  { recurso: '05-1973-hoare-hints-on-programming-language-design', lugar: '§13.5, pág. 11' },
-];
-const PYTHON: Cita = { recurso: '06-2026-python-full-grammar-specification', lugar: 'regla `match_stmt`' };
+const nystrom = (lugar: string): Cita => ({
+  recurso: '06-2021-nystrom-crafting-interpreters-04-scanning',
+  lugar,
+});
+const pfenning = (lugar: string): Cita => ({
+  recurso: '06-2014-cmu-15411-pfenning-07-lexical-analysis',
+  lugar,
+});
+const mogensen = (lugar: string): Cita => ({ recurso: '06-2010-mogensen-basics-of-compiler-design', lugar });
+const CS143: Cita = { recurso: '06-2012-stanford-cs143-04-lexical-analysis', lugar: 'pp. 4 y 13' };
+const HOARE: Cita = {
+  recurso: '05-1973-hoare-hints-on-programming-language-design',
+  lugar: '§13.5, pág. 11',
+};
+const HOLUB: Cita = { recurso: '06-1990-holub-compiler-design-in-c', lugar: '§2.4.6, pp. 65 y 67' };
 
 const caracteres: readonly Pieza[] = [
   {
@@ -45,10 +52,10 @@ const corte: readonly Pieza[] = [
     categoria: 'implementacion',
     termino: 'automata-finito',
     queEs: 'Una tabla con 57 estados, que lleva todas las reglas de L a la vez.',
-    porQue: 'Con cada carácter dice si se puede seguir y si lo leído hasta ahí ya es una ficha.',
+    porQue: 'Con cada carácter dice si se puede seguir y si lo leído hasta ahí ya vale.',
     sinElla: 'Habría que probar las reglas una por una en cada sitio.',
-    detalle: ['Los 47 altos son los estados en los que lo leído ya vale como ficha.'],
-    cita: MOGENSEN,
+    detalle: ['Los 47 altos son los estados en los que lo leído ya es una ficha o un hueco.'],
+    cita: mogensen('§2.9, pág. 36'),
   },
   {
     id: 'ultimo-bueno',
@@ -58,7 +65,7 @@ const corte: readonly Pieza[] = [
     queEs: 'Dónde acababa la última ficha válida que se ha visto, y de qué clase era.',
     porQue: 'Se sigue leyendo por si hay una más larga. Si no la hay, se vuelve ahí.',
     sinElla: 'En `0..n`, al leer el segundo punto no se sabría que el entero había acabado en el `0`.',
-    cita: MOGENSEN,
+    cita: mogensen('§2.9, pág. 40'),
   },
 ];
 
@@ -73,7 +80,7 @@ const fichas: readonly Pieza[] = [
     queEs: 'Trece, cada una con su clase, su texto, su línea y su columna.',
     porQue: 'Es lo que lee la etapa siguiente, que ya no vuelve al archivo.',
     sinElla: 'La gramática tendría que decir en cada regla dónde puede haber espacios.',
-    cita: PFENNING,
+    cita: pfenning('pág. L7.1'),
   },
   {
     id: 'reservada-si',
@@ -85,7 +92,7 @@ const fichas: readonly Pieza[] = [
     queEs: 'Encaja como palabra reservada y como nombre, con los mismos dos caracteres.',
     porQue: 'En un empate gana la regla que está antes, y la de las reservadas es la primera.',
     sinElla: 'La sentencia empezaría por un nombre corriente.',
-    cita: PFENNING,
+    cita: pfenning('pág. L7.3'),
   },
   {
     id: 'punto',
@@ -115,7 +122,7 @@ const fichas: readonly Pieza[] = [
     queEs: 'Un número real. El autómata ya valía con el `0`, siguió leyendo y encontró una ficha más larga.',
     porQue: 'La más larga gana. Si no, saldrían un entero, un punto y otro entero.',
     sinElla: 'La comparación se quedaría sin su lado derecho.',
-    cita: NYSTROM,
+    cita: nystrom('§4.7'),
   },
   {
     id: 'operador-y',
@@ -180,7 +187,7 @@ const lamina: Lamina = {
       id: 'cortar-la-linea',
       titulo: 'Cortar la línea',
       pasos: [
-        { pieza: 'texto', texto: 'Delante hay cuatro espacios. Forman un hueco y no dan ninguna ficha.' },
+        { pieza: 'huecos', texto: 'Delante hay cuatro espacios. Forman un hueco y no dan ninguna ficha.' },
         {
           pieza: 'automata',
           texto:
@@ -277,9 +284,10 @@ const lamina: Lamina = {
       id: 'comentada',
       titulo: 'La línea, comentada',
       pasos: [
+        { pieza: 'texto', texto: 'Empieza por una `#`, y con ella se va del 0 al 4.' },
         {
           pieza: 'automata',
-          texto: 'La `#` lleva al 4, y del 4 no se sale hasta que se acaba la línea, se lea lo que se lea.',
+          texto: 'Del 4 no se sale hasta que se acaba la línea, se lea lo que se lea.',
         },
         { pieza: 'huecos', texto: 'Los 31 caracteres son un solo hueco. No cae ninguna ficha.' },
       ],
@@ -301,7 +309,7 @@ const lamina: Lamina = {
         {
           pieza: 'punto',
           texto:
-            'Cae el `0`. Los dos puntos se leen otra vez desde el principio, y juntos son el símbolo `..`.',
+            'Cae el `0`. Lo de detrás se lee otra vez, desde el principio, y un punto con el otro son el símbolo `..`.',
         },
       ],
     },
@@ -344,7 +352,8 @@ const lamina: Lamina = {
         },
         {
           pieza: 'automata',
-          texto: '`sino` pasa por el 37 y sigue. En el 31 vuelve a valer, otra vez como palabra reservada.',
+          texto:
+            '`sino` pasa por el 37 y sigue. En el 17 lo leído es `sin`, que valdría como nombre, y en el 31 vuelve a ser una palabra reservada.',
         },
         {
           pieza: 'automata',
@@ -442,7 +451,7 @@ const lamina: Lamina = {
     },
     {
       id: 'sin-el-punto',
-      titulo: 'Se olvida el punto',
+      titulo: 'Un espacio donde iba el punto',
       pasos: [
         {
           pieza: 'fichas',
@@ -493,7 +502,14 @@ const lamina: Lamina = {
     'Ocho de las trece fichas están dibujadas y no se explican aparte. Son nombres, otro real y símbolos sueltos.',
     'El sitio de cada estado en el tablero no quiere decir nada, y solo llevan su número los que se van usando.',
   ],
-  fuentes: [NYSTROM, PFENNING, MOGENSEN, ...FORTRAN, PYTHON],
+  fuentes: [
+    nystrom('§4.6.2 y §4.7'),
+    pfenning('pp. L7.1 y L7.3'),
+    mogensen('§2.9 y §2.9.1, pp. 36 y 40 a 42'),
+    CS143,
+    HOARE,
+    HOLUB,
+  ],
 };
 
 export default lamina;

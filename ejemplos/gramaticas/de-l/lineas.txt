@@ -9,6 +9,7 @@
     para i en 0..n {
     sea n = 007;
     sea n = 007.5;
+    sea n = 0000000000;
     sea m = n-1;
     } sino si no a {
     si sino

@@ -7,9 +7,15 @@ function mide(que: string, reglas: ReturnType<typeof leidas>) {
   const casillas = afd.tabla.flat();
   const llenas = casillas.filter((otro) => otro !== null);
   const valen = afd.finales.filter((clase) => clase !== null);
+  // Las letras de dos columnas iguales llevan siempre al mismo sitio.
+  const columnas = afd.clases.map((_, i) =>
+    afd.tabla.map((fila) => fila[i] ?? '-').join(' '),
+  );
   console.log(`${que}`);
   console.log(`  ${afd.tabla.length} estados, y valen ${valen.length}`);
-  console.log(`  ${afd.clases.length} clases de letras`);
+  console.log(
+    `  ${afd.clases.length} clases de letras, y ${new Set(columnas).size} columnas distintas`,
+  );
   console.log(`  ${casillas.length} casillas, ${llenas.length} con algo`);
 }
 

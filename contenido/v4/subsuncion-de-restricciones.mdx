@@ -218,7 +218,7 @@ Pero la misma línea hace dos cosas según dónde se compile. Si estuviera dentr
 
 <Desarrolla tema="nombrar-conceptos" />
 
-Con lo anterior ya se sabe por qué falla el programa de los tamaños. `sizeof(T) >= 4` es un átomo, `sizeof(T) >= 8` es otro, y el compilador no mira qué hay dentro. Para él son tan distintos como `E` y `C`. En el dibujo pasa lo mismo con cuatro bytes y ocho, y se arregla metiendo una condición dentro de la otra:
+Con lo anterior ya se sabe por qué falla el programa de los tamaños. `sizeof(T) >= 4` es un átomo, `sizeof(T) >= 8` es otro, y el compilador no mira qué hay dentro. Para él son tan distintos como `E` y `C`. En el dibujo pasa lo mismo con cuatro bytes y ocho, y se arregla poniendo dentro de `Corto` el nombre de la otra:
 
 <Lamina id="lam-forma-normal" recorrido="ocho-bytes" />
 

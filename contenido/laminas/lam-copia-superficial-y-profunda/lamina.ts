@@ -315,7 +315,7 @@ const lamina: Lamina = {
     },
     {
       id: 'asignar-con-una-de-verdad',
-      titulo: 'Asignar copiando antes de soltar',
+      titulo: 'Asignar con una copia de verdad',
       pasos: [
         { pieza: 'profunda', texto: 'Cada una tiene sus alturas, y toca ejecutar `prueba = real;`.' },
         {

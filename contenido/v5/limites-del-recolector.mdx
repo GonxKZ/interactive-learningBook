@@ -185,9 +185,9 @@ El millón de números, que son 8 MB, se libera entero en la llave, y leer uno d
 
 Hasta ahora se acababa lo que el recolector no mira. También se puede acabar la memoria, que es lo suyo, sin que él haga nada mal. Este servidor guarda cada página que compone, por si se la vuelven a pedir:
 
-<Codigo ejemplo="limites-del-recolector/fuga" archivo="Escaparate.java" region="servidor" />
+<Codigo ejemplo="limites-del-recolector/fuga" archivo="Escaparate.java" region="servidor" sinDesenlace />
 
-<Codigo ejemplo="limites-del-recolector/fuga" archivo="Escaparate.java" region="visitas" />
+<Codigo ejemplo="limites-del-recolector/fuga" archivo="Escaparate.java" region="visitas" sinDesenlace />
 
 La dirección lleva el número de la visita, así que no se repite ninguna. Con 64 MiB para el montón:
 
@@ -456,7 +456,7 @@ Tienen que pasar cuatro. Falta memoria y el recolector suelta la goma, la foto c
 
 Con las piezas de la lámina, un `Cleaner` que funciona cabe en 33 líneas:
 
-<Codigo ejemplo="limites-del-recolector/limpiador" archivo="Limpiador.java" region="limpiador" resalta="9,14,22,28" />
+<Codigo ejemplo="limites-del-recolector/limpiador" archivo="Limpiador.java" region="limpiador" resalta="9,14,22,28" sinDesenlace />
 
 Un `Encargo` es una referencia fantasma con un campo más, la acción. Hay que guardarlo en `pendientes` porque también es un objeto, y si no lo tuviera nadie se iría a la vez que el otro y no avisaría de nada. El hilo que ejecuta `atiende` se queda dormido en `cola.remove()` hasta que el recolector deja uno. Como `limpia` se puede llamar además desde fuera, dos hilos podrían intentarlo a la vez, y por eso empieza quitándolo de `pendientes`, que solo le dice que sí al primero.
 
@@ -550,11 +550,11 @@ Mientras alguien la tenga, no se vuelve a leer del disco, y en cuanto la sueltan
 
 Para lo que ahora no usa nadie, la documentación de Java recomienda las blandas, que se borran según la memoria que haya <F id="09-2026-java-lang-ref-package-javadoc" en="«Reference Objects»" />. El servidor de antes quedaría así, con las páginas numeradas:
 
-<Codigo ejemplo="limites-del-recolector/blandas" archivo="Blandas.java" region="blandas" />
+<Codigo ejemplo="limites-del-recolector/blandas" archivo="Blandas.java" region="blandas" sinDesenlace />
 
 La otra opción es el mapa con tope, que aquí será de tres mil páginas. A los dos se les hacen las mismas 400 000 visitas, en un montón de 64 MiB en el que no caben todas:
 
-<Codigo ejemplo="limites-del-recolector/blandas" archivo="Blandas.java" region="visitas" />
+<Codigo ejemplo="limites-del-recolector/blandas" archivo="Blandas.java" region="visitas" sinDesenlace />
 
 Y se prueba con dos recolectores, Parallel y G1:
 
@@ -601,23 +601,23 @@ La <C id="maquina-virtual">máquina de L</C> crea estructuras y funciones, y no 
 
 En su montón puede haber esto:
 
-<Codigo ejemplo="limites-del-recolector/mini" archivo="recolector.ts" region="objetos" />
+<Codigo ejemplo="limites-del-recolector/mini" archivo="recolector.ts" region="objetos" sinDesenlace />
 
 Lo primero es saber desde dónde se llega. Un programa de L parado en una instrucción puede usar lo que haya en la pila, las declaraciones de fuera, las funciones que están a medias y las celdas de las variables capturadas:
 
-<Codigo ejemplo="limites-del-recolector/mini" archivo="recolector.ts" region="marcar" />
+<Codigo ejemplo="limites-del-recolector/mini" archivo="recolector.ts" region="marcar" sinDesenlace />
 
 `vecinos` dice a quién apunta cada clase de objeto. Con eso, recoger es lo de siempre. Se vacía la lista de pendientes y se libera lo que no tenga marca:
 
-<Codigo ejemplo="limites-del-recolector/mini" archivo="recolector.ts" region="recoge" />
+<Codigo ejemplo="limites-del-recolector/mini" archivo="recolector.ts" region="recoge" sinDesenlace />
 
 El límite es el de Nystrom, el doble de lo que ha quedado. Solo falta enterarse de lo que se crea:
 
-<Codigo ejemplo="limites-del-recolector/mini" archivo="recolector.ts" region="nace" />
+<Codigo ejemplo="limites-del-recolector/mini" archivo="recolector.ts" region="nace" sinDesenlace />
 
 Este programa da veinte pasos por un camino recto, y en cada uno crea un punto y un tramo nuevos:
 
-<Codigo ejemplo="limites-del-recolector/mini" archivo="camino.l" />
+<Codigo ejemplo="limites-del-recolector/mini" archivo="camino.l" sinDesenlace />
 
 <Salida ejemplo="limites-del-recolector/mini" paso="camino" />
 
@@ -629,7 +629,7 @@ En la primera línea solo están las raíces. Siempre se coge la última de la l
 
 De los textos hay una tabla, para que los que tienen las mismas letras sean uno solo (<T id="internado-de-cadenas">internado</T>). La tabla los tiene que conocer todos, y si contara como raíz no se iría ninguno. Tampoco se puede ignorar, porque se quedaría con textos que ya no existen. Lo que hace falta es que apunte sin sujetar, y en un recolector propio eso son tres líneas entre marcar y barrer <F id="06-2021-nystrom-crafting-interpreters-26-garbage-collection" en="§26.5.1" />:
 
-<Codigo ejemplo="limites-del-recolector/mini" archivo="recolector.ts" region="textos" />
+<Codigo ejemplo="limites-del-recolector/mini" archivo="recolector.ts" region="textos" sinDesenlace />
 
 HotSpot hacía lo mismo con las débiles, y en el mismo momento, cuando ya se sabe qué se queda y todavía no se ha borrado nada.
 
@@ -741,11 +741,11 @@ El recolector de verdad no sabe nada de los tres sitios y no elegiría ninguno d
 
 Esta pila guarda sus objetos en un array, que se cambia por otro el doble de grande cuando se llena:
 
-<Codigo ejemplo="limites-del-recolector/ej-pila" archivo="Pila.java" region="pila" />
+<Codigo ejemplo="limites-del-recolector/ej-pila" archivo="Pila.java" region="pila" sinDesenlace />
 
 El programa mete cuarenta trozos de un megabyte y los saca todos:
 
-<Codigo ejemplo="limites-del-recolector/ej-pila" archivo="Pila.java" region="main" />
+<Codigo ejemplo="limites-del-recolector/ej-pila" archivo="Pila.java" region="main" sinDesenlace />
 
 <Salida ejemplo="limites-del-recolector/ej-pila" paso="pesa" />
 
@@ -775,7 +775,7 @@ Las cuarenta casillas siguen apuntando a sus trozos. Para el programa, lo que es
 
 Una función recibe una foto apuntada con una referencia débil y quiere su nombre. Antes de usarla comprueba que siga ahí:
 
-<Codigo ejemplo="limites-del-recolector/ej-dos-veces" archivo="DosVeces.java" region="dos" />
+<Codigo ejemplo="limites-del-recolector/ej-dos-veces" archivo="DosVeces.java" region="dos" sinDesenlace />
 
 La línea de en medio está para que lo raro ocurra siempre. ¿Qué puede pasar? Reescríbela para que no pase.
 
@@ -841,7 +841,7 @@ La ventana sabe cuándo se cierra, y es quien puede decirlo. Apuntarse devuelve 
 
 Este programa de L hace cien saludos y se queda con el último:
 
-<Codigo ejemplo="limites-del-recolector/mini" archivo="nombres.l" />
+<Codigo ejemplo="limites-del-recolector/mini" archivo="nombres.l" sinDesenlace />
 
 Con el recolector del capítulo, las últimas recogidas dejan tres:
 

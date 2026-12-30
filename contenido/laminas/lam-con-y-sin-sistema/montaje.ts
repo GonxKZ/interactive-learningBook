@@ -108,6 +108,8 @@ const BAJA_HASTA = 0x7f0;
 /** Lo que hay escrito va al fondo de la hoja. Delante queda sitio para el número de la página. */
 const ESCRITO = { z: PAGINAS_Z - 0.65, fondo: 2.5, alto: 0.5, sobre: 0.15 } as const;
 const PILA = { material: 'cobre', tono: 0.2 } as const;
+/** El nombre va un poco a la izquierda, para que no lo tape la marca que se pone a veces a la derecha de la caja. */
+const CORRIDA = -0.08;
 
 /** Unos bytes seguidos de las páginas, desde un sitio hasta otro de la mesa. */
 const bloque = (
@@ -124,7 +126,7 @@ const bloque = (
     material,
     {
       tono,
-      impresos: pone === '' ? [] : [letra(pone, pone.length > 5 ? 0.95 : 0.72)],
+      impresos: pone === '' ? [] : [letra(pone, 0.72, [CORRIDA, 0])],
       aparte: [0, 2, 0],
       turno: 0.3,
     },
@@ -137,8 +139,12 @@ const PAGINAS_DE_PILA = (8 * 1024 * 1024) / BYTES_DE_HOJA - 1;
 function laPila(pila: EstadoDeLasDos['pila']): readonly Solido[] {
   const [abajo, arriba] = [enLaPagina('f', 0), enLaPagina('f', BYTES_DE_HOJA)];
   if (pila === 'poca') return [bloque('pila', arriba - APENAS, arriba, PILA)];
+  // La pantalla va partida, porque en la memoria las dos páginas no están seguidas.
   if (pila === 'pantalla')
-    return [bloque('pila', enLaPagina('e', BAJA_HASTA), arriba, { ...PILA, pone: 'pantalla' })];
+    return [
+      bloque('pila/e', enLaPagina('e', BAJA_HASTA), enLaPagina('e', BYTES_DE_HOJA), PILA),
+      bloque('pila', abajo, arriba, { ...PILA, pone: 'pantalla' }),
+    ];
   return [
     bloque('pila', abajo, arriba, PILA),
     {
@@ -196,7 +202,7 @@ function paginas({ paginas: puestas, nuevas, pila, quietas }: EstadoDeLasDos): r
                   'pagina/quietas',
                   'ordenador/memoria',
                   sobre('ordenador', quietas4 + APENAS / 2, ESCRITO.z, ESCRITO.sobre),
-                  [APENAS, 0.75, ESCRITO.fondo - 0.2],
+                  [APENAS, 0.6, ESCRITO.fondo - 0.2],
                   MARCA.material,
                   { luz: MARCA.luz },
                 ),
@@ -266,7 +272,7 @@ function sram({ sram: trozos, corriente, encendidos, pisada, quietas }: EstadoDe
         DE_QUE[id].material,
         {
           ...(DE_QUE[id].tono !== undefined && { tono: DE_QUE[id].tono }),
-          impresos: pone === '' ? [] : [letra(pone, pone.length > 5 ? 0.95 : 0.72)],
+          impresos: pone === '' ? [] : [letra(pone, pone.length > 5 ? 0.95 : 0.72, [CORRIDA, 0])],
         },
       );
     }),
@@ -283,7 +289,7 @@ const marcaEnLaSram = (cual: string, byte: number): Solido =>
     `sram/${cual}`,
     'chip/sram',
     sobre('chip', xDe(byte), TIRA.z, 0.12),
-    [APENAS, 0.8, HONDO + 0.4],
+    [APENAS, 0.62, HONDO + 0.4],
     MARCA.material,
     { luz: MARCA.luz },
   );
@@ -314,7 +320,7 @@ const mpu = ({ region }: EstadoDeLasDos): readonly Solido[] => [
           'mpu/region',
           'chip/mpu',
           sobre('chip', xDe(REGION) + APENAS / 2 + 0.02, (FILA.z + TIRA.z + HONDO / 2) / 2),
-          [APENAS, 1.7, TIRA.z + HONDO / 2 - FILA.z],
+          [APENAS, 1.2, TIRA.z + HONDO / 2 - FILA.z],
           region === 'salta' ? 'dato' : 'aluminio',
           { luz: region === 'salta' ? 1 : 0 },
         ),

@@ -37,6 +37,13 @@ describe('letras de KaTeX que pide una página', () => {
     expect(letrasDeKatex(dibujar('\\big( a \\big)'))).toContain('Size1-Regular');
   });
 
+  it('los paréntesis que abrazan una fracción o una matriz piden las más grandes', () => {
+    expect(letrasDeKatex(dibujar('\\bigg( a \\bigg)'))).toContain('Size3-Regular');
+    expect(letrasDeKatex(dibujar('\\Bigg( a \\Bigg)'))).toContain('Size4-Regular');
+    const alta = dibujar('\\left\\{ \\begin{matrix} a \\\\ b \\\\ c \\\\ d \\\\ e \\end{matrix} \\right.');
+    expect(letrasDeKatex(alta)).toContain('Size4-Regular');
+  });
+
   it('cambiar el cuerpo de la letra no es lo mismo que agrandar un delimitador', () => {
     expect(letrasDeKatex(dibujar('{\\tiny a} {\\small b}'))).not.toContain('Size1-Regular');
   });

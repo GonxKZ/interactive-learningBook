@@ -24,20 +24,24 @@ declare global {
   }
 }
 
+/** Lo que se lee en voz alta de una nota no está en el renglón: su texto sigue hacia la derecha y acaba en otra página. */
 const PAGINA = `
+  <style>.oculto { position: absolute; inline-size: 1px; overflow: hidden; white-space: nowrap; }</style>
   <main></main>
   <script type="module">
-    import { juntarParrafo, partirParrafo } from '#ui/libro/partir.ts';
+    import { dondeAcaba, juntarParrafo, partirParrafo } from '#ui/libro/partir.ts';
     globalThis.partirPor = (texto, cual) => {
       const main = document.querySelector('main');
       main.innerHTML = '<p>' + texto + '</p>';
       const parrafo = main.firstElementChild;
-      const segunda = partirParrafo(parrafo, (letra) => {
+      const corte = dondeAcaba(parrafo, (letra) => {
+        if (letra.startContainer.parentElement.closest('.oculto') !== null) return true;
         const delante = document.createRange();
         delante.setStart(parrafo, 0);
         delante.setEnd(letra.startContainer, letra.startOffset);
         return delante.toString().length >= cual;
       });
+      const segunda = corte === null ? null : partirParrafo(parrafo, corte);
       if (segunda !== null) parrafo.after(segunda);
       const mitades = [...main.children];
       const nombres = (de) => [...de.querySelectorAll('[title]')].map(({ title }) => title);
@@ -54,7 +58,7 @@ const PAGINA = `
             : nombres(parrafo).filter((uno) => nombres(segunda).includes(uno)),
       };
       if (segunda !== null) juntarParrafo(segunda);
-      return { ...vista, junto: main.innerHTML };
+      return { ...vista, junto: main.innerHTML.replaceAll('&nbsp;', '\u00A0') };
     };
     document.body.dataset.listo = '';
   </script>`;
@@ -79,6 +83,19 @@ const entera: fc.Arbitrary<Trozo> = fc
     return `<${como} title="${dice}">${dice}</${como.split(' ')[0] ?? ''}>`;
   });
 
+/** Una nota va pegada a su palabra, sin espacio. */
+const conNota: fc.Arbitrary<Trozo> = frase.map((n) => (decir) => {
+  const dice = decir(n);
+  return `${dice}<span class="ed-f" title="nota de ${dice}"><sup>3</sup><span class="oculto"> (fuente 3)</span></span>`;
+});
+/** Una cifra y su unidad, con un espacio duro. */
+const conUnidad: fc.Arbitrary<Trozo> = fc.constant((decir) => `${decir(1)}\u00A0MiB`);
+/** Lo que se toca, entre comillas: el signo que abre no se queda solo al final del renglón. */
+const entreComillas: fc.Arbitrary<Trozo> = frase.map((n) => (decir) => {
+  const dice = decir(n);
+  return `«<button title="${dice}">${dice}</button>».`;
+});
+
 /** Algo que no se parte, dentro de otra etiqueta. Si pasa entero y era lo primero, la de fuera pasa con él. */
 const enteraMetida: fc.Arbitrary<Trozo> = fc
   .record({ antes: fc.integer({ min: 0, max: 2 }), suya: entera, detras: fc.integer({ min: 0, max: 2 }) })
@@ -96,6 +113,9 @@ const parrafo: fc.Arbitrary<string> = fc
       { arbitrary: metida, weight: 2 },
       { arbitrary: entera, weight: 2 },
       { arbitrary: enteraMetida, weight: 2 },
+      { arbitrary: conNota, weight: 3 },
+      { arbitrary: conUnidad, weight: 1 },
+      { arbitrary: entreComillas, weight: 1 },
     ),
     { minLength: 1, maxLength: 14 },
   )
@@ -105,6 +125,17 @@ const parrafo: fc.Arbitrary<string> = fc
       Array.from({ length: cuantas }, () => `palabra${String((van += 1))}`).join(' ');
     return trozos.map((uno) => uno(decir)).join(' ');
   });
+
+test('un párrafo que cabe entero no se parte', async ({ page }) => {
+  await abrirConModulos(page, PAGINA);
+  await expect(page.locator('body')).toHaveAttribute('data-listo', '');
+  const texto = 'Se copian 64 MiB en 5 milisegundos, y en el orden que dice el programa';
+  const { partido, mitades } = await page.evaluate(([uno, letra]) => window.partirPor(uno, letra), [
+    texto,
+    texto.length,
+  ] as const);
+  expect({ partido, mitades }).toEqual({ partido: false, mitades: [texto] });
+});
 
 test('partido por cualquier letra, un párrafo no pierde nada ni deja etiquetas vacías', async ({ page }) => {
   await abrirConModulos(page, PAGINA);
@@ -122,6 +153,8 @@ test('partido por cualquier letra, un párrafo no pierde nada ni deja etiquetas 
       expect(vacias).toEqual([]);
       expect(repetidas).toEqual([]);
       expect(junto).toBe(`<p>${texto}</p>`);
+      // Solo se parte por un espacio que no sea duro: ni una palabra y su nota ni una cifra y su unidad quedan en dos páginas.
+      if (partido) expect(mitades.join('|')).toMatch(/ \||\| /u);
     }),
     { numRuns: 400 },
   );

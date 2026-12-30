@@ -24,7 +24,6 @@ import {
 import type { Estado, Pregunta } from '#dominio/instrumentos/ins-memoria-que-pide-function/piezas.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista, Viaje } from '#ui/laboratorio/vista.ts';
-import './vista.css';
 
 type Props = PropsDeVista<typeof mesaDeLasCajas>;
 

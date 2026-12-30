@@ -18,7 +18,6 @@ import type { Medidas } from '../formas/comun.ts';
 import { Dibujo } from '../formas/Dibujo.tsx';
 import { caminosDe, curvaDe, EN_CORTO, enElHilo } from './reparto.ts';
 import type { Camino } from './reparto.ts';
-import './vista.css';
 
 type Props = PropsDeVista<typeof mesaDelPolimorfismo>;
 

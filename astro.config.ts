@@ -6,6 +6,7 @@ import { biblioteca } from './integraciones/biblioteca.ts';
 import { buscador } from './integraciones/buscador.ts';
 import { contenido } from './integraciones/contenido.ts';
 import { MARKDOWN } from './integraciones/markdown.ts';
+import { modulos } from './integraciones/modulos.ts';
 import { salidasDeTerminal } from './integraciones/salidas-de-terminal.ts';
 import { progreso } from './integraciones/progreso.ts';
 
@@ -15,7 +16,7 @@ export default defineConfig({
   compressHTML: true,
   // Dos capítulos con el mismo nombre, o dos páginas con la misma dirección, detienen la construcción.
   prerenderConflictBehavior: 'error',
-  integrations: [biblioteca(), contenido(), buscador(), progreso(), react(), mdx()],
+  integrations: [biblioteca(), contenido(), buscador(), progreso(), modulos(), react(), mdx()],
   markdown: {
     processor: unified(MARKDOWN),
     // Los colores del código son variables (--astro-code-*) que define src/ui/estilo/tokens.css: un solo

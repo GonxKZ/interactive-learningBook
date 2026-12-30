@@ -7,6 +7,9 @@ const STEELE = '05-1998-steele-growing-a-language';
 const WIRTH = '05-2005-wirth-good-ideas-through-the-looking-glass';
 const PIKE = '05-2012-pike-go-at-google-language-design';
 const JAVA = '05-1996-gosling-mcgilton-java-wp-02-simple-familiar';
+const MODULA = '05-2007-wirth-hopl3-modula2-and-oberon';
+const RITCHIE = '05-1993-ritchie-hopl2-development-of-c-language-pdf';
+const IVERSON = '05-1980-iverson-notation-as-a-tool-of-thought';
 
 const lamina: Lamina = {
   id: 'lam-criterios-que-chocan',
@@ -14,14 +17,20 @@ const lamina: Lamina = {
   pregunta: '¿Qué se pierde cuando un lenguaje pone un criterio por delante de los demás?',
   omite: [
     'Cuánto pesa cada criterio. Depende de para qué sea el lenguaje, y eso no se puede dibujar.',
-    'Los casos en que dos criterios de los que chocan se llevan bien. Solo hay uno por pareja, el que cuenta quien se quejó.',
+    'Todas las maneras en que chocan dos criterios. De cada pareja se cuenta un caso, el de quien se quejó.',
     'Los criterios que no salen en estas fuentes, como que haya gente que ya lo sepa o que venga con buenas herramientas.',
   ],
   fuentes: [
     { recurso: HOARE, lugar: 'pp. 3 a 9' },
-    { recurso: KERNIGHAN, lugar: '§2.1 y §2.6' },
+    { recurso: KERNIGHAN, lugar: '§1, §2.1, §2.6 y §6' },
     { recurso: GABRIEL, lugar: '§2.1' },
-    { recurso: STEELE, lugar: 'pp. 5 a 7' },
+    { recurso: STEELE, lugar: 'pp. 3 a 7' },
+    { recurso: WIRTH, lugar: '§4.1 y §4.8' },
+    { recurso: PIKE, lugar: '§4' },
+    { recurso: JAVA, lugar: '§2.2.7' },
+    { recurso: MODULA, lugar: '§2.1, p. 6' },
+    { recurso: RITCHIE, lugar: 'p. 3' },
+    { recurso: IVERSON, lugar: 'p. 4' },
   ],
   piezas: [
     {
@@ -228,6 +237,189 @@ const lamina: Lamina = {
   ],
   recorridos: [
     {
+      id: 'el-indice-de-mas',
+      titulo: 'Leer la quinta caja de cuatro',
+      pasos: [
+        {
+          pieza: 'hoare/seguridad',
+          texto:
+            'Rust mira el índice antes de leer. No hay quinta caja, así que el programa se para y dice en qué línea. En un bucle que solo lee, mirarlo sale a 7,1 instrucciones por elemento.',
+        },
+        {
+          pieza: 'hoare/codigo',
+          texto:
+            'Sin mirarlo, el mismo bucle baja a 2,5. C no lo mira nunca, y al pedirle la quinta caja contesta 1234, que es la clave que había al lado.',
+        },
+        {
+          pieza: 'hoare/seguridad',
+          texto:
+            'Si el bucle va de cero al final del array, el compilador ve que no se puede salir y quita él la comprobación. Aquí no hay que elegir.',
+        },
+      ],
+    },
+    {
+      id: 'el-tamano-del-array',
+      titulo: 'Una función para arrays de cualquier tamaño',
+      pasos: [
+        {
+          pieza: 'hoare/seguridad',
+          texto:
+            'En Pascal, el tamaño va en el tipo. Donde se pide un array de diez no entra uno de veinte, y hace falta una función para cada tamaño.',
+        },
+        {
+          pieza: 'despues/crecer',
+          texto:
+            'C se olvida del tamaño, y con una función basta. Pero le pasas veinte enteros y cree que son dos.',
+        },
+        {
+          pieza: 'despues/crecer',
+          texto:
+            'Rust pasa la dirección y la cuenta juntas. La misma función suma diez y suma veinte, y sabe dónde acaba cada uno.',
+        },
+      ],
+    },
+    {
+      id: 'el-repartidor-de-memoria',
+      titulo: 'Escribir la función que reparte la memoria',
+      pasos: [
+        {
+          pieza: 'hoare/seguridad',
+          texto:
+            'En Pascal, lo que se declara de un tipo se queda en él. La función que reparte la memoria no se puede escribir, porque tendría que devolver algo de cualquier tipo.',
+        },
+        {
+          pieza: 'despues/salida',
+          texto:
+            'En C, `(int *) p` dice que en esa dirección hay un entero. El compilador se lo cree, lo haya o no.',
+        },
+        {
+          pieza: 'despues/salida',
+          texto:
+            'Oberon también deja saltarse los tipos, y para eso hay que importar `SYSTEM`. Se ve al principio del archivo.',
+        },
+      ],
+    },
+    {
+      id: 'un-signo-para-asignar',
+      titulo: 'Asignar con un signo o con dos',
+      pasos: [
+        {
+          pieza: 'despues/comodidad',
+          texto:
+            'C asigna con `=` y compara con `==`. En el programa del principio del capítulo se cayó un signo y desaparecieron siete partículas.',
+        },
+        {
+          pieza: 'hoare/legibilidad',
+          texto: 'ALGOL asigna con `:=`. Es una tecla más, y ya no se parece al signo de comparar.',
+        },
+        {
+          pieza: 'hoare/seguridad',
+          texto:
+            'Java se quedó el `=`, y pide que una condición sea verdadera o falsa. Un número no le vale, así que el mismo despiste no compila.',
+        },
+      ],
+    },
+    {
+      id: 'la-sangria',
+      titulo: 'Decir con espacios dónde acaba un bloque',
+      pasos: [
+        {
+          pieza: 'despues/comodidad',
+          texto:
+            'En Python no hay llaves. Una línea está dentro del `if` porque empieza más a la derecha, y si se mueve deja de estarlo.',
+        },
+        {
+          pieza: 'hoare/seguridad',
+          texto:
+            'Los de Go habían visto estropearse así trozos de Python metidos en otros archivos. Pusieron llaves, aunque haya que escribirlas.',
+        },
+      ],
+    },
+    {
+      id: 'la-senal-a-mitad',
+      titulo: 'Una alarma en mitad de una lectura',
+      pasos: [
+        {
+          pieza: 'despues/por-dentro',
+          texto:
+            'En UNIX, si suena una alarma mientras se lee, la lectura devuelve un error. Es fácil de hacer, y el programa tiene que acordarse de repetirla.',
+        },
+        {
+          pieza: 'hoare/sencillez',
+          texto:
+            'Con la opción `SA_RESTART` la repite el sistema. El programa lee «hola» y no se entera de nada. El trabajo es el mismo, y ahora lo hace otro.',
+        },
+      ],
+    },
+    {
+      id: 'los-numeros-grandes',
+      titulo: 'Sumar números que no caben en un `int`',
+      pasos: [
+        {
+          pieza: 'hoare/sencillez',
+          texto:
+            'En Java nadie puede poner un `+` suyo, y quien ve uno sabe lo que hace. Los números grandes se multiplican con un método, `x.multiply(y)`.',
+        },
+        {
+          pieza: 'despues/crecer',
+          texto:
+            'En Python, un tipo hecho por ti puede decir qué es su `+`, y se usa como los de fábrica. Para saber qué hace uno, hay que mirar de qué tipo son los dos lados.',
+        },
+      ],
+    },
+    {
+      id: 'los-enteros-complejos',
+      titulo: 'Rellenar todos los huecos',
+      pasos: [
+        {
+          pieza: 'despues/ortogonalidad',
+          texto:
+            'Una función de C puede devolver una `struct` con tres enteros dentro, y no puede devolver un array de tres. Bajan las dos, porque ese hueco hay que aprendérselo.',
+        },
+        {
+          pieza: 'despues/ortogonalidad',
+          texto:
+            'gcc tiene enteros complejos, que no pedía nadie, para que no quede vacía esa casilla. Funcionan: el cuadrado de 2 + 3i es −5 + 12i. Y son otra cosa más que hay que saberse.',
+        },
+      ],
+    },
+    {
+      id: 'el-compilador-que-optimiza',
+      titulo: 'Un compilador que se lo piensa',
+      pasos: [
+        {
+          pieza: 'hoare/codigo',
+          texto:
+            'Con `-O2`, LLVM da 105 pases a un programa, uno detrás de otro. El código sale mejor, y hay que esperarlo.',
+        },
+        {
+          pieza: 'hoare/traduccion',
+          texto:
+            'Hoare quería un lenguaje del que saliera código decente sin tanto trabajo, traduciendo cada cosa tal cual está escrita.',
+        },
+      ],
+    },
+    {
+      id: 'compilar-por-trozos',
+      titulo: 'Compilar solo lo que ha cambiado',
+      pasos: [
+        {
+          pieza: 'hoare/traduccion',
+          texto:
+            'Se parte el programa en archivos, y al cambiar una línea se compila solo el suyo. Pero si una función está en un archivo y la llaman desde otro, el compilador ve un lado de la llamada y no el otro.',
+        },
+        {
+          pieza: 'hoare/seguridad',
+          texto: 'Hoare prefería compilarlo todo junto cada vez, con un compilador que fuera muy deprisa.',
+        },
+        {
+          pieza: 'hoare/seguridad',
+          texto:
+            'En Modula-2, cada módulo deja en un archivo de qué tipo es lo que ofrece. El compilador lo lee al traducir a quien lo usa, y comprueba los dos lados sin volver a compilarlo todo.',
+        },
+      ],
+    },
+    {
       id: 'lo-que-eligio-c',
       titulo: 'Lo que eligió C',
       pasos: [
@@ -237,8 +429,15 @@ const lamina: Lamina = {
           texto: 'Es lo que se pierde. El error sale lejos de donde estaba, o no sale.',
         },
         { pieza: 'despues/salida', texto: 'Un puntero se convierte en otro con solo pedirlo.' },
-        { pieza: 'despues/comodidad', texto: 'Se asigna con un signo, y se compara con dos.' },
-        { pieza: 'despues/por-dentro', texto: 'El compilador cabía en una máquina pequeña.' },
+        {
+          pieza: 'despues/comodidad',
+          texto: 'Se asigna con un signo y se compara con dos. Lo paga quien lee.',
+        },
+        {
+          pieza: 'despues/por-dentro',
+          texto:
+            'El primer compilador tenía que caber en una máquina muy pequeña, y todavía hoy es fácil hacer uno.',
+        },
       ],
     },
     {
@@ -249,11 +448,14 @@ const lamina: Lamina = {
           pieza: 'hoare/seguridad',
           texto: 'El compilador sabe el tamaño de cada array, y no deja cambiar de tipo.',
         },
-        { pieza: 'despues/crecer', texto: 'Kernighan no pudo hacer una biblioteca con él.' },
+        {
+          pieza: 'despues/crecer',
+          texto: 'Kernighan no pudo hacer una biblioteca con él.',
+        },
         {
           pieza: 'despues/salida',
           texto:
-            'Quedaba un agujero en los registros y ninguna orden, y cada grupo alargó el lenguaje a su manera.',
+            'Los registros dejaban ver un mismo dato como dos tipos, pero no había ninguna orden para salirse. Cada grupo alargó el lenguaje a su manera.',
         },
       ],
     },
@@ -266,8 +468,14 @@ const lamina: Lamina = {
           texto: 'Un lenguaje que cabe en la cabeza cabe también en un compilador pequeño.',
         },
         { pieza: 'hoare/traduccion', texto: 'Y un compilador pequeño va deprisa.' },
-        { pieza: 'hoare/seguridad', texto: 'Si va deprisa, se le puede pedir que lo mire todo.' },
-        { pieza: 'hoare/codigo', texto: 'Lo que se ahorra en otra parte paga esas comprobaciones.' },
+        {
+          pieza: 'hoare/seguridad',
+          texto: 'Si va deprisa, se puede compilar todo junto, y lo mira todo.',
+        },
+        {
+          pieza: 'hoare/codigo',
+          texto: 'Lo que se ahorra al ejecutar se puede gastar en comprobar.',
+        },
       ],
     },
   ],

@@ -1,0 +1,39 @@
+@import '../formas/formas.css';
+/*
+ * Las líneas de memoria son renglones, y una que viaja tiene fondo entero, aunque de ella solo se use un contador.
+ */
+@layer componentes {
+  .reparto {
+    display: grid;
+    gap: var(--e1);
+    font-size: var(--letra-de-dato);
+  }
+
+  .reparto b {
+    font-weight: inherit;
+  }
+
+  .reparto svg {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: 15rem;
+    max-block-size: 11rem;
+    overflow: visible;
+  }
+
+  .reparto__linea {
+    fill: none;
+    stroke: var(--linea);
+    stroke-width: 0.12;
+  }
+
+  .reparto__viaja {
+    fill: var(--acento-suave);
+    stroke: var(--acento);
+    stroke-width: 0.08;
+  }
+
+  .reparto__contador {
+    fill: var(--acento);
+  }
+}

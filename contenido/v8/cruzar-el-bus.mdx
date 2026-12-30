@@ -45,6 +45,8 @@ De momento mira solo la parte de la derecha. Cuatro bytes tardan 10 microsegundo
 
 <Ecuacion id="ec-tiempo-de-una-copia" />
 
+<Instrumento id="ins-tiempo-de-una-copia" escena="sueltas-o-juntas" />
+
 Las dos partes se igualan hacia los 130 KB. En una copia más pequeña el enlace pasa más tiempo esperando que llevando datos, y por eso Harris recomienda juntar las pequeñas en una sola <F id="17-2012-harris-optimize-data-transfers" en="§Batching Small Transfers" />. Hemos probado con mil veinticuatro trozos de 4 KiB que están repartidos por la memoria de la CPU. De uno en uno:
 
 <Codigo ejemplo="cruzar-el-bus/trozos" archivo="trozos.cu" region="sueltos" />
@@ -59,7 +61,7 @@ La segunda copia los datos dos veces, una en la CPU y otra por el bus, y aun as�
 
 Con este instrumento puedes cambiar el tamaño y el número de copias y ver en qué se va el tiempo:
 
-<Instrumento id="ins-tiempo-de-una-copia" />
+<Instrumento id="ins-tiempo-de-una-copia" escena="libre" />
 
 ## La memoria que el sistema puede mover
 

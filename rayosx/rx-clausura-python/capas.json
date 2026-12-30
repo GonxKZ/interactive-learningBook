@@ -1,0 +1,30 @@
+{"id":"rx-clausura-python","huella":"554a0feca8709b14b30677cf67ad02ccdb7b9a9723bec37eecc774d5498d564c","huellas":{"manifiesto":"4d530db283f0483148fce648eb0d68091e40a38a534e1d4d3693b9ff9ca97f9d","archivos":[{"nombre":"recuerda.py","huella":"69265b5f828430839f0aa34e19e62e4e0aae09aebd4f8d5662761c50a0e6c754"}]},"generado":"2026-12-28T12:53:54.502Z","herramientas":{"glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43","linux":"Linux 7.0.0-48-generic","python3":"Python 3.14.4"},"capas":[
+{"id":"bytecode","profundidad":"intermedia","variante":"CPython 3.14","gramatica":"texto","procedencia":{"clase":"generada","orden":"python3 -m dis recuerda.py"},"lineas":[
+{"texto":"      RESUME                   0","origenes":[]},
+{"texto":"      LOAD_CONST               0 (<code object recuerda>)","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":16}]},
+{"texto":"      MAKE_FUNCTION","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":16}]},
+{"texto":"      STORE_NAME               0 (recuerda)","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":16}]},
+{"texto":"      LOAD_CONST               1 (None)","origenes":[]},
+{"texto":"      RETURN_VALUE","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"Disassembly of <code object recuerda>:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":16}]},
+{"texto":"      MAKE_CELL                0 (n)","origenes":[]},
+{"texto":"      RESUME                   0","origenes":[]},
+{"texto":"      LOAD_FAST_BORROW         0 (n)","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":16}]},
+{"texto":"      BUILD_TUPLE              1","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":16}]},
+{"texto":"      LOAD_CONST               0 (<code object suma>)","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":16}]},
+{"texto":"      MAKE_FUNCTION","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":16}]},
+{"texto":"      SET_FUNCTION_ATTRIBUTE   8 (closure)","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":16}]},
+{"texto":"      STORE_FAST               1 (suma)","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":16}]},
+{"texto":"      LOAD_FAST_BORROW         1 (suma)","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":16}]},
+{"texto":"      RETURN_VALUE","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":16}]},
+{"texto":"","origenes":[]},
+{"texto":"Disassembly of <code object suma>:","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":16}]},
+{"texto":"      COPY_FREE_VARS           1","origenes":[]},
+{"texto":"      RESUME                   0","origenes":[]},
+{"texto":"      LOAD_FAST_BORROW         0 (x)","origenes":[{"linea":3,"columna":16,"lineaFinal":3,"columnaFinal":17}]},
+{"texto":"      LOAD_DEREF               1 (n)","origenes":[{"linea":3,"columna":20,"lineaFinal":3,"columnaFinal":21}]},
+{"texto":"      BINARY_OP                0 (+)","origenes":[{"linea":3,"columna":16,"lineaFinal":3,"columnaFinal":21}]},
+{"texto":"      RETURN_VALUE","origenes":[{"linea":3,"columna":9,"lineaFinal":3,"columnaFinal":21}]}
+]}
+]}

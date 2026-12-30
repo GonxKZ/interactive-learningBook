@@ -245,7 +245,8 @@ function loTapa(solido: Solido, ojo: V3, donde: V3): boolean {
   if (solido.forma !== 'caja' && solido.forma !== 'hoja') return false;
   const [x, y, z, w] = cuaternion(solido.giro ?? [0, 0, 0]);
   const alReves = [-x, -y, -z, w] as const;
-  const [desde, hacia] = [girar(resta(ojo, solido.en), alReves), girar(resta(donde, ojo), alReves)];
+  const desdeUna = (corrida: V3): V3 => girar(resta(resta(ojo, solido.en), corrida), alReves);
+  const [desde, hacia] = [desdeUna([0, 0, 0]), girar(resta(donde, ojo), alReves)];
   if (solido.forma === 'hoja') {
     const { contorno, huecos = [] } = solido.hoja;
     const t = -desde[1] / hacia[1];
@@ -262,10 +263,12 @@ function loTapa(solido: Solido, ojo: V3, donde: V3): boolean {
   const [px, py, pz] = copias?.paso ?? [0, 0, 0];
   return Array.from({ length: nx * ny * nz }, (_, i) => i).some((i) => {
     const corrida: V3 = [(i % nx) * px, Math.floor(i / (nx * nz)) * py, (Math.floor(i / nx) % nz) * pz];
+    // Cada copia está girada en su sitio, y la fila no gira con ellas.
+    const suyo = desdeUna(corrida);
     // Por dónde entra la mirada en cada par de caras y por dónde sale.
     const tramos = ([0, 1, 2] as const).map((eje) => {
       const [menor, mayor] = eje === 1 ? [0, mide[1]] : [-mide[eje] / 2, mide[eje] / 2];
-      const [a, b] = [menor, mayor].map((cara) => (cara + corrida[eje] - desde[eje]) / (hacia[eje] || 1e-9));
+      const [a, b] = [menor, mayor].map((cara) => (cara - suyo[eje]) / (hacia[eje] || 1e-9));
       return [Math.min(a ?? 0, b ?? 0), Math.max(a ?? 0, b ?? 0)] as const;
     });
     return (

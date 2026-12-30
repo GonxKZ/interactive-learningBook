@@ -128,9 +128,13 @@ Leo Guibas y Robert Sedgewick contaron en 1978 cómo quedarse con el 2-3-4 y seg
 
 El <Define id="arbol-rojinegro">árbol rojinegro</Define> es eso. Un nodo rojo forma parte del nodo ancho de su padre, y uno negro empieza otro. El programa de antes, en realidad, no tiene ningún 2-3-4. Construye un rojinegro y al escribirlo junta cada negro con sus rojos.
 
+Estos son los dos árboles, con las nueve claves del programa. Elige una negra en el de arriba, mira qué rojas le cuelgan y busca en qué bandeja del de abajo están.
+
 <Lamina id="lam-nodo-rojinegro" recorrido="mismo-arbol" />
 
 De los nodos anchos salen las dos reglas, que suelen darse sin decir de dónde vienen. No puede haber dos rojos seguidos, porque un nodo de tres claves se dibuja con la de en medio en negro y las otras dos colgando de ella. Y de la raíz a cualquier hueco hay que pasar por el mismo número de negros, porque cada negro es un piso del 2-3-4 y todas sus hojas están a la misma altura.
+
+<Lamina id="lam-nodo-rojinegro" recorrido="contar-negras" />
 
 La altura sale de juntar las dos. Llama b a los negros de cada camino. Como no hay dos rojos seguidos, el camino más largo alterna y tiene como mucho 2b nodos. Y como todos los caminos tienen al menos b nodos, los b primeros pisos están completos, y ahí ya hay 2ᵇ − 1 claves. Entonces n ≥ 2ᵇ − 1, b no pasa de log₂(n + 1) y la altura no pasa del doble <F id="sedgewick-2008-llrb" en="p. 3" />.
 
@@ -141,6 +145,18 @@ Insertar es traducir lo que hacía el otro. La clave nueva entra en una hoja que
 <Codigo ejemplo="arboles-equilibrados/formas" archivo="arboles.hpp" region="rojinegro" />
 
 Cuando el tío es rojo, el nodo ancho tenía ya tres claves y hay que partirlo. Se hace sin mover nada, pintando de negro al padre y al tío, que pasan a ser dos nodos, y de rojo al abuelo, que se ha ido con el de encima. Puede que allí tampoco quepa, y se repite más arriba. Cuando el tío es negro había sitio, y solo están mal colocados. Un giro, o dos si el nuevo está por dentro, dejan la clave de en medio arriba. Después de eso no hay que seguir subiendo.
+
+Las dos últimas claves del programa son un caso de cada. La 6 llega a un nodo lleno, y hay que partirlo.
+
+<Lamina id="lam-nodo-rojinegro" recorrido="meter-la-6" />
+
+La 5 llega a uno en el que hay sitio, y basta con un giro.
+
+<Lamina id="lam-nodo-rojinegro" recorrido="meter-la-5" />
+
+Al quitar una clave, el árbol solo se descuadra si el nodo que deja su sitio era negro y no le colgaba ninguno rojo, porque entonces por ese lado se pasa por un negro menos. Si le colgaba uno rojo, ese ocupa su sitio, se pinta de negro y ya está. En el 2-3-4, el caso malo es una hoja que se ha quedado sin claves. Si la de al lado tiene dos o tres, la clave que las separa baja a rellenar el hueco y su sitio lo ocupa una de la otra hoja. Si solo tiene una, la que las separa baja y se junta con ella, con lo que falta una clave en el nodo de arriba, y si era la única que tenía hay que repetirlo un piso más arriba.
+
+<Lamina id="lam-nodo-rojinegro" recorrido="quitar-la-1" />
 
 En la escena están los dos árboles con las mismas claves.
 
@@ -314,11 +330,15 @@ La norma de C++ no dice qué árbol hay en un `std::map`. Pide que las claves sa
 
 Hay 32 bytes de árbol por 16 de datos. Al color le bastaría un bit y gasta ocho bytes, cuatro suyos y otros cuatro vacíos para que el puntero que va detrás empiece en un múltiplo de 8. El padre sirve para que un iterador encuentre la clave siguiente sin acordarse del camino. Si el nodo tiene rama derecha, es la menor de ella, y si no la tiene se sube hasta llegar desde la izquierda.
 
+<Lamina id="lam-nodo-rojinegro" recorrido="la-siguiente" />
+
 Lo último que escribe el programa es un nodo especial. Está dentro del propio `std::map`, no tiene clave y es adonde señala `end()`. Su padre es la raíz, y el de la raíz es él. En los otros dos punteros guarda la menor y la mayor, y así `begin()` no tiene que bajar por todo el árbol y restar uno a `end()` lleva a la última.
 
 <Laboratorio id="lab08" escena="arboles/quitar-la-raiz" />
 
 Al quitar una clave con dos hijos, el programa del principio intercambiaba las claves. Un `std::map` no puede, porque la que se mueve cambiaría de dirección y alguien podría tenerla apuntada. Cuelga el nodo entero en el hueco.
+
+<Lamina id="lam-nodo-rojinegro" recorrido="quitar-la-4" />
 
 ## Veinte viajes
 

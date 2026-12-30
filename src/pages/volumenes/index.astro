@@ -13,7 +13,12 @@ const capitulos = volumenes.reduce((suma, volumen) => suma + volumen.capitulos, 
   titulo="Índice general"
   descripcion={`Los ocho volúmenes de Estratos y sus ${capitulos} capítulos, del silicio a la GPU.`}
 >
-  <Libro leido={0} cabeceras={['Estratos', 'Índice general']} siguiente={volumenes[0]?.href}>
+  <Libro
+    leido={0}
+    cabeceras={['Estratos', 'Índice general']}
+    siguiente={volumenes[0]?.href}
+    anterior={`${import.meta.env.BASE_URL}descenso/`}
+  >
     <header class="portadilla">
       <p class="portadilla__volumen">
         <a href={import.meta.env.BASE_URL}>Estratos</a>

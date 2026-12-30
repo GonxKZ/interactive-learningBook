@@ -1,0 +1,29 @@
+{
+  "id": "clausuras/nombres-de-una-clase",
+  "huella": "031e3500bff51a402e8e4d7c7c9233d2db1bacfb9df763f774b6fdc88facc6d5",
+  "huellas": {
+    "manifiesto": "088ad29bb880ee7c2f8c71415b3bab643822b09bd9056f4e79d302cacae23110",
+    "archivos": [
+      {
+        "nombre": "nave.py",
+        "huella": "6a84a2020bd28f7838ce5df8d3df45bacf5e33add8453c058632f727181e5c20"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T12:40:41.083Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 nave.py",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Traceback (most recent call last):\n  File \"nave.py\", line 7, in <module>\n    print(Nave().queda())\n          ~~~~~~~~~~~~^^\n  File \"nave.py\", line 5, in queda\n    return combustible\n           ^^^^^^^^^^^\nNameError: name 'combustible' is not defined. Did you mean: 'self.combustible'?\n"
+    }
+  ]
+}

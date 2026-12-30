@@ -1,8 +1,8 @@
 {
   "id": "traits-y-sfinae/enable-if",
-  "huella": "6c23e8d3f63ac8c870671e5131c6d38427b48e83885346121b28aa7e75ae3c0a",
+  "huella": "14c5d2c744e635326b265ee1e6d92ea675b8f9fac27a06740c9b6afa748f1e21",
   "huellas": {
-    "manifiesto": "4ddc643a108697a721c76b4acd2009188778ca48ac29f7c9aa5e46f5b652c972",
+    "manifiesto": "bdd84c9731af3fd31fbbec55183e0e91aaa1d5e689cfec7410a5ffc61b5dfe1a",
     "archivos": [
       {
         "nombre": "cierto.cpp",
@@ -15,14 +15,18 @@
       {
         "nombre": "repetida.cpp",
         "huella": "6d58c969e936428a79dc65d374502b1013f8d74f7ebd2c5228bf3f1c94991465"
+      },
+      {
+        "nombre": "lista.cpp",
+        "huella": "808e99686b50ffe0a1ee34cca3653034fbffd40a5793fff7c6cb0c7801b4f46b"
       }
     ]
   },
-  "ejecutado": "2026-12-23T13:02:54.974Z",
+  "ejecutado": "2026-12-28T14:42:45.284Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
-    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
     "linux": "Linux 7.0.0-48-generic"
   },
   "pasos": [
@@ -104,6 +108,22 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "lista",
+      "orden": "g++ -std=c++23 -Wall -Wextra lista.cpp -o lista && ./lista",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 veces 7\ndesde un sitio hasta otro\n",
+      "errores": ""
+    },
+    {
+      "id": "lista-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra lista.cpp -o lista && ./lista",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 veces 7\ndesde un sitio hasta otro\n",
       "errores": ""
     }
   ]

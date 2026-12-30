@@ -199,6 +199,17 @@ export function escribirMarcado(fragmentos: readonly Fragmento[]): string {
   return escrito;
 }
 
+/**
+ * Lo que ha escrito otro, como quien usa un simulador, dentro de una frase del libro. Va como código, y así el paréntesis
+ * que se dejó sin cerrar no se le cuenta a la frase. Un código no puede llevar un acento grave: si lo lleva, va todo
+ * entre comillas, los acentos sueltos y lo que hay entre ellos como código.
+ */
+export function citarCodigo(escrito: string): string {
+  const trozos = escrito.split('`').map((trozo) => (trozo === '' ? '' : `\`${trozo}\``));
+  const citado = trozos.join('\\`');
+  return trozos.length === 1 && escrito !== '' ? citado : `«${citado}»`;
+}
+
 /** Sin marcas, para lectores de pantalla, búsqueda e índices. `nombrar` da el nombre de cada término. */
 export function aTextoPlano(fuente: string, nombrar: (id: IdTermino) => string): string {
   return analizarMarcado(fuente)

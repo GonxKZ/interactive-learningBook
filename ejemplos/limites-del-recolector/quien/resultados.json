@@ -1,0 +1,40 @@
+{
+  "id": "limites-del-recolector/quien",
+  "huella": "ab53356942675104872d1b917d25ec96b798a4fb5523ee6ab3db184dea392f02",
+  "huellas": {
+    "manifiesto": "ae0de2400d7841aca19eccedc4204e9a15c2de7855d08d1d66c953cc96d6b0a6",
+    "archivos": [
+      {
+        "nombre": "Tienda.java",
+        "huella": "e8c81b568cca49efbea4e8fa9175176669ee0c4b6170d12ad39f516533138a16"
+      },
+      {
+        "nombre": "quien.sh",
+        "huella": "9045bfa49ff74ffe14c1f75ab0ae3c8b4ac7935630ea9d3722c8caedc63b9f00"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T12:49:09.529Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "balanced",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 5263,
+    "turbo": true,
+    "carga": 49.78
+  },
+  "pasos": [
+    {
+      "id": "camino",
+      "orden": "javac Tienda.java && for vez in 1 2 3 4 5; do bash quien.sh > camino.txt; grep -q hechas camino.txt && break; done; cat camino.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "servidas 3000 páginas\n    byte[10000]\n    value : java.util.HashMap$Node\n    next : java.util.HashMap$Node\n    [3862] : java.util.HashMap$Node[4096]\n    table : java.util.HashMap Size: 3000\n    hechas : java.lang.Class Class Name: Tienda\n",
+      "errores": ""
+    }
+  ]
+}

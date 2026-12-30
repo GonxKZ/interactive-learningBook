@@ -2,5 +2,38 @@
   "id": "rx-generador-python",
   "titulo": "Un generador, en las instrucciones de CPython",
   "archivo": "cuenta.py",
-  "capas": [{ "id": "bytecode", "genera": "bytecode-cpython" }]
+  "capas": [{ "id": "bytecode", "genera": "bytecode-cpython" }],
+  "notas": [
+    {
+      "capa": "bytecode",
+      "contiene": "RETURN_GENERATOR",
+      "texto": "Crea el generador, guarda en él el marco de esta llamada y se lo da a quien ha llamado. De `cuenta` no se ha ejecutado todavía ninguna línea."
+    },
+    {
+      "capa": "bytecode",
+      "contiene": "L1:   RESUME",
+      "texto": "Aquí se entra con el primer `next`, que ya sí pone `i` a 0."
+    },
+    {
+      "capa": "bytecode",
+      "contiene": "YIELD_VALUE",
+      "texto": "Entrega el valor de `i` y se queda aquí parada. Sus variables siguen en el marco, que está dentro del generador."
+    },
+    {
+      "capa": "bytecode",
+      "contiene": "RESUME                   5",
+      "texto": "Por aquí sigue con el `next` siguiente. Las instrucciones de arriba no se repiten."
+    },
+    {
+      "capa": "bytecode",
+      "de": "yield i",
+      "contiene": "POP_TOP",
+      "texto": "Un `yield` también da un valor, el que mande quien reanuda la función. Aquí no lo quiere nadie, y se tira."
+    },
+    {
+      "capa": "bytecode",
+      "contiene": "CALL_INTRINSIC_1",
+      "texto": "Si de la función se escapa un `StopIteration`, lo cambia por otro error, para que nadie lo confunda con el final del recorrido."
+    }
+  ]
 }

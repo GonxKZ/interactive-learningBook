@@ -15,8 +15,8 @@ const TECLAS: Readonly<Record<string, Paso>> = {
   End: 'final',
 };
 
-/** Con el foco en uno de estos, las flechas son suyas. */
-const CON_FLECHAS = '[role="slider"], [data-pieza], [popover]';
+/** Con el foco en uno de estos, las flechas son suyas. En lo que se cuenta de una pieza, no: ahí solo se lee. */
+const CON_FLECHAS = '[role="slider"], [data-pieza]:not(.relato), [popover]';
 
 function atenderTeclado(pasar: (paso: Paso) => void): void {
   document.addEventListener('keydown', (evento) => {

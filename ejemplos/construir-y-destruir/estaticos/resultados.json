@@ -1,0 +1,33 @@
+{
+  "id": "construir-y-destruir/estaticos",
+  "huella": "99651cfb735f78a7a09194d35ab1084212dfd635055a509fab5674fec1355821",
+  "huellas": {
+    "manifiesto": "43f3c921cdf3157c8ce4f357394d602c66d2f362eede473087747fe72d593a52",
+    "archivos": [
+      {
+        "nombre": "avisos.hpp",
+        "huella": "fe5994ab1b822ef5e8fda8789d2a0923c93265b0c6f92f449e2fb4c2800b9b52"
+      },
+      {
+        "nombre": "estaticos.cpp",
+        "huella": "a9e02c78b7dc85adea44aecd64c94b7597c01ab2d168a761609768f3b5e20955"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T13:43:38.742Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra estaticos.cpp -o estaticos && ./estaticos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nace el primero\nnace el segundo\nempieza main\nnace el de contar\n  contar\n  contar\nnace el de main\nacaba main\nmuere el de main\nmuere el de contar\nmuere el segundo\nmuere el primero\n",
+      "errores": ""
+    }
+  ]
+}

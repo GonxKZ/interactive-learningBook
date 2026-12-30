@@ -130,6 +130,7 @@ export const NOMBRES_DE_CODIFICACION: Readonly<Record<Codificacion, string>> = {
 
 const SEGUN_FALLO: Readonly<Record<AlFallar, (codificacion: Codificacion) => string>> = {
   parar: (codificacion) => `t = b.decode('${codificacion}')`,
+  // prosa-permite comillas: es una línea de Python, y allí van esas
   sustituir: (codificacion) => `t = b.decode('${codificacion}', 'replace')`,
   'sin-mirar': () => 't = leer_sin_mirar(b)',
 };

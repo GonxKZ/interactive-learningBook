@@ -89,7 +89,6 @@ const SIN_CONTAR = [
   'lam-colas-de-robo',
   'lam-como-trabaja-wg21',
   'lam-composite-en-memoria',
-  'lam-con-y-sin-sistema',
   'lam-concepto-y-modelo',
   'lam-contador-del-aparcamiento',
   'lam-conteo-y-trazado',

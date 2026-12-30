@@ -8,7 +8,7 @@ import type { HiloDeLaMochila, Mochila } from './mochila.ts';
 import type { Estado } from './partida.ts';
 import { enMB, leidos, RETRATOS } from './retratos.ts';
 import type { Retratos } from './retratos.ts';
-import { MS_POR_VIAJE } from './tienda.ts';
+import { EL_QUE_REPITE, MS_POR_VIAJE } from './tienda.ts';
 import type { Tienda } from './tienda.ts';
 
 export const QUIEN_LLAMA: IdPieza = 'quien';
@@ -111,13 +111,14 @@ const deLaTienda = (mundo: Tienda): LosTres => ({
     valor: loQueSabe(mundo),
     explicacion:
       mundo.que === 'compra'
-        ? 'Compra una poción de siete monedas. Hasta que no le contestan no sabe si la tiene.'
+        ? 'Compra una poción de siete monedas con una sola llamada, y hasta que no le contestan no sabe si la tiene.'
         : 'Va a enseñar la lista de precios. Es la misma función que usaba con la tienda en su ordenador.',
   },
   proxy: {
     nombre: 'El proxy',
     valor: `${cuantos(mundo.viajes, 'viaje', 'viajes')}, ${mundo.viajes * MS_POR_VIAJE} ms`,
-    explicacion: `Manda cada llamada por la red y espera. Si pasa el tiempo y no hay respuesta, la manda otra vez.`,
+    explicacion:
+      'Manda cada llamada por la red y espera. Si pasa el tiempo y no hay respuesta, la manda otra vez sin decírselo al juego.',
     cifras: [
       cifra('Cada viaje', `${MS_POR_VIAJE} ms`),
       cifra('Sin contestar', mundo.deCamino ? 'uno' : 'ninguno'),
@@ -154,25 +155,33 @@ const COMO_VA: Readonly<Record<Llamada['como'], string>> = {
   hecha: 'contestada',
   'se-pierde': 'la respuesta se ha perdido',
 };
-const laLlamada = ({ quien, llama, llega, dice, como }: Llamada, cual: number): PiezaViva => ({
-  id: idDeLlamada(cual),
-  padre: null,
-  nombre: `La llamada ${cual + 1}, \`${llama}\``,
-  valor: `${COMO_VA[como]}${dice === '' || como === 'se-pierde' ? '' : `, ${dice}`}`,
-  explicacion:
-    llega === 'proxy'
-      ? 'El proxy no la ha pasado. Lo que hay detrás no se ha enterado.'
-      : 'Ha llegado hasta el de verdad.',
-  cifras: [cifra('Llama', quien)],
-  partes: [],
-  relaciones: [
-    {
-      tipo: 'apunta',
-      hacia: llega === 'proxy' ? EL_PROXY : EL_DE_VERDAD,
-      explicacion: 'Hasta ahí ha llegado.',
-    },
-  ],
-});
+/** Quién la hace, si no es quien se espera, y hasta dónde ha llegado. */
+function queEs({ quien, llega }: Llamada): string {
+  if (quien === EL_QUE_REPITE)
+    return 'La hace el proxy, porque no le llegó la respuesta de la anterior. El juego no sabe que se ha repetido.';
+  return llega === 'proxy'
+    ? 'El proxy no la ha pasado. Lo que hay detrás no se ha enterado.'
+    : 'Ha llegado hasta el de verdad.';
+}
+const laLlamada = (llamada: Llamada, cual: number): PiezaViva => {
+  const { quien, llama, llega, dice, como } = llamada;
+  return {
+    id: idDeLlamada(cual),
+    padre: null,
+    nombre: `La llamada ${cual + 1}, \`${llama}\``,
+    valor: `${COMO_VA[como]}${dice === '' || como === 'se-pierde' ? '' : `, ${dice}`}`,
+    explicacion: queEs(llamada),
+    cifras: [cifra('Llama', quien)],
+    partes: [],
+    relaciones: [
+      {
+        tipo: 'apunta',
+        hacia: llega === 'proxy' ? EL_PROXY : EL_DE_VERDAD,
+        explicacion: 'Hasta ahí ha llegado.',
+      },
+    ],
+  };
+};
 
 const elDeDetras = (hacia: IdPieza, explicacion: string): RelacionViva => ({
   tipo: 'apunta',

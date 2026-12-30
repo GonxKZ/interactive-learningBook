@@ -9,7 +9,7 @@ import type { Accion, Configuracion, Estado, Mundo, Suceso } from './partida.ts'
 import { examinar, piezas, todas } from './piezas.ts';
 import { enMB, leidos, losRetratos } from './retratos.ts';
 import type { Retratos } from './retratos.ts';
-import { laTienda, MONEDAS, MS_POR_VIAJE, PRECIO } from './tienda.ts';
+import { EL_QUE_REPITE, laTienda, MONEDAS, MS_POR_VIAJE, PRECIO } from './tienda.ts';
 import type { Tienda } from './tienda.ts';
 
 export type SucesoContado = Suceso & {
@@ -28,7 +28,9 @@ function describir(accion: Accion, { mundo }: Estado): string {
       return `El hilo ${accion.cual + 1} ${que[hilo?.fase ?? 'fuera']}`;
     }
     case 'manda':
-      return 'El juego llama';
+      return mundo.clase === 'tienda' && mundo.quienLlama === EL_QUE_REPITE
+        ? 'El proxy repite la llamada'
+        : 'El juego llama';
     case 'vuelve':
       return accion.llega ? 'Llega la respuesta' : 'La respuesta se pierde';
   }
@@ -195,7 +197,7 @@ export const mesaDeLosProxies: Mesa<Configuracion, Estado, Accion, SucesoContado
       id: 'se-pierde-la-respuesta',
       titulo: 'Una poción y una respuesta que se pierde',
       invitacion:
-        'La primera respuesta no llega. El proxy hace lo que haría cualquiera, y vuelve a intentarlo. Mira las monedas.',
+        'El juego compra una vez, y la primera respuesta no llega. El proxy hace lo que haría cualquiera y vuelve a intentarlo. Mira las monedas.',
       configuracion: { mundo: laTienda('compra', false, { sePierden: [1] }) },
       horizonte: 6,
       fotogramas: [0, 1, 2, 4],
@@ -209,7 +211,7 @@ export const mesaDeLosProxies: Mesa<Configuracion, Estado, Accion, SucesoContado
         segun: 'las-dos-historias',
         correcta: ([{ estado }]) => Math.min(2, tiendaDe(estado).compras),
         explicacion: ([{ estado: sin }, { estado: con }]) =>
-          `Quedan ${tiendaDe(sin).monedas}. La primera vez también se había cobrado, y lo que se perdió fue la respuesta. Con un recibo la tienda ve que es la misma compra, y quedan ${tiendaDe(con).monedas}.`,
+          `Quedan ${tiendaDe(sin).monedas}, aunque el juego ha comprado una vez. La primera llamada también se había cobrado, y lo que se perdió fue la respuesta. Con un recibo la tienda ve que es la misma compra, y quedan ${tiendaDe(con).monedas}.`,
       },
     },
     {

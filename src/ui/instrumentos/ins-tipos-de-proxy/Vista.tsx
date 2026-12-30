@@ -1,7 +1,7 @@
 /**
  * Arriba, tres figuras: quien llama, el proxy y lo que hay detrás. Debajo, una línea por llamada. La flecha de ida se para en
  * el proxy, si contesta él, o llega hasta el de verdad. La de vuelta va a trazos, y si la respuesta se pierde se corta por el
- * camino.
+ * camino. Entonces el proxy llama otra vez, y esa flecha sale de él.
  */
 import type { ReactNode } from 'react';
 import { DETRAS, elMundo, mesaDeLosProxies } from '#dominio/instrumentos/ins-tipos-de-proxy/instrumento.ts';
@@ -19,6 +19,7 @@ import {
 } from '#dominio/instrumentos/ins-tipos-de-proxy/piezas.ts';
 import type { Mochila } from '#dominio/instrumentos/ins-tipos-de-proxy/mochila.ts';
 import type { Mundo } from '#dominio/instrumentos/ins-tipos-de-proxy/partida.ts';
+import { EL_QUE_REPITE } from '#dominio/instrumentos/ins-tipos-de-proxy/tienda.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
 import { Dibujo } from '../formas/Dibujo.tsx';
@@ -136,11 +137,17 @@ function Llamadas({ estado, pieza }: Con) {
           );
         const { quien, llama, llega, dice, como } = llamada;
         const hilo = mundo.clase === 'mochila' ? Number(quien.at(-1)) - 1 : null;
+        const seRepite = quien === EL_QUE_REPITE;
         return (
-          <div key={antes + i} data-llega={llega} {...pieza(idDeLlamada(antes + i))}>
+          <div
+            key={antes + i}
+            data-llega={llega}
+            data-se-repite={seRepite ? '' : undefined}
+            {...pieza(idDeLlamada(antes + i))}
+          >
             <p>
               {hilo !== null && <Numero hilo={hilo} />}
-              <code>{llama}</code>
+              {seRepite ? <b>otra vez</b> : <code>{llama}</code>}
               <span>{dice}</span>
             </p>
             <Flechas llega={llega} como={como} />

@@ -6,7 +6,7 @@ import { alternativas, iniciar, reducir, siguiente } from './partida.ts';
 import type { Estado, Mundo } from './partida.ts';
 import { leidos, losRetratos } from './retratos.ts';
 import type { DelMenu } from './retratos.ts';
-import { laTienda, MS_POR_VIAJE } from './tienda.ts';
+import { EL_QUE_REPITE, laTienda, MS_POR_VIAJE } from './tienda.ts';
 import type { Tienda } from './tienda.ts';
 
 const guardado = z.object({ pasos: z.array(z.object({ id: z.string(), salida: z.string() })) });
@@ -66,6 +66,25 @@ describe('la tienda, como en `tienda.py`', () => {
     expect(salida).toContain(`en este ordenador quedan ${quedan(false, [])} monedas`);
     expect(salida).toMatch(new RegExp(`en el otro quedan +${quedan(false, [1])}\n`));
     expect(salida).toMatch(new RegExp(`y con un recibo +${quedan(true, [1])}`));
+  });
+  it('el juego compra una vez, y las demás llamadas las hace el proxy', () => {
+    const { llamadas } = hastaElFinal(laTienda('compra', false, { sePierden: [1, 2, 3] }));
+    expect(llamadas.map(({ quien, como }) => [quien, como])).toEqual([
+      ['el juego', 'se-pierde'],
+      [EL_QUE_REPITE, 'se-pierde'],
+      [EL_QUE_REPITE, 'se-pierde'],
+      [EL_QUE_REPITE, 'hecha'],
+    ]);
+    expect(new Set(llamadas.map(({ llama }) => llama)).size).toBe(1);
+  });
+  it('si se pierde un precio lo pide otra vez el proxy, y el siguiente lo pide el juego', () => {
+    const { llamadas } = hastaElFinal(laTienda('catalogo', false, { precios: 2, sePierden: [2] }));
+    expect(llamadas.map(({ quien, llama }) => `${quien}, ${llama}`)).toEqual([
+      'el juego, cuantas()',
+      'el juego, precio(0)',
+      `${EL_QUE_REPITE}, precio(0)`,
+      'el juego, precio(1)',
+    ]);
   });
 });
 

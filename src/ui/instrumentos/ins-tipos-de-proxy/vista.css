@@ -255,6 +255,15 @@
     margin-inline-start: 0;
   }
 
+  /* La que repite el proxy empieza en él. */
+  .proxy__llamadas > [data-se-repite] > p {
+    padding-inline-start: calc(var(--medio) + 0.25rem);
+  }
+
+  .proxy__llamadas b {
+    font-weight: 600;
+  }
+
   .proxy__llamadas code {
     padding: 0;
     background: none;
@@ -289,6 +298,10 @@
 
   .proxy__flechas > .proxy__ida {
     inset-block-start: 0.25rem;
+  }
+
+  .proxy__llamadas > [data-se-repite] .proxy__ida {
+    inset-inline-start: var(--medio);
   }
 
   .proxy__flechas > .proxy__vuelta {

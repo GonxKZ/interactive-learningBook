@@ -7,6 +7,9 @@ export const MS_POR_VIAJE = 30;
 /** Las respuestas que se pueden perder como mucho. */
 export const PERDIDAS = 3;
 
+export const EL_QUE_REPITE = 'el proxy';
+export type QuienLlama = 'el juego' | typeof EL_QUE_REPITE;
+
 export interface Tienda {
   readonly clase: 'tienda';
   readonly que: 'catalogo' | 'compra';
@@ -20,6 +23,8 @@ export interface Tienda {
   /** Los precios que sabe el juego. `null` si no sabe ni cuántos hay. */
   readonly sabidos: number | null;
   readonly deCamino: boolean;
+  /** Quién hace la próxima llamada, o la que está de camino. Si se pierde una respuesta, la repite el proxy. */
+  readonly quienLlama: QuienLlama;
   readonly monedas: number;
   readonly compras: number;
   readonly acabado: boolean;
@@ -39,6 +44,7 @@ export const laTienda = (
   perdidas: 0,
   sabidos: null,
   deCamino: false,
+  quienLlama: 'el juego',
   monedas: MONEDAS,
   compras: 0,
   acabado: false,
@@ -53,9 +59,9 @@ export function loQuePide({ que, pensadaParaEsto, sabidos }: Tienda): string {
 /** Los del programa, `3 + i % 7`. */
 const precioDe = (cual: number): number => 3 + (cual % 7);
 
-const laLlamada = (llama: string, dice: string, como: Llamada['como']): Llamada => ({
-  quien: 'el juego',
-  llama,
+const laLlamada = (antes: Tienda, dice: string, como: Llamada['como']): Llamada => ({
+  quien: antes.quienLlama,
+  llama: loQuePide(antes),
   llega: 'de-verdad',
   dice,
   como,
@@ -63,8 +69,12 @@ const laLlamada = (llama: string, dice: string, como: Llamada['como']): Llamada 
 
 export function mandar(antes: Tienda): Avance<Tienda> | null {
   if (antes.acabado || antes.deCamino) return null;
-  const { que, pensadaParaEsto, compras } = antes;
+  const { que, pensadaParaEsto, compras, quienLlama } = antes;
   const llama = loQuePide(antes);
+  const alguienLlama =
+    quienLlama === EL_QUE_REPITE
+      ? `El proxy repite \`${llama}\` por su cuenta, y el juego no se entera.`
+      : `El juego llama a \`${llama}\`, y el proxy lo manda por la red.`;
   const cobra = que === 'compra' && !(pensadaParaEsto && compras > 0);
   const monedas = cobra ? antes.monedas - PRECIO : antes.monedas;
   const enLaCompra = cobra
@@ -78,26 +88,25 @@ export function mandar(antes: Tienda): Avance<Tienda> | null {
       monedas,
       compras: compras + (cobra ? 1 : 0),
     },
-    llamada: laLlamada(llama, '', 'a-medias'),
+    llamada: laLlamada(antes, '', 'a-medias'),
     nueva: true,
-    texto: `El juego llama a \`${llama}\`, y el proxy lo manda por la red. ${que === 'catalogo' ? 'La tienda lo busca.' : enLaCompra}`,
+    texto: `${alguienLlama} ${que === 'catalogo' ? 'La tienda lo busca.' : enLaCompra}`,
   };
 }
 
 export function volver(antes: Tienda, llega: boolean): Avance<Tienda> | null {
   if (!antes.deCamino) return null;
   const { que, pensadaParaEsto, precios, sabidos, monedas, perdidas } = antes;
-  const llama = loQuePide(antes);
   if (!llega)
     return {
-      mundo: { ...antes, deCamino: false, perdidas: perdidas + 1 },
-      llamada: laLlamada(llama, 'se pierde', 'se-pierde'),
+      mundo: { ...antes, deCamino: false, quienLlama: EL_QUE_REPITE, perdidas: perdidas + 1 },
+      llamada: laLlamada(antes, 'se pierde', 'se-pierde'),
       nueva: false,
       texto: 'La respuesta se pierde. El proxy no sabe si se ha hecho o no, y va a intentarlo otra vez.',
     };
   const con = (cambios: Partial<Tienda>, dice: string, texto: string): Avance<Tienda> => ({
-    mundo: { ...antes, deCamino: false, ...cambios },
-    llamada: laLlamada(llama, dice, 'hecha'),
+    mundo: { ...antes, deCamino: false, quienLlama: 'el juego', ...cambios },
+    llamada: laLlamada(antes, dice, 'hecha'),
     nueva: false,
     texto,
   });

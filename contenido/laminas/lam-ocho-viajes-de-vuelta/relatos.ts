@@ -102,7 +102,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué no un reloj el doble de rápido',
         parrafos: [
-          'Los viajes serían los mismos y gastaría más. A un cable lo que le cuesta energía es cambiar de valor, y el del reloj cambia dos veces por golpe pase lo que pase, mientras que uno de datos cambia como mucho una vez por viaje. Aprovechando la subida y la bajada, ninguno de los dos tiene que ir más deprisa que el otro.',
+          'Llegaría lo mismo y se gastaría más. A un cable lo que le cuesta energía es cambiar de valor. El del reloj cambia dos veces por golpe, pase lo que pase, y uno de datos, como mucho una vez por bit. Con un bit en la subida y otro en la bajada, ninguno de los dos tiene que ir más deprisa que el otro.',
         ],
       },
       {

@@ -161,7 +161,7 @@ describe('los números de los relatos', () => {
   const { buena } = LINEAS;
 
   it('los de la línea', () => {
-    const cuantos = [...buena.texto].filter((signo) => signo === ' ').length;
+    const cuantos = Array.from(buena.texto).filter((signo) => signo === ' ').length;
     expect([buena.texto.length, cuantos, buena.fichas.length]).toEqual([31, 12, 13]);
     expect(numeros(loQueDijo('camina').split('\n\n')[0]?.split('\n').at(-1))).toEqual([31, 13, 52]);
     expect(leido('automata')).toContain('los 31 caracteres de la línea cuestan 52 consultas');
@@ -188,7 +188,7 @@ describe('los números de los relatos', () => {
 
   it('los del programa entero', () => {
     const suelo = readFileSync(new URL('../../ejemplos/gramaticas/de-l/suelo.l', import.meta.url), 'utf8');
-    expect([...suelo]).toHaveLength(268);
+    expect(Array.from(suelo)).toHaveLength(268);
     expect(loQueDijo('programas')).toMatch(/^suelo\.l +fichas: 73,/u);
     expect(leido('fichas')).toContain('268 caracteres y da 73 fichas');
   });

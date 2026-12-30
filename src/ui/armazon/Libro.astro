@@ -50,9 +50,19 @@ const LADOS = ['izquierda', 'derecha'] as const;
     <script is:inline>
       {
         const texto = document.getElementById('texto');
+        // Las láminas esperan al final a que el libro sepa en qué pliego va cada una (`en-su-pliego.ts`). Quitarlas de en
+        // medio con el capítulo ya colocado obligaría a repasar los estilos de todo lo que hay en él.
+        const laminas = [...texto.querySelectorAll(':scope > :is(.levantable, .otra-mitad)')];
+        for (const una of laminas) {
+          una.origen = document.createComment('pliego');
+          una.replaceWith(una.origen);
+        }
+        texto.append(...laminas);
         texto.dataset.entera = '';
         // Si el guion del libro no llegara, las láminas se verían igual, donde las escribió el autor.
         document.addEventListener('DOMContentLoaded', () => {
+          if ('compuesto' in texto.dataset) return;
+          for (const una of laminas) una.origen.replaceWith(una);
           texto.dataset.compuesto = '';
         });
       }

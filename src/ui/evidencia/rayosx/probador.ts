@@ -54,7 +54,8 @@ export function probar<Averiguado>(
   hoja.append(doble);
   hoja.inert = true;
   hoja.setAttribute('aria-hidden', 'true');
-  texto.after(hoja);
+  // Al final. En medio, Chrome puede repasar los estilos de todo lo que hay en el libro, al ponerla y al quitarla.
+  texto.parentElement.append(hoja);
   try {
     const copia = partesDe(dentro);
     return copia === null ? null : hacer(copia);

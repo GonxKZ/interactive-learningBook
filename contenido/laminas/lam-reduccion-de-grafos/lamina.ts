@@ -233,7 +233,7 @@ const lamina: Lamina = {
         },
         { pieza: 'siete', texto: 'Se hace la primera, y el 7 queda escrito en su nodo.' },
         { pieza: 'flecha-derecha', texto: 'La otra flecha va a la otra suma. Hay que hacerla también.' },
-        { pieza: 'raiz', texto: 'Sale 49, con una suma de más.' },
+        { pieza: 'quien-pide', texto: 'Sale 49, con una suma de más.' },
       ],
     },
     {
@@ -246,7 +246,10 @@ const lamina: Lamina = {
           pieza: 'flecha-derecha',
           texto: 'La segunda llega al mismo sitio y encuentra `3 + 4`. Se suma otra vez.',
         },
-        { pieza: 'raiz', texto: 'También sale 49. Había una sola suma y se ha hecho dos veces.' },
+        {
+          pieza: 'quien-pide',
+          texto: 'También sale 49. Había una sola suma y se ha hecho dos veces.',
+        },
       ],
     },
     {
@@ -257,10 +260,11 @@ const lamina: Lamina = {
           pieza: 'siete',
           texto: 'Como en C o en Python, primero se calcula el argumento. A `cuadrado` le llega un 7.',
         },
-        { pieza: 'raiz', texto: 'Los mismos tres pasos, con la suma por delante.' },
+        { pieza: 'quien-pide', texto: 'Sale 49 en los mismos tres pasos, con la suma por delante.' },
+        { pieza: 'primero', texto: 'A `primero` hay que llegar con los dos argumentos hechos. Uno son 16.' },
         {
           pieza: 'division',
-          texto: 'En `primero` hay que calcular los dos argumentos, y el segundo falla antes de entrar.',
+          texto: 'El otro es `1 / 0`, y el programa se para sin haber entrado en la función.',
         },
       ],
     },
@@ -274,11 +278,14 @@ const lamina: Lamina = {
           texto: 'Se aplica el de fuera. Sus dos flechas van al de dentro, que sigue siendo uno.',
         },
         {
-          pieza: 'suma',
+          pieza: 'multiplicacion',
           texto: 'Se aplica el de dentro. Hay dos multiplicaciones esperando a la misma suma.',
         },
         { pieza: 'siete', texto: '7, y enseguida 49. El de dentro ya está hecho para las dos flechas.' },
-        { pieza: 'raiz', texto: '49 por 49, que son 2401. Cinco pasos en total. Copiando serían diez.' },
+        {
+          pieza: 'quien-pide',
+          texto: '49 por 49, que son 2401. Cinco pasos en total. Copiando serían diez.',
+        },
       ],
     },
     {

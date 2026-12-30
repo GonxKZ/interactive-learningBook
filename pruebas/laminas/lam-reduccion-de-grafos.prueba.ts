@@ -8,6 +8,16 @@ import { describe, expect, it } from 'vitest';
 import lamina from '#contenido/laminas/lam-reduccion-de-grafos/lamina.ts';
 import { estadoDelPaso, montaje, REPOSO } from '#contenido/laminas/lam-reduccion-de-grafos/montaje.ts';
 import type { Estado } from '#contenido/laminas/lam-reduccion-de-grafos/montaje.ts';
+import { RELATOS } from '#contenido/laminas/lam-reduccion-de-grafos/relatos.ts';
+import { camaraDeEstampa } from '#dominio/grabado/geometria.ts';
+import { conPasoAdelante } from '#dominio/libro/encuadre.ts';
+import { PAPELES } from '#dominio/libro/estampas.ts';
+import { esquinasDelLetrero, letrerosDe } from '#dominio/libro/legible.ts';
+import { miradaDe } from '#dominio/libro/llamadas.ts';
+import { planoDe } from '#dominio/libro/plano.ts';
+import { leerMontaje } from '#dominio/montaje/contrato.ts';
+import type { V3 } from '#dominio/montaje/montaje.ts';
+import maquina from '../../ejemplos/evaluacion-perezosa/maquina/resultados.json';
 
 const capitulo = readFileSync('contenido/v5/evaluacion-perezosa.mdx', 'utf8');
 const LADOS = ['izq', 'der'] as const;
@@ -26,6 +36,7 @@ const CASOS = lamina.recorridos.map(({ id }) => id);
 
 /** Lo que dice ahora un nodo, que es lo de su última ficha. */
 const diceAhora = ({ nodos }: Estado, id: string): string | undefined => nodos[id]?.fichas.at(-1)?.dice;
+const enLaPila = ({ pila }: Estado): readonly string[] => pila.map(({ dice }) => dice);
 const textos = (estado: Estado): readonly string[] =>
   montaje(estado).solidos.flatMap(({ impresos = [] }) => impresos.map(({ texto }) => texto));
 
@@ -178,7 +189,7 @@ describe.each(CALCULADOS)('$caso, calculado', ({ caso, desde, raices, reglas, sa
 
   it('acaba con lo que se imprime', () => {
     expect(`print(${cuentas.valen.join(', ')})`).toBe(sale);
-    expect(elPaso(caso, -1).pila).toEqual([sale]);
+    expect(enLaPila(elPaso(caso, -1))).toEqual([sale]);
   });
 
   it('da en cada nodo el número que se ha escrito en su ficha', () => {
@@ -220,7 +231,7 @@ describe('lo que cambia de un caso a otro', () => {
   });
 
   it('si se calcula todo antes de entrar, la división se intenta', () => {
-    const [primero, , ultimo] = pasosDe('por-valor');
+    const [primero, , , ultimo] = pasosDe('por-valor');
     if (primero === undefined || ultimo === undefined) throw new Error('Le faltan pasos');
     // Los argumentos están hechos y las dos llamadas siguen sin tocar.
     expect(['r', 's'].map((id) => diceAhora(primero, id))).toEqual(['cuadrado', '7']);
@@ -247,7 +258,7 @@ describe('los que se señalan a sí mismos', () => {
   it('la lista da un 1 cada vez, y siempre es el mismo nodo', () => {
     const grafo = grafoDe(elPaso('lista-de-unos', 0));
     expect(grafo.get('u')).toEqual({ dice: '1, resto', van: ['u'] });
-    expect(elPaso('lista-de-unos', -1).pila).toEqual(['print(1, 1, 1)']);
+    expect(enLaPila(elPaso('lista-de-unos', -1))).toEqual(['print(1, 1, 1)']);
   });
 });
 
@@ -263,14 +274,16 @@ describe('la pila', () => {
     },
   );
 
-  it('cada ficha se dibuja en su escalón, y el de arriba es el de quien pide', () => {
+  it('cada ficha se dibuja en su escalón, y es de la cuenta que espera en él. La de arriba, de quien pide', () => {
     for (const estado of [REPOSO, ...CASOS.flatMap(pasosDe)]) {
-      const altos = estado.pila.map((dice, i) => {
+      const altos = estado.pila.map(({ dice, pieza }, i) => {
         const una = montaje(estado).solidos.find(({ id }) => id === `pila/${String(i)}`);
         expect(una?.impresos?.map(({ texto }) => texto)).toEqual([dice]);
+        expect(una?.pieza).toBe(pieza);
         return una?.en[1] ?? 0;
       });
       expect(altos).toEqual([...altos].sort((a, b) => b - a));
+      expect(estado.pila.map(({ pieza }, i) => (pieza === 'quien-pide') === (i === 0))).not.toContain(false);
     }
   });
 });
@@ -318,6 +331,60 @@ describe('en todos los pasos', () => {
         expect(nodo.fichas.slice(0, -1).filter(({ clase }) => clase === 'valor')).toEqual([]);
         expect(nodo.fichas.length).toBeLessThanOrEqual(nodo.caben);
       }
+  });
+});
+
+describe('las cifras que se cuentan de cada pieza', () => {
+  const contado = (pieza: string): string =>
+    (RELATOS[pieza]?.apartados ?? []).flatMap(({ parrafos }) => parrafos).join('\n');
+
+  it('lo que cuesta un cuadrado dentro de otro sale de calcularlos', () => {
+    const anidados = (cuantos: number): Grafo =>
+      new Map([
+        ['0', { dice: '3 + 4', van: [] }],
+        ...Array.from({ length: cuantos }, (_, i): [string, Nodo] => [
+          String(i + 1),
+          { dice: 'cuadrado', van: [String(i)] },
+        ]),
+      ]);
+    const pasos = (cuantos: number, reglas: Reglas = {}): number => {
+      const { sumas, productos, llamadas } = calcular(anidados(cuantos), [String(cuantos)], reglas);
+      return sumas + productos + llamadas;
+    };
+    expect(pasos(5) - pasos(4)).toBe(2);
+    expect(contado('raiz')).toContain(
+      `con cinco cuadrados se pasaría de ${String(pasos(5))} pasos a ${String(pasos(5, { copia: true }))}.`,
+    );
+  });
+
+  it('y lo que ocupa un nodo, de la máquina en C del capítulo', () => {
+    const salida = maquina.pasos.map((paso) => paso.salida).join('');
+    const [, ocupa = ''] = /cada cierre ocupa (\d+) bytes/u.exec(salida) ?? [];
+    expect(contado('raiz')).toContain(
+      `En la versión en C que viene después en el capítulo son ${ocupa} bytes.`,
+    );
+  });
+});
+
+describe('lo que se ve', () => {
+  const leido = leerMontaje({ montaje, REPOSO, estadoDelPaso });
+  const { casos } = planoDe(lamina, leido);
+  const { ancho, alto } = PAPELES.ancho;
+
+  /** Los letreros encendidos que se salen del papel. Encenderlos sirve para que se lean. */
+  it.each(CASOS)('en %s, lo que se enciende en cada paso cabe entero en el papel', (caso) => {
+    const seSalen = (casos[caso] ?? []).flatMap(({ pose }, paso) => {
+      if (pose === undefined) throw new Error(`El paso ${String(paso + 1)} no tiene cámara`);
+      const { proyector } = miradaDe(camaraDeEstampa(conPasoAdelante(pose), ancho, alto));
+      const fuera = (lugar: V3): boolean => {
+        const { x, y } = proyector(lugar);
+        return x < 0 || y < 0 || x > ancho || y > alto;
+      };
+      return letrerosDe(leido.enElPaso(caso, paso).solidos.filter(({ luz = 0 }) => luz === 1))
+        .filter((uno) => esquinasDelLetrero(uno).some(fuera))
+        .map(({ texto }) => `${String(paso + 1)}: ${texto}`);
+    });
+    expect(seSalen).toEqual([]);
   });
 });
 

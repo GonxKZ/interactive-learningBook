@@ -61,6 +61,7 @@ describe('un ajuste que no se ofrece en esta escena', () => {
   });
 
   it('es de esta si cambia algo, aunque todavía no se ofrezca', () => {
-    expect(esDeOtraEscena({ ...lento, poner: (una, valor) => ({ ...una, lento: valor }) }, fija)).toBe(false);
+    const suyo = { ...lento, poner: (una: Dos, valor: boolean) => ({ ...una, lento: valor }) };
+    expect(esDeOtraEscena(suyo, fija)).toBe(false);
   });
 });

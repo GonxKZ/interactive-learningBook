@@ -36,6 +36,8 @@ interface MesaDelObjeto {
   readonly notas: Notas;
   /** Si las notas van en otra tupla, tampoco se pueden cambiar. */
   readonly notasSujetas: boolean;
+  /** Si la variable con la que se hizo la lista sigue teniendo su dirección. */
+  readonly porFuera: boolean;
   readonly contesta: string | null;
 }
 
@@ -101,6 +103,11 @@ const conElDeAnaSinSujetar = (vale: number): Nodos => ({
   ...CON_UNO_MAS,
   [PRIMERO]: { vale, puesto: 0, sigue: 'viejo/1', pieza: 'comun', escalon: 'notas', sinChincheta: true },
 });
+/** El 6 que hace un hilo y el 10 que hace otro a la vez, los dos a partir de la misma lista. */
+const EL_SEIS: Nodos = { ...VIEJOS, 'nuevo/1': { ...NUEVOS, vale: 6, puesto: 1, sigue: PRIMERO } };
+const DE_DOS_HILOS: Nodos = { ...EL_SEIS, 'nuevo/0': { ...NUEVOS, vale: 10, puesto: 0, sigue: PRIMERO } };
+/** El segundo hilo ha tirado su 10 y ha hecho otro, que va delante del 6. */
+const CON_LAS_DOS: Nodos = { ...EL_SEIS, 'nuevo/2': { ...NUEVOS, vale: 10, puesto: 0, sigue: 'nuevo/1' } };
 /** La nota de Eva pasa de 9 a 10, y se rehacen los nodos que hay hasta ella. */
 const DE_EVA: Nodos = enlazados('nuevo', [7, 4, 10], NUEVOS, 'viejo/3');
 const CORREGIDA: MesaDeLaEstructura = {
@@ -115,7 +122,14 @@ const DOS_VERSIONES: MesaDeLaEstructura = {
 
 export const REPOSO: Estado = {
   nombre: { conFinal: true, senala: 'lista', lista: NOTAS, otra: null, mediana: false, contesta: null },
-  objeto: { tuplas: ['corta'], senala: 'corta', notas: NOTAS, notasSujetas: false, contesta: null },
+  objeto: {
+    tuplas: ['corta'],
+    senala: 'corta',
+    notas: NOTAS,
+    notasSujetas: false,
+    porFuera: false,
+    contesta: null,
+  },
   estructura: DOS_VERSIONES,
   luce: [],
 };
@@ -181,6 +195,11 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
     { objeto: { notas: [...NOTAS, 6] }, luce: ['dentro/6'] },
     { objeto: { contesta: 'TypeError' }, luce: ['corta', 'responde'] },
   ),
+  'ordenarla-por-fuera': seguir(
+    REPOSO,
+    { objeto: { porFuera: true }, luce: ['de-fuera'] },
+    { objeto: { notas: EN_ORDEN }, luce: ['de-fuera', 'dentro'] },
+  ),
   'notas-en-otra-tupla': seguir(
     REPOSO,
     { objeto: { notasSujetas: true }, luce: ['dentro'] },
@@ -245,6 +264,29 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
         nombres: { ...DOS_VERSIONES.nombres, otra: 'nuevo/1' },
       },
       luce: ['otra-version', 'nuevo/1'],
+    },
+  ),
+  'dos-hilos-a-la-vez': seguir(
+    DESDE_UNA,
+    { estructura: { nodos: DE_DOS_HILOS, nombres: UNA_VERSION.nombres }, luce: ['nuevo'] },
+    {
+      estructura: { nodos: DE_DOS_HILOS, nombres: { antes: PRIMERO, ahora: 'nuevo/1' } },
+      luce: ['ahora', 'nuevo/1'],
+    },
+    {
+      estructura: { nodos: DE_DOS_HILOS, nombres: { antes: PRIMERO, ahora: 'nuevo/0' } },
+      luce: ['ahora', 'nuevo/0'],
+    },
+  ),
+  'mirar-antes-de-guardar': seguir(
+    DESDE_UNA,
+    {
+      estructura: { nodos: DE_DOS_HILOS, nombres: { antes: PRIMERO, ahora: 'nuevo/1' } },
+      luce: ['ahora'],
+    },
+    {
+      estructura: { nodos: CON_LAS_DOS, nombres: { antes: PRIMERO, ahora: 'nuevo/2' } },
+      luce: ['ahora', 'nuevo'],
     },
   ),
   'escribir-en-un-nodo': seguir(
@@ -416,7 +458,7 @@ function nombre(
   return [
     ficha(id, pieza, pie, ancho, 'papel', {
       ...mas,
-      impresos: [letra(dice, 1.1, [punta === 'izquierda' ? 0.5 : -0.5, 0])],
+      impresos: [letra(dice, 1.15, [punta === 'izquierda' ? 0.5 : -0.5, 0])],
     }),
     direccion(`${id}/direccion`, pieza, pie, corre, mas),
     ...(sujeta ? chincheta(id, pieza, enLaCara(pie, corre, 0.05, DIRECCION.grueso), mas) : []),
@@ -631,15 +673,17 @@ function huecosDe(cual: 'corta' | 'larga') {
   return { huecos, hasta: x - HUECO.entre + HUECO.margen };
 }
 const DE_CLASE = { ancho: 4.7, punta: 'derecha' } as const;
+const DE_FUERA = { ancho: 4.7, punta: 'izquierda' } as const;
 
 function laDelObjeto(estado: Estado, luz: Luz): readonly Solido[] {
-  const { tuplas, senala, notas, notasSujetas, contesta } = estado.objeto;
-  const [clase, enMedio, laLista] = [
+  const { tuplas, senala, notas, notasSujetas, porFuera, contesta } = estado.objeto;
+  const [clase, deFuera, enMedio, laLista] = [
     sitio('objeto', 'nombres', -4.7),
+    sitio('objeto', 'nombres', 4.4),
     sitio('objeto', 'nuevo', 0),
     sitio('objeto', 'notas', 0),
   ];
-  const desde = saleDelNombre(clase, DE_CLASE);
+  const [desde, desdeFuera] = [saleDelNombre(clase, DE_CLASE), saleDelNombre(deFuera, DE_FUERA)];
   const arriba: V3 = [0, 1.2, -0.6];
   return [
     ...nombre('clase', 'clase', clase, { ...DE_CLASE, dice: 'clase', luz: luz('clase'), aparte: arriba }),
@@ -690,6 +734,24 @@ function laDelObjeto(estado: Estado, luz: Luz): readonly Solido[] {
       luz,
     ),
     sobreElPrimero('dentro/ana', laLista, notasSujetas ? 5 : 6),
+    ...(porFuera
+      ? [
+          ...nombre('de-fuera', 'dentro', deFuera, {
+            ...DE_FUERA,
+            dice: 'notas',
+            luz: luz('de-fuera'),
+            aparte: arriba,
+          }),
+          ...flecha(
+            'de-fuera/hilo',
+            'dentro',
+            desdeFuera,
+            alLomo(laLista, desdeFuera[0] - laLista[0]),
+            HILO,
+            { luz: luz('de-fuera'), aparte: arriba },
+          ),
+        ]
+      : []),
     ...(contesta === null
       ? []
       : [
@@ -805,7 +867,8 @@ function laDeLaEstructura({ estructura }: Estado, luz: Luz): readonly Solido[] {
       const [medio] = pieDelNodo(suyo);
       const borde = NODO.ancho / 2 - 0.35;
       const corre = Math.max(-borde, Math.min(borde, desde[0] - medio));
-      const mas: Mas = { luz: luz(id), aparte: [0, 1.2, -0.6] };
+      // Se apartan hacia quien mira. Si subieran, taparían el rótulo de la mesa de detrás.
+      const mas: Mas = { luz: luz(id), aparte: [0, 0.5, 0.9] };
       return [
         ...nombre(id, pieza, pie, { ...etiqueta, ...mas }),
         ...flecha(`${id}/hilo`, pieza, desde, arribaDe(suyo, corre), HILO, mas),

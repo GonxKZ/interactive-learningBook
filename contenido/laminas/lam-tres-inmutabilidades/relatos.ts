@@ -28,7 +28,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Lo que se ahorra quien lee',
         parrafos: [
           'En una función de cien líneas, cada vez que aparece una variable hay que acordarse de si por el camino le han dado otro valor. Si es `final`, se mira la línea en la que se declara y ya está, porque de las demás se encarga el compilador. La especificación dice que sirve para dejar constancia de que no va a cambiar, y que ayuda a evitar errores.{java §4.12.4, p. 104}',
-          'También se puede declarar vacía y llenarla más abajo. El compilador sigue todos los caminos por los que puede ir el programa, y no lo da por bueno si en alguno se le dan dos valores o se lee antes de que tenga uno.{java §16, p. 745} Y hay un sitio en el que Java no deja elegir. Si a una variable de una función la usa otra que está escrita dentro, tiene que ser `final`, o portarse como si lo fuera.{java §15.27.2, p. 734}',
+          'También se puede declarar vacía y llenarla más abajo. El compilador sigue todos los caminos por los que puede ir el programa, y no lo da por bueno si en alguno se le dan dos valores o se lee antes de que tenga uno.{java §16, p. 745} Y hay un sitio en el que Java no deja elegir. Si una variable de una función se usa en otra función escrita dentro de ella, tiene que ser `final`, o portarse como si lo fuera.{java §15.27.2, p. 734}',
         ],
       },
       {
@@ -40,7 +40,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'De la chincheta no queda nada al ejecutar',
         parrafos: [
-          'Todo el trabajo lo ha hecho el compilador. Este programa, compilado con `final` y sin él, da dos archivos iguales byte a byte, y la máquina que lo ejecuta no puede saber cuál es cuál. Con los campos de un objeto es distinto, porque en ellos sí queda apuntado, y sirve para que otro hilo no los vea a medio rellenar.{java §17.5, p. 796}',
+          'Todo el trabajo lo ha hecho el compilador. Un programa que ordena estas cinco notas, compilado con `final` y sin él, da dos archivos iguales byte a byte, y la máquina que lo ejecuta no puede saber cuál es cuál. Con los campos de un objeto es distinto, porque en ellos sí queda apuntado, y sirve para que otro hilo no los vea a medio rellenar.{java §17.5, p. 796}',
         ],
       },
     ],
@@ -143,7 +143,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Lo que hay al otro lado del segundo hueco es una lista corriente, y que la haya guardado [una tupla](objeto) no la cambia en nada. El sitio vacío del final es de verdad. Para estas cinco notas CPython ha reservado seis, y la lista ocupa 104 bytes con cinco y con seis, hasta que con la séptima tiene que buscar un bloque mayor.',
+          'Lo que hay al otro lado del segundo hueco es una lista corriente, y que la haya guardado [una tupla](objeto) no la cambia en nada. El sitio vacío del final es de verdad. Para estas cinco notas CPython ha reservado seis sitios, y la lista ocupa 104 bytes con cinco y con seis, hasta que con la séptima tiene que buscar un bloque mayor.',
         ],
       },
       {
@@ -162,7 +162,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La dirección que se quedó fuera',
         parrafos: [
-          'Aunque nadie escriba nunca a través de la tupla, la lista se hizo antes que ella, y la variable con la que se hizo puede seguir teniendo su dirección. Si alguien la ordena por ahí, le cambia las notas a la clase con una línea en la que la clase ni se nombra. La copia tiene que hacerse al crear la tupla, que es el único momento en el que se sabe seguro que las notas están bien.',
+          'Aunque nadie escriba nunca a través de la tupla, la lista se hizo antes que ella, y la variable con la que se hizo puede seguir teniendo su dirección. [Ordénala por ahí](caso:ordenarla-por-fuera) y le cambiarás las notas a la clase con una línea en la que la clase ni se nombra. La copia tiene que hacerse al crear la tupla, que es el único momento en el que se sabe seguro que las notas están bien.',
         ],
       },
       {
@@ -226,7 +226,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un solo nombre que se mueve',
         parrafos: [
-          'Para que un programa avance, algo tiene que cambiar en él, y aquí ha quedado reducido a una dirección. No lleva chincheta, y por ahí pueden seguir entrando los problemas. Si dos hilos parten de la misma versión y cada uno hace la suya, el segundo que guarde su dirección en `ahora` borra la del primero. Los nodos están todos bien, y aun así se ha perdido una nota.',
+          'Para que un programa avance, algo tiene que cambiar en él, y aquí ha quedado reducido a una dirección. No lleva chincheta, y por ahí pueden seguir entrando los problemas. Si [dos hilos parten de la misma versión](caso:dos-hilos-a-la-vez) y cada uno hace la suya, el segundo que guarde su dirección en `ahora` borra la del primero. Los nodos están todos bien, y aun así se ha perdido una nota.',
+          'Para que no ocurra, el segundo tiene que [mirar `ahora` en la misma operación en la que guarda](caso:mirar-antes-de-guardar). Si ya no está donde lo leyó, tira su nodo y hace otro a partir de la versión nueva. Repetirlo no estropea nada, porque el nodo que tira no lo había visto nadie.',
         ],
       },
     ],
@@ -248,7 +249,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Se comparte siempre el final',
         parrafos: [
-          'Un nodo vale para las dos versiones si todo lo que tiene detrás es igual en ambas. Al [cambiar la nota de Eva](caso:corregir-la-tercera) se quedan fuera el suyo y todos los que llegaban a él, y siguen valiendo el 5 y el 8. Las flechas van de lo nuevo a lo viejo, de modo que a un nodo no hay que avisarle cuando empieza a usarlo otra versión.',
+          'Un nodo vale para las dos versiones si su nota y todo lo que tiene detrás son iguales en ambas. Al [cambiar la nota de Eva](caso:corregir-la-tercera) se quedan fuera el suyo y todos los que llegaban a él, y siguen valiendo el 5 y el 8. Las flechas van de lo nuevo a lo viejo, de modo que a un nodo no hay que avisarle cuando empieza a usarlo otra versión.',
           'De paso, se ve enseguida qué ha cambiado de una versión a la otra. Se van leyendo las dos a la vez, y al llegar al 5, que es el mismo nodo en ambas, se puede parar, porque de ahí en adelante no hay ninguna diferencia.',
         ],
       },

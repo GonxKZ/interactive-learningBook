@@ -186,6 +186,20 @@ const lamina: Lamina = {
       ],
     },
     {
+      id: 'ordenarla-por-fuera',
+      titulo: 'Ordenarla sin pasar por la tupla',
+      pasos: [
+        {
+          pieza: 'dentro',
+          texto: 'La lista se hizo antes que la tupla, y la variable `notas` tiene todavía su dirección.',
+        },
+        {
+          pieza: 'dentro',
+          texto: '`notas.sort()` la ordena. La clase ha cambiado, y en esa línea ni se la nombra.',
+        },
+      ],
+    },
+    {
       id: 'notas-en-otra-tupla',
       titulo: 'Poner las notas en otra tupla',
       pasos: [
@@ -267,7 +281,10 @@ const lamina: Lamina = {
           pieza: 'comun',
           texto: 'Ya no hay ningún `antes`. Al 7, al 4 y al 9 viejos no se llega desde ninguna parte.',
         },
-        { pieza: 'comun', texto: 'Se liberan esos tres. El 5 y el 8 se quedan, porque les señala el 10.' },
+        {
+          pieza: 'comun',
+          texto: 'Se liberan esos tres. El 5 y el 8 se quedan, porque se llega a ellos desde el 10.',
+        },
       ],
     },
     {
@@ -278,6 +295,39 @@ const lamina: Lamina = {
         {
           pieza: 'version-nueva',
           texto: 'Y de la misma lista sale otra con un 10. Las dos señalan al nodo de Ana.',
+        },
+      ],
+    },
+    {
+      id: 'dos-hilos-a-la-vez',
+      titulo: 'Dos hilos a la vez',
+      pasos: [
+        {
+          pieza: 'version-nueva',
+          texto:
+            'Dos hilos han leído `ahora` y parten de la misma lista. Uno le pone un 6 delante, y el otro, un 10.',
+        },
+        { pieza: 'version-nueva', texto: 'El primero guarda en `ahora` la dirección de su 6.' },
+        {
+          pieza: 'version-nueva',
+          texto:
+            'El segundo guarda la de su 10 encima. Al 6 ya no lo señala nadie, y se ha perdido una nota.',
+        },
+      ],
+    },
+    {
+      id: 'mirar-antes-de-guardar',
+      titulo: 'Mirar antes de guardar',
+      pasos: [
+        {
+          pieza: 'version-nueva',
+          texto:
+            'Al segundo hilo le toca guardar, y mira si `ahora` sigue en el 7. El otro lo ha llevado a su 6.',
+        },
+        {
+          pieza: 'version-nueva',
+          texto:
+            'Su 10 señala al 7 y no le vale. Hace otro que señala al 6, lo guarda, y están las dos notas.',
         },
       ],
     },

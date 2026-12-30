@@ -15,7 +15,7 @@ import { RELATOS } from '#contenido/laminas/lam-tres-inmutabilidades/relatos.ts'
 import { camaraDeEstampa } from '#dominio/grabado/geometria.ts';
 import { conPasoAdelante } from '#dominio/libro/encuadre.ts';
 import { PAPELES } from '#dominio/libro/estampas.ts';
-import { esquinasDelLetrero, letrerosDe } from '#dominio/libro/legible.ts';
+import { altoDeLetra, esquinasDelLetrero, LEGIBLE, letrerosDe } from '#dominio/libro/legible.ts';
 import { miradaDe } from '#dominio/libro/llamadas.ts';
 import { planoDe } from '#dominio/libro/plano.ts';
 import { leerMontaje } from '#dominio/montaje/contrato.ts';
@@ -53,6 +53,9 @@ const TODOS = [
     pasosDe(caso).map((estado, i) => ({ donde: `${caso} ${String(i + 1)}`, estado })),
   ),
 ];
+
+/** Lo que mide el papel estrecho en una pantalla de 390 píxeles de ancho. */
+const PANTALLA_DEL_TELEFONO = { ancho: 340, alto: 323 } as const;
 
 /* ---- Lo que se ve ---- */
 
@@ -252,6 +255,21 @@ describe('lo que contesta cada lenguaje', () => {
     expect(elDe(unaCopia, 'ordenar').salida).toContain(`('3B', (${fila(final, 'dentro').join(', ')}))`);
   });
 
+  it('por su otro nombre se ordena lo que lleva la tupla, y en ella no se ha tocado nada', () => {
+    const [dosNombres, ordenada] = pasosDe('ordenarla-por-fuera');
+    if (dosNombres === undefined || ordenada === undefined) throw new Error('Le faltan pasos');
+    for (const estado of [dosNombres, ordenada])
+      expect([llevaA(estado, 'de-fuera', 'dentro'), llevaA(estado, 'corta/direccion', 'dentro')]).toEqual([
+        true,
+        true,
+      ]);
+    expect(textos(dosNombres)).toContain('notas');
+    expect(fila(dosNombres, 'dentro')).toEqual(NOTAS);
+    const [conLaLista = ''] = elDe(unaCopia, 'ordenar').salida.split('\n');
+    expect(conLaLista).toBe(`('3B', [${fila(ordenada, 'dentro').join(', ')}])`);
+    expect(adonde(ordenada, 'corta/direccion')).toEqual(adonde(REPOSO, 'corta/direccion'));
+  });
+
   it('alargar la tupla hace otra, que lleva la misma lista', () => {
     const [primero, segundo, ultimo] = pasosDe('una-tupla-mas-larga');
     if (primero === undefined || segundo === undefined || ultimo === undefined)
@@ -273,6 +291,8 @@ describe('las versiones', () => {
     { caso: 'ordenar-en-las-tres', nombre: 'ahora', lista: enlazar(deMenorAMayor(NOTAS)) },
     { caso: 'dos-siguientes', nombre: 'ahora', lista: enlazar([6], vieja) },
     { caso: 'dos-siguientes', nombre: 'otra', lista: enlazar([10], vieja) },
+    { caso: 'dos-hilos-a-la-vez', nombre: 'ahora', lista: enlazar([10], vieja) },
+    { caso: 'mirar-antes-de-guardar', nombre: 'ahora', lista: enlazar([10, 6], vieja) },
   ] as const;
 
   it.each(HECHAS)('en $caso, `$nombre` estrena los nodos que hacen falta', ({ caso, nombre, lista }) => {
@@ -303,6 +323,29 @@ describe('las versiones', () => {
     const final = elPaso('deshacer', -1);
     expect(desde(final, 'ahora')).toEqual(desde(REPOSO, 'antes'));
     expect(Object.keys(final.estructura.nodos)).toEqual(desde(REPOSO, 'antes'));
+  });
+
+  it('si dos hilos guardan sin mirar, la nota del primero no está en ninguna versión', () => {
+    const [preparan, primero, segundo] = pasosDe('dos-hilos-a-la-vez');
+    if (preparan === undefined || primero === undefined || segundo === undefined)
+      throw new Error('Le faltan pasos');
+    expect(desde(preparan, 'ahora')).toEqual(desde(preparan, 'antes'));
+    expect(Object.keys(preparan.estructura.nodos)).toHaveLength(7);
+    expect([valores(primero, 'ahora'), valores(segundo, 'ahora')]).toEqual([
+      [6, ...NOTAS],
+      [10, ...NOTAS],
+    ]);
+    const alcanzables = new Set([...desde(segundo, 'antes'), ...desde(segundo, 'ahora')]);
+    const perdidos = Object.entries(segundo.estructura.nodos).filter(([id]) => !alcanzables.has(id));
+    expect(perdidos.map(([, { vale }]) => vale)).toEqual([6]);
+  });
+
+  it('si el segundo mira antes, rehace su nodo y no se pierde ninguna', () => {
+    const [sinGuardar, guardada] = pasosDe('mirar-antes-de-guardar');
+    if (sinGuardar === undefined || guardada === undefined) throw new Error('Le faltan pasos');
+    expect(valores(sinGuardar, 'ahora')).toEqual([6, ...NOTAS]);
+    expect(valores(guardada, 'ahora')).toEqual([10, 6, ...NOTAS]);
+    expect(desde(guardada, 'ahora')).toHaveLength(Object.keys(guardada.estructura.nodos).length);
   });
 
   it('al soltar la de antes se van los nodos que eran solo suyos', () => {
@@ -426,7 +469,16 @@ describe('las cifras que se cuentan de cada pieza', () => {
 
 describe('lo que se enciende', () => {
   const leido = leerMontaje({ montaje, REPOSO, estadoDelPaso });
-  const { casos } = planoDe(lamina, leido);
+  const { casos, reposo } = planoDe(lamina, leido);
+
+  it('en el papel del teléfono se leen todos los rótulos', () => {
+    const { ancho, alto } = PANTALLA_DEL_TELEFONO;
+    const mirada = miradaDe(camaraDeEstampa(conPasoAdelante(reposo.estrecho), ancho, alto));
+    const pequenos = letrerosDe(leido.enReposo.solidos)
+      .map((uno) => ({ texto: uno.texto, mide: altoDeLetra(uno, mirada) }))
+      .filter(({ mide }) => mide < LEGIBLE);
+    expect(pequenos).toEqual([]);
+  });
 
   it.each(CASOS)('en %s cabe entero en el papel, también en el del teléfono', (caso) => {
     const seSalen = (casos[caso] ?? []).flatMap(({ pose, poseEstrecha = pose }, paso) =>

@@ -15,6 +15,7 @@ import {
 } from '#contenido/laminas/lam-banderas-y-saltos/saltos.ts';
 import type { NombreDeSalto, Valores } from '#contenido/laminas/lam-banderas-y-saltos/saltos.ts';
 import { decodificar } from '#dominio/instrumentos/ins-decodificador/decodificar.ts';
+import { logica, sumar } from '#dominio/instrumentos/ins-paso-a-paso/cuentas.ts';
 import type { Solido } from '#dominio/montaje/montaje.ts';
 
 const solido = (estado: Estado, id: string): Solido | undefined =>
@@ -305,5 +306,94 @@ describe('lo que se ve en cada paso', () => {
       expect(new Set(montaje(estado).solidos.map(({ pieza }) => pieza))).toEqual(
         new Set(['programa', 'dil', 'sil', 'rip', 'destino', 'blt']),
       );
+  });
+});
+
+/* ---- Los relatos ---- */
+
+/** Las banderas que deja la resta de dos bytes en x86-64. */
+const tras = (a: number, b: number): Valores => resta('x86-64', a, b).banderas;
+/** Los bytes de una instrucción, para leerla en la dirección 0. */
+const lee = (hex: string): string => {
+  const bytes = Uint8Array.from(hex.split(' '), (uno) => Number.parseInt(uno, 16));
+  const leida = decodificar('x86-64', bytes, 0n);
+  return leida.tipo === 'instruccion' && leida.largo === bytes.length ? leida.texto : '';
+};
+
+describe('las cuentas de los relatos', () => {
+  const parejas = Array.from({ length: 256 * 256 }, (_, i) => [i >> 8, i & 255] as const);
+
+  it('mirar solo el signo se equivoca en una pareja de cada cuatro', () => {
+    const fallos = parejas.filter(([a, b]) => salta('js', tras(a, b)) !== conSigno(a) < conSigno(b));
+    expect([parejas.length, fallos.length]).toEqual([65_536, 16_384]);
+  });
+
+  it('dos números del mismo signo no se desbordan nunca al restarlos', () => {
+    const delMismo = parejas.filter(([a, b]) => conSigno(a) < 0 === conSigno(b) < 0);
+    expect(delMismo.filter(([a, b]) => tras(a, b).of === 1)).toEqual([]);
+    expect(Math.max(...delMismo.map(([a, b]) => Math.abs(conSigno(a) - conSigno(b))))).toBe(127);
+  });
+
+  it('restar es sumar el inverso y uno más, y lo que se sale dice si se debía', () => {
+    expect([~3 & 255, 5 + 252 + 1, 258 - 256]).toEqual([252, 258, 2]);
+    const fallan = parejas.filter(([a, b]) => {
+      const suma = a + (~b & 255) + 1;
+      return (suma & 255) !== (resta('x86-64', a, b).resultado & 255) || suma > 255 === (tras(a, b).cf === 1);
+    });
+    expect(fallan).toEqual([]);
+  });
+
+  it('CF recoge también lo que se sale al sumar', () => {
+    const { resultado, banderas } = sumar(200n, 100n, false, 1);
+    expect([resultado, banderas.cf]).toEqual([44n, true]);
+  });
+
+  it('restar 0 y hacer la «y» de un número consigo mismo dejan lo mismo', () => {
+    for (let n = 0; n < 256; n += 1) {
+      const { cf, of, sf, zf } = logica(BigInt(n), 1).banderas;
+      expect(tras(n, 0)).toEqual({ cf: Number(cf), of: Number(of), sf: Number(sf), zf: Number(zf) });
+    }
+    expect([lee('40 84 ff'), lee('40 80 ff 00'), lee('40 80 ff 04')]).toEqual([
+      'testb %dil, %dil',
+      'cmpb $0, %dil',
+      'cmpb $4, %dil',
+    ]);
+  });
+
+  it('un `testb $1` dice si es par, y un 2, un 4 y un 8 preguntan por los tres bits siguientes', () => {
+    expect(lee('40 f6 c7 01')).toBe('testb $1, %dil');
+    for (let n = 0; n < 256; n += 1) expect(logica(BigInt(n & 1), 1).banderas.zf).toBe(n % 2 === 0);
+    expect([2, 4, 8].map(Math.log2)).toEqual([1, 2, 3]);
+  });
+
+  it('un salto son dos bytes o seis, y la distancia se cuenta desde el siguiente', () => {
+    // El 6 lleva de la 2 a la 8, y 200, de la 6 a la 206.
+    expect([lee('7f 06'), lee('0f 8f c8 00 00 00')]).toEqual(['jg 0x8', 'jg 0xce']);
+    const distancia = (cual: keyof typeof PROGRAMAS, desde: 'salta' | 'siguiente'): number =>
+      PROGRAMAS[cual].destino - PROGRAMAS[cual][desde];
+    expect([distancia('con-signo', 'salta'), distancia('con-signo', 'siguiente')]).toEqual([8, 6]);
+    expect([distancia('arm', 'salta'), distancia('riscv', 'salta')]).toEqual([12, 8]);
+    expect([distancia('con-mov', 'siguiente'), distancia('cuenta-atras', 'siguiente')]).toEqual([1, -6]);
+  });
+
+  it('lo que ocupa cada instrucción, y cuántas hay en cada programa', () => {
+    const cuantos = (cual: keyof typeof PROGRAMAS): readonly number[] =>
+      PROGRAMAS[cual].renglones.map(({ bytes }) => bytes.length).filter((largo) => largo > 0);
+    expect(cuantos('con-signo')).toEqual([3, 2, 5, 1, 5, 1]);
+    expect(cuantos('riscv')).toHaveLength(5);
+    // `movl $0` son cinco bytes, y `xorl`, dos.
+    expect([cuantos('con-mov')[1], cuantos('con-xor')[1]]).toEqual([5, 2]);
+  });
+
+  it('los números sueltos', () => {
+    // Con dos iguales no salta ni «mayor» ni «menor».
+    expect([salta('jg', tras(5, 5)), salta('jl', tras(5, 5))]).toEqual([false, false]);
+    // A 255 se le quitan 4 y quedan 251, con SF izada.
+    expect([resta('x86-64', 255, 4).resultado & 255, tras(255, 4).sf]).toEqual([251, 1]);
+    expect([conSigno(0xc3), 0xc3, 'z'.codePointAt(0)]).toEqual([-61, 195, 122]);
+    // El comparador que resta: 1 menos el `int` más bajo sale negativo.
+    expect(1n - -2_147_483_648n).toBe(2_147_483_649n);
+    expect(BigInt.asIntN(32, 2_147_483_649n)).toBeLessThan(0n);
+    expect(BigInt.asUintN(64, -1n)).toBe(18_446_744_073_709_551_615n);
   });
 });

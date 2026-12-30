@@ -15,10 +15,17 @@ const lamina: Lamina = {
     'El salto se decide aquí en orden. Un procesador actual adivina a dónde irá antes de tener las banderas, y lo comprueba después.',
   ],
   fuentes: [
-    intel('§3.4.3 y §3.4.3.1'),
+    intel('§3.4.3 y §3.4.3.1, y tabla B-1'),
     fichas('CMP, pág. 3-161, y Jcc, pág. 3-491 y siguientes'),
     riscv('§2.1.5.2'),
     { recurso: 'cmu-15213-2015-06-machine-control', lugar: 'diapositivas 4 a 6' },
+    { recurso: 'system-v-2025-amd64-psabi', lugar: '§3.1.2, pág. 17, y §3.2' },
+    { recurso: 'arm-2026-aapcs64', lugar: '§10.1.1, pág. 49' },
+    { recurso: 'arm-2010-cortex-m4-dgug', lugar: 'pág. 3-19' },
+    { recurso: 'amd-2023-sog-zen4-57647', lugar: '§2.8, §2.9.3 y §2.10.3' },
+    { recurso: 'agner-fog-2025-instruction-tables', lugar: 'Zen 4, pág. 126' },
+    { recurso: 'agner-2025-optimizing-asm', lugar: 'ejemplo 12.3, pág. 89' },
+    { recurso: 'agner-2026-optimizing-cpp', lugar: 'ejemplo 15.4b, pág. 150' },
   ],
   piezas: [
     {

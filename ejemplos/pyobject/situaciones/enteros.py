@@ -24,6 +24,16 @@ def varios():
         print(n, "|", entero(id(n)), "|", sys.getsizeof(n), "bytes")
 
 
+def el_uno_y_true():
+    for n in (1, True):
+        print(n, "|", entero(id(n)), "| tipo", type(n).__name__)
+    print("True + True da", True + True)
+
+
+def la_palabra_entera():
+    print("los ocho primeros bytes de un 5, como un solo número:", palabra(id(5)))
+
+
 def un_millon_de_cincos():
     print("un 5:", contador(id(5)))
     lista = [5] * 1_000_000
@@ -55,6 +65,6 @@ def sumar_sin_mirar():
     print("al destruirlo: ", cabecera(donde), "· sigue valiendo", n)
 
 
-for caso in (varios, un_millon_de_cincos, uno_corriente, sumar_sin_mirar):
+for caso in (varios, el_uno_y_true, la_palabra_entera, un_millon_de_cincos, uno_corriente, sumar_sin_mirar):
     print(f"[{caso.__name__}]")
     caso()

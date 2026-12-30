@@ -4,7 +4,7 @@ import ctypes
 import gc
 import weakref
 
-from mirar import contador, palabra
+from mirar import contador, corto, palabra
 
 
 class Particula:
@@ -71,7 +71,7 @@ def contador_lleno():
     ctypes.c_uint32.from_address(donde).value = 2**31 - 1
     print("contador 2**31 - 1:", contador(donde))
     caja.append(p)
-    print("caja.append(p):    ", contador(donde))
+    print("caja.append(p):    ", contador(donde), "· marcas", corto(donde + 6))
     caja.clear()
     print("caja.clear():      ", contador(donde))
     del p

@@ -116,6 +116,18 @@ def con_una_funcion():
     print("p.__call__ = f  ", particula(donde, P))
 
 
+def leido_de_un_archivo():
+    P = clase_nueva()
+    p = P()
+    donde = id(p)
+    p.v = "v = 3".split(" = ")[1]
+    print("p.v = '3'       ", particula(donde, P))
+    try:
+        p.v + 1
+    except TypeError as error:
+        print("p.v + 1 da TypeError:", error)
+
+
 def de_otra_clase():
     P, Otra = clase_nueva(), clase_nueva()
     Otra.__name__ = "Otra"
@@ -135,6 +147,7 @@ SITUACIONES = [
     dos_terceros_campos,
     ella_misma,
     con_una_funcion,
+    leido_de_un_archivo,
     de_otra_clase,
 ]
 

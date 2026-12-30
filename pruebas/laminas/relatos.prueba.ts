@@ -111,7 +111,6 @@ const SIN_CONTAR = [
   'lam-del-texto-al-programa',
   'lam-dentro-de-un-fatbinario',
   'lam-dentro-de-un-objeto',
-  'lam-desenrollado-de-pila',
   'lam-diamante-en-memoria',
   'lam-diez-versiones',
   'lam-direccion-y-procedencia',

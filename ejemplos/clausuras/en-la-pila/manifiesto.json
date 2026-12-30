@@ -1,0 +1,21 @@
+{
+  "id": "clausuras/en-la-pila",
+  "titulo": "El contexto en un marco que ya no está",
+  "archivos": [
+    "pila.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Dos contadores en el mismo sitio",
+      "orden": "gcc -std=c23 -Wall -Wextra pila.c -o pila && ./pila",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "b da 72"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

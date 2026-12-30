@@ -1,0 +1,28 @@
+{
+  "id": "conversiones/exactas",
+  "titulo": "Dos funciones a las que se llega sin convertir nada",
+  "archivos": ["mirar.cpp", "empate.cpp"],
+  "pasos": [
+    {
+      "id": "mirar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra mirar.cpp -o mirar && ./mirar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "puede cambiarlo\nsolo puede leerlo"
+        }
+      }
+    },
+    {
+      "id": "empate",
+      "titulo": "Una con const y otra con volatile",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c empate.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call of overloaded ‘mirar(int*)’ is ambiguous"
+      }
+    }
+  ],
+  "determinista": true
+}

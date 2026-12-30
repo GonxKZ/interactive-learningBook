@@ -1,0 +1,29 @@
+{
+  "id": "clausuras/por-la-izquierda",
+  "huella": "74277ecac3c1e8214cb1c85ceb465df09911d1f9e2db192a6b0d18ed2ddf7061",
+  "huellas": {
+    "manifiesto": "7c5b9d12ea6c1d28d36336ba4278c0d278696499a1fac48c18e75e59124ddf96",
+    "archivos": [
+      {
+        "nombre": "cuadrado.py",
+        "huella": "ea70b5a48246c5e434dce743a2b6d9cad23a170fe88d41ddd3284b0955d11cb6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T12:40:45.043Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 cuadrado.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[1, 2, 4, 8, 16, 32]\n[0, 1, 4, 9, 16, 25] 25 25\n",
+      "errores": ""
+    }
+  ]
+}

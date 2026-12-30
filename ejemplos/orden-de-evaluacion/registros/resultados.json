@@ -1,0 +1,45 @@
+{
+  "id": "orden-de-evaluacion/registros",
+  "huella": "b5bab2694af79bedf8ef35e22bccda2ffba8dcf6298fb19c7badba24ff0d4e84",
+  "huellas": {
+    "manifiesto": "d57275145b7c7b373dc209d747735758fae5ecfdf5425b49dadad21343f8ca0a",
+    "archivos": [
+      {
+        "nombre": "registros.cpp",
+        "huella": "b9a92f5bbf0866f62a2eb34ccbe66f76b8f8e6cc793c82c25614ee2fea185890"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T10:33:21.715Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "de-un-tiron",
+      "orden": "g++ -std=c++23 -O2 -fcf-protection=none -fno-asynchronous-unwind-tables -masm=intel -S registros.cpp -o - | sed -n '/^_Z11de_un_tironv:/,/ret/p' | grep -P '^\\t[a-z]' | sed 's/@PLT//' | c++filt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tpush\trbp\n\tpush\trbx\n\tsub\trsp, 8\n\tcall\ta()\n\tmov\tebp, eax\n\tcall\tb()\n\tmov\tebx, eax\n\tcall\tc()\n\tadd\trsp, 8\n\timul\tebx, eax\n\tlea\teax, [rbx+rbp]\n\tpop\trbx\n\tpop\trbp\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "antes",
+      "orden": "g++ -std=c++23 -O2 -fcf-protection=none -fno-asynchronous-unwind-tables -masm=intel -S registros.cpp -o - | sed -n '/^_Z17el_producto_antesv:/,/ret/p' | grep -P '^\\t[a-z]' | sed 's/@PLT//' | c++filt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tpush\trbx\n\tcall\tb()\n\tmov\tebx, eax\n\tcall\tc()\n\timul\tebx, eax\n\tcall\ta()\n\tadd\teax, ebx\n\tpop\trbx\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "cuantas",
+      "orden": "for c in g++ clang++; do for f in de_un_tiron el_producto_antes; do n=$($c -std=c++23 -O2 -fcf-protection=none -fno-asynchronous-unwind-tables -S registros.cpp -o - | sed -n \"/^_Z[0-9]*$f/,/ret/p\" | grep -cP '^\\t[a-z]'); echo \"$c, $f: $n\"; done; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++, de_un_tiron: 14\ng++, el_producto_antes: 9\nclang++, de_un_tiron: 14\nclang++, el_producto_antes: 14\n",
+      "errores": ""
+    }
+  ]
+}

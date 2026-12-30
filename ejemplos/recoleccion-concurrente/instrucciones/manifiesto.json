@@ -1,0 +1,20 @@
+{
+  "id": "recoleccion-concurrente/instrucciones",
+  "titulo": "Lo que se añade a cada escritura y a cada lectura",
+  "archivos": ["Caja.java", "desarma.sh", "desarma.py", "al-leer.sh"],
+  "pasos": [
+    {
+      "id": "al-quitar",
+      "titulo": "G1, antes de escribir en un campo",
+      "orden": "javac Caja.java && bash desarma.sh pon -XX:+UseG1GC",
+      "espera": { "clase": "exito", "salida": { "contiene": "add    r10,0xfffffffffffffff8" } }
+    },
+    {
+      "id": "al-leer",
+      "titulo": "Leer un campo",
+      "orden": "javac Caja.java && bash al-leer.sh",
+      "espera": { "clase": "exito", "salida": { "contiene": "shr    rax,0xd" } }
+    }
+  ],
+  "determinista": true
+}

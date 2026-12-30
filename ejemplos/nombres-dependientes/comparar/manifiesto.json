@@ -1,0 +1,30 @@
+{
+  "id": "nombres-dependientes/comparar",
+  "titulo": "Un menor que que se puede leer entero",
+  "determinista": true,
+  "archivos": [
+    "termometro.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Compilarlo y ejecutarlo con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra termometro.cpp -o termometro && ./termometro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Compilarlo con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c termometro.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "chained comparison 'X < Y > Z' does not behave the same as a mathematical expression"
+      }
+    }
+  ]
+}

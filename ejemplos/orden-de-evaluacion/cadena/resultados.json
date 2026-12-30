@@ -1,0 +1,29 @@
+{
+  "id": "orden-de-evaluacion/cadena",
+  "huella": "a405ebe7c35c0b6dfe9b9cfc1ea2f9b2eda2782a7f774a85f19b2c5b8d94849f",
+  "huellas": {
+    "manifiesto": "261503c8e6dab894adb9cabee14f96ae36e474148d0cf9c3eb56c9323275200f",
+    "archivos": [
+      {
+        "nombre": "cadena.cpp",
+        "huella": "49e204db886bb750cd0ac1f43ff1f73e6ca5172c52b4cd5246e03be7e6113d66"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T10:31:57.089Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall cadena.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "copia A, código 65\ncopia d, código 100\ncopia a, código 97\ncopia un código 0 y para\nen copia hay «Ada», y destino ha avanzado 4\n",
+      "errores": ""
+    }
+  ]
+}

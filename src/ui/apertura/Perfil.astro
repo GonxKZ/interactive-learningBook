@@ -31,6 +31,7 @@ const paradas = PARADAS.map(({ t, id, corto, tramo }) => {
     aria-valuemax={T.fin}
     aria-valuenow="0"
     aria-valuetext={`Al empezar: ${medida(1)} de lado a lado`}
+    style={`--primera:${paradas[0]?.y ?? '0%'}`}
   >
     <svg viewBox={`0 0 ${ANCHO} ${ALTO}`} preserveAspectRatio="none" aria-hidden="true">
       <defs>

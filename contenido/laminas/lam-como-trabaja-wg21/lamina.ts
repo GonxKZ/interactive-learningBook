@@ -269,6 +269,12 @@ const lamina: Lamina = {
     },
     { tipo: 'alimenta', desde: 'texto/cwg', hacia: 'pleno', explicacion: 'Lleva el texto terminado.' },
     { tipo: 'alimenta', desde: 'texto/lwg', hacia: 'pleno', explicacion: 'Lleva el texto terminado.' },
+    {
+      tipo: 'necesita',
+      desde: 'texto',
+      hacia: 'diseno',
+      explicacion: 'Repasar cada frase es un trabajo largo, y solo se hace con lo que ya ha gustado.',
+    },
     { tipo: 'controla', desde: 'pleno', hacia: 'borrador', explicacion: 'Solo entra lo que gana aquí.' },
     {
       tipo: 'acuerda',

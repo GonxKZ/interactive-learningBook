@@ -31,7 +31,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Empieza con un problema y acaba con las frases de la norma',
         parrafos: [
           'P0847 empieza por lo que molestaba entonces, que era tener que escribir la misma función dos veces, y a veces cuatro. Luego cuenta lo que propone, contesta a lo que ya le han preguntado y dice en qué compilador se ha probado, y las últimas páginas son las palabras exactas que habría que añadir a la norma, y por dónde.{p0847 §3 a §9}',
-          'Esas palabras no hacen falta el primer día. En P0847 llegaron con la R4, [cuando a EWG ya le había gustado la idea](caso:p0847).{p0847 §2}',
+          'Esas palabras no hacen falta el primer día, y en P0847 no llegaron hasta la R4, [cuando a EWG ya le había gustado la idea](caso:p0847).{p0847 §2}',
         ],
       },
       {
@@ -273,7 +273,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Una función se puede usar antes de proponerla',
         parrafos: [
-          'Para probar una regla nueva del lenguaje hay que tocar un compilador, y eso no está al alcance de cualquiera. Una clase o una función se puede repartir como una biblioteca más, y llegar a esta mesa con gente que ya la usa y con sus quejas.',
+          'Para probar una regla nueva del lenguaje hay que tocar un compilador, y eso no está al alcance de cualquiera, mientras que una clase o una función se puede repartir como una biblioteca más y llegar a esta mesa con gente que ya la usa y con sus quejas.',
         ],
       },
       {
@@ -307,7 +307,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Si toca el lenguaje y la biblioteca, la leen los dos',
         parrafos: [
-          'La reflexión trae un operador, `^^`, y una biblioteca de funciones para preguntar, así que [la R13 fue a CWG y a LWG](caso:reflexion) a la vez.{p2996} Con [las fibras](caso:sin-votar) pasa lo mismo.{indice «P0876R24»}',
+          'La reflexión trae un operador, `^^`, y una biblioteca de funciones para preguntar, así que [la R13 fue a CWG y a LWG](caso:reflexion) a la vez.{p2996 «Audience»} Con [las fibras](caso:sin-votar) pasa lo mismo.{indice «P0876R24»}',
         ],
       },
     ],
@@ -323,7 +323,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'De `turno++` quedan tres renglones y una lista de excepciones',
         parrafos: [
-          '[La idea](caso:dos-papeles) cabía en una línea, y en la norma ocupa un apartado entero. Dice que un `operator++(int)` por omisión equivale a `C tmp(c);`, `++c;` y `return tmp;`, que es lo que se escribía a mano.{n5054 §12.4.7.2, párr. 3, p. 411} Lo demás es para cuando no se puede. Si el objeto no se deja copiar, si no se puede destruir o si no tiene `++c`, la función queda borrada.{n5054 §12.4.7.2, párr. 2, p. 411}',
+          '[La idea](caso:dos-papeles) cabía en una línea, y en la norma ocupa un apartado entero. Dice que un `operator++(int)` por omisión equivale a `C tmp(c);`, `++c;` y `return tmp;`, que es lo que se escribía a mano.{n5054 §12.4.7.2, párr. 3, p. 411} Lo demás es para cuando no se puede, porque si el objeto no se deja copiar, no se puede destruir o no tiene `++c`, la función queda borrada.{n5054 §12.4.7.2, párr. 2, p. 411}',
         ],
       },
       {
@@ -380,7 +380,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Los conceptos perdieron aquí',
         parrafos: [
-          'En 2016 se quedaron en [25 a favor y 31 en contra](caso:conceptos). Como se veía venir, a Stroustrup le preguntaron delante de todos si quería pedir que la edición se retrasara uno o dos años para darles tiempo. Dijo que no, porque si se espera por una propuesta aparecerán otras que merezcan la misma espera, y C++17 salió sin ellos.{hopl4 pp. 87 y 112}',
+          'En 2016 se quedaron en [25 a favor y 31 en contra](caso:conceptos). Desde 2013 había un compilador que los hacía, y aun así volvió a oírse que faltaba experiencia. A Stroustrup le pareció que a favor votaban los que usan C++ y en contra, los técnicos del lenguaje, aunque él mismo avisa de que puede sonar a despecho.{hopl4 p. 87}',
+          'Como se veía venir, le habían preguntado delante de todos si quería pedir que la edición se retrasara uno o dos años para darles tiempo. Dijo que no, porque si se espera por una propuesta aparecerán otras que merezcan la misma espera, y C++17 salió sin ellos.{hopl4 p. 112}',
         ],
       },
     ],
@@ -396,7 +397,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Hasta copiar tiene sus problemas',
         parrafos: [
-          'Las mociones aprobadas las aplican quien edita la norma y otras tres personas. En Brno, dos de ellas le cambiaban la fecha a la misma macro, `__cpp_lib_bitops`, y con una sola fecha no se sabría si un compilador tiene la primera o las dos. Pusieron 202606 en una y 202607 en la otra, aunque la reunión había sido la misma, y lo contaron en su informe.{n5055 «Multiple feature test macro increments»}',
+          'Las mociones aprobadas las aplican quien edita la norma y otras tres personas. En Brno, dos mociones le cambiaban la fecha a la misma macro, `__cpp_lib_bitops`, y con una sola fecha no se sabría si un compilador tiene la primera o las dos. Pusieron 202606 en una y 202607 en la otra, aunque la reunión había sido la misma, y lo contaron en su informe.{n5055 «Multiple feature test macro increments»}',
         ],
       },
       {
@@ -468,7 +469,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Es el del proyecto LLVM. Su tabla tiene una fila por propuesta y, al lado, la versión en la que llegó. P0847 está desde la 18 y los conceptos de C++20, desde la 10, y en las filas de los contratos y de la reflexión pone que no.{clang}',
+          'Es el del proyecto LLVM. Su tabla tiene una fila por propuesta y, al lado, la versión en la que llegó. P0847 está desde la 18 y los conceptos de C++20, desde la 10, y en las filas de los contratos y de la reflexión pone que no.{clang «P0847R7», «P0734R0», «P2900R14» y «P2996R13»}',
         ],
       },
       {
@@ -491,7 +492,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Es el de GNU, y el que usamos en casi todos los programas del libro. Tiene P0847 desde la 14, y los contratos y la reflexión, desde la 16.{gcc}',
+          'Es el de GNU, y el que usamos en casi todos los programas del libro. Tiene P0847 desde la 14, y los contratos y la reflexión, desde la 16.{gcc «P0847R7», «P2900R14» y «P2996R13»}',
         ],
       },
       {

@@ -74,6 +74,8 @@ int main() {
     medir(notas);
 #elif defined DOS_TIPOS
     medir(7, 2.5);
+#elif defined CON_EL_SEGUNDO
+    medir(7, 3);
 #elif defined PRIVADO
     medir(Hucha{});
 #elif defined ENVOLVER || defined VACIA || defined CONDICION

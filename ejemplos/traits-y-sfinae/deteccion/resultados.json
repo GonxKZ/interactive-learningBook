@@ -1,8 +1,8 @@
 {
   "id": "traits-y-sfinae/deteccion",
-  "huella": "2691f2dc62a47d1cb0a407c41d6c6d66a176ecdd657438e1e6e58237e9fa5366",
+  "huella": "d91ae9d69eef5c8eed4722dbf843ba130039b4da69adefc357e7102b44fc7d67",
   "huellas": {
-    "manifiesto": "f85b5d0e8dc6c5bd5dc4f5daf39bac8d7424a7a0641b1abd72cb28f6a9bf00f3",
+    "manifiesto": "081f8d1a7ca298003162417d484a3c8c0498c7c230ab4e89a48227c4dd06c63a",
     "archivos": [
       {
         "nombre": "vaciar.cpp",
@@ -11,10 +11,18 @@
       {
         "nombre": "olvido.cpp",
         "huella": "52fc094e81651026847af8092650298aed50e90a83676d45534862d080ef83c6"
+      },
+      {
+        "nombre": "pronto.cpp",
+        "huella": "ef6585e4a165a487aba273494f5adb1c991711a4d757c919ec002d6309784bf0"
+      },
+      {
+        "nombre": "entera.cpp",
+        "huella": "591a9119932c43b1345e9f9aab91760c5cea39c4607e4be4c3751d865484378b"
       }
     ]
   },
-  "ejecutado": "2026-12-28T14:43:35.910Z",
+  "ejecutado": "2026-12-30T06:46:39.484Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -53,6 +61,54 @@
       "senal": null,
       "salida": "false\n",
       "errores": ""
+    },
+    {
+      "id": "pronto",
+      "orden": "g++ -std=c++23 -Wall -Wextra pronto.cpp -o pronto && ./pronto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false\n",
+      "errores": ""
+    },
+    {
+      "id": "pronto-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra pronto.cpp -o pronto && ./pronto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-preguntar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DSIN_PREGUNTAR pronto.cpp -o pronto && ./pronto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-preguntar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DSIN_PREGUNTAR pronto.cpp -o pronto && ./pronto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\n",
+      "errores": ""
+    },
+    {
+      "id": "entera",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c entera.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "entera.cpp: In instantiation of ‘struct TieneClear<Carta>’:\nentera.cpp:12:31:   required from here\n   12 | bool antes = TieneClear<Carta>::value;\n      |                               ^~\nentera.cpp:6:19: error: invalid application of ‘sizeof’ to incomplete type ‘Carta’\n    6 |     static_assert(sizeof(T) > 0);\n      |                   ^~~~~~~~~\n"
+    },
+    {
+      "id": "entera-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c entera.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "entera.cpp:6:19: error: invalid application of 'sizeof' to an incomplete type 'Carta'\n    6 |     static_assert(sizeof(T) > 0);\n      |                   ^~~~~~~~~\nentera.cpp:12:14: note: in instantiation of template class 'TieneClear<Carta>' requested here\n   12 | bool antes = TieneClear<Carta>::value;\n      |              ^\nentera.cpp:11:8: note: forward declaration of 'Carta'\n   11 | struct Carta;\n      |        ^\n1 error generated.\n"
     }
   ]
 }

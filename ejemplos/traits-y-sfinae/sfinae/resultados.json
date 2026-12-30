@@ -1,8 +1,8 @@
 {
   "id": "traits-y-sfinae/sfinae",
-  "huella": "155671c3c1cfce3d6bd416a394edb9db91152bfbccbfd75046712055fbaee415",
+  "huella": "a0e7ca4df251e2d65feb5f9b7449a882d595a3e2fb738176c8f0f453e0a4390b",
   "huellas": {
-    "manifiesto": "a576f593daec448002f586f8084490d97b0aa3fe729641e14f58cdcdf9d3bbd6",
+    "manifiesto": "639f8e58153057eaf9bf26d622b05535ab2269eb4671f87fc6568769e3af7257",
     "archivos": [
       {
         "nombre": "sfinae.cpp",
@@ -10,11 +10,11 @@
       },
       {
         "nombre": "situaciones.cpp",
-        "huella": "6fc4409290690c557c8475ca0dfe6319aabd82d40b8ece4c937d3097af96c9fc"
+        "huella": "1208ef57289fb2959c218cca1ec63e54211bc3f3ece6b62031caad5b58384bfa"
       }
     ]
   },
-  "ejecutado": "2026-12-28T13:22:47.514Z",
+  "ejecutado": "2026-12-30T06:42:47.247Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -172,7 +172,7 @@
       "codigoDeSalida": 1,
       "senal": null,
       "salida": "",
-      "errores": "situaciones.cpp: In function ‘int main()’:\nsituaciones.cpp:84:10: error: no matching function for call to ‘medir(int)’\n   84 |     medir(7);\n      |     ~~~~~^~~\nsituaciones.cpp:84:10: note: there is 1 candidate\nsituaciones.cpp:37:6: note: candidate 1: ‘template<class T> void medir(const T&, const typename T::value_type*)’\n   37 | void medir(T const&, typename T::value_type const* = nullptr) DICE(\"la plantilla\")\n      |      ^~~~~\nsituaciones.cpp:37:6: note: template argument deduction/substitution failed:\nsituaciones.cpp: In substitution of ‘template<class T> void medir(const T&, const typename T::value_type*) [with T = int]’:\nsituaciones.cpp:84:10:   required from here\n   84 |     medir(7);\n      |     ~~~~~^~~\nsituaciones.cpp:37:6: error: ‘int’ is not a class, struct, or union type\n   37 | void medir(T const&, typename T::value_type const* = nullptr) DICE(\"la plantilla\")\n      |      ^~~~~\n"
+      "errores": "situaciones.cpp: In function ‘int main()’:\nsituaciones.cpp:86:10: error: no matching function for call to ‘medir(int)’\n   86 |     medir(7);\n      |     ~~~~~^~~\nsituaciones.cpp:86:10: note: there is 1 candidate\nsituaciones.cpp:37:6: note: candidate 1: ‘template<class T> void medir(const T&, const typename T::value_type*)’\n   37 | void medir(T const&, typename T::value_type const* = nullptr) DICE(\"la plantilla\")\n      |      ^~~~~\nsituaciones.cpp:37:6: note: template argument deduction/substitution failed:\nsituaciones.cpp: In substitution of ‘template<class T> void medir(const T&, const typename T::value_type*) [with T = int]’:\nsituaciones.cpp:86:10:   required from here\n   86 |     medir(7);\n      |     ~~~~~^~~\nsituaciones.cpp:37:6: error: ‘int’ is not a class, struct, or union type\n   37 | void medir(T const&, typename T::value_type const* = nullptr) DICE(\"la plantilla\")\n      |      ^~~~~\n"
     },
     {
       "id": "sin-otra-clang",
@@ -180,7 +180,7 @@
       "codigoDeSalida": 1,
       "senal": null,
       "salida": "",
-      "errores": "situaciones.cpp:84:5: error: no matching function for call to 'medir'\n   84 |     medir(7);\n      |     ^~~~~\nsituaciones.cpp:37:6: note: candidate template ignored: substitution failure [with T = int]: type 'int' cannot be used prior to '::' because it has no members\n   37 | void medir(T const&, typename T::value_type const* = nullptr) DICE(\"la plantilla\")\n      |      ^                        ~\n1 error generated.\n"
+      "errores": "situaciones.cpp:86:5: error: no matching function for call to 'medir'\n   86 |     medir(7);\n      |     ^~~~~\nsituaciones.cpp:37:6: note: candidate template ignored: substitution failure [with T = int]: type 'int' cannot be used prior to '::' because it has no members\n   37 | void medir(T const&, typename T::value_type const* = nullptr) DICE(\"la plantilla\")\n      |      ^                        ~\n1 error generated.\n"
     },
     {
       "id": "en-el-cuerpo",
@@ -188,7 +188,7 @@
       "codigoDeSalida": 1,
       "senal": null,
       "salida": "",
-      "errores": "situaciones.cpp: In instantiation of ‘void medir(const T&) [with T = int]’:\nsituaciones.cpp:84:10:   required from here\n   84 |     medir(7);\n      |     ~~~~~^~~\nsituaciones.cpp:29:28: error: ‘int’ is not a class, struct, or union type\n   29 |     typename T::value_type uno{};\n      |                            ^~~\n"
+      "errores": "situaciones.cpp: In instantiation of ‘void medir(const T&) [with T = int]’:\nsituaciones.cpp:86:10:   required from here\n   86 |     medir(7);\n      |     ~~~~~^~~\nsituaciones.cpp:29:28: error: ‘int’ is not a class, struct, or union type\n   29 |     typename T::value_type uno{};\n      |                            ^~~\n"
     },
     {
       "id": "en-el-cuerpo-clang",
@@ -196,7 +196,7 @@
       "codigoDeSalida": 1,
       "senal": null,
       "salida": "",
-      "errores": "situaciones.cpp:29:14: error: type 'int' cannot be used prior to '::' because it has no members\n   29 |     typename T::value_type uno{};\n      |              ^\nsituaciones.cpp:84:5: note: in instantiation of function template specialization 'medir<int>' requested here\n   84 |     medir(7);\n      |     ^\n1 error generated.\n"
+      "errores": "situaciones.cpp:29:14: error: type 'int' cannot be used prior to '::' because it has no members\n   29 |     typename T::value_type uno{};\n      |              ^\nsituaciones.cpp:86:5: note: in instantiation of function template specialization 'medir<int>' requested here\n   86 |     medir(7);\n      |     ^\n1 error generated.\n"
     },
     {
       "id": "por-defecto",
@@ -204,7 +204,7 @@
       "codigoDeSalida": 1,
       "senal": null,
       "salida": "",
-      "errores": "situaciones.cpp: In function ‘void medir(const T&, int) [with T = int]’:\nsituaciones.cpp:34:31: error: ‘cuantos’ is not a member of ‘int’\n   34 | void medir(T const&, int = T::cuantos) DICE(\"la plantilla\")\n      |                               ^~~~~~~\nsituaciones.cpp:84:10: note:   when instantiating default argument for call to ‘void medir(const T&, int) [with T = int]’\n   84 |     medir(7);\n      |     ~~~~~^~~\n"
+      "errores": "situaciones.cpp: In function ‘void medir(const T&, int) [with T = int]’:\nsituaciones.cpp:34:31: error: ‘cuantos’ is not a member of ‘int’\n   34 | void medir(T const&, int = T::cuantos) DICE(\"la plantilla\")\n      |                               ^~~~~~~\nsituaciones.cpp:86:10: note:   when instantiating default argument for call to ‘void medir(const T&, int) [with T = int]’\n   86 |     medir(7);\n      |     ~~~~~^~~\n"
     },
     {
       "id": "por-defecto-clang",
@@ -212,7 +212,23 @@
       "codigoDeSalida": 1,
       "senal": null,
       "salida": "",
-      "errores": "situaciones.cpp:34:28: error: type 'int' cannot be used prior to '::' because it has no members\n   34 | void medir(T const&, int = T::cuantos) DICE(\"la plantilla\")\n      |                            ^\nsituaciones.cpp:84:5: note: in instantiation of default function argument expression for 'medir<int>' required here\n   84 |     medir(7);\n      |     ^\n1 error generated.\n"
+      "errores": "situaciones.cpp:34:28: error: type 'int' cannot be used prior to '::' because it has no members\n   34 | void medir(T const&, int = T::cuantos) DICE(\"la plantilla\")\n      |                            ^\nsituaciones.cpp:86:5: note: in instantiation of default function argument expression for 'medir<int>' required here\n   86 |     medir(7);\n      |     ^\n1 error generated.\n"
+    },
+    {
+      "id": "con-el-segundo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DPOR_DEFECTO -DCON_EL_SEGUNDO situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la plantilla\n",
+      "errores": ""
+    },
+    {
+      "id": "con-el-segundo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DPOR_DEFECTO -DCON_EL_SEGUNDO situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la plantilla\n",
+      "errores": ""
     },
     {
       "id": "envolver",
@@ -220,7 +236,7 @@
       "codigoDeSalida": 1,
       "senal": null,
       "salida": "",
-      "errores": "situaciones.cpp: In instantiation of ‘struct Envoltorio<int>’:\nsituaciones.cpp:64:30:   required by substitution of ‘template<class T> typename Envoltorio<T>::tipo envolver(T) [with T = int]’\n   64 | typename Envoltorio<T>::tipo envolver(T x) {\n      |                              ^~~~~~~~\nsituaciones.cpp:80:13:   required from here\n   80 |     envolver(7);\n      |     ~~~~~~~~^~~\nsituaciones.cpp:55:29: error: static assertion failed: solo tipos grandes\n   55 |     static_assert(sizeof(T) >= 8, \"solo tipos grandes\");\n      |                   ~~~~~~~~~~^~~~\nsituaciones.cpp:55:29: note: the comparison reduces to ‘(4 >= 8)’\n"
+      "errores": "situaciones.cpp: In instantiation of ‘struct Envoltorio<int>’:\nsituaciones.cpp:64:30:   required by substitution of ‘template<class T> typename Envoltorio<T>::tipo envolver(T) [with T = int]’\n   64 | typename Envoltorio<T>::tipo envolver(T x) {\n      |                              ^~~~~~~~\nsituaciones.cpp:82:13:   required from here\n   82 |     envolver(7);\n      |     ~~~~~~~~^~~\nsituaciones.cpp:55:29: error: static assertion failed: solo tipos grandes\n   55 |     static_assert(sizeof(T) >= 8, \"solo tipos grandes\");\n      |                   ~~~~~~~~~~^~~~\nsituaciones.cpp:55:29: note: the comparison reduces to ‘(4 >= 8)’\n"
     },
     {
       "id": "envolver-clang",
@@ -228,7 +244,7 @@
       "codigoDeSalida": 1,
       "senal": null,
       "salida": "",
-      "errores": "situaciones.cpp:55:19: error: static assertion failed due to requirement 'sizeof(int) >= 8': solo tipos grandes\n   55 |     static_assert(sizeof(T) >= 8, \"solo tipos grandes\");\n      |                   ^~~~~~~~~~~~~~\nsituaciones.cpp:64:10: note: in instantiation of template class 'Envoltorio<int>' requested here\n   64 | typename Envoltorio<T>::tipo envolver(T x) {\n      |          ^\nsituaciones.cpp:80:5: note: while substituting deduced template arguments into function template 'envolver' [with T = int]\n   80 |     envolver(7);\n      |     ^\nsituaciones.cpp:55:29: note: expression evaluates to '4 >= 8'\n   55 |     static_assert(sizeof(T) >= 8, \"solo tipos grandes\");\n      |                   ~~~~~~~~~~^~~~\n1 error generated.\n"
+      "errores": "situaciones.cpp:55:19: error: static assertion failed due to requirement 'sizeof(int) >= 8': solo tipos grandes\n   55 |     static_assert(sizeof(T) >= 8, \"solo tipos grandes\");\n      |                   ^~~~~~~~~~~~~~\nsituaciones.cpp:64:10: note: in instantiation of template class 'Envoltorio<int>' requested here\n   64 | typename Envoltorio<T>::tipo envolver(T x) {\n      |          ^\nsituaciones.cpp:82:5: note: while substituting deduced template arguments into function template 'envolver' [with T = int]\n   82 |     envolver(7);\n      |     ^\nsituaciones.cpp:55:29: note: expression evaluates to '4 >= 8'\n   55 |     static_assert(sizeof(T) >= 8, \"solo tipos grandes\");\n      |                   ~~~~~~~~~~^~~~\n1 error generated.\n"
     },
     {
       "id": "ocho-bytes",

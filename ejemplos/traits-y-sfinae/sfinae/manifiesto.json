@@ -256,6 +256,28 @@
       }
     },
     {
+      "id": "con-el-segundo",
+      "titulo": "Con el segundo argumento, sin usar el valor por defecto, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DPOR_DEFECTO -DCON_EL_SEGUNDO situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la plantilla"
+        }
+      }
+    },
+    {
+      "id": "con-el-segundo-clang",
+      "titulo": "Con el segundo argumento, sin usar el valor por defecto, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DPOR_DEFECTO -DCON_EL_SEGUNDO situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la plantilla"
+        }
+      }
+    },
+    {
       "id": "envolver",
       "titulo": "Con el fallo en otra plantilla, con GCC",
       "orden": "g++ -std=c++23 -Wall -Wextra -c -DENVOLVER situaciones.cpp",

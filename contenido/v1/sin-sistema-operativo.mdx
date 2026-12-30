@@ -74,11 +74,17 @@ Cada renglón es una petición, con sus argumentos y lo que contestó Linux. Las
 
 </Nota>
 
-La primera, `execve`, es la que pone en marcha el programa. Linux abre el ejecutable, coloca sus trozos en la memoria, prepara una pila y apunta el <T id="contador-de-programa">contador de programa</T> a la primera instrucción. Esa instrucción todavía no es de `main`. Es de un programa auxiliar, el cargador, que busca la biblioteca de C (`openat` de `libc.so.6`) y pide a Linux que la coloque también en la memoria (los `mmap` que vienen después). Son 2 190 608 bytes de biblioteca para un programa de 15 960. Luego pide que algunos trozos no se puedan escribir (`mprotect`), pregunta cuánto puede crecer la pila (`prlimit64`, 8 MiB) y, por fin, llama a `main`. Ya dentro, `printf` necesita un sitio donde juntar los caracteres antes de mandarlos y consigue memoria con `brk`.
+La primera, `execve`, es la que pone en marcha el programa. Linux abre el ejecutable, coloca sus trozos en la memoria, prepara una pila y apunta el <T id="contador-de-programa">contador de programa</T> a la primera instrucción. Esa instrucción todavía no es de `main`. Es de un programa auxiliar, el cargador, que busca la biblioteca de C (`openat` de `libc.so.6`) y pide a Linux que la coloque también en la memoria (los `mmap` que vienen después). Son 2 190 608 bytes de biblioteca para un programa de 15 960. Luego pide que algunos trozos no se puedan escribir (`mprotect`), pregunta cuánto puede crecer la pila (`prlimit64`, 8 MiB) y deja paso al programa. Por fin, una función de la biblioteca llama a `main`. Ya dentro, `printf` necesita un sitio donde juntar los caracteres antes de mandarlos y consigue memoria con `brk`.
 
 De todo eso, en el programa solo se ve `printf`.
 
 Y falta lo que `strace` no enseña. Mientras tu programa corre hay cientos más en marcha, y el <T id="sistema-operativo" adelanto="el programa que reparte la máquina entre los demás: les da memoria, archivos y turnos de procesador, y no les deja pisarse">sistema operativo</T> reparte el procesador entre todos. Si uno escribe en una dirección que no es suya, lo mata y los demás siguen. Cuando termina, recoge su memoria aunque se la haya dejado sin liberar. Todo eso lo cuenta <C id="nucleo-y-privilegios" />. Aquí interesa lo que pasa cuando no hay quien lo haga.
+
+En la lámina hay dos mesas, y en cada una, un programa a punto de empezar. El de la izquierda está en tu ordenador y el de la derecha, en un chip sin sistema operativo. Acompáñalos hasta la primera línea de `main`, primero a uno y luego al otro. ¿Quién ha trabajado antes en cada mesa, y cuánto de eso tendrías que escribir tú?
+
+<Lamina id="lam-con-y-sin-sistema" recorrido="en-el-ordenador" />
+
+En tu ordenador, nada. Linux, el cargador y la biblioteca ya estaban hechos. En el chip, el procesador lee dos palabras y lo demás lo hace el arranque, que va dentro del programa, así que es cosa tuya. Con los otros trabajos ocurre algo parecido. Unos pasan al propio programa y otros se quedan sin hacer.
 
 <Comparativa titulo="Quién se ocupa de cada cosa">
 
@@ -94,10 +100,6 @@ Y falta lo que `strace` no enseña. Mientras tu programa corre hay cientos más 
 | Lo que ocurre cuando `main` acaba          | Linux recoge la memoria y pasa a otra cosa            | No hay adónde volver                                                  |
 
 </Comparativa>
-
-En la lámina están las mismas dos máquinas, pieza a pieza. Toca una de la izquierda y busca quién hace su trabajo a la derecha.
-
-<Lamina id="lam-con-y-sin-sistema" />
 
 Con esa última columna delante, nadie elegiría ese chip para un ordenador personal. Y aun así es fácil que tengas varios a menos de un metro.
 
@@ -308,11 +310,15 @@ Con 8 KiB para variables, conviene saber qué acaba en cada memoria. Aquí hay u
   <Respuesta>Las dos cosas. Es una variable y el programa podría cambiarla, así que tiene que estar en la SRAM, y se lleva la mitad. Y al encender tiene que empezar con sus valores, que en algún sitio han sobrevivido al apagón. Ese sitio es la flash <F id="07-spec-2006-iso-tr18015" en="§7.1.1, p. 82" />.</Respuesta>
 </Predice>
 
-En el archivo compilado, la tabla aparece en un apartado que se llama `.data`, el de las variables que empiezan con un valor. Con `const` delante pasa a otro.
+Hay dos tablas iguales, así que alguien ha tenido que copiar una de otra. Busca en la lámina quién lo hace y en qué momento, y qué cambia si delante de la tabla se escribe `const`.
+
+<Lamina id="lam-con-y-sin-sistema" recorrido="una-tabla-en-las-dos" />
+
+Con `const` no hay nada que copiar, porque quien escribe el programa promete que la tabla no va a cambiar y se puede leer siempre de la flash. La diferencia ya está en el archivo compilado, antes de grabar nada. Sin `const`, la tabla va en un apartado que se llama `.data`, el de las variables que empiezan con un valor. Con `const` pasa a otro.
 
 <Salida ejemplo="sin-sistema-operativo/tabla-sin-const" paso="con-const" />
 
-`.rodata` es el de los datos que solo se leen, y ese apartado se queda en la flash. Una palabra ahorra media memoria. El informe de C++ de 2006 dedica varias páginas a qué puede dejar el compilador en la memoria que no se escribe. Una variable sin `const` no puede ir ahí, porque el programa tiene derecho a cambiarla. Sus valores iniciales, sí <F id="07-spec-2006-iso-tr18015" en="§7.1.1, pp. 82-84" />. Quién copia los 4096 bytes de una memoria a la otra, y cuándo, lo verás en <C id="arranque-sin-sistema" />.
+`.rodata` es el de los datos que solo se leen, y ese apartado se queda en la flash. Una palabra ahorra media memoria. El informe de C++ de 2006 dedica varias páginas a qué puede dejar el compilador en la memoria que no se escribe. Una variable sin `const` no puede ir ahí, porque el programa tiene derecho a cambiarla. Sus valores iniciales, sí <F id="07-spec-2006-iso-tr18015" en="§7.1.1, pp. 82-84" />. Las líneas del arranque que hacen esa copia se escriben en <C id="arranque-sin-sistema" />.
 
 ## Un bit con dirección propia
 
@@ -370,9 +376,15 @@ La pila empieza en `0x20002000`, el final de la SRAM, y crece hacia abajo. Los d
   </Respuesta>
 </Predice>
 
-No ha avisado el compilador, ni el enlazador, que ve 2052 bytes de variables en un chip de 8192 y no sabe cuánta pila va a hacer falta. Tampoco el procesador, porque todas esas direcciones son de SRAM y escribir en ellas es legítimo. En Linux, la pila y las variables del programa están muy lejos una de otra y entre las dos hay direcciones que no se pueden tocar.
+No ha avisado el compilador, ni el enlazador, que ve 2052 bytes de variables en un chip de 8192 y no sabe cuánta pila va a hacer falta. Tampoco el procesador, porque todas esas direcciones son de SRAM y escribir en ellas es legítimo.
 
-El Cortex-M4 puede llevar un circuito para poner direcciones así, la <Define id="mpu">MPU</Define>, *memory protection unit*. Es opcional, como el alias de los bits <F id="arm-2010-cortex-m4-dgug" en="§4.5, p. 4-37" />. Tiene ocho regiones, de la 0 a la 7. En cada una se escribe dónde empieza, cuánto mide y qué se permite hacer en ella, que puede ser leer y escribir, solo leer o nada, y si se pueden ejecutar instrucciones. A partir de ahí mira cada acceso del programa. Si no está permitido, no lo deja pasar y provoca un fallo del procesador, que ejecuta la función que hayas preparado para eso y le dice qué dirección se quiso tocar.
+En tu ordenador, esa misma función también puede llevar la pila hasta un sitio en el que no había estado nunca, y la caja no se estropea. Mira en la lámina quién se da cuenta de que la pila ha llegado allí, y qué pasa después con la instrucción que lo ha hecho.
+
+<Lamina id="lam-con-y-sin-sistema" recorrido="la-pila-crece" />
+
+La instrucción falla, Linux pone una página en ese sitio y la instrucción se repite. Para que alguien se entere tiene que fallar primero, y falla porque la dirección no está en la tabla de la MMU. En Linux, la pila y las variables del programa están muy lejos una de otra, y entre las dos hay muchísimas direcciones así, que no se pueden tocar.
+
+El Cortex-M4 no tiene MMU, pero puede llevar un circuito que hace la parte de prohibir. Es la <Define id="mpu">MPU</Define>, *memory protection unit*, y es opcional, como el alias de los bits <F id="arm-2010-cortex-m4-dgug" en="§4.5, p. 4-37" />. Tiene ocho regiones, de la 0 a la 7. En cada una se escribe dónde empieza, cuánto mide y qué se permite hacer en ella, que puede ser leer y escribir, solo leer o nada, y si se pueden ejecutar instrucciones. A partir de ahí mira cada acceso del programa. Si no está permitido, no lo deja pasar y provoca un fallo del procesador, que ejecuta la función que hayas preparado para eso y le dice qué dirección se quiso tocar.
 
 Las reglas son estas <F id="st-2020-pm0214-stm32-cortex-m4" en="§4.2, pp. 193-205" />:
 

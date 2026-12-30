@@ -217,6 +217,14 @@ describe('las explicaciones de cada instrucción', () => {
     ]);
   });
 
+  it('de los saltos de un `para`, dicen adónde van', () => {
+    const lineas = explicar('fn f() { para i en 0..3 { escribe(texto(i)); } }', 'f');
+    expect(lineas.filter((linea) => linea.startsWith('br'))).toEqual([
+      'br_if 1 · Si el valor de encima no es cero, sale del bucle. El 1 nombra el bloque que lo rodea.',
+      'br 0 · Vuelve al principio del bucle. El 0 nombra el bloque de más adentro.',
+    ]);
+  });
+
   it('no confunden una función del programa con la del módulo que se llama igual', () => {
     const lineas = explicar(
       'fn suma(a: Ent, b: Ent) -> Ent { devuelve a + b; }\nfn dos() -> Ent { devuelve suma(1, 1); }',

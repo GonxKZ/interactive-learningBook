@@ -16,6 +16,9 @@ const FIJAS: Readonly<Record<string, string>> = {
   block: 'Abre un bloque. Un salto que lo nombre va a su final.',
   loop: 'Abre un bucle. Un salto que lo nombre vuelve aquí, al principio.',
   if: 'Saca la condición. Si no es cero, entra en el bloque.',
+  // En L solo salta un `para`, que se escribe como un bucle dentro de un bloque.
+  br: 'Vuelve al principio del bucle. El 0 nombra el bloque de más adentro.',
+  br_if: 'Si el valor de encima no es cero, sale del bucle. El 1 nombra el bloque que lo rodea.',
 };
 const CUENTAS: Readonly<Record<string, string>> = {
   add: 'los suma',
@@ -120,14 +123,6 @@ function glosar(texto: string): string {
       return `Llama a ${cual} con los valores de encima y deja lo que devuelva.`;
     case 'call_indirect':
       return 'Llama a la función cuyo número está encima de la pila, si tiene esos tipos.';
-    case 'br':
-    case 'br_if': {
-      const lejos =
-        dato === '0' ? 'del bloque de dentro' : `${dato} bloque${dato === '1' ? '' : 's'} más afuera`;
-      return nombre === 'br'
-        ? `Salta siempre: ${lejos}.`
-        : `Si el valor de encima no es cero, salta: ${lejos}.`;
-    }
     default:
   }
   const [, operacion = ''] = nombre.split('.');

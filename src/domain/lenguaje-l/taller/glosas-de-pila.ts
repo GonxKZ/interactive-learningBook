@@ -66,10 +66,18 @@ const CON_OPERANDOS: Readonly<Partial<Record<NombreDeInstruccion, (dicho: Dicho)
   FIJA: ({ que }) => `Saca el valor de encima y lo pone en ${que}, en la estructura que hay debajo.`,
   CAMPO: ({ que }) => `Cambia la estructura de encima por lo que tiene en ${que}.`,
   CLAUSURA: ({ que }) => `Pone en la pila la función ${que}, con las variables que se lleva.`,
-  LLAMA: ({ primero }) => `Llama a la función que hay debajo de ${cuantos(primero, 'argumento')}.`,
+  LLAMA: ({ primero }) =>
+    `Llama a la función que hay ${
+      primero === '0'
+        ? 'encima de la pila'
+        : `debajo de ${primero === '1' ? 'su argumento' : `sus ${primero} argumentos`}`
+    }.`,
   NATIVA: ({ que, segundo }) =>
     `Llama a ${que}, que ya viene con L, con ${cuantos(segundo, 'valor')} de la pila.`,
 };
+
+/** Las variables que pone el compilador, como «el contador del bucle», no están en el programa: no se escriben como código. */
+const nombrar = (que: string): string => (/^\p{L}+ \p{L}/u.test(que) ? que : codigo(que));
 
 /** `dice` es lo que significa cada operando: la constante, el nombre de la variable, el byte al que salta. */
 export function glosarPila(nombre: NombreDeInstruccion, dice: readonly string[]): string {
@@ -80,5 +88,5 @@ export function glosarPila(nombre: NombreDeInstruccion, dice: readonly string[])
   if (compara !== undefined) return CON_LOS_DOS(`deja \`cierto\` si ${compara}`);
   const conOperandos = CON_OPERANDOS[nombre];
   if (conOperandos === undefined) throw new RangeError(`No hay glosa para \`${nombre}\`.`);
-  return conOperandos({ que: codigo(primero), byte: primero.replace(/^a /u, ''), primero, segundo });
+  return conOperandos({ que: nombrar(primero), byte: primero.replace(/^a /u, ''), primero, segundo });
 }

@@ -3169,6 +3169,8 @@ export const volumen6: PlanDeVolumen = {
         'gregg-2026-linux-perf',
         'perfwiki-2026-tutorial',
         '02-bakhvalov-2024-perf-book-2ed',
+        '06-2026-gcc-instrumentation-options',
+        '03-especificacion-2025-man-man7_signal',
       ],
       lecturas: ['gregg-2020-systems-perf-ref'],
     }),

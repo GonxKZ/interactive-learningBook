@@ -30,9 +30,41 @@ En las tres primeras líneas están las que han llamado a `contar_palabras`, con
 
 A un programa se le puede seguir la pista de tres maneras <F id="slotin-2022-alg13-profiling" en="lista de las tres técnicas" />.
 
-La primera es meterle código que apunte la hora o sume uno al entrar en cada función. Lo que se apunta es exacto, y apuntarlo cuesta. Denis Bakhvalov puso dos lecturas en cada píxel de un programa que dibuja, y el programa tardaba un 17 % más <F id="02-bakhvalov-2024-perf-book-2ed" en="§5.3, p. 109" />.
+La primera es meterle código que lleve la cuenta, y se llama instrumentar. GCC lo hace por ti si compilas con `-finstrument-functions`. En cada función llama a una tuya nada más entrar y a otra justo antes de salir <F id="06-2026-gcc-instrumentation-options" en="«-finstrument-functions»" />. Las nuestras apuntan cuántas veces se ha entrado en cada función y cuántos ciclos se han pasado dentro:
 
-La segunda es muestrear. Se deja el programa como está, se le interrumpe a ratos iguales y se mira por dónde va. La respuesta es aproximada y sale barata. Con una interrupción cada 10 ms puesta por el propio programa, alrededor de un 5 % <F id="02-bakhvalov-2024-perf-book-2ed" en="§5.4.1, p. 111" />.
+<Codigo ejemplo="perfilar/apuntar" archivo="apuntes.hpp" region="apuntes" />
+
+Las probamos con un programa que hace dos cosas con un texto de cien mil letras. Cuenta las vocales, preguntando por cada letra a `es_vocal`, y calcula un número que lo resume:
+
+<Codigo ejemplo="perfilar/apuntar" archivo="letras.hpp" region="funciones" />
+
+Antes de apuntar nada medimos desde fuera lo que tarda cada una, y `resumir` gasta casi cuatro veces lo que `contar_vocales`:
+
+<Salida ejemplo="perfilar/apuntar" paso="sin-apuntar" />
+
+<Predice
+  id="a-quien-culpa"
+  pregunta="Ahora se apuntan todas las entradas y todas las salidas. ¿Qué parte del tiempo le tocará a `contar_vocales`?"
+>
+  <Opcion>La misma, un 21 %</Opcion>
+  <Opcion>La mitad</Opcion>
+  <Opcion correcta>Casi todo</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="perfilar/apuntar" paso="apuntando" />
+
+Por cada letra se mira dos veces el contador de ciclos, y el programa pasa de gastar 3,8 ciclos por letra a gastar 171. Los apuntes han cambiado además lo que se medía. <Epi c="observacion">Sin ellos, GCC copiaba `es_vocal` dentro del bucle y comparaba dieciséis letras de una vez</Epi>. Con una llamada en cada letra ya no puede, y las mira de una en una.
+
+  </Respuesta>
+</Predice>
+
+Las cien mil llamadas son exactas, pero los tiempos ya no se parecen a los de antes. Quien se fiara de este perfil se pondría a mejorar `contar_vocales`, que es la que menos gasta de las dos. Apuntar una llamada cuesta aquí unos 170 ciclos, así que en una función que tarda un millón no se nota, y en una que tarda uno no se ve más que el apunte. Por eso conviene apuntar solo las grandes. Si se quita `es_vocal` de la lista, vuelve a salir el reparto del principio:
+
+<Salida ejemplo="perfilar/apuntar" paso="sin-la-pequena" />
+
+Denis Bakhvalov hizo algo parecido con un programa que dibuja. Leía los contadores antes y después de cada píxel, que de media gasta veinte mil ciclos, y el programa entero solo tardaba un 17 % más <F id="02-bakhvalov-2024-perf-book-2ed" en="§5.3.2, pp. 108 y 109" />.
+
+La segunda manera es muestrear. Se deja el programa como está, se le interrumpe a ratos iguales y se mira por dónde va. La respuesta es aproximada y sale barata. Con una interrupción cada 10 ms puesta por el propio programa, alrededor de un 5 % <F id="02-bakhvalov-2024-perf-book-2ed" en="§5.4.1, p. 111" />.
 
 La tercera es simularlo. Otro programa hace de procesador, ejecuta las instrucciones y las va contando. No se le escapa ninguna, y va muchísimo más despacio. Este es el informe dentro de Callgrind, que usaremos luego:
 
@@ -64,7 +96,21 @@ Cada línea es una <Define id="pila-plegada">pila plegada</Define>, con las func
 
 A un reparto sacado así se le llama <Define id="perfil-por-muestreo">perfil por muestreo</Define>. Funciona como una encuesta y se equivoca como una encuesta. Con las muestras que hemos tomado, el 60 % de las cartas se puede mover casi dos puntos hacia cualquier lado. Con cien se movería diez, porque el margen baja con la raíz del número de muestras, como en <C id="medir" a="un-intervalo-en-vez-de-un-número" />.
 
-También hay que cuidar que las muestras no vayan al compás de lo que se mira. Si el programa hiciera algo cada milisegundo exacto, el nuestro lo pillaría siempre o no lo pillaría nunca. Por eso muchos perfiladores toman 99 muestras por segundo en lugar de cien <F id="gregg-2026-cpu-flamegraphs" en="«4.3. DTrace»" />.
+Una encuesta también falla si se pregunta siempre a la misma hora. Piensa en un programa que dibuja cien veces por segundo, y que en cada vuelta de 10 ms gasta tres en leer el teclado y siete en dibujar. Si se toman cien muestras por segundo, entre una y la siguiente pasa justo una vuelta, así que todas caen en el mismo punto y en el perfil solo sale una de las dos cosas. Con 99 por segundo, cada muestra llega a su vuelta una décima de milisegundo más tarde que la anterior. Al cabo de un segundo han pasado por la vuelta entera, y 30 de las 99 han caído en el teclado. Por eso muchos perfiladores toman 99 <F id="gregg-2026-cpu-flamegraphs" en="«4.3. DTrace»" />.
+
+Con varios hilos hay que cambiar dos cosas. La primera es el reloj, porque `ITIMER_PROF` lleva uno solo para todo el programa y Linux le puede dar la señal al hilo que quiera <F id="03-especificacion-2025-man-man7_signal" en="«Signal mask and pending signals»" />. Si dos hilos van a la vez, la segunda señal puede llegar cuando nadie ha atendido todavía la primera, y se pierde, porque de cada señal corriente solo puede haber una esperando <F id="03-especificacion-2025-man-man7_signal" en="«Queueing and delivery semantics for standard signals»" />. Por eso los perfiladores que trabajan con señales ponen un temporizador en cada hilo <F id="02-bakhvalov-2024-perf-book-2ed" en="§5.4.1, p. 111" />, que cuenta solo lo que gasta él:
+
+<Codigo ejemplo="perfilar/varios-hilos" archivo="perfil.hpp" region="temporizador" />
+
+La segunda es la fila en la que se apunta. Dos hilos que leyeran `tomadas` a la vez escribirían en la misma, así que ahora cada uno reserva la suya con una suma <T id="operacion-atomica">atómica</T>:
+
+<Codigo ejemplo="perfilar/varios-hilos" archivo="perfil.hpp" region="apuntar" />
+
+En la prueba, un hilo lee mil veces las cartas y otro mil veces las noticias. Sale casi una muestra por cada milisegundo que ha gastado cada uno:
+
+<Salida ejemplo="perfilar/varios-hilos" paso="ejecutar" />
+
+`main` no está en ninguna de las dos, porque la pila de un hilo empieza en su propia función.
 
 ## Miles de pilas en un dibujo
 
@@ -88,6 +134,12 @@ De izquierda a derecha no pasa el tiempo. Las cajas van por orden alfabético pa
 
   </Respuesta>
 </Predice>
+
+Un dibujo que no se ha visto nunca se lee de arriba abajo. Se buscan los tramos más anchos del borde de arriba, porque una caja ancha sin nada encima es una función que está gastando el procesador ella misma. De ahí se va bajando, de la que trabaja a la que se lo ha pedido, hasta dar con una que se pueda cambiar. En el nuestro, el tramo más ancho es de `contar_palabras`, y al bajar se ve que quien más trabajo le da es `leer_cartas`.
+
+Las torres altas llaman la atención, y la altura solo dice cuántas funciones hay a medias. Una que se llame a sí misma veinte veces levanta veinte pisos aunque apenas gaste. El dibujo tampoco dice cuántas veces se ha llamado a cada función. Una caja ancha puede ser de una llamada muy larga o de un millón muy cortas <F id="gregg-2026-cpu-flamegraphs" en="«3. Description»" />, y con muestras no hay manera de distinguirlas. Para eso hacen falta los apuntes de antes.
+
+Lo más fácil es equivocarse al comparar dos, porque los anchos son partes de un total y el total también cambia. Si alguien consigue leer las cartas en la mitad de tiempo, de cada cien muestras de antes quedan setenta, que son 30 de las cartas, 30 de las noticias y 10 de los avisos. Las noticias han pasado del 30 al 43 % sin que nadie las toque, y parece que van peor. Por eso se comparan las muestras o los segundos, y no los tantos por ciento.
 
 En la lámina está este dibujo al lado de otro. Son del mismo programa, con otras opciones del compilador:
 
@@ -180,11 +232,13 @@ Cada núcleo lleva unos cuantos registros que suman uno cuando pasa algo dentro 
 
 En el paseo hemos juntado dos herramientas para sacar un número que con ellos sale de una vez. Son cuatro instrucciones por casilla. En orden tardan 11,1 ciclos, un <T id="ipc">IPC</T> de 0,36. A saltos, 444,7, que es un IPC de 0,009. Un IPC tan bajo dice que el núcleo se pasa casi todo el tiempo esperando.
 
-Los contadores también sirven para muestrear. Se pone uno de forma que se desborde cada cierto número de sucesos, y al desbordarse interrumpe al programa <F id="02-bakhvalov-2024-perf-book-2ed" en="§5.4.2, pp. 111 y 112" />. Contando ciclos sale un perfil como el nuestro. Contando fallos de caché sale el reparto de los fallos, y se ve qué función los provoca aunque no sea la que más tiempo gasta.
+Un contador dice cuántas veces ha pasado algo, y lo que interesa es cuánto tiempo se ha ido en ello. Mil millones de fallos de caché son muchos si el programa ha leído dos mil millones de veces, y si ha leído un billón, casi no se notan <F id="02-bakhvalov-2024-perf-book-2ed" en="§4.9, p. 85" />. Por eso se mira cada cuántas instrucciones pasa y se pone al lado lo que cuesta. Bakhvalov lo hizo con Stockfish, que juega al ajedrez. Falla un salto cada 215 instrucciones y ejecuta 1,8 por ciclo, así que hay un fallo cada 120 ciclos <F id="02-bakhvalov-2024-perf-book-2ed" en="§4.11, pp. 92 y 93" />. Como cada uno cuesta entre 10 y 25 <F id="02-bakhvalov-2024-perf-book-2ed" en="§4.8, p. 84" />, se llevan entre el 8 y el 21 % del tiempo, y merece la pena buscar esos saltos. CloverLeaf, que calcula cómo se mueve un fluido, falla uno cada 2416 instrucciones y ejecuta 0,2 por ciclo <F id="02-bakhvalov-2024-perf-book-2ed" en="§4.11, p. 92" />. Entre un fallo y otro pasan unos doce mil ciclos, y aunque desaparecieran todos no se ganaría ni un cuarto de punto.
+
+Los contadores también sirven para muestrear. Se pone uno de forma que se desborde cada cierto número de sucesos, y al desbordarse interrumpe al programa <F id="02-bakhvalov-2024-perf-book-2ed" en="§5.4.2, pp. 111 y 112" />. Estorba menos que una señal, por debajo del 1 % <F id="02-bakhvalov-2024-perf-book-2ed" en="§5.4.1, p. 111" />. Contando ciclos sale un perfil como el nuestro. Contando fallos de caché sale el reparto de los fallos, y se ve qué función los provoca aunque no sea la que más tiempo gasta.
 
 Tienen dos trampas. La interrupción llega un poco tarde y mientras tanto el núcleo ha seguido, así que la instrucción que se apunta puede estar varias decenas más allá de la que provocó el desbordamiento <F id="perfwiki-2026-tutorial" en="«Event-based sampling overview»" />. Para saber cuál fue de verdad hace falta una **muestra precisa**, que la toma el propio procesador y se pide poniendo `:p` detrás del suceso <F id="gregg-2026-linux-perf" en="«Skew and PEBS»" />. Los de AMD eligen una operación, la marcan y apuntan todo lo que le pasa mientras se ejecuta <F id="02-bakhvalov-2024-perf-book-2ed" en="§6.3.2, p. 154" />.
 
-La otra trampa es que hay pocos. Si se piden ocho sucesos y solo hay cuatro contadores, el sistema los turna, y el total de cada uno se calcula suponiendo que el resto del tiempo ha pasado lo mismo <F id="02-bakhvalov-2024-perf-book-2ed" en="§5.3.1, p. 106" />. Con un programa que cambia de tarea a cada rato, la suposición puede salir mal.
+La otra trampa es que hay pocos. Si se piden ocho sucesos y solo hay cuatro contadores, el sistema los turna entre cien y mil veces por segundo <F id="perfwiki-2026-tutorial" en="«multiplexing and scaling events»" />, y el total de cada uno se calcula suponiendo que el resto del tiempo ha pasado lo mismo <F id="02-bakhvalov-2024-perf-book-2ed" en="§5.3.1, p. 106" />. En un programa que tarda 4 ms, con turnos de un milisegundo, un suceso se cuenta en el primero y en el tercero. Si los 100 000 fallos de caché han sido todos en el primero, saldrán 200 000, y si le hubieran tocado el segundo y el cuarto, ninguno. En un programa largo que hace siempre lo mismo no importa. En los demás se piden menos sucesos y se ejecuta varias veces.
 
 ## Hace falta permiso
 
@@ -394,6 +448,29 @@ El tiempo propio es de la última función de cada línea.
 1. `reservar`, con 120 + 100 = 220 muestras, el 44 %.
 2. El 60 %, que son 300 muestras. Si se suma una vez por cada aparición en la pila saldría 440, y el tiempo de la segunda se contaría dos veces. En el programa que ha hecho la tabla, de eso se encarga `set`.
 3. No. Está partida en dos torres separadas, una encima de `leer_linea` y otra encima de `dibujar`, y la caja más ancha sin nada encima es la de `dibujar`. Por eso los gráficos de llamas de verdad tienen un buscador que marca todas las cajas con un nombre y dice cuánto suman.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="cuales-apuntar" titulo="Cuáles apuntar" tipo="lapiz">
+
+Apuntar una llamada cuesta 170 ciclos. En un programa, `abrir` se llama una vez y gasta tres millones de ciclos. `leer_linea` se llama 1000 veces y gasta 2000 en cada una. `siguiente_letra`, a la que llama `leer_linea`, se llama 400 000 veces y gasta 10. Los tres tiempos son propios.
+
+1. ¿Qué parte del tiempo gasta de verdad cada una?
+2. ¿Qué parte le tocará en el perfil a `siguiente_letra` si se apuntan las tres?
+3. ¿Cuál quitarías de la lista? ¿A quién se le carga entonces su tiempo?
+
+<Pista>
+
+Pon a cada una lo que gasta en total, sin apuntes y con ellos.
+
+</Pista>
+
+<Solucion>
+
+1. Son 3, 2 y 4 millones de ciclos, de un total de 9. El 33, el 22 y el 44 %.
+2. El 93 %. Sus 400 000 apuntes cuestan 68 millones, que con los 4 suyos son 72. Los de `leer_linea` cuestan 0,17 millones y el de `abrir` ni se nota, así que el total es de 77.
+3. `siguiente_letra`. Sus cuatro millones se le cargan a `leer_linea`, que es quien la llama, y le salen 6 de 9. Es verdad que ese tiempo se gasta leyendo líneas. Lo que ya no se puede saber es qué parte se va en las letras.
 
 </Solucion>
 </Ejercicio>

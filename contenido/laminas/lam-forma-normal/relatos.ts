@@ -78,7 +78,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Al cambiar la línea 11 puede cambiar quién gana',
         parrafos: [
-          'Prueba a escribir [`Entero` donde pone `Numero`](caso:solo-enteros). Con un 7 la condición contesta lo mismo que antes, y a las dos funciones no se les ha tocado ni una letra, pero ahora cualquier `Corto` es un entero y gana la función que lo pide.',
+          'Prueba a escribir [`Entero` donde pone `Numero`](caso:solo-enteros). Con un 7 la condición contesta lo mismo que antes, y a las dos funciones no se les ha tocado ni una letra, pero ahora cualquier `Corto` es un entero, y gana la función que pide `Corto`.',
         ],
       },
     ],
@@ -100,7 +100,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un `&&` metido en un `bool(…)` no se separa',
         parrafos: [
-          '`bool(Numero<T> && (sizeof(T) <= 4))` admite los mismos tipos que `Corto`, pero [se queda en una sola ficha](caso:encerrado). Dentro va lo que pide `Numero`, pero el compilador no mira ahí, y la llamada sale ambigua. Solo se separan los `&&` y los `||` que están a la vista, y unos paréntesis sueltos no los esconden, porque desaparecen al desmontar.{norma §13.5.4, párr. 1}',
+          '`bool(Numero<T> && (sizeof(T) <= 4))` admite los mismos tipos que `Corto`, pero [se queda en una sola ficha](caso:encerrado). Dentro va lo que pide `Numero`, pero el compilador no mira ahí, y la llamada sale ambigua. Unos paréntesis sueltos no esconden nada, porque desaparecen al desmontar.{norma §13.5.4, párr. 1}',
         ],
       },
     ],
@@ -116,7 +116,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con `&&` se pide más, y con `||`, menos',
         parrafos: [
-          'Un concepto hecho con otro puede pedir más que él o menos, y eso lo decide el signo. `Corto` es `Numero` y algo más, así que [gana a la función que pida `Numero`](caso:contra-numero). `Numero` es `Entero` o algo más, y entre esos dos gana `Entero`, que es el de dentro.',
+          'Un concepto hecho con otro puede pedir más que él o menos, y eso lo decide el signo. `Corto` es `Numero` y algo más, así que [gana a la función que pida `Numero`](caso:contra-numero). `Numero` es `Entero` u otra cosa, y entre esos dos gana `Entero`, que es el de dentro.',
         ],
       },
       {
@@ -150,7 +150,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Cada `||` que se une con `&&` multiplica las maneras por dos',
         parrafos: [
-          'Con otra pareja habría cuatro renglones, y con catorce parejas, 16\u202F384. Elegir entre dos funciones que piden todo eso le cuesta a GCC 15 lo mismo que con dos parejas, y a Clang 21, más de cincuenta veces eso. Si esas alternativas no se van a comparar con las de nadie, metiendo cada pareja en [un `bool(…)`](y) se queda en una ficha y ya no hay nada que multiplicar.',
+          'Con otra pareja habría cuatro renglones, y con catorce parejas, 16\u202F384. Elegir entre dos funciones que piden todo eso le cuesta a GCC 15 lo mismo que con dos parejas, y a Clang 21, en la máquina en que se ha medido, más de cincuenta veces eso. Si esas alternativas no se van a comparar con las de nadie, metiendo cada pareja en [un `bool(…)`](y) se queda en una ficha y ya no hay nada que multiplicar.',
         ],
       },
     ],
@@ -194,7 +194,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Prohibir los números con coma no la quita',
         parrafos: [
-          'Con [`Numero<T> && !ConComa<T>`](caso:sin-coma) también se admiten solo los enteros, pero esta ficha sigue ahí. La negación es una pregunta más, escrita en la línea 11{norma §13.5.2.2, párr. 5}, y en el segundo renglón se juntan «con coma» y «sin coma». No hay ningún tipo que cumpla las dos cosas, pero el compilador no lo sabe, y para él es una manera como otra cualquiera de ser un `Corto`, en la que falta la ficha de los enteros.',
+          'Con [`Numero<T> && !ConComa<T>`](caso:sin-coma) también se admiten solo los enteros, pero esta ficha sigue ahí. La negación es una pregunta más, escrita en la línea 11{norma §13.5.2.2, párr. 5}, y en el segundo renglón se juntan «con coma» y «sin coma». No hay ningún tipo que cumpla las dos cosas, pero el compilador no lo sabe, y para él es una manera como otra cualquiera de ser un `Corto`, en la que falta la ficha de los enteros. Pedir además que quepa en cuatro bytes tampoco la quitaría.',
         ],
       },
     ],
@@ -216,7 +216,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'El compilador no sabe que cuatro es menos que ocho',
         parrafos: [
-          'Si la otra función pide [ocho bytes o menos](caso:ocho-bytes), a cualquiera le parecerá que `Corto` pide más, pero el compilador tiene dos fichas de dos líneas distintas y no les busca nada en común. Para que gane `Corto` hay que ponerle dentro la condición de la otra, `Mediano<T> && (sizeof(T) <= 4)`, aunque para saber qué tipos entran esté de más.',
+          'Si la otra función pide [ocho bytes o menos](caso:ocho-bytes), a cualquiera le parecerá que `Corto` pide más, pero el compilador tiene dos fichas de dos líneas distintas y no les busca nada en común. Para que gane `Corto` hay que [ponerle dentro la condición de la otra](caso:mediano-dentro), `Mediano<T> && (sizeof(T) <= 4)`, aunque para saber qué tipos entran esté de más.',
         ],
       },
       {

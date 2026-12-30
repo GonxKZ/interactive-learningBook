@@ -780,7 +780,8 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'destruir',
-          texto: 'La clase tiene un método `__del__`, y la función que destruye lo llama antes de empezar.',
+          texto:
+            'La clase tiene un método `__del__`, y la función que destruye lo llama antes de soltar los campos.',
         },
         {
           pieza: 'contador',

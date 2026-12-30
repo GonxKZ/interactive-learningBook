@@ -20,12 +20,15 @@ const SUYOS: Readonly<Record<Seguidor, readonly number[]>> = {
   'de-mas': [1, 1, 1, 4, 4, 5, 5, 6, 6, 6, 7, 7],
 };
 const EN_LA_FIGURA: Readonly<Record<Seguidor, string>> = { corto: 'b', 'otra-historia': 'f', 'de-mas': 'd' };
+/** Una máquina recién añadida. La figura llega hasta la «f», y esta es la siguiente. */
+const NUEVA = 'g';
 const POSICIONES = 12;
 /** El líder prueba primero con la última que tenía antes de poner la suya. */
 const PRIMERA_PRUEBA = 10;
 
 /** La última posición en la que un seguidor coincide con el líder. */
-const coinciden = (quien: Seguidor): number => LIDER.findIndex((mandato, i) => SUYOS[quien][i] !== mandato);
+const coinciden = (quien: Seguidor, suyo = SUYOS[quien]): number =>
+  LIDER.findIndex((mandato, i) => suyo[i] !== mandato);
 
 type Tramo = readonly [desde: number, hasta: number];
 
@@ -57,6 +60,8 @@ export interface Estado {
   readonly mandaElOtro?: 'sin red' | 'con red';
   /** La copia que perdería el primero si cortara por donde acaba un mensaje. */
   readonly pierde?: number;
+  /** En el sitio de «b» hay una máquina recién añadida, con el registro vacío. */
+  readonly recienAnadida?: boolean;
 }
 
 const ONCE = LIDER.length;
@@ -99,6 +104,9 @@ const SIN_EL_CORTO: Estado = {
   recogido: true,
 };
 const CON_LAS_DOCE: Estado = { ...arreglados(POSICIONES), con: ['corto'], previa: coinciden('corto') };
+/** El líder ha bajado hasta el principio, y ahí no hay ninguna entrada que comparar. */
+const DESDE_EL_PRINCIPIO: Estado = { ...REPOSO, con: ['corto'], previa: 0, recienAnadida: true };
+const LAS_ONCE: Tramo = [1, ONCE];
 
 export const estadoDelPaso = pasosDe<Estado>({
   'el-atrasado': [
@@ -160,6 +168,11 @@ export const estadoDelPaso = pasosDe<Estado>({
       viajan: desdeDondeChocan('corto', POSICIONES),
     },
   ],
+  'una-nueva': [
+    hablando('corto', { recienAnadida: true, contesta: 'no', compara: true }),
+    DESDE_EL_PRINCIPIO,
+    { ...DESDE_EL_PRINCIPIO, contesta: 'sí', copiado: { corto: LAS_ONCE }, viajan: LAS_ONCE },
+  ],
   'llega-tarde': [
     { ...CON_LAS_DOCE, viajan: desdeDondeChocan('corto') },
     { ...CON_LAS_DOCE, contesta: 'sí' },
@@ -204,6 +217,10 @@ const DEL_SEGUIDOR = { aparte: [0, 1.4, 0], turno: 0.7 } as const;
 const tabla = (quien: Seguidor | 'lider'): Solido =>
   caja(`tabla-${quien}`, quien, [0, 0, FILA[quien]], [POSICIONES * PASO + 0.5, SUELO, LADO + 0.5], 'carton');
 
+/** Lo que tenía un seguidor en su registro antes de hablar con el líder. */
+const registroDe = (quien: Seguidor, { recienAnadida = false }: Estado): readonly number[] =>
+  recienAnadida && quien === 'corto' ? [] : SUYOS[quien];
+
 /** Los mandatos del líder hasta esa posición. */
 const delLider = (largo = ONCE): readonly number[] =>
   Array.from({ length: largo }, (_, i) => LIDER[i] ?? OTRA);
@@ -241,18 +258,20 @@ function lider(estado: Estado): readonly Solido[] {
 }
 
 /** El tope que baja por las posiciones del líder. Las que ya ha probado se quedan en oro. */
-function anterior({
-  previa,
-  probadas,
-  con,
-  compara = false,
-  copiado,
-  mandaElOtro,
-}: Estado): readonly Solido[] {
-  // Si «d» cree que manda, el que pregunta es él.
-  const pregunta = mandaElOtro === undefined ? con : [];
+function anterior(estado: Estado): readonly Solido[] {
+  const { previa, probadas, con, compara = false, copiado, mandaElOtro } = estado;
+  // Si «d» cree que manda, el que pregunta es él. Y antes de la 1 no hay ninguna por la que preguntar.
+  const pregunta = mandaElOtro === undefined && previa > 0 ? con : [];
+  // El atril llega hasta el 0 solo cuando el tope ha bajado hasta ahí.
+  const [izquierda, derecha] = [enX(Math.min(previa, 1)) - PASO / 2, enX(POSICIONES) + PASO / 2];
   return [
-    caja('atril', 'lider/previa', [0, 0, REGLA.z - 0.3], [POSICIONES * PASO, REGLA.y - 0.15, 0.9], 'carton'),
+    caja(
+      'atril',
+      'lider/previa',
+      [(izquierda + derecha) / 2, 0, REGLA.z - 0.3],
+      [derecha - izquierda, REGLA.y - 0.15, 0.9],
+      'carton',
+    ),
     ...Array.from({ length: POSICIONES }, (_, i) => {
       const posicion = i + 1;
       const probada = probadas?.includes(posicion) ?? (posicion > previa && posicion <= PRIMERA_PRUEBA);
@@ -272,11 +291,13 @@ function anterior({
     caja('el-tope', 'lider/previa', [enX(previa), REGLA.y, REGLA.z], [LADO, 0.8, REGLA.fondo], 'oro', {
       ...DEL_ORO,
       giro: REGLA.giro,
-      luz: pregunta.length === 0 ? 0 : 1,
+      luz: pregunta.length === 0 && previa > 0 ? 0 : 1,
       impresos: [letra(String(previa), CUERPO)],
     }),
     ...pregunta.flatMap((quien) => {
-      const suya = estaEn(previa, copiado[quien]) ? delLider(previa).at(-1) : SUYOS[quien][previa - 1];
+      const suya = estaEn(previa, copiado[quien])
+        ? delLider(previa).at(-1)
+        : registroDe(quien, estado)[previa - 1];
       return flecha(
         `pregunta-${quien}`,
         'lider/previa',
@@ -330,9 +351,9 @@ function siguientes({ con, previa, siguiente = false, copiado, mandaElOtro }: Es
 }
 
 /** De qué pieza es cada entrada de un seguidor. Las que no tienen pieza propia son de su registro. */
-function piezaDe(quien: Seguidor, posicion: number): string {
+function piezaDe(quien: Seguidor, posicion: number, suyo = SUYOS[quien]): string {
   if (posicion > ONCE) return quien;
-  if (quien === 'corto' && posicion > SUYOS.corto.length) return 'corto/hueco';
+  if (quien === 'corto' && posicion > suyo.length) return 'corto/hueco';
   if (quien === 'otra-historia' && posicion > coinciden(quien)) return 'otra-historia/borra';
   if (quien === 'de-mas' && posicion === ONCE) return 'de-mas/ultima';
   return quien;
@@ -341,9 +362,9 @@ function piezaDe(quien: Seguidor, posicion: number): string {
 function seguidor(quien: Seguidor, estado: Estado): readonly Solido[] {
   const { con, previa, contesta, compara = false, copiado, viajan, largo } = estado;
   const { recogido = false, todos = false, apagado, mandaElOtro, pierde } = estado;
-  const suyo = SUYOS[quien];
+  const suyo = registroDe(quien, estado);
   const z = FILA[quien];
-  const iguales = coinciden(quien);
+  const iguales = coinciden(quien, suyo);
   const tramo = copiado[quien];
   const hablaConEl = con.includes(quien);
   const estaApagado = apagado === quien;
@@ -392,7 +413,7 @@ function seguidor(quien: Seguidor, estado: Estado): readonly Solido[] {
             const posicion = suyo.length + 1 + i;
             return caja(
               `hueco-${String(posicion)}`,
-              piezaDe(quien, posicion),
+              piezaDe(quien, posicion, suyo),
               [enX(posicion), SUELO + 0.06, z],
               [LADO, 0.06, LADO],
               'vidrio',
@@ -419,7 +440,7 @@ function seguidor(quien: Seguidor, estado: Estado): readonly Solido[] {
       ...(hablaConEl && llego && estaEn(posicion, viajan)
         ? flecha(
             `viene-${quien}-${String(posicion)}`,
-            piezaDe(quien, posicion),
+            piezaDe(quien, posicion, suyo),
             [x, encima, FILA.lider + LADO / 2 - 0.1],
             [x, encima, z - LADO / 2 + 0.1],
             { arco: quien === 'corto' ? 0.5 : 1.2, radio: 0.07, material: 'aluminio' },
@@ -428,7 +449,7 @@ function seguidor(quien: Seguidor, estado: Estado): readonly Solido[] {
         : []),
       caja(
         `copia-${quien}-${String(posicion)}`,
-        llego ? piezaDe(quien, posicion) : 'lider',
+        llego ? piezaDe(quien, posicion, suyo) : 'lider',
         donde,
         mide,
         'aluminio',
@@ -463,7 +484,12 @@ function seguidor(quien: Seguidor, estado: Estado): readonly Solido[] {
     );
   return [
     tabla(quien),
-    rotulo(`nombre-${quien}`, EN_LA_FIGURA[quien], -1, (hablaConEl && !estaApagado) || creeQueManda ? 1 : 0),
+    rotulo(
+      `nombre-${quien}`,
+      suyo.length === 0 ? NUEVA : EN_LA_FIGURA[quien],
+      -1,
+      (hablaConEl && !estaApagado) || creeQueManda ? 1 : 0,
+    ),
     ...(hablaConEl && contesta !== undefined
       ? [rotulo(`respuesta-${quien}`, contesta, 1, contesta === 'sí' ? 1 : 0.3)]
       : []),

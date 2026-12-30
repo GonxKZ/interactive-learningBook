@@ -21,19 +21,19 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Los demás van a quedar como este',
         parrafos: [
-          'El líder no junta lo de uno con lo de otro ni pregunta quién tiene razón. Donde haya una diferencia se queda lo suyo, y el otro borra.{raft §5.3, p. 7} Puede hacerlo porque para ganar le han tenido que votar más de la mitad, y nadie vota a quien vaya por detrás.',
+          'El líder no junta lo de uno con lo de otro ni pregunta quién tiene razón. Donde haya una diferencia se queda lo suyo, y el otro borra.{raft §5.3, p. 7} Puede hacerlo porque para ganar le han tenido que votar más de la mitad, y nadie vota a quien tenga el registro más atrasado que el suyo.{raft §5.4.1, p. 8}',
         ],
       },
       {
         titulo: 'Solo añade por el final',
         parrafos: [
-          'De lo que ya tiene no borra ni cambia nada.{raft §5.3, p. 8} Si le faltara una orden que tuvo otro, esa orden se pierde.',
+          'De lo que ya tiene no borra ni cambia nada.{raft §5.3, p. 8} Si le faltara una orden que tuvo otro, esa orden se perdería.',
         ],
       },
       {
         titulo: 'Un día normal',
         parrafos: [
-          'Cuando los registros ya son iguales, [una orden nueva](caso:la-siguiente-orden) se copia a la primera en los tres. El grupo de la figura es de siete y aquí se ven cuatro, que son más de la mitad, así que en cuanto la tienen estas cuatro el líder puede contestar al cliente que está hecha.',
+          'Cuando los registros ya son iguales, [una orden nueva](caso:la-siguiente-orden) se copia a la primera en los tres. En la figura del artículo hay siete máquinas{raft figura 7, p. 7} y aquí se ven cuatro, que son más de la mitad, así que en cuanto la tienen estas cuatro el líder puede contestar al cliente que está hecha.',
         ],
       },
     ],
@@ -55,7 +55,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con mirar una basta',
         parrafos: [
-          'En la 4 el líder y [b](corto) tienen un 4 los dos, y con eso ya se sabe que también son iguales la 1, la 2 y la 3. Quien apuntó la 4 había comprobado la 3, y para apuntar la 3 había comprobado la 2. Con un millón de entradas delante valdría lo mismo.',
+          'En la 4 el líder y [b](corto) tienen un 4 los dos, y con eso ya se sabe que también son iguales la 1, la 2 y la 3. Quien apuntó la 4 había comprobado la 3, y para apuntar la 3 había comprobado la 2. Daría igual que delante hubiera un millón.',
+        ],
+      },
+      {
+        titulo: 'Cuando no coincide ninguna',
+        parrafos: [
+          '[Una máquina recién añadida](caso:una-nueva) llega con el registro vacío. A la 10 dice que no, a la 9 también, y así hasta la 1. Antes de la 1 no hay nada que comparar, y dos registros vacíos son iguales{raft §5.3, p. 7}, de modo que ahí siempre se dice que sí y el líder manda desde el principio.',
         ],
       },
       {
@@ -83,13 +89,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Baja una con cada no',
         parrafos: [
-          'Con [b son seis](caso:el-atrasado), y con [f, siete](caso:el-de-otra-historia). Cada uno es un viaje de ida y vuelta, y si el viaje dura medio milisegundo, siete no se notan. Con un millón de entradas de diferencia serían 500 segundos, más de ocho minutos.',
+          'Cada vez que le dicen que no, el líder baja una posición. Con [b son seis](caso:el-atrasado), y con [f, siete](caso:el-de-otra-historia). Si una pregunta tarda medio milisegundo en ir y volver, siete no se notan. Con un millón de entradas de diferencia serían 500 segundos, más de ocho minutos.',
         ],
       },
       {
         titulo: 'Bajar más deprisa',
         parrafos: [
-          'Quien dice que no puede añadir qué mandato tiene ahí y en qué posición empieza. Con eso el líder [se salta el mandato entero](caso:saltar-mandatos), y lo de f se queda en dos. Los autores lo proponen y dudan de que haga falta, porque es raro que haya tantas entradas distintas.{raft §5.3, p. 8}',
+          'Al decir que no, se puede contestar también qué mandato hay ahí y en qué posición empieza. Con eso el líder [se salta el mandato entero](caso:saltar-mandatos), y lo de f se queda en dos. Los autores cuentan cómo se haría y no creen que merezca la pena, porque las máquinas se apagan pocas veces.{raft §5.3, p. 8}',
         ],
       },
       {
@@ -117,7 +123,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un mensaje que ya no hacía falta',
         parrafos: [
-          'La red puede entregarlo tarde. [Trae siete entradas que b ya tiene](caso:llega-tarde), así que contesta que sí y no cambia nada, porque solo se borra cuando en una posición hay dos mandatos distintos.{raft figura 2, p. 4}',
+          'La red puede entregar tarde un mensaje. [Este trae siete entradas que b ya tiene](caso:llega-tarde), así que contesta que sí y no cambia nada, porque solo se borra cuando en una posición hay dos mandatos distintos.{raft figura 2, p. 4}',
           'Es fácil programarlo mal. Si se corta el registro por donde acaba el mensaje, b tira la 12. Se la había confirmado al líder, y el líder puede haberle dicho ya a un cliente que está hecha.',
         ],
       },
@@ -140,7 +146,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Se llena de una vez',
         parrafos: [
-          'Encontrar el sitio ha costado siete mensajes, y en el séptimo, que es el que b acepta, [van ya las siete entradas juntas](caso:el-atrasado). No hay una manera especial de ponerse al día, y es la misma con la que se copia una orden nueva.',
+          'Encontrar el sitio ha costado siete mensajes, y en el séptimo, que es el que b acepta, [van ya las siete entradas juntas](caso:el-atrasado). Es el mismo mensaje con el que se copia una orden nueva, solo que más lleno.',
         ],
       },
     ],
@@ -162,7 +168,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Dos órdenes en la misma posición',
         parrafos: [
-          'En la 5, f tiene un 2 y el líder un 4, y son dos cosas distintas que pidieron clientes distintos. Basta con el mandato para saberlo, porque en cada mandato hay un solo líder y pone una sola entrada en cada posición.{raft §5.3, p. 7} Así no hace falta mandar la orden entera para compararla.',
+          'En la 5, f tiene un 2 y el líder un 4, así que son dos órdenes distintas. Basta con el mandato para saberlo, porque en cada mandato hay un solo líder y pone una sola entrada en cada posición.{raft §5.3, p. 7} Así no hace falta mandar la orden entera para compararla.',
         ],
       },
       {
@@ -184,7 +190,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Estaban en el disco y se borran',
         parrafos: [
-          'Que una máquina haya guardado algo no quiere decir que esté hecho. Lo está cuando lo tienen más de la mitad, y solo entonces se le contesta al cliente. Estas nunca llegaron a tantas, así que quien las pidió se quedó sin respuesta.',
+          'Que una máquina haya guardado algo no quiere decir que esté hecho. Lo está cuando el líder que lo apuntó lo ha copiado en más de la mitad durante su mandato{raft §5.3, p. 7, y §5.4.2, p. 9}, y solo entonces se le contesta al cliente. Estas nunca llegaron a tantas, así que quien las pidió se quedó sin respuesta.',
+          'Que tenga que ser en el mismo mandato parece un detalle, pero más abajo en este capítulo hay una entrada que está en más de la mitad y se pierde, porque se terminó de copiar dos mandatos después.',
         ],
       },
       {

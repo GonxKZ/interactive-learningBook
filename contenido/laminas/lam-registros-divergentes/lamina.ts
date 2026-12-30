@@ -203,7 +203,8 @@ const lamina: Lamina = {
         },
         {
           pieza: 'lider/siguiente',
-          texto: 'El líder no tiene ninguno y salta los cinco. En la 6, f tiene un 2, y empiezan en la 4.',
+          texto:
+            'El líder no tiene ninguno y salta los cinco. En la 6, f tiene un 2, y sus doses empiezan en la 4.',
         },
         {
           pieza: 'otra-historia/borra',
@@ -246,6 +247,21 @@ const lamina: Lamina = {
           pieza: 'corto/hueco',
           texto: 'Empieza la bajada de siempre. En la 4 dice que sí, y recibe las ocho que le faltan.',
         },
+      ],
+    },
+    {
+      id: 'una-nueva',
+      titulo: 'Una máquina recién añadida',
+      pasos: [
+        {
+          pieza: 'corto/hueco',
+          texto: 'La máquina g acaba de entrar en el grupo y no tiene nada. El líder pregunta por la 10.',
+        },
+        {
+          pieza: 'lider/previa',
+          texto: 'Le ha dicho que no diez veces, hasta la 1. Antes de la 1 no hay nada que comparar.',
+        },
+        { pieza: 'corto/hueco', texto: 'Ahí siempre se dice que sí, y recibe las once de una vez.' },
       ],
     },
     {

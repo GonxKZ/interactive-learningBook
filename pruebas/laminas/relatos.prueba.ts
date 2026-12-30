@@ -264,7 +264,6 @@ const SIN_CONTAR = [
   'lam-treinta-y-dos-bancos',
   'lam-tres-arboles-de-l',
   'lam-tres-capas-de-un-asignador-moderno',
-  'lam-tres-caras-de-euclides',
   'lam-tres-colas-y-dos-motores',
   'lam-tres-cunas-de-la-abstraccion',
   'lam-tres-formas-de-aislar',

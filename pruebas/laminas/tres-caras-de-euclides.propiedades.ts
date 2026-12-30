@@ -73,6 +73,7 @@ describe('la cuenta con los números que ponga quien lee', () => {
         const { titulo, pasos } = contar({ a, b });
         const { estado, texto } = pasos.at(-1) ?? pasos[0];
         const sale = estado.respuesta ?? Number.NaN;
+        expect(estado.devuelve).toBe(sale);
         const mayor = mayorDivisor(a, b);
         expect(Math.abs(sale)).toBe(mayor);
         // Un −0 se escribiría con su signo menos, y en C no existe.
@@ -81,6 +82,20 @@ describe('la cuenta con los números que ponga quien lee', () => {
         expect(texto).toContain(
           sale < 0 ? `es ${String(mayor)}, y se ha quedado con el signo menos` : String(sale),
         );
+      }),
+    );
+  });
+
+  it('la condición dice que sí mientras en `b` no haya un 0, y una sola vez que no', () => {
+    fc.assert(
+      fc.property(pareja, ([a, b]) => {
+        const todos = estados(a, b);
+        for (const { otraVuelta, memoria } of todos)
+          if (otraVuelta !== undefined) expect(otraVuelta).toBe(memoria.b?.vale !== 0);
+        // Con el no se sale del bucle, y ya no se vuelve a mirar.
+        const primerNo = todos.findIndex(({ otraVuelta }) => otraVuelta === false);
+        expect(todos.slice(primerNo).every(({ otraVuelta }) => otraVuelta === false)).toBe(true);
+        expect(todos.length - primerNo).toBe(2);
       }),
     );
   });

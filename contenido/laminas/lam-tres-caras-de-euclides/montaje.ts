@@ -108,7 +108,7 @@ const SITIOS: Readonly<Record<string, readonly [Cual, number, number]>> = {
   'dibujo/vuelta': ['dibujo', -0.5, 15.3],
   'dibujo/vuelta/guarda': ['dibujo', -4.75, 13.6],
   'dibujo/vuelta/accion': ['dibujo', 4.45, 13.6],
-  'dibujo/salida': ['dibujo', 2.1, 5.05],
+  'dibujo/salida': ['dibujo', 2.3, 4.95],
   'dibujo/final': ['dibujo', -0.5, 2.3],
   'programa/parametros': ['programa', 0, 15.55],
   'programa/mientras': ['programa', 0, 13.5],
@@ -197,6 +197,20 @@ function tira(
   };
 }
 
+/** Lo que sale en este momento al llegar a una orden del programa, al final de su renglón y con la otra tinta. */
+const alFinal = (texto: string | undefined, x: number, ancho: number): readonly Impreso[] =>
+  texto === undefined
+    ? []
+    : [
+        {
+          texto,
+          en: [x, 0],
+          cuerpo: cuerpoPara(texto, ancho, CUERPO),
+          letra: 'codigo',
+          tinta: 'acento',
+        },
+      ];
+
 /** La pinza del `while`: la orden arriba, la llave que cierra abajo y un brazo que las une. */
 const PINZA: Puntos = [
   [-DE_LADO_A_LADO / 2, -0.8],
@@ -219,13 +233,18 @@ const enUnCirculo = (renglones: readonly string[], ancho: number, comoMucho: num
   }));
 
 /** Todo lo que va recortado en papel. Junto a lo que vale siempre va, con otra tinta, lo que vale en este momento. */
-function recortes({ pareja: [a, b], respuesta, comparten, escrito = {} }: Estado): readonly Recorte[] {
+function recortes(estado: Estado): readonly Recorte[] {
+  const { pareja, respuesta, devuelve, otraVuelta, comparten, escrito = {} } = estado;
+  const [a, b] = pareja;
+  /** Si en el dibujo ya se ha ido por la flecha de abajo. */
+  const seSale = b === 0 && (otraVuelta === false || respuesta !== undefined);
   const ahora = (texto: string, ancho: number): Renglon => ({
     texto,
     cuerpo: cuerpoPara(texto, ancho, CUERPO),
     tinta: 'acento',
   });
   const [mientras = ''] = escrito['programa/mientras'] ?? ['while (b != 0) {'];
+  const devolver = tira('programa/devolver', DE_LADO_A_LADO, 0.3, ['return a;'], 'codigo');
   return [
     tira('palabras/empieza', DE_LADO_A_LADO, 0.3, ['Toma los dos números.'], 'interfaz'),
     tira(
@@ -264,7 +283,7 @@ function recortes({ pareja: [a, b], respuesta, comparten, escrito = {} }: Estado
       ['a, b :=', 'b, a mod b', ...(b === 0 ? [''] : [ahora(`${cifras(b)}, ${cifras((a % b) + 0)}`, 5.25)])],
       'codigo',
     ),
-    tira('dibujo/salida', 3, 0.8, ['b = 0'], 'codigo'),
+    tira('dibujo/salida', 3, 0.8, seSale ? ['b = 0', ahora('sí', 2.7)] : ['b = 0'], 'codigo'),
     {
       id: 'dibujo/final',
       contorno: circulo(1.75),
@@ -297,6 +316,7 @@ function recortes({ pareja: [a, b], respuesta, comparten, escrito = {} }: Estado
       contorno: PINZA,
       impresos: [
         { texto: mientras, en: [-0.9, 0], cuerpo: CUERPO, letra: 'codigo' },
+        ...alFinal(otraVuelta === undefined ? undefined : otraVuelta ? 'sí' : 'no', 4.5, 2),
         { texto: '}', en: [-5, 5.8], cuerpo: CUERPO, letra: 'codigo' },
       ],
       turno: 0.3,
@@ -306,7 +326,13 @@ function recortes({ pareja: [a, b], respuesta, comparten, escrito = {} }: Estado
       ...tira('programa/pasar', 8.9, 0.8, escrito['programa/pasar'] ?? ['a = b;', 'b = resto;'], 'codigo'),
       sale: 0.7,
     },
-    tira('programa/devolver', DE_LADO_A_LADO, 0.3, ['return a;'], 'codigo'),
+    {
+      ...devolver,
+      impresos: [
+        ...(devolver.impresos ?? []),
+        ...alFinal(devuelve === undefined ? undefined : cifras(devuelve), 3.95, 3),
+      ],
+    },
   ];
 }
 

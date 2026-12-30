@@ -55,7 +55,29 @@ describe('las piezas que hacen lo mismo', () => {
   });
 });
 
+/** Lo que se lee en una pieza con la otra tinta, que es lo que sale en ese momento. */
+const loQueSaleEn = (pieza: string, estado: Estado): readonly string[] =>
+  montaje(estado)
+    .solidos.filter((solido) => solido.pieza === pieza)
+    .flatMap((solido) => (solido.forma === 'hoja' ? (solido.hoja.impresos ?? []) : []))
+    .filter(({ tinta }) => tinta === 'acento')
+    .map(({ texto }) => texto);
+
 describe('el dibujo', () => {
+  it('al mirar la condición dice lo que sale, y al acabar contestan los tres', () => {
+    const [{ estado: empieza }, { estado: mira }, ...mas] = CASOS['la-cuenta'].pasos;
+    const [salida, final] = mas.slice(-2).map(({ estado }) => estado);
+    if (salida === undefined || final === undefined) throw new Error('Faltan pasos');
+    const sale = (estado: Estado) =>
+      ['programa/mientras', 'dibujo/salida', 'programa/devolver', 'palabras/cuenta'].map((pieza) =>
+        loQueSaleEn(pieza, estado),
+      );
+    expect(sale(empieza)).toEqual([[], [], [], []]);
+    expect(sale(mira)).toEqual([['sí'], [], [], []]);
+    expect(sale(salida)).toEqual([['no'], ['sí'], [], []]);
+    expect(sale(final)).toEqual([['no'], ['sí'], ['21'], ['21']]);
+  });
+
   it('tiene todas las piezas de la lámina, cabe entero y las letras caben en su papel', () => {
     correspondeALaLamina(montaje(REPOSO), lamina);
     cabeEnSuDibujo(montaje(REPOSO));
@@ -85,18 +107,19 @@ describe('lo que se ve hacer al programa es lo que hizo al ejecutarlo', () => {
     ['sin-guardar-el-resto', 462, 'sin guardar el resto: 462'],
     ['cambiadas-de-orden', 0, 'al cambiar de orden: 0 y 0'],
   ])('en %s contesta %i', (caso, contesta, renglon) => {
-    expect(alAcabar(caso).memoria.a?.vale).toBe(contesta);
+    expect(alAcabar(caso)).toMatchObject({ devuelve: contesta, memoria: { a: { vale: contesta } } });
     expect(salidaDe('cambios').split('\n')).toContain(renglon);
   });
 
   it('con un solo signo igual contesta el primer número', () => {
-    expect(alAcabar('con-un-solo-igual').memoria.a?.vale).toBe(1071);
+    expect(alAcabar('con-un-solo-igual')).toMatchObject({ devuelve: 1071, memoria: { a: { vale: 1071 } } });
     expect(salidaDe('un-solo-igual')).toBe('1071\n');
   });
 
   it('con el número que no cabe pasa por las mismas parejas y contesta 1', () => {
-    const { a, b } = alAcabar('no-caben').memoria;
-    expect([a?.vale, b?.vale]).toEqual([1, 0]);
+    const { memoria, respuesta, devuelve } = alAcabar('no-caben');
+    expect([memoria.a?.vale, memoria.b?.vale]).toEqual([1, 0]);
+    expect([respuesta, devuelve]).toEqual([3, 1]);
     expect(salidaDe('no-cabe')).toBe('a = 5, b = 3\na = 3, b = 2\na = 2, b = 1\nmcd: 1\n');
     expect(4_294_967_301 - 2 ** 32).toBe(5);
   });
@@ -105,8 +128,19 @@ describe('lo que se ve hacer al programa es lo que hizo al ejecutarlo', () => {
     const { senal, errores } = grabado.get('sin-mirar') ?? {};
     expect(senal).toBe('SIGFPE');
     expect(errores?.trimEnd().split('\n').at(-1)).toBe('a = 21, b = 0');
-    const [{ estado }] = CASOS['sin-la-guarda'].pasos;
+    const { pasos } = CASOS['sin-la-guarda'];
+    const [{ estado }] = pasos;
     expect([estado.memoria.a?.vale, estado.memoria.b?.vale]).toEqual([21, 0]);
+    expect(pasos.map(({ estado: suyo }) => suyo.devuelve ?? 'nada')).toEqual(pasos.map(() => 'nada'));
+  });
+
+  it('mientras el programa esté entero, la condición dice que sí si en `b` no hay un 0', () => {
+    const enteros = Object.values(CASOS).flatMap(({ pasos }) =>
+      pasos.flatMap(({ estado }) => (estado.escrito?.['programa/mientras'] === undefined ? [estado] : [])),
+    );
+    const miradas = enteros.filter(({ otraVuelta }) => otraVuelta !== undefined);
+    expect(miradas.length).toBeGreaterThan(20);
+    for (const { otraVuelta, memoria } of miradas) expect(otraVuelta).toBe(memoria.b?.vale !== 0);
   });
 });
 

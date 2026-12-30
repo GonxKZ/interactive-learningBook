@@ -44,8 +44,12 @@ export interface Estado {
   /** Lo que valen `a` y `b` en la burbuja. */
   readonly pareja: Pareja;
   readonly memoria: Memoria;
-  /** Lo que queda en el círculo de abajo cuando se ha acabado. */
+  /** Lo que contestan la hoja y el dibujo cuando se ha acabado. */
   readonly respuesta?: number;
+  /** Lo que devuelve el programa. Si está roto, no es lo mismo que contestan los otros dos. */
+  readonly devuelve?: number;
+  /** Lo que sale al mirar la condición del bucle, desde que se mira hasta que se entra: si se da otra vuelta. */
+  readonly otraVuelta?: boolean;
   /** Los números que dividen a los dos de la burbuja. */
   readonly comparten?: readonly number[];
   /** La orden que se le ha quitado al programa. */
@@ -161,7 +165,9 @@ export function contar({ a, b }: { readonly a: number; readonly b: number }): Co
   );
   const final = paso('dibujo/final', laRespuesta([a, b], resto(vueltas)), {
     ...tras(vueltas),
+    otraVuelta: false,
     respuesta: resto(vueltas),
+    devuelve: resto(vueltas),
   });
   const titulo = `De ${n(a)} y ${n(b)} a ${n(resto(vueltas))}`;
   if (b === 0) {
@@ -176,6 +182,7 @@ export function contar({ a, b }: { readonly a: number; readonly b: number }): Co
         }),
         paso('dibujo/salida', '`b` vale 0 desde el principio, así que no se da ni una vuelta.', {
           ...atascada,
+          otraVuelta: false,
           encendidas: ['dibujo/salida'],
         }),
         {
@@ -191,7 +198,10 @@ export function contar({ a, b }: { readonly a: number; readonly b: number }): Co
     titulo,
     pasos: [
       inicio,
-      paso('dibujo/vuelta/guarda', `\`b\` vale ${n(b)}, que no es 0. Se puede dar la vuelta.`, tras(0)),
+      paso('dibujo/vuelta/guarda', `\`b\` vale ${n(b)}, que no es 0. Se puede dar la vuelta.`, {
+        ...tras(0),
+        otraVuelta: true,
+      }),
       paso('palabras/divide', `${laDivision(a, b)}. El programa guarda ese ${n(primerResto)} en \`resto\`.`, {
         ...tras(0),
         filas: filasTras(1).slice(0, 1),
@@ -214,7 +224,7 @@ export function contar({ a, b }: { readonly a: number; readonly b: number }): Co
       paso(
         'dibujo/salida',
         '`b` vale 0 y no hay más vueltas. Con palabras se había visto ya, al no sobrar nada.',
-        tras(vueltas),
+        { ...tras(vueltas), otraVuelta: false },
       ),
       final,
     ],
@@ -249,7 +259,7 @@ const DESPACIO: Contado<Estado> = (() => {
       paso(
         'programa/mientras',
         'Antes de entrar en el bucle se mira `b`. Vale 462, que no es 0, así que se entra.',
-        AL_PRINCIPIO,
+        { ...AL_PRINCIPIO, otraVuelta: true },
       ),
       paso(
         'programa/resto',
@@ -268,7 +278,7 @@ const DESPACIO: Contado<Estado> = (() => {
       paso(
         'programa/mientras',
         'En la llave que cierra, el sitio de `resto` desaparece. Se vuelve arriba y se mira `b`, que ahora vale 147.',
-        { ...dada, encendidas: ['programa/mientras'] },
+        { ...dada, otraVuelta: true, encendidas: ['programa/mientras'] },
       ),
       paso(
         'dibujo/vuelta/accion',
@@ -314,7 +324,7 @@ const LO_QUE_NO_CAMBIA: Contado<Estado> = (() => {
       paso(
         'dibujo/final',
         'El mayor de los que dividen a 21 es el propio 21. También es el mayor de los que dividen a 1071 y a 462.',
-        { ...tras(3), respuesta: 21 },
+        { ...tras(3), otraVuelta: false, respuesta: 21, devuelve: 21 },
       ),
     ],
   };
@@ -351,8 +361,15 @@ const SIN_GUARDAR: Contado<Estado> = (() => {
         '`b = a % b;` divide 462 entre 462. No sobra nada, y en `b` queda 0.',
         acabado,
       ),
-      enElPrograma('programa/mientras', '`b` vale 0 y el bucle se acaba en la primera vuelta.', acabado),
-      enElPrograma('programa/devolver', 'Contesta 462, que no divide a 1071. La respuesta era 21.', acabado),
+      enElPrograma('programa/mientras', '`b` vale 0 y el bucle se acaba en la primera vuelta.', {
+        ...acabado,
+        otraVuelta: false,
+      }),
+      enElPrograma('programa/devolver', 'Contesta 462, que no divide a 1071. La respuesta era 21.', {
+        ...acabado,
+        otraVuelta: false,
+        devuelve: 462,
+      }),
     ],
   };
 })();
@@ -387,7 +404,7 @@ const CAMBIADAS: Contado<Estado> = (() => {
       enElPrograma(
         'programa/devolver',
         'Contesta 0, y contestaría 0 con cualquier otra pareja que dé una vuelta.',
-        ceros,
+        { ...ceros, otraVuelta: false, devuelve: 0 },
       ),
     ],
   };
@@ -408,7 +425,7 @@ const SIN_LA_GUARDA: Contado<Estado> = (() => {
       paso(
         'programa/mientras',
         'Con `while (true)` nadie mira `b`. Las tres primeras vueltas salen como siempre y dejan 21 y 0.',
-        { ...roto, memoria: { a: veintiuno, b: cero }, encendidas: ['programa/mientras'] },
+        { ...roto, otraVuelta: true, memoria: { a: veintiuno, b: cero }, encendidas: ['programa/mientras'] },
       ),
       paso(
         'programa/resto',
@@ -432,7 +449,7 @@ const SIN_LA_GUARDA: Contado<Estado> = (() => {
       paso(
         'programa/mientras',
         'La vuelta siguiente divide 0 entre 21 y deja otra vez 21 y 0. Las dos parejas se turnan y el programa no acaba nunca.',
-        { ...roto, memoria: { a: veintiuno, b: cero }, encendidas: ['programa/mientras'] },
+        { ...roto, otraVuelta: true, memoria: { a: veintiuno, b: cero }, encendidas: ['programa/mientras'] },
       ),
     ],
   };
@@ -487,7 +504,7 @@ const CON_UN_SOLO_IGUAL: Contado<Estado> = (() => {
       enElPrograma(
         'programa/devolver',
         'Lo que se ha guardado es un 0, y para `while` un 0 es que no. Se salta las tres órdenes y contesta 1071.',
-        borrado,
+        { ...borrado, otraVuelta: false, devuelve: 1071 },
       ),
     ],
   };
@@ -538,6 +555,8 @@ const NO_CABEN: Contado<Estado> = (() => {
       paso('programa/devolver', `Contesta ${n(uno)}. Ha hecho bien la cuenta, pero con otro número.`, {
         ...resuelto,
         memoria: acaba,
+        otraVuelta: false,
+        devuelve: uno,
         encendidas: ['programa/devolver'],
       }),
     ],

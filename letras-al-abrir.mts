@@ -1,40 +1,36 @@
-// Temporal: qué letra llega cuando el libro ya está repartido, y qué obliga a colocar el capítulo entero.
+// Temporal: quién obliga a colocar el capítulo, con el trozo de código, y qué hojas o estilos entran con el libro abierto.
+import { readFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 import { servirCarpeta } from '#herramientas/auditoria/navegador/servidor.ts';
 const servidor = await servirCarpeta(`${process.cwd()}/dist/`);
 const b = await chromium.launch({ channel: 'chrome' });
+const texto = new Map<string, string[]>();
+const trozo = (url: string, linea: number, col: number): string => { const r = new URL(url).pathname; if (!/\.js$/u.test(r)) return r; const l = texto.get(r) ?? readFileSync(`dist${r}`, 'utf8').split('\n'); texto.set(r, l); return `${r.split('/').pop()!.slice(0, 18)}: …${(l[linea - 1] ?? '').slice(Math.max(0, col - 110), col + 50)}…`; };
 for (const cap of process.argv.slice(2)) {
   const p = await b.newPage({ viewport: { width: 1350, height: 940 } });
   const c = await p.context().newCDPSession(p);
   await p.addInitScript(() => {
     const L: string[] = []; Object.assign(globalThis, { L });
     const di = (que: string): void => { L.push(`${String(Math.round(performance.now()))} ${que}`); };
-    document.fonts.addEventListener('loading', () => { di('empiezan'); });
-    document.fonts.addEventListener('loadingdone', (e) => { di(`hechas ${String(e.fontfaces.length)}`); });
-    const s = new Map<FontFace, string>();
-    const mira = (): void => { for (const f of document.fonts) if (s.get(f) !== f.status) { if (f.status !== 'unloaded') di(`${f.status} ${f.family} ${f.weight} ${f.style} ${f.unicodeRange.slice(0, 14)}`); s.set(f, f.status); } };
+    let caras = new Set<FontFace>(); let hojas = 0;
+    const mira = (): void => { const s = new Set<FontFace>(); let n = 0; for (const f of document.fonts) { s.add(f); if (!caras.has(f)) n += 1; } if (n) di(`caras nuevas ${n} de ${s.size}`); caras = s; if (document.styleSheets.length !== hojas) { hojas = document.styleSheets.length; di(`hojas ${hojas}`); } };
     const paso = (): void => { mira(); requestAnimationFrame(paso); }; paso();
-    new MutationObserver((v) => { for (const { target, attributeName } of v) if (target instanceof HTMLElement && target.matches('html, body, [data-libro], .paginas')) { mira(); di(`atributo ${attributeName ?? ''} en ${target.className.slice(0, 20)}`); } }).observe(document, { subtree: true, attributes: true });
+    const sombra = Element.prototype.attachShadow; Element.prototype.attachShadow = function (o) { di(`sombra en ${this.nodeName}`); return sombra.call(this, o); };
+    new MutationObserver((v) => { for (const m of v) { const abierto = document.querySelector('[data-libro][data-abierto]') !== null; if (m.type === 'childList' && abierto) for (const [k, l] of [['+', m.addedNodes], ['-', m.removedNodes]] as const) for (const n of l) if (n instanceof Element) { const e = n.matches('style,link') ? n : n.querySelector('style,link'); if (e) di(`${k} ${e.localName} en ${n.nodeName}.${n.getAttribute('class') ?? ''} ← ${(m.target as Element).nodeName}: ${(e.outerHTML).slice(0, 150)}`); } if (m.type === 'attributes' && m.target instanceof HTMLElement && (m.target.matches('html,body,[data-libro],.paginas') || m.target.matches('style,link'))) di(`atributo ${m.attributeName} en ${m.target.nodeName}.${m.target.className.slice(0, 20)}`); } }).observe(document, { subtree: true, attributes: true, childList: true });
   });
   const s: any[] = []; c.on('Tracing.dataCollected', ({ value }) => s.push(...value));
   const fin = new Promise((l) => c.once('Tracing.tracingComplete', l));
-  await c.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['devtools.timeline', 'disabled-by-default-devtools.timeline.invalidationTracking', 'blink.user_timing', 'loading', 'v8.execute', 'disabled-by-default-devtools.timeline'] } });
+  await c.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'disabled-by-default-devtools.timeline.stack', 'disabled-by-default-devtools.timeline.invalidationTracking', 'blink.user_timing'] } });
   await p.goto(`${servidor.origen}/libro/${cap}/`); await p.waitForTimeout(3000);
-  await c.send('Tracing.end'); await fin;
+  await c.send('Tracing.end'); await fin; s.sort((q, r) => q.ts - r.ts);
   const nav = Math.min(...s.filter((x) => x.name === 'navigationStart' && x.args.data?.documentLoaderURL?.includes(cap)).map((x) => x.ts));
-  console.log('==', cap);
-  for (const x of s.filter((y) => y.name === 'Layout' && (y.args.beginData?.dirtyObjects ?? 0) > 3000).sort((q, r) => q.ts - r.ts)) {
-    const m: Record<string, number> = {};
-    for (const y of s) if (/InvalidationTracking/u.test(y.name) && y.ts < x.ts && y.ts > x.ts - 4e5) { const d = y.args.data; const k = `${y.name.replace('InvalidationTracking', '')}:${d.reason ?? ''}`; m[k] = (m[k] ?? 0) + 1; }
-    console.log(`   colocación en ${Math.round((x.ts - nav) / 1000)}, ${Math.round(x.dur / 1000)} ms, ${x.args.beginData.dirtyObjects} piezas:`, JSON.stringify(Object.entries(m).sort((q, r) => r[1] - q[1]).slice(0, 4)));
-  }
-  s.sort((q, r) => q.ts - r.ts);
-  const cambios = s.filter((y) => /InvalidationTracking/u.test(y.name) && y.args.data?.reason === 'Fonts changed').map((y) => y.ts);
-  const golpes = cambios.filter((t, i) => i === 0 || t - (cambios[i - 1] ?? 0) > 5000);
-  for (const t of golpes) {
-    console.log(`   — letras cambiadas en ${Math.round((t - nav) / 1000)}`);
-    const antes = s.filter((y) => y.ts > t - 60_000 && y.ts <= t && !/InvalidationTracking|^RunTask$|ThreadControllerImpl|SimpleWatcher|^(Paint|Layerize|Commit|PrePaint|HitTest|EventDispatch|BeginFrame|DrawFrame|NeedsBeginFrameChanged|SetLayerTreeId|ActivateLayerTree|RequestMainThreadFrame|DroppedFrame|IntersectionObserverController::computeIntersections|MinorGC|Animation|GPUTask|RasterTask|DecodeImage|UpdateLayer|CompositeLayers|v8\..*)$/u.test(y.name));
-    for (const y of antes.slice(-28)) console.log(`      ${((y.ts - nav) / 1000).toFixed(1)} ${y.name} ${((y.dur ?? 0) / 1000).toFixed(1)} ${JSON.stringify(y.args.data ?? y.args.beginData ?? {}).slice(0, 170)}`);
+  console.log('==', cap); let antes = 0;
+  for (const x of s.filter((y) => (y.name === 'Layout' || y.name === 'UpdateLayoutTree') && y.dur > 9000)) {
+    const bd = x.args.beginData ?? {}; const m: Record<string, number> = {};
+    for (const y of s) if (/InvalidationTracking/u.test(y.name) && y.ts < x.ts + x.dur && y.ts > antes) { const d = y.args.data; const k = `${y.name.replace('InvalidationTracking', '')}:${d.reason ?? ''}${d.extraData ? `(${String(d.extraData).slice(0, 30)})` : ''}${/Layout/.test(y.name) || m[`${d.reason}`] ? '' : ` ${String(d.nodeName ?? '').slice(0, 60)}`}`; m[k] = (m[k] ?? 0) + 1; }
+    antes = x.ts + x.dur;
+    console.log(`   ${x.name === 'Layout' ? 'COLOCAR ' : 'estilos'} en ${Math.round((x.ts - nav) / 1000)}, ${Math.round(x.dur / 1000)} ms, ${bd.dirtyObjects ?? x.args.elementCount} de ${bd.totalObjects ?? ''} · ${JSON.stringify(Object.entries(m).sort((q, r) => r[1] - q[1]).slice(0, 5)).slice(0, 420)}`);
+    for (const f of (bd.stackTrace ?? []).slice(0, 2)) console.log(`        ${trozo(f.url, f.lineNumber, f.columnNumber)}`);
   }
   for (const x of (await p.evaluate(() => (globalThis as any).L as string[]))) console.log(`   ${x}`);
   await p.close();

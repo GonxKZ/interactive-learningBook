@@ -520,7 +520,7 @@ const delContrato = {
 /* Lo que encaja y lo que no --------------------------------------------------------------------------------------- */
 
 const CON_TEXTO = programa('edad = "veinticinco";');
-const LAS_LETRAS: Objeto = { etiqueta: '"veinticinco"', bytes: [...Array.from('veinticinco'), '\\0'] };
+const LAS_LETRAS: Objeto = { etiqueta: 'const char[12]', bytes: [...Array.from('veinticinco'), '\\0'] };
 const deRechazo = {
   'no-encaja': [
     paso('valores', { fila: [CON_TEXTO, texto('"veinticinco"', { pie: 'const char[12]' })] }),

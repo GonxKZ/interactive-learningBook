@@ -8,11 +8,21 @@ const lamina: Lamina = {
   titulo: 'Lo que decide el tipo en `int edad = 25;`',
   pregunta: '¿Qué sabe el compilador de `edad` antes de ejecutar nada, y para qué lo usa?',
   omite: [
-    'Los nombres. A qué declaración se refiere cada uno se decide antes de mirar los tipos, y aquí ya está resuelto.',
+    'Cómo se busca un nombre entre clases, espacios de nombres y funciones que se llaman igual. Aquí solo se tapa una `edad` con otra.',
     'La optimización. Un compilador que optimiza puede tener `edad` solo en un registro, o quitarla.',
-    'Los demás tipos. Los tamaños son los de Linux en x86-64, y en otro sistema pueden cambiar.',
+    'Los tipos que hace uno mismo con `struct`, `class` o `enum`, y las direcciones.',
+    'Los demás sistemas. Los tamaños y los registros son los de Linux en x86-64, y en otro sitio pueden cambiar.',
   ],
-  fuentes: [cpp23('§6.8 y §7.6.5'), abi('§3.1.2, figura 3.1')],
+  fuentes: [
+    cpp23('§6.8 y §7.6.5'),
+    abi('§3.1.2, figura 3.1, y §3.2.3'),
+    { recurso: '05-1993-ritchie-hopl2-development-of-c-language-pdf', lugar: 'p. 4, 6, 10 y 12' },
+    { recurso: '07-spec-2026-wg21-cpp26-n5050', lugar: '§6.8.5' },
+    { recurso: '07-spec-2026-gcc-cxx-status', lugar: '«P2795R5»' },
+    { recurso: '07-spec-2026-clang-cxx-status', lugar: '«P2795R5»' },
+    { recurso: 'agner-fog-2025-instruction-tables', lugar: '«Zen 4», p. 127' },
+    { recurso: '09-2026-python-capi-structures', lugar: '«PyObject»' },
+  ],
   piezas: [
     {
       id: 'declaracion',
@@ -48,11 +58,9 @@ const lamina: Lamina = {
       nombre: 'El nombre',
       ingles: 'identifier',
       categoria: 'norma',
-      queEs: '`edad`. Es la palabra con la que el resto del programa se refiere a ese objeto.',
+      queEs: '`edad`. Con esa palabra la llama el resto del programa.',
       porQue: 'Sirve a quien escribe y al compilador. En el programa compilado ya no está.',
-      detalle: [
-        'El tipo es de la declaración y no de la palabra. En otro bloque puede haber otra `edad` que sea un texto.',
-      ],
+      sinElla: 'Habría que pedir el 25 por su dirección, como se hace en ensamblador.',
       termino: 'identificador',
       capitulo: 'ambito-y-vida',
     },
@@ -64,6 +72,7 @@ const lamina: Lamina = {
       categoria: 'norma',
       queEs: 'El 25. También tiene tipo, y es `int` porque un número entero escrito sin más lo es si cabe.',
       porQue: 'Es lo único de la línea que puede cambiar mientras el programa corre.',
+      sinElla: 'En la memoria quedaría lo que hubiera antes, y no se sabe qué saldría al leerlo.',
       termino: 'valor',
       cita: cpp23('§5.13.2, tabla 8'),
     },
@@ -85,6 +94,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Los enteros que se pueden guardar en 32 bits.',
       porQue: 'Con un número finito de bits caben un número finito de valores, y hay que decir cuáles.',
+      sinElla: 'No se sabría si un 40 000 cabe, ni qué número son cuatro bytes `ff`.',
       cifras: [
         {
           nombre: 'El menor y el mayor',
@@ -109,8 +119,8 @@ const lamina: Lamina = {
       categoria: 'norma',
       queEs:
         'Lo que se puede hacer con un `int`. Se suma, se compara, se divide sin decimales y tiene resto.',
-      porQue: 'El mismo signo hace cuentas distintas según el tipo. `7 / 2` da 3 y `7.0 / 2.0` da 3,5.',
-      detalle: ['`%` existe para `int` y no para `double`.'],
+      porQue: 'El mismo signo hace cuentas distintas según el tipo. `25 / 2` da 12 y `25 / 2.0` da 12,5.',
+      sinElla: 'El compilador no sabría cuál de las divisiones del procesador poner.',
       capitulo: 'operadores',
       cita: cpp23('§7.6.5, párr. 2 y 4'),
     },
@@ -136,9 +146,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Los 4 bytes de la memoria donde está el 25 mientras el programa corre.',
       porQue: 'Es lo que hace el programa con la declaración. No lleva apuntado que sea un `int`.',
-      detalle: [
-        'En Python sería al revés. El objeto llevaría su tipo encima y el nombre no tendría ninguno.',
-      ],
+      sinElla: 'El 25 no tendría dónde quedarse entre una línea y la siguiente.',
       termino: 'objeto',
     },
     {
@@ -163,6 +171,8 @@ const lamina: Lamina = {
       categoria: 'abi',
       queEs: 'Un `int`, que llega en el registro `edi`.',
       porQue: 'Si se le da otra cosa, el compilador busca una conversión, y si no la hay se niega.',
+      sinElla:
+        'Con `double mitad();`, como se escribía antes en C, valdría cualquier cosa entre los paréntesis.',
       cita: abi('§3.2.3, «Passing», regla 2'),
     },
     {
@@ -173,6 +183,7 @@ const lamina: Lamina = {
       categoria: 'abi',
       queEs: 'Un `double`, que vuelve en el registro `xmm0`.',
       porQue: '`mitad(edad)` es una expresión de tipo `double`, y se puede usar donde valga un `double`.',
+      sinElla: 'Hasta tener el número no se sabría si `mitad(edad) % 2` está bien o mal.',
       cita: abi('§3.2.3, «Returning of Values», regla 4'),
     },
     {
@@ -183,9 +194,7 @@ const lamina: Lamina = {
       categoria: 'norma',
       queEs: '`edad = "veinticinco";` no compila, porque no hay manera de convertir un texto en un `int`.',
       porQue: 'Comparar lo que se da con lo que el tipo admite es lo que hace el compilador en cada línea.',
-      detalle: [
-        '`edad = 25.9;` sí compila, y guarda 25. Ahí hay una conversión, de `double` a `int`, que tira los decimales.',
-      ],
+      sinElla: 'En `edad` quedaría un trozo de una dirección, y el fallo saldría lejos de esa línea.',
       capitulo: 'conversiones',
     },
   ],
@@ -206,7 +215,7 @@ const lamina: Lamina = {
       tipo: 'apunta',
       desde: 'nombre',
       hacia: 'objeto',
-      explicacion: 'El nombre se refiere a esos 4 bytes mientras existan.',
+      explicacion: 'Mientras existan, decir `edad` es hablar de esos 4 bytes.',
     },
     {
       tipo: 'describe',

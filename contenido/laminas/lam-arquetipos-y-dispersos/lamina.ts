@@ -432,7 +432,7 @@ const lamina: Lamina = {
             'Le dan al tonel un golpe de 3 puntos. Por su casilla se llega a la fila 1, y es ahí donde el 7 pasa a ser un 4. En la fila del tonel siguen los 7.',
         },
         {
-          pieza: 'tablas/barriles',
+          pieza: 'sitio',
           texto:
             'El barril se para, vuelve a la B y se pone detrás del último. Ahora hay dos casillas en las que pone B 1.',
         },

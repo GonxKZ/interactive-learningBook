@@ -9,7 +9,9 @@ import {
   DEL_PUNTO,
   DESDE_EL_PUNTO,
   enTresCifras,
+  GASTADAS,
   HOJAS,
+  juntasCon,
   MEZCLADAS,
   POR_HOJA,
   PRIMERA,
@@ -82,14 +84,31 @@ describe('la hoja que se mezcla', () => {
     expect(estados.map((estado) => queEmpiezanPor(estado, 'tramo/').length)).toEqual([0, 0, 10, 10, 0]);
   });
 
-  it('al borrar no pasan a la hoja nueva ni la fila ni su marca, y en el bloque viejo la fila sigue', () => {
+  it('con media hoja gastada, en la nueva están esas y las de C₀ que van delante', () => {
+    const [aMedias] = pasos('buscar-en-la-hoja');
+    if (aMedias?.mesa === undefined || aMedias.mesa === null) throw new Error('falta la mesa');
+    const { vieja, nueva } = aMedias.mesa;
+    const yaPuestas = MEZCLADAS.slice(0, nueva);
+    expect(nueva).toBe(juntasCon(POR_HOJA - vieja));
+    expect(yaPuestas.filter((una) => !una.nueva)).toHaveLength(POR_HOJA - vieja);
+  });
+
+  it('cuando Noa puede leer la hoja nueva, sus filas ya no están en C₀, y la siguiente empieza con las que sobran', () => {
+    const [, , abiertas, siguiente] = pasos('buscar-en-la-hoja');
+    if (abiertas === undefined || siguiente === undefined) throw new Error('faltan pasos');
+    expect(queEmpiezanPor(abiertas, 'c0/tramo')).toEqual([]);
+    expect(queEmpiezanPor(abiertas, 'tramo/')).toEqual([]);
+    expect(siguiente.mesa?.nueva).toBe(MEZCLADAS.length - POR_HOJA);
+  });
+
+  it('al borrar no pasan a la hoja nueva ni la fila ni su marca, y en la vieja y en su bloque la fila sigue', () => {
     const [, , antes, despues, elViejo] = pasos('borrar');
     if (antes === undefined || despues === undefined || elViejo === undefined)
       throw new Error('faltan pasos');
     const enNegro = (estado: Estado): readonly string[] =>
       solidosDe(estado).flatMap(({ id }) => (id.includes('/borrada') ? [id.split('/')[0] ?? ''] : []));
     expect(enNegro(antes)).toEqual(['vieja']);
-    expect(enNegro(despues)).toEqual([]);
+    expect(enNegro(despues)).toEqual(['vieja']);
     expect(enNegro(elViejo)).toEqual(['bloque']);
     expect(queEmpiezanPor(despues, 'nueva/nuevas/')).toHaveLength(9);
   });
@@ -145,9 +164,29 @@ describe('lo que espera en C₀', () => {
 
 describe('los bloques', () => {
   it('de las hojas viejas salen algunas más, porque llevan también lo de C₀', () => {
-    expect(enFila(REPOSO, 'se-vacia/fichas') + 1).toBe(HOJAS / 2);
-    expect(enFila(REPOSO, 'se-llena/fichas')).toBe(salenDe(HOJAS / 2));
-    expect(salenDe(HOJAS)).toBeGreaterThan(HOJAS);
+    const [quedan, lleva] = [enFila(REPOSO, 'se-vacia/fichas'), enFila(REPOSO, 'se-llena/fichas')];
+    expect(quedan + 1 + GASTADAS).toBe(HOJAS);
+    expect(lleva).toBe(salenDe(GASTADAS));
+    // Justas: si sobraran filas, la hoja nueva de la mesa no empezaría vacía.
+    expect((GASTADAS * MEZCLADAS.length) % POR_HOJA).toBe(0);
+    const seVacia = RELATOS['memoria/se-vacia']?.apartados[0]?.parrafos.join(' ');
+    expect(seVacia).toContain(`Ya se han gastado ${String(GASTADAS)}, `);
+    expect(seVacia).toContain(`en el cajón quedan ${String(quedan)}.`);
+    expect(RELATOS['memoria/se-llena']?.apartados[0]?.parrafos.join(' ')).toContain(
+      `Ahora lleva ${String(lleva)}, `,
+    );
+  });
+
+  it('de las 64 del bloque no falta ninguna mientras se mezcla: o está gastada, o en la mesa, o en el cajón', () => {
+    const deUnaHoja = ['un-paso', 'buscar-en-la-hoja', 'borrar', 'menos-memoria'];
+    for (const estado of deUnaHoja.flatMap((id) => pasos(id).slice(0, 4))) {
+      if (estado.mesa === null) throw new Error('falta la mesa');
+      const { quedan, lleva, tramo, vieja, nueva } = estado.mesa;
+      const enLaMesa = vieja > 0 || nueva > 0 ? 1 : 0;
+      const gastadas = HOJAS - quedan - enLaMesa;
+      const conMenos = estado.c0?.entre !== undefined || tramo === 'dos';
+      expect(lleva).toBe(conMenos ? gastadas : salenDe(gastadas));
+    }
   });
 
   it('el nuevo no está en el disco hasta que se llena', () => {

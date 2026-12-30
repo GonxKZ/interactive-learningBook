@@ -12,6 +12,8 @@ export const CUENTAS = 43;
 
 /** Las hojas nuevas que se llenan con unas cuantas viejas. Son algunas más, porque llevan también lo de C₀. */
 export const salenDe = (viejas: number): number => Math.floor((viejas * (POR_HOJA + NUEVAS)) / POR_HOJA);
+/** Las que se han gastado del bloque de la mesa. Con 25 se llenan justo 26, y no queda ninguna fila suelta. */
+export const GASTADAS = 25;
 
 /** Números entre 0 y 1, siempre los mismos. */
 export function sorteo(semilla: number): () => number {
@@ -45,6 +47,9 @@ export const mezclar = (vieja: readonly number[], tramo: readonly number[]): rea
     ...tramo.map((cuenta) => ({ cuenta, nueva: true })),
   ].toSorted((una, otra) => una.cuenta - otra.cuenta || Number(una.nueva) - Number(otra.nueva));
 export const MEZCLADAS = mezclar(VIEJA, TRAMO);
+/** Las filas que lleva la hoja nueva cuando de la vieja se han gastado esas: ellas, y las nuevas que van delante. */
+export const juntasCon = (viejas: number): number =>
+  MEZCLADAS.flatMap(({ nueva }, i) => (nueva ? [] : [i]))[viejas] ?? MEZCLADAS.length;
 
 /** Las tres últimas cifras, que es lo que cabe en una ficha. */
 export const enTresCifras = (cuenta: number): string => String(cuenta % 1000).padStart(3, '0');

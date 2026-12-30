@@ -112,7 +112,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Es un trozo de C₁ que se ha traído del disco de una vez, con 64 hojas seguidas. Ya se han gastado 32, otra está [en la mesa](memoria/se-vacia/hoja) y en el cajón quedan 31.',
+          'Es un trozo de C₁ que se ha traído del disco de una vez, con 64 hojas seguidas. Ya se han gastado 25, otra está [en la mesa](memoria/se-vacia/hoja) y en el cajón quedan 38.',
         ],
       },
       {
@@ -169,11 +169,11 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Recibe las hojas nuevas según se van acabando. Ahora lleva 33, y cuando tenga 64 se escribirá en el disco de una vez.',
+          'Recibe las hojas nuevas según se van acabando. Ahora lleva 26, y cuando tenga 64 se escribirá en el disco de una vez.',
         ],
       },
       {
-        titulo: 'De 32 hojas viejas han salido 33',
+        titulo: 'De 25 hojas viejas han salido 26',
         parrafos: [
           'A cada hoja vieja se le añaden diez filas, y con las de 25 hojas se llena otra. Si no se quitara nada, C₁ crecería un 4 % en cada vuelta, pero el banco solo quiere los últimos veinte días, y la mezcla puede dejar fuera las filas más antiguas cuando pasa por ellas.{oneil §2.3, p. 8} En una vuelta llegan 23 millones y caducan otros tantos, así que C₁ se queda del mismo tamaño. En el dibujo no se ha quitado ninguna, y así se ve la hoja de más.',
         ],
@@ -187,7 +187,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Lo que hay aquí no está a salvo',
         parrafos: [
-          'Estas 33 hojas están solo en la memoria. Si [se va la luz](caso:se-va-la-luz) desaparecen, y para hacerlas de nuevo hacen falta las viejas, que siguen en el disco, y lo que se apuntó en el [registro](disco/registro). Cuando toca hacer [un punto de control](caso:guardar) no se espera a que el bloque se llene, y se escribe con las que lleve.',
+          'Estas 26 hojas están solo en la memoria. Si [se va la luz](caso:se-va-la-luz) desaparecen, y para hacerlas de nuevo hacen falta las viejas, que siguen en el disco, y lo que se apuntó en el [registro](disco/registro). Cuando toca hacer [un punto de control](caso:guardar) no se espera a que el bloque se llene, y se escribe con las que lleve.',
         ],
       },
       {

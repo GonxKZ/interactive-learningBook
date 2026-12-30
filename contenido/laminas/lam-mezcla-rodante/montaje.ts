@@ -19,7 +19,9 @@ import {
   DEL_PUNTO,
   DESDE_EL_PUNTO,
   enTresCifras,
+  GASTADAS,
   HOJAS,
+  juntasCon,
   MEZCLADAS,
   POR_HOJA,
   salenDe,
@@ -121,8 +123,8 @@ const MESA: Mesa = {
   vieja: POR_HOJA,
   tramo: 'diez',
   nueva: POR_HOJA,
-  quedan: HOJAS / 2 - 1,
-  lleva: salenDe(HOJAS / 2),
+  quedan: HOJAS - GASTADAS - 1,
+  lleva: salenDe(GASTADAS),
 };
 const DISCO: Disco = { lee: 'detras', nuevos: MEDIA, guarda: DEL_PUNTO };
 const PUNTO: Punto = { copia: DEL_PUNTO, cursor: DEL_PUNTO, despues: DESDE_EL_PUNTO };
@@ -134,7 +136,10 @@ const conLaMesa = (mesa: Partial<Mesa>, resto: Partial<Estado> = {}): Estado => 
   mesa: { ...MESA, ...mesa },
   ...resto,
 });
-const EN_BLANCO = { vieja: 0, tramo: 'nada', nueva: 0 } as const;
+/** Antes de coger la hoja vieja que toca, que sigue en su cajón. */
+const SIN_COGERLA = { vieja: 0, tramo: 'nada', nueva: 0, quedan: MESA.quedan + 1 } as const;
+/** Con la mitad de la hoja vieja ya en la nueva, que nadie más puede leer todavía. */
+const A_MEDIAS = { vieja: POR_HOJA / 2, nueva: juntasCon(POR_HOJA / 2), cerradas: true } as const;
 /** Mientras se vacía un bloque y se llena otro, el nuevo no está en el disco. */
 const SIN_ESCRIBIR: Disco = { ...DISCO, nuevos: MEDIA - 1 };
 /** El cursor, en una punta. Hace un rato que se hizo el último punto de control. */
@@ -156,11 +161,13 @@ const CON_MENOS = {
   c0: { va: MEDIA, entre: 5 },
   punto: { ...PUNTO, despues: Math.round(DESDE_EL_PUNTO / 5) },
 } as const;
+/** De dos en dos, con las filas nuevas de 25 hojas no se llena todavía ninguna más. */
+const CON_DOS = { tramo: 'dos', lleva: GASTADAS } as const;
 
 export const estadoDelPaso = pasosDe<Estado>({
   'un-paso': [
-    conLaMesa({ ...EN_BLANCO, quedan: HOJAS / 2 }, { luz: 'cursor' }),
-    conLaMesa({ ...EN_BLANCO, vieja: POR_HOJA }, { luz: 'vieja' }),
+    conLaMesa(SIN_COGERLA, { luz: 'cursor' }),
+    conLaMesa({ tramo: 'nada', nueva: 0 }, { luz: 'vieja' }),
     conLaMesa({ nueva: 0 }, { luz: 'tramo' }),
     conLaMesa({}, { luz: 'nueva' }),
     conLaMesa({}, { sinTramo: true, luz: 'c0' }),
@@ -179,7 +186,7 @@ export const estadoDelPaso = pasosDe<Estado>({
       { quedan: HOJAS - 1, lleva: salenDe(HOJAS) - HOJAS },
       { eva: 'hoja', leo: 'c0', disco: SIN_ESCRIBIR },
     ),
-    conLaMesa({ quedan: 1, lleva: 0 }, { eva: 'disco', leo: 'c0' }),
+    conLaMesa({ quedan: 3, lleva: 0 }, { eva: 'disco', leo: 'c0' }),
     { ...AL_FINAL, eva: 'disco', leo: 'c0' },
   ],
   'fin-de-vuelta': [
@@ -202,20 +209,18 @@ export const estadoDelPaso = pasosDe<Estado>({
     { ...AL_FINAL, busca: { quien: 'Ada', hasta: 'nuevo' } },
   ],
   'buscar-en-la-hoja': [
-    conLaMesa({ vieja: POR_HOJA / 2, nueva: salenDe(POR_HOJA / 2), cerradas: true }),
+    conLaMesa(A_MEDIAS),
+    conLaMesa(A_MEDIAS, { busca: { quien: 'Noa', hasta: 'candado' } }),
+    conLaMesa({ vieja: 0 }, { sinTramo: true, busca: { quien: 'Noa', hasta: 'hoja' } }),
+    // La siguiente hoja nueva empieza con las que no cabían en la de Noa.
     conLaMesa(
-      { vieja: POR_HOJA / 2, nueva: salenDe(POR_HOJA / 2), cerradas: true },
-      { busca: { quien: 'Noa', hasta: 'candado' } },
-    ),
-    conLaMesa({ vieja: 0 }, { busca: { quien: 'Noa', hasta: 'hoja' } }),
-    conLaMesa(
-      { vieja: POR_HOJA, nueva: 0, tramo: 'nada', lleva: MESA.lleva + 1 },
+      { tramo: 'nada', nueva: MEZCLADAS.length - POR_HOJA, quedan: MESA.quedan - 1, lleva: MESA.lleva + 1 },
       { busca: { quien: 'Noa', hasta: 'cajon' } },
     ),
   ],
   borrar: [
-    conLaMesa(EN_BLANCO, { marca: true }),
-    conLaMesa(EN_BLANCO, { marca: true, busca: { quien: 'Ada', hasta: 'marca' } }),
+    conLaMesa(SIN_COGERLA, { marca: true }),
+    conLaMesa(SIN_COGERLA, { marca: true, busca: { quien: 'Sara', hasta: 'marca' } }),
     conLaMesa({ tramo: 'con-la-marca', nueva: 0 }, { luz: 'tramo' }),
     conLaMesa({ tramo: 'con-la-marca' }, { sinTramo: true, luz: 'nueva' }),
     conLaMesa({ tramo: 'nada', quedan: 0, lleva: 2 }, { disco: { ...DISCO, conLaBorrada: true } }),
@@ -240,10 +245,10 @@ export const estadoDelPaso = pasosDe<Estado>({
     { ...REPOSO, ...SIN_LUZ, disco: { ...DISCO, roto: true }, luz: 'viejo' },
   ],
   'menos-memoria': [
-    conLaMesa(EN_BLANCO, { ...CON_MENOS, luz: 'c0' }),
-    conLaMesa({ tramo: 'dos', nueva: 0 }, { ...CON_MENOS, luz: 'tramo' }),
-    conLaMesa({ tramo: 'dos' }, { ...CON_MENOS, luz: 'nueva' }),
-    conLaMesa({ tramo: 'dos' }, { ...CON_MENOS, disco: { ...DISCO, pocas: true } }),
+    conLaMesa({ ...SIN_COGERLA, lleva: GASTADAS }, { ...CON_MENOS, luz: 'c0' }),
+    conLaMesa({ ...CON_DOS, nueva: 0 }, { ...CON_MENOS, luz: 'tramo' }),
+    conLaMesa(CON_DOS, { ...CON_MENOS, luz: 'nueva' }),
+    conLaMesa(CON_DOS, { ...CON_MENOS, disco: { ...DISCO, pocas: true } }),
   ],
 }) satisfies EstadoDelPaso<Estado>;
 
@@ -564,13 +569,10 @@ function lasDosHojas(estado: Estado, mesa: Mesa): readonly Solido[] {
       if (i >= nueva) return null;
       return una.nueva && (tramo !== 'dos' || SOLO_DOS.includes(una.cuenta)) ? 'nueva' : 'vieja';
     });
+  /** La que se borra se queda en la vieja: lo que hace la mezcla es no copiarla. */
   const deLaVieja = Array.from({ length: POR_HOJA }, (_, i): Casilla => {
     if (i < POR_HOJA - vieja) return null;
-    return estado.marca === true || tramo === 'con-la-marca'
-      ? i === CUAL_SE_BORRA && tramo === 'con-la-marca' && nueva === 0
-        ? 'borrada'
-        : 'vieja'
-      : 'vieja';
+    return i === CUAL_SE_BORRA && tramo === 'con-la-marca' ? 'borrada' : 'vieja';
   });
   return [
     ...hoja('vieja', 'memoria/se-vacia/hoja', LA_VIEJA, 'la vieja', deLaVieja, luz === 'vieja' ? 0.6 : 0),

@@ -26,7 +26,7 @@ const piezas: readonly Pieza[] = [
     ingles: 'C0 component',
     categoria: 'implementacion',
     queEs: 'El árbol pequeño que recibe todo lo que llega.',
-    porQue: 'Meter una entrada aquí no cuesta ningún acceso al disco.',
+    porQue: 'Meter una fila aquí no cuesta ningún acceso al disco.',
     sinElla: 'Cada fila tendría que ir directamente a su hoja del disco, como en un árbol B.',
     detalle: [
       'Puede ser un AVL o un árbol 2-3. Como no va al disco, sus nodos no tienen que medir una página.',
@@ -40,13 +40,13 @@ const piezas: readonly Pieza[] = [
     padre: 'memoria/c0',
     nombre: 'El tramo que toca',
     categoria: 'implementacion',
-    queEs: 'Las entradas de C₀ cuyas claves caen dentro de la hoja que se está mezclando.',
+    queEs: 'Las filas de C₀ cuyas claves caen dentro de la hoja que se está mezclando.',
     porQue: 'Son las que van a compartir el viaje de esa hoja. Cuantas más haya, a menos le sale a cada una.',
     cifras: [
       {
-        nombre: 'Entradas por hoja',
+        nombre: 'Filas nuevas por hoja',
         valor: 'unas diez',
-        matiz: 'con 250 entradas por página y C₁ 25 veces mayor que C₀',
+        matiz: 'con la cuenta del artículo, 250 filas por hoja y C₁ 25 veces mayor que C₀',
         categoria: 'ilustracion',
         cita: { recurso: ONEIL, lugar: '§3, p. 9' },
       },
@@ -74,7 +74,7 @@ const piezas: readonly Pieza[] = [
     padre: 'memoria/se-vacia',
     nombre: 'La hoja que se lee',
     categoria: 'implementacion',
-    queEs: 'La hoja vieja por la que va la mezcla, con sus entradas en orden.',
+    queEs: 'La hoja vieja por la que va la mezcla, con sus filas en orden.',
     porQue: 'La mezcla avanza de hoja en hoja, y en cada paso solo mira esta.',
     cita: PASO,
   },
@@ -94,9 +94,9 @@ const piezas: readonly Pieza[] = [
     padre: 'memoria/se-llena',
     nombre: 'La hoja nueva',
     categoria: 'implementacion',
-    queEs: 'La hoja que se está escribiendo, con entradas viejas de C₁ y nuevas de C₀.',
+    queEs: 'La hoja que se está escribiendo, con filas viejas de C₁ y nuevas de C₀.',
     porQue:
-      'Se llena del todo antes de empezar otra. Nadie va a venir a meter una entrada en medio, así que no hay que dejar hueco.',
+      'Se llena del todo antes de empezar otra. Nadie va a venir a meter una fila en medio, así que no hay que dejar hueco.',
     cita: PASO,
   },
   {
@@ -197,14 +197,14 @@ const lamina: Lamina = {
       tipo: 'alimenta',
       desde: 'memoria/c0/tramo',
       hacia: 'memoria/se-llena/hoja',
-      explicacion: 'Las entradas nuevas salen de C₀ y entran en la hoja nueva, en su orden.',
+      explicacion: 'Las filas nuevas salen de C₀ y entran en la hoja nueva, en su orden.',
     },
     {
       tipo: 'alimenta',
       desde: 'memoria/se-vacia/hoja',
       hacia: 'memoria/se-llena/hoja',
       explicacion:
-        'Las entradas viejas se copian a la hoja nueva, salvo las que tengan una versión más reciente.',
+        'Las filas viejas se copian a la hoja nueva, salvo las que tengan una versión más reciente.',
     },
     {
       tipo: 'copia',
@@ -228,7 +228,7 @@ const lamina: Lamina = {
       tipo: 'controla',
       desde: 'cursor',
       hacia: 'memoria/c0/tramo',
-      explicacion: 'Por dónde va el cursor decide qué entradas de C₀ salen ahora.',
+      explicacion: 'Por dónde va el cursor decide qué filas de C₀ salen ahora.',
     },
     {
       tipo: 'controla',
@@ -273,7 +273,7 @@ const lamina: Lamina = {
         { pieza: 'memoria/se-vacia/hoja', texto: 'Se toma la hoja vieja que toca.' },
         {
           pieza: 'memoria/c0/tramo',
-          texto: 'En C₀ hay unas diez entradas que caen entre las claves de esa hoja.',
+          texto: 'En C₀ hay unas diez filas que caen entre las claves de esa hoja.',
         },
         {
           pieza: 'memoria/se-llena/hoja',
@@ -281,7 +281,7 @@ const lamina: Lamina = {
         },
         {
           pieza: 'memoria/c0',
-          texto: 'Esas entradas se quitan de C₀, que vuelve a tener sitio para lo que llegue.',
+          texto: 'Esas filas se quitan de C₀, que vuelve a tener sitio para lo que llegue.',
         },
       ],
     },
@@ -413,21 +413,21 @@ const lamina: Lamina = {
         {
           pieza: 'memoria/c0',
           texto:
-            'Hay que borrar una fila de la cuenta acabada en 035, que está en el disco. No se va a buscarla. Se deja en C₀ una marca con su misma clave.',
+            'A Sara le han apuntado dos veces un pago. La fila que sobra está en el disco, en la cuenta acabada en 035, y no se va a buscarla. Se deja en C₀ una marca con su misma clave.',
         },
         {
           pieza: 'memoria/c0',
           texto:
-            'Si Ada pregunta por esa fila, encuentra antes la marca y ya no hace falta mirar en el disco.',
+            'Cuando Sara mira sus movimientos, la búsqueda se encuentra antes con la marca, y el pago repetido ya no sale.',
         },
         {
-          pieza: 'memoria/c0/tramo',
+          pieza: 'memoria/se-vacia/hoja',
           texto:
-            'El cursor llega a ese sitio. La marca sale con las demás del tramo, y en la hoja vieja está la fila que borra.',
+            'El cursor llega a su cuenta. La marca sale de C₀ con las demás, y en la hoja vieja está la fila que borra.',
         },
         {
           pieza: 'memoria/se-llena/hoja',
-          texto: 'Al juntarlas se anulan una a otra, y a la hoja nueva no pasa ninguna.',
+          texto: 'Al juntarlas se anulan una a otra, y a la hoja nueva no pasa ninguna de las dos.',
         },
         {
           pieza: 'disco/viejos',
@@ -494,13 +494,12 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'disco/recien-escritos',
-          texto:
-            'Supón que cada bloque nuevo se escribiera encima del viejo, para no gastar el doble de sitio.',
+          texto: 'Supón que cada bloque nuevo se escribiera encima del viejo, para no gastar más sitio.',
         },
         {
           pieza: 'disco/recien-escritos',
           texto:
-            'La luz se va cuando el último va por la mitad. Las hojas del principio son nuevas, y las del final, viejas.',
+            'La luz se va a mitad del último, que se queda medio nuevo y medio viejo. En la mitad nueva hay también filas de C₀, así que no están todas las que había debajo. Las que faltan iban en la otra mitad.',
         },
         {
           pieza: 'disco/registro',

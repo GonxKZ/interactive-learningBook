@@ -1,0 +1,160 @@
+{
+  "id": "paquetes-y-lambdas/por-dentro",
+  "titulo": "Una lambda que suma lo que pasa de un tope",
+  "determinista": true,
+  "archivos": [
+    "sumar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "base",
+      "titulo": "El tope copiado y el total por referencia, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope, &total]\" -DDETRAS= sumar.cpp -o sumar && ./sumar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ocupa 16 bytes\ncon 12, devuelve 12, y fuera hay 12\ncon 3, devuelve 12, y fuera hay 12\ncon 15, devuelve 27, y fuera hay 27"
+        }
+      }
+    },
+    {
+      "id": "referencias",
+      "titulo": "Las dos por referencia, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[&tope, &total]\" -DDETRAS= sumar.cpp -o sumar && ./sumar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ocupa 16 bytes\ncon 12, devuelve 12, y fuera hay 12\ncon 3, devuelve 12, y fuera hay 12\ncon 15, devuelve 12, y fuera hay 12"
+        }
+      }
+    },
+    {
+      "id": "copias",
+      "titulo": "Las dos copiadas, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope, total]\" -DDETRAS= sumar.cpp -o sumar",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "assignment of read-only variable"
+      }
+    },
+    {
+      "id": "mutable",
+      "titulo": "Las dos copiadas, con mutable, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope, total]\" -DDETRAS=mutable sumar.cpp -o sumar && ./sumar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ocupa 16 bytes\ncon 12, devuelve 12, y fuera hay 0\ncon 3, devuelve 12, y fuera hay 0\ncon 15, devuelve 27, y fuera hay 0"
+        }
+      }
+    },
+    {
+      "id": "un-valor",
+      "titulo": "Un tope que no sale de ninguna variable, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope = 20.0, &total]\" -DDETRAS= sumar.cpp -o sumar && ./sumar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ocupa 16 bytes\ncon 12, devuelve 0, y fuera hay 0\ncon 3, devuelve 0, y fuera hay 0\ncon 15, devuelve 0, y fuera hay 0"
+        }
+      }
+    },
+    {
+      "id": "igual",
+      "titulo": "Con un igual y mutable, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[=]\" -DDETRAS=mutable sumar.cpp -o sumar && ./sumar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ocupa 16 bytes\ncon 12, devuelve 12, y fuera hay 0\ncon 3, devuelve 12, y fuera hay 0\ncon 15, devuelve 27, y fuera hay 0"
+        }
+      }
+    },
+    {
+      "id": "ampersand",
+      "titulo": "Con un ampersand, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[&]\" -DDETRAS= sumar.cpp -o sumar && ./sumar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ocupa 16 bytes\ncon 12, devuelve 12, y fuera hay 12\ncon 3, devuelve 12, y fuera hay 12\ncon 15, devuelve 12, y fuera hay 12"
+        }
+      }
+    },
+    {
+      "id": "base-clang",
+      "titulo": "El tope copiado y el total por referencia, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope, &total]\" -DDETRAS= sumar.cpp -o sumar && ./sumar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ocupa 16 bytes\ncon 12, devuelve 12, y fuera hay 12\ncon 3, devuelve 12, y fuera hay 12\ncon 15, devuelve 27, y fuera hay 27"
+        }
+      }
+    },
+    {
+      "id": "referencias-clang",
+      "titulo": "Las dos por referencia, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[&tope, &total]\" -DDETRAS= sumar.cpp -o sumar && ./sumar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ocupa 16 bytes\ncon 12, devuelve 12, y fuera hay 12\ncon 3, devuelve 12, y fuera hay 12\ncon 15, devuelve 12, y fuera hay 12"
+        }
+      }
+    },
+    {
+      "id": "copias-clang",
+      "titulo": "Las dos copiadas, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope, total]\" -DDETRAS= sumar.cpp -o sumar",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot assign to a variable captured by copy in a non-mutable lambda"
+      }
+    },
+    {
+      "id": "mutable-clang",
+      "titulo": "Las dos copiadas, con mutable, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope, total]\" -DDETRAS=mutable sumar.cpp -o sumar && ./sumar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ocupa 16 bytes\ncon 12, devuelve 12, y fuera hay 0\ncon 3, devuelve 12, y fuera hay 0\ncon 15, devuelve 27, y fuera hay 0"
+        }
+      }
+    },
+    {
+      "id": "un-valor-clang",
+      "titulo": "Un tope que no sale de ninguna variable, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[tope = 20.0, &total]\" -DDETRAS= sumar.cpp -o sumar && ./sumar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ocupa 16 bytes\ncon 12, devuelve 0, y fuera hay 0\ncon 3, devuelve 0, y fuera hay 0\ncon 15, devuelve 0, y fuera hay 0"
+        }
+      }
+    },
+    {
+      "id": "igual-clang",
+      "titulo": "Con un igual y mutable, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[=]\" -DDETRAS=mutable sumar.cpp -o sumar && ./sumar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ocupa 16 bytes\ncon 12, devuelve 12, y fuera hay 0\ncon 3, devuelve 12, y fuera hay 0\ncon 15, devuelve 27, y fuera hay 0"
+        }
+      }
+    },
+    {
+      "id": "ampersand-clang",
+      "titulo": "Con un ampersand, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra \"-DCORCHETES=[&]\" -DDETRAS= sumar.cpp -o sumar && ./sumar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ocupa 16 bytes\ncon 12, devuelve 12, y fuera hay 12\ncon 3, devuelve 12, y fuera hay 12\ncon 15, devuelve 12, y fuera hay 12"
+        }
+      }
+    }
+  ]
+}

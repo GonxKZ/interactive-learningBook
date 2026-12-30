@@ -78,7 +78,6 @@ const SIN_CONTAR = [
   'lam-colapso-de-referencias',
   'lam-colas-de-mlfq',
   'lam-colas-de-robo',
-  'lam-con-y-sin-sistema',
   'lam-concepto-y-modelo',
   'lam-contador-del-aparcamiento',
   'lam-conteo-y-trazado',

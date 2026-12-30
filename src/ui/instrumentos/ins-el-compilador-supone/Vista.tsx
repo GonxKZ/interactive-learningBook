@@ -4,7 +4,6 @@ import type { Forma, Opcion } from '#dominio/instrumentos/ins-el-compilador-supo
 import { EN_C, TIPOS } from '#dominio/instrumentos/ins-tipo-efectivo/tipos.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
-import './vista.css';
 
 type Props = PropsDeVista<typeof mesaDelCompilador>;
 

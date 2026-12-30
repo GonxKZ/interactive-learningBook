@@ -31,8 +31,9 @@
     break-after: avoid;
   }
   .ec-lamina {
-    --filas-abajo: var(--abajo);
-    --filas-arriba: var(--arriba);
+    /* Los renglones que se guardaron al construir o, si al medir hacen falta más, los que pide `rotular.ts`. */
+    --filas-abajo: max(var(--abajo), var(--piden-abajo, 0));
+    --filas-arriba: max(var(--arriba), var(--piden-arriba, 0));
 
     position: relative;
     margin-block-start: var(--e3);
@@ -112,10 +113,18 @@
   .ec-viva .ec-rotulo[data-simbolo='resultado'] {
     cursor: auto;
   }
+  /* Empieza en lo alto de la fórmula. Hasta que cada nombre está en su sitio no se ve ninguno, ni ocupan. */
   .ec-rotulos {
     position: absolute;
-    inset: 0;
+    inset: calc(var(--filas-arriba) * var(--renglon)) 0 auto;
     pointer-events: none;
+  }
+  .ec-rotulos:not([data-puestos]) {
+    overflow: clip;
+  }
+  .ec-rotulos:not([data-puestos]) > *,
+  .ec-rotulo[data-sin-sitio] {
+    visibility: hidden;
   }
   .ec-rotulo {
     position: absolute;
@@ -323,8 +332,8 @@
 
   @container ec (width < 24rem) {
     .ec-lamina {
-      --filas-abajo: var(--abajo-estrecha);
-      --filas-arriba: var(--arriba-estrecha);
+      --filas-abajo: max(var(--abajo-estrecha), var(--piden-abajo, 0));
+      --filas-arriba: max(var(--arriba-estrecha), var(--piden-arriba, 0));
     }
     .ec-tira,
     .ec .ec-resultado {
@@ -351,8 +360,8 @@
       display: none;
     }
     .ec-lamina {
-      --filas-abajo: 0 !important;
-      --filas-arriba: 0 !important;
+      --filas-abajo: 0;
+      --filas-arriba: 0;
     }
     .ec-viva .ec-dicho {
       display: block;

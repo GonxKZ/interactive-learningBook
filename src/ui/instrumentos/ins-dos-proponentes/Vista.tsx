@@ -25,7 +25,6 @@ import type { Grupo, Intento, Maquina } from '#dominio/instrumentos/ins-dos-prop
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { Ajuste, PropsDeVista, Viaje } from '#ui/laboratorio/vista.ts';
 import { Cede, Dibujo } from '../formas/Dibujo.tsx';
-import './vista.css';
 
 type Props = PropsDeVista<typeof mesaDeDosProponentes>;
 type Con<Claves extends keyof Props> = Pick<Props, Claves>;

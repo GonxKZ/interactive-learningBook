@@ -30,7 +30,6 @@ import { Mando } from '../comun/Mando.tsx';
 import { letrasDe } from '../formas/comun.ts';
 import type { Medidas } from '../formas/comun.ts';
 import { Cede, Dibujo } from '../formas/Dibujo.tsx';
-import './vista.css';
 
 type Props = PropsDeVista<typeof mesaDeLosDuenos>;
 

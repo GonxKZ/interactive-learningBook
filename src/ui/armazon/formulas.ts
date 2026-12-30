@@ -13,7 +13,9 @@ export type LetraDeKatex =
   | 'Math-BoldItalic'
   | 'AMS-Regular'
   | 'Size1-Regular'
-  | 'Size2-Regular';
+  | 'Size2-Regular'
+  | 'Size3-Regular'
+  | 'Size4-Regular';
 
 type Regla = (clases: ReadonlySet<string>) => boolean;
 
@@ -38,6 +40,8 @@ const REGLAS: readonly (readonly [LetraDeKatex, Regla])[] = [
   ['AMS-Regular', alguna('amsrm', 'mathbb', 'textbb')],
   ['Size1-Regular', (clases) => delimitador('size1')(clases) || alguna('small-op', 'delim-size1')(clases)],
   ['Size2-Regular', (clases) => delimitador('size2')(clases) || alguna('large-op')(clases)],
+  ['Size3-Regular', delimitador('size3')],
+  ['Size4-Regular', (clases) => delimitador('size4')(clases) || alguna('delim-size4')(clases)],
 ];
 
 export function letrasDeKatex(html: string): readonly LetraDeKatex[] {

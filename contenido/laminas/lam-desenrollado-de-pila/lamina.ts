@@ -479,7 +479,7 @@ const lamina: Lamina = {
       titulo: 'Lanza el constructor de `resumen`',
       pasos: [
         {
-          pieza: 'mover/aceleracion',
+          pieza: 'mover',
           texto: 'Con una masa de 2, `mover` hace su trabajo y vuelve. Sus dos objetos ya se han destruido.',
         },
         {

@@ -6,11 +6,19 @@
  * Al abandonar una función, su bandeja se aparta y el escalón se queda vacío. La excepción espera detrás, en un atril que no
  * es de ningún escalón, y por eso sigue ahí cuando ya no queda la función que la lanzó.
  */
-import { caja, cartela, conCamara, flecha, flechaConCodos, letra } from '#dominio/montaje/formas.ts';
+import {
+  caja,
+  cartela,
+  conCamara,
+  flecha,
+  flechaConCodos,
+  letra,
+  medidaDe,
+} from '#dominio/montaje/formas.ts';
 import type { Mas } from '#dominio/montaje/formas.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import { REPOSO } from './casos.ts';
-import type { Estado, Marco, Objeto } from './casos.ts';
+import type { Dice, Estado, Marco, Objeto } from './casos.ts';
 
 export { estadoDelPaso, REPOSO } from './casos.ts';
 
@@ -57,11 +65,13 @@ const TODOS = [
 ] as const satisfies readonly Objeto[];
 
 /** Lo que mide un objeto vivo, y lo que mide la ficha del que ha muerto. */
-const VIVO: V3 = [9.2, 0.95, 2];
+const VIVO: V3 = [9.4, 0.95, 2];
 const MUERTO: V3 = [9.4, 0.2, 2.2];
-const NOMBRE = 1.27;
+/** La letra de los nombres y la de las líneas de código que se ejecutan. */
+const NOMBRE = 1.37;
+const LINEA = 1.25;
 /** Clara, para que la letra salga siempre negra. */
-const VERDE: Mas = { tono: 0.35 };
+const VERDE: Mas = { tono: 0.6 };
 
 const enciende = ({ luz }: Estado, pieza: string): number => (luz.includes(pieza) ? 1 : 0);
 
@@ -122,7 +132,9 @@ function marco(cual: Marco, estado: Estado): readonly Solido[] {
       tono: -0.25,
       // En medio de `paso` está la llamada. Con una masa de cero no se vuelve de ella.
       impresos:
-        cual === 'paso' && !vigila(estado) ? [letra(`mover(${String(estado.masa)});`, 1.2, [0, -0.25])] : [],
+        cual === 'paso' && !vigila(estado)
+          ? [letra(`mover(${String(estado.masa)});`, LINEA, [0, -0.25])]
+          : [],
       ...SUBE.bandeja,
     }),
     caja(
@@ -139,14 +151,8 @@ function marco(cual: Marco, estado: Estado): readonly Solido[] {
     ),
     ...(promete
       ? [
-          caja(
-            'promesa',
-            'paso',
-            [x - ancho / 2 - 0.25, alto, 0],
-            [0.3, 4.4, HONDO],
-            'aluminio',
-            SUBE.bandeja,
-          ),
+          // Llena el margen de la bandeja, entre `main` y los objetos.
+          caja('promesa', 'paso', [x - ancho / 2 + 0.25, alto, 0], [1, 4, HONDO], 'aluminio', SUBE.bandeja),
         ]
       : []),
     ...TODOS.filter((uno) => OBJETOS[uno].marco === cual && !ocupa(uno, estado)).map((uno) => {
@@ -154,7 +160,7 @@ function marco(cual: Marco, estado: Estado): readonly Solido[] {
       return caja(`hueco/${uno}`, pieza, deObjeto(uno, estado), [9.4, 0.12, 2.1], 'carton', {
         tono: -0.7,
         luz: estado.muertos.includes(uno) ? 0 : enciende(estado, pieza),
-        impresos: [letra(uno, 1.25)],
+        impresos: [letra(uno, NOMBRE)],
         ...SUBE.bandeja,
       });
     }),
@@ -184,7 +190,7 @@ function objeto(uno: Objeto, estado: Estado): readonly Solido[] {
     return [
       caja(id, pieza, deObjeto(uno, estado), [VIVO[0], VIVO[1] / 2, VIVO[2]], 'carton', {
         luz,
-        impresos: [letra(uno, 1.25)],
+        impresos: [letra(uno, NOMBRE)],
         ...SUBE.ficha,
       }),
     ];
@@ -209,7 +215,7 @@ function puntero(cual: Objeto, estado: Estado): readonly Solido[] {
     caja(`puntero/${cual}`, pieza, [x, y, z], [VIVO[0], VIVO[1] / 2, VIVO[2]], 'aluminio', {
       luz,
       tono: 0.3,
-      impresos: [letra(cual, 1.25)],
+      impresos: [letra(cual, NOMBRE)],
       ...SUBE.ficha,
     }),
     ...(estado.seVa === 'paso'
@@ -245,11 +251,11 @@ function vigilancia(estado: Estado): readonly Solido[] {
   return [
     caja('try', 'main/try', enLinea('main', 1.5, estado), [14, DEL_TRY, 2 * RENGLON - 0.1], 'cobre', {
       tono: 0.35,
-      impresos: [letra('try', 1.2, [-5.2, -RENGLON / 2]), letra('paso();', 1.2, [-0.6, RENGLON / 2])],
+      impresos: [letra('try', LINEA, [-5.2, -RENGLON / 2]), letra('paso();', LINEA, [-0.6, RENGLON / 2])],
       ...SUBE.bandeja,
     }),
     barra('catch', 'main/catch', enLinea('main', 3, estado), 14.4, enciende(estado, 'main/catch'), [
-      letra('catch (domain_error&)', 1.1),
+      letra('catch (domain_error&)', 1.05),
     ]),
   ];
 }
@@ -263,13 +269,13 @@ function enMedio(estado: Estado): readonly Solido[] {
   return [
     caja('try-de-paso', 'paso', enLinea('paso', 1, estado), [10.7, DEL_TRY, 2.1], 'cobre', {
       tono: 0.35,
-      impresos: [letra('try', 1.2, [-4.1, 0]), letra('mover(0);', 1.2, [1.4, 0])],
+      impresos: [letra('try', LINEA, [-4.1, 0]), letra('mover(0);', LINEA, [1.4, 0])],
       ...SUBE.bandeja,
     }),
     ...(relanza
       ? [
-          barra('catch-de-paso', 'paso', [x - 2, y, z], 6.7, luz, [letra('catch (...)', 0.97)]),
-          barra('throw-de-paso', 'paso', [x + 3.4, y, z], 3.9, luz, [letra('throw;', 1)]),
+          barra('catch-de-paso', 'paso', [x - 1.98, y, z], 7.04, luz, [letra('catch (...)', 1.03)]),
+          barra('throw-de-paso', 'paso', [x + 3.58, y, z], 3.84, luz, [letra('throw;', 1.03)]),
         ]
       : [barra('catch-de-paso', 'paso', [x, y, z], 10.7, luz, [letra('catch (...)', 1.1)])]),
   ];
@@ -279,17 +285,20 @@ function enMedio(estado: Estado): readonly Solido[] {
 const LETRA_DEL_ATRIL = 1.2;
 const ATRIL: V3 = [8, 0, -DELANTE - 3.6];
 const ALZA = 3;
-/** El borde de abajo de su cartela y el de la izquierda, a media altura. */
+const enSuCartela = (renglones: Dice) => ({ renglones, cuerpo: LETRA_DEL_ATRIL });
+/** El borde de abajo de su cartela. */
 const AL_PIE: V3 = [ATRIL[0] - 1.6, ALZA + 0.1, ATRIL[2] + 1.7];
-const AL_LADO: V3 = [ATRIL[0] - 9.8, ALZA + 1.2, ATRIL[2]];
+/** El de la izquierda, a media altura. Depende de lo que diga la excepción. */
+const alLado = (dice: Dice): V3 => [
+  ATRIL[0] - medidaDe(enSuCartela(dice))[0] / 2 - 0.1,
+  ALZA + 1.2,
+  ATRIL[2],
+];
 
-/** Dónde está quien acaba de lanzar, para poner a su lado la que ha creado. */
+/** Dónde se pone la que acaba de crearse: a la derecha de quien la ha lanzado. */
 function alLadoDe(quien: string, estado: Estado): V3 {
-  if (quien === 'paso/rejilla') {
-    const [x, y, z] = enLaMesa('rejilla', estado);
-    return [x, y, z + 2.6];
-  }
-  const [x, y, z] = quien === 'paso/resumen' ? deObjeto('resumen', estado) : enLinea('mover', 1, estado);
+  const objeto = TODOS.find((uno) => OBJETOS[uno].pieza === quien);
+  const [x, y, z] = objeto === undefined ? enLinea('mover', 1, estado) : deObjeto(objeto, estado);
   return [x + 7, y, z];
 }
 
@@ -308,7 +317,7 @@ function excepciones(estado: Estado): readonly Solido[] {
       id,
       'excepcion',
       [x, y, z - 3.9 * i],
-      { renglones: dice, cuerpo: LETRA_DEL_ATRIL, alza: ALZA + 1.9 * i, grosor: 0.4, material: 'oro' },
+      { ...enSuCartela(dice), alza: ALZA + 1.9 * i, grosor: 0.4, material: 'oro' },
       { luz, tono: 0.2, ...aparte },
     );
   });
@@ -323,7 +332,7 @@ function corte(estado: Estado): readonly Solido[] {
     caja('corte', 'mover/lanzar', [x, y, z], [VIVO[0], 0.7, 2], 'cobre', {
       luz: enciende(estado, 'mover/lanzar'),
       tono: 0.2,
-      impresos: [letra(estado.corta, 1.25)],
+      impresos: [letra(estado.corta, NOMBRE)],
       ...SUBE.bloque,
     }),
     ...(laCrea
@@ -341,15 +350,16 @@ function corte(estado: Estado): readonly Solido[] {
 
 /** Quien atiende la excepción no la tiene: la mira allí donde está. */
 function mira(estado: Estado): readonly Solido[] {
-  const { atiende } = estado;
-  if (atiende === undefined) return [];
+  const { atiende, excepciones: todas } = estado;
+  const [una] = todas;
+  if (atiende === undefined || una === undefined) return [];
   const enMain = atiende === 'main';
   const [x, y, z] = enLinea(atiende, enMain ? 3 : 2, estado);
   return flecha(
     'la-mira',
     enMain ? 'main/catch' : 'paso',
     [x + (enMain ? 7.35 : 5.45), y + 0.35, z - 0.4],
-    enMain ? AL_LADO : AL_PIE,
+    enMain ? alLado(una) : AL_PIE,
     { arco: enMain ? 1.6 : 0.8, radio: 0.1 },
     { luz: enciende(estado, enMain ? 'main/catch' : 'paso') },
   );

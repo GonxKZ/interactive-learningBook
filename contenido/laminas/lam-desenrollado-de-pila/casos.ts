@@ -219,7 +219,7 @@ function lanzaElConstructor(): readonly Estado[] {
   const { aMedias: _, ...sinResumen } = falla;
   const enPaso = mueren(['rejilla'], sinResumen);
   return [
-    { ...enMover, seVa: 'mover', luz: ['mover/aceleracion'] },
+    { ...enMover, seVa: 'mover', luz: ['mover/aceleracion', 'mover/fuerza'] },
     { ...falla, recien: 'paso/resumen', luz: ['paso/resumen'] },
     { ...enPaso, seVa: 'paso', luz: ['paso/rejilla'] },
     atendidaEnMain(recogidoElTry(enPaso)),

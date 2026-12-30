@@ -93,7 +93,6 @@ const SIN_CONTAR = [
   'lam-cuatro-regimenes-medidos',
   'lam-curvas-de-crecimiento',
   'lam-dag-de-grupos',
-  'lam-dag-de-subproblemas',
   'lam-de-808-a-10-ms',
   'lam-de-arbol-a-bytecode',
   'lam-de-l-a-x86',

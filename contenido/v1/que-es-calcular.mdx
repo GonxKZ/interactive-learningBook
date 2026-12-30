@@ -15,7 +15,7 @@ En el primer paso, C y D ya caen en la misma casilla. En el segundo, A y B se cr
 
 Ahora coge A, ponla en otra casilla y empieza de nuevo. Desde unas casillas se junta con las otras tres antes del décimo paso. Desde otras no se junta con ninguna. Apunta cuáles son unas y cuáles son otras, porque te van a hacer falta.
 
-Mirar un rato no contesta la pregunta de antes. Si en cien pasos A no se ha juntado con nadie, has visto esos cien y el siguiente no. Sin una razón que valga para todos, solo puedes sospechar que tampoco se juntará.
+Mirar un rato no contesta la pregunta de antes. Si en cien pasos A no se ha juntado con nadie, has visto esos cien y el siguiente no, así que, sin una razón que valga para todos, solo puedes sospechar que tampoco se juntará.
 
 A un programa, que es una receta escrita para que la siga una máquina, le ocurre lo mismo. Uno que suma dos números puede acertar con todas las parejas que le des esta tarde y fallar con la primera que le dé otro. Parejas hay demasiadas para darle todas. Lo que queda es buscar un razonamiento que las abarque de una vez, y Tony Hoare propuso en 1969 unas reglas para hacerlo con programas <F id="06-1969-hoare-axiomatic-basis-computer-programming" en="§1, p. 576, y §5, p. 579" />. Al final del capítulo habrás usado esa forma de razonar con un programa y con A.
 
@@ -72,7 +72,7 @@ Hoare las escribía en una línea, P \{Q\} R, que se lee «si P es cierto antes 
 
 Una especificación no cuenta cómo se calcula nada. Dice qué se considera correcto y, con lo que calla, qué no se promete. Si un día se cuelan dos coches pegados por la misma puerta, el letrero no tiene obligación de acertar, porque ya no se cumple la precondición. Es un reparto de responsabilidades. La precondición es lo que el programa le exige a quien lo usa, y la postcondición, lo que le promete a cambio.
 
-Con las dos delante, el fallo del letrero deja de ser cuestión de opiniones. En el tercer instante se cumplía la precondición, con un coche en cada puerta y una plaza libre. No se cumplió la postcondición, porque el letrero marcó 3 y dentro había 2.
+Con las dos delante, el fallo del letrero deja de ser cuestión de opiniones. En el tercer instante se cumplía la precondición, con un coche en cada puerta y una plaza libre, y en cambio no se cumplió la postcondición, porque el letrero marcó 3 y dentro había 2.
 
 ## Una receta que se sigue sin entenderla
 
@@ -80,7 +80,7 @@ Con las dos delante, el fallo del letrero deja de ser cuestión de opiniones. En
 
 Vas a embaldosar un suelo de 1071 centímetros de largo por 462 de ancho. Las baldosas son cuadradas, todas iguales, y no quieres cortar ninguna. ¿Cómo son las más grandes que sirven?
 
-El lado de la baldosa tiene que caber un número exacto de veces en 1071 y también en 462. Buscas, entonces, el mayor número que divide a los dos, su máximo común divisor, que se escribe mcd(1071, 462). Podrías probar con 462, con 461, con 460, y así hacia abajo. Acertarías en el intento 442. Hay una receta mucho más corta:
+El lado de la baldosa tiene que caber un número exacto de veces en 1071 y también en 462. Buscas, entonces, el mayor número que divide a los dos, su máximo común divisor, que se escribe mcd(1071, 462). Podrías probar con 462, con 461, con 460, y así hacia abajo, y acertarías en el intento 442. Hay una receta mucho más corta:
 
 > Divide el primer número entre el segundo y quédate con el resto. Si el resto es cero, la respuesta es el segundo número. Si no, repite con el segundo número y el resto.
 
@@ -112,7 +112,7 @@ La misma receta se puede escribir también con un dibujo de burbujas y flechas y
 
 <Lamina id="lam-tres-caras-de-euclides" recorrido="la-cuenta" />
 
-Al revés, las tres han dado una vuelta más y han llegado al mismo 21. Con 1071 y 0 se han separado. Las palabras mandaban dividir entre 0, que es imposible, y ahí se acababan las instrucciones. El dibujo y el programa, en cambio, han contestado 1071 sin dar ninguna vuelta, porque miran `b` antes de dividir. Al escribirlos hubo que decidir cuándo se mira, y con esa decisión quedó resuelto un caso del que las palabras no decían nada.
+Al revés, las tres han dado una vuelta más y han llegado al mismo 21. Con 1071 y 0 se han separado. Las palabras mandaban dividir entre 0, que es imposible, y ahí se acababan las instrucciones, mientras que el dibujo y el programa han contestado 1071 sin dar ninguna vuelta, porque miran `b` antes de dividir. Al escribirlos hubo que decidir cuándo se mira, y con esa decisión quedó resuelto un caso del que las palabras no decían nada.
 
 Son la misma receta y no admiten los mismos números, de modo que cada una necesita su precondición. La de las palabras tiene que pedir que el segundo número no sea 0. A las otras dos les basta con que no lo sean los dos a la vez, porque a 0 y a 0 los divide cualquier número y ninguno es el mayor. Y las tres piden que no haya negativos. La postcondición es la misma para las tres, que lo que contestan sea el mayor número que divide a los dos.
 
@@ -127,7 +127,7 @@ Llama `a` y `b` a los dos números de cada momento. La primera línea, `while (b
 3. `a = b;` pone en `a` el número que hay en `b`. El que había en `a` se pierde.
 4. `b = resto;` pone en `b` lo que sobró.
 
-Las dos últimas hacen lo mismo que tú al pasar los números a la fila siguiente. El resto hay que guardarlo antes, y no se puede dejar para el final. Después de la tercera orden, `a` ya ha cambiado y vale lo mismo que `b`. Un número entre sí mismo no deja resto, así que `b` pasaría a valer 0 en la primera vuelta y la receta contestaría siempre con el segundo número, sea o no la respuesta. En la lámina se le puede quitar esa orden y ver cómo se pierde el 1071.
+Las dos últimas hacen lo mismo que tú al pasar los números a la fila siguiente. El resto hay que guardarlo antes, y no se puede dejar para el final, porque después de la tercera orden `a` ya ha cambiado y vale lo mismo que `b`. Un número entre sí mismo no deja resto, así que `b` pasaría a valer 0 en la primera vuelta y la receta contestaría siempre con el segundo número, sea o no la respuesta. En la lámina se le puede quitar esa orden y ver cómo se pierde el 1071.
 
 <Lamina id="lam-tres-caras-de-euclides" recorrido="sin-guardar-el-resto" />
 

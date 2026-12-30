@@ -25,21 +25,21 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: '«El segundo» cambia de número en cada vuelta',
+        titulo: 'La misma frase sirve para todas las vueltas',
         parrafos: [
-          'Es el nombre de un puesto, y por ese puesto pasan el 462, el 147 y el 21. Así, la misma frase manda hacer cada vez una división distinta, y con cuatro frases hay receta para cualquier pareja, tanto si acaba en tres vueltas como si necesita treinta.',
+          '«El segundo» es el nombre de un puesto, y por ese puesto pasan el 462, el 147 y el 21. Cada vez que se lee, la frase manda hacer una división distinta, y por eso con cuatro frases hay receta para cualquier pareja, tanto si acaba en tres vueltas como si necesita treinta.',
         ],
       },
       {
-        titulo: 'La más antigua que vale para todos los números',
+        titulo: 'Antes de Euclides solo hay problemas resueltos',
         parrafos: [
-          'Los egipcios ya tenían antes una manera de multiplicar, pero la suya se conoce por problemas resueltos, con sus números puestos. Según Knuth, la de Euclides es la receta más antigua que se conoce escrita para dos números cualesquiera.{sicp §1.2.5, nota 42, p. 63}',
+          'Los egipcios ya tenían una manera de multiplicar, pero lo que ha quedado de ella son cuentas hechas, con sus números puestos. Según Knuth, la de Euclides es la receta más antigua que se conoce escrita para dos números cualesquiera.{sicp §1.2.5, nota 42, p. 63}',
         ],
       },
       {
         titulo: 'Dónde se queda sin nada que decir',
         parrafos: [
-          'No avisa de que el segundo número no puede ser un 0. [Con 1071 y 0](caso:b-es-cero) manda dividir entre 0, que es imposible, y ahí se acaban las instrucciones. Una persona se para, lo piensa y contesta 1071. Una máquina no puede pensarlo, así que [el programa](programa) tiene que llevarlo previsto.',
+          'No avisa de que el segundo número no puede ser un 0. Si se empieza por [1071 y 0](caso:b-es-cero), manda dividir entre 0, que es imposible, y ahí se acaban las instrucciones. Una persona se para, lo piensa y contesta 1071. Una máquina no puede pensarlo, así que [el programa](programa) tiene que llevarlo previsto.',
         ],
       },
     ],
@@ -55,8 +55,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Da igual cuál se ponga delante',
         parrafos: [
-          'Alguno tiene que ir primero, pero la receta no dice cuál. [Con 462 delante](caso:el-pequeno-delante), 1071 no cabe ninguna vez y sobran los 462 enteros, de manera que la vuelta siguiente empieza con 1071 y 462. Se han puesto en orden solos. Ha costado una vuelta de más, cuatro en lugar de tres, y la respuesta es la misma.',
-          'Con dos números iguales, como 21 y 21, la primera vuelta es también la última, porque uno cabe en el otro una vez justa.',
+          'Alguno tiene que ir primero, pero la receta no dice cuál. Si [el 462 va delante](caso:el-pequeno-delante), 1071 no cabe ninguna vez y sobran los 462 enteros, de manera que la vuelta siguiente empieza con 1071 y 462. Se han puesto en orden solos. Ha costado una vuelta de más, cuatro en lugar de tres, y la respuesta es la misma.',
+          'Dos números iguales, como 21 y 21, acaban en la primera vuelta, porque uno cabe en el otro una vez justa.',
         ],
       },
       {
@@ -78,7 +78,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Por qué basta con lo que sobra',
         parrafos: [
-          'El suelo mide 51 baldosas de 21 de largo y 22 de ancho. Quitarle al largo dos veces el ancho es quitarle 44 baldosas justas, y las 7 que quedan ocupan los 147 centímetros que sobran. Lo mismo pasaría con cualquier otra baldosa que sirviera para los dos lados, así que todo número que divide a 1071 y a 462 divide también al resto.',
+          'Medido en baldosas de 21, el suelo tiene 51 de largo y 22 de ancho. Quitarle al largo dos veces el ancho es quitarle 44 baldosas justas, y las 7 que quedan ocupan los 147 centímetros que sobran. Lo mismo pasaría con cualquier otra baldosa que sirviera para los dos lados, así que todo número que divide a 1071 y a 462 divide también al resto.',
           'Y al contrario. Si una baldosa cabe justa en 462 y en 147, cabe justa en dos veces 462 más 147, que es 1071. Por eso [las dos parejas comparten los mismos divisores](caso:lo-que-no-cambia), y buscar el mayor de los que dividen a 462 y a 147 es buscar el de 1071 y 462.',
         ],
       },
@@ -101,7 +101,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Se mira en cuanto se sabe el resto, una vez por vuelta, y es el único punto en el que la receta elige. Con un 0 [ya está la respuesta](palabras/respuesta), y con cualquier otro número [hay que seguir](palabras/repite).',
+          'Se mira en cuanto se sabe el resto, una vez por vuelta, y es el único punto en el que la receta elige. Si es un 0, [ya está la respuesta](palabras/respuesta), y si es cualquier otro número, [hay que seguir](palabras/repite).',
         ],
       },
       {
@@ -119,7 +119,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Seis vueltas para 21 y 13',
         parrafos: [
-          'Si el segundo cabe una sola vez, la vuelta adelanta muy poco. [Con esta pareja](caso:el-mas-lento) pasa en todas menos en la última, y no hay otra más pequeña, con el mayor delante, que necesite tantas. El último resto antes del 0 es un 1, y eso quiere decir que los dos no compartían ningún divisor mayor. La baldosa más grande para ese suelo mide 1 centímetro.',
+          'Si el segundo cabe una sola vez, la vuelta adelanta muy poco. A [21 y 13](caso:el-mas-lento) les pasa en todas menos en la última, y no hay otra pareja más pequeña, con el mayor delante, que necesite tantas. El último resto antes del 0 es un 1, y eso quiere decir que los dos no compartían ningún divisor mayor. La baldosa más grande para ese suelo mide 1 centímetro.',
         ],
       },
     ],
@@ -147,7 +147,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un truco que a veces falla',
         parrafos: [
-          'Hay quien recuerda la respuesta como «el último resto que no es 0». Con 1071 y 462 funciona, porque el 21 fue el resto de la segunda vuelta. Con 462 y 231 no hay de dónde sacarlo. El 231 cabe dos veces justas, en toda la cuenta no ha habido más resto que un 0, y la respuesta es 231.',
+          'Hay quien recuerda la respuesta como «el último resto que no es 0». En la cuenta de 1071 y 462 funciona, porque el 21 fue el resto de la segunda vuelta. En la de 462 y 231 no hay de dónde sacarlo. El 231 cabe dos veces justas, en toda la cuenta no ha habido más resto que un 0, y la respuesta es 231.',
         ],
       },
     ],
@@ -207,19 +207,20 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'La misma burbuja para todas las parejas',
         parrafos: [
-          'Con una para cada pareja el dibujo no se terminaría nunca, porque parejas hay infinitas. Se dibuja una sola, y aparte se lleva apuntado lo que valen `a` y `b`, que cambian al seguir las flechas. Un dibujo así, con burbujas y con variables, es una máquina de estados extendida.{leeseshia §3.4, p. 60}',
+          'Si hubiera una burbuja para cada pareja, el dibujo no se terminaría nunca, porque parejas hay infinitas. Se dibuja una sola, y aparte se lleva apuntado lo que valen `a` y `b`, que cambian al seguir las flechas. Un dibujo así, con burbujas y con variables, es una máquina de estados extendida.{leeseshia §3.4, p. 60}',
         ],
       },
       {
         titulo: 'Cómo se recorre',
         parrafos: [
-          'Se entra por [la flecha que viene de fuera](dibujo/inicio) y se mira cuánto vale `b`. Si no es 0 se sigue [la que vuelve](dibujo/vuelta), y si es 0, [la que sale](dibujo/salida). Nunca hay que elegir, porque un número es 0 o no lo es, y para cada caso hay una flecha. Con 1071 y 462 [se da la vuelta tres veces y se sale](caso:la-cuenta).',
+          'Se entra por [la flecha que viene de fuera](dibujo/inicio) y se mira cuánto vale `b`. Si no es 0 se sigue [la que vuelve](dibujo/vuelta), y si es 0, [la que sale](dibujo/salida). Nunca hay que elegir, porque un número es 0 o no lo es, y para cada caso hay una flecha. Para 1071 y 462 [se da la vuelta tres veces y se sale](caso:la-cuenta).',
         ],
       },
       {
         titulo: 'Lo que se deja sin decir',
         parrafos: [
-          'Pone `a mod b` y no explica cómo se divide. Tampoco dice dónde están apuntados los números. Por eso le vale lo mismo a quien tenga un lápiz que a quien vaya a escribir [un programa](programa), y a cambio se ve de un vistazo algo que en [las palabras](palabras) hay que ir siguiendo: solo se repite una cosa, y hay un único sitio por donde salir.',
+          'Pone `a mod b`, que es lo que sobra al dividir `a` entre `b`, y no explica cómo se divide. Mientras los dos sean positivos solo hay una manera. Si uno es negativo hay más, porque −18 es 12 × −2 y 6 más, y también 12 × −1 y 6 menos, así que pueden sobrar 6 o −6. [12 y −18](caso:uno-negativo) acaban en −6 porque aquí se divide como en C. De la otra manera, el mismo dibujo contestaría 6.',
+          'Tampoco dice dónde están apuntados los números. Por eso le vale lo mismo a quien tenga un lápiz que a quien vaya a escribir [un programa](programa), y a cambio se ve de un vistazo algo que en [las palabras](palabras) hay que ir siguiendo: solo se repite una cosa, y hay un único sitio por donde salir.',
         ],
       },
     ],
@@ -241,7 +242,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Donde se les puede quitar el signo',
         parrafos: [
-          '[Con 12 y −18](caso:uno-negativo) la máquina contesta −6, y el máximo común divisor es 6. Como 18 y −18 se pueden dividir entre los mismos números, bastaría con que esta flecha los dejara a los dos sin signo antes de entrar, y dentro no habría que tocar nada.',
+          'De [12 y −18](caso:uno-negativo), dividiendo como en C, sale −6, y el máximo común divisor es 6. Como 18 y −18 se pueden dividir entre los mismos números, bastaría con que esta flecha los dejara a los dos sin signo antes de entrar. Dentro no habría que tocar nada, y ya no importaría [de qué manera se divide](dibujo).',
         ],
       },
       {
@@ -291,7 +292,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Una pareja pequeña puede dar más vueltas que una grande',
         parrafos: [
-          '[Con 1071 y 462](caso:la-cuenta) son tres, y [con los mismos al revés](caso:el-pequeno-delante), cuatro. [Con un 0 detrás](caso:b-es-cero) no hay ninguna. En cambio, [21 y 13](caso:el-mas-lento) necesitan seis.',
+          '[1071 y 462](caso:la-cuenta) dan tres vueltas, y [los mismos al revés](caso:el-pequeno-delante), cuatro. Si [el segundo es un 0](caso:b-es-cero), no hay ninguna. En cambio, [21 y 13](caso:el-mas-lento) necesitan seis.',
         ],
       },
       {
@@ -307,25 +308,25 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'La pregunta es siempre la misma y el número va cambiando. El 462 no es 0, el 147 tampoco y el 21 tampoco, y las tres veces se da otra vuelta. A la cuarta hay un 0, y esta flecha ya no se puede seguir.',
+          'La pregunta es siempre la misma y el número va cambiando. El 462 no es 0, el 147 tampoco y el 21 tampoco, y las tres veces se da otra vuelta. A la cuarta hay un 0, y esta flecha ya no se puede seguir. La condición que lleva una flecha se llama guarda, porque es la que deja pasar o no.{leeseshia §3.3.1, p. 49}',
         ],
       },
       {
         titulo: 'Por qué mira `b` y no el resto',
         parrafos: [
-          '[Con palabras](palabras/para) se mira el resto, que acaba de salir de la división. Aquí se pregunta antes de dividir, cuando el resto todavía no existe, y lo que hace falta saber es si la división se puede hacer. Con un 0 en `b` no se puede.',
+          '[Con palabras](palabras/para) se mira el resto, que acaba de salir de la división. Aquí se pregunta antes de dividir, cuando el resto todavía no existe, y lo que hace falta saber es si la división se puede hacer. Si en `b` hay un 0, no se puede.',
         ],
       },
       {
         titulo: 'El fallo llega cuando ya se tenía la respuesta',
         parrafos: [
-          '[Sin esta condición](caso:sin-la-guarda) las tres primeras vueltas salen bien y dejan un 21 en `a`. La cuarta lo estropea, porque tiene que dividir 21 entre 0, y lo que ocurre entonces depende de la máquina.',
+          '[Sin esta condición](caso:sin-la-guarda) las tres primeras vueltas salen bien y dejan un 21 en `a`. La cuarta lo estropea, porque tiene que dividir 21 entre 0, y lo que ocurre entonces depende del procesador.',
         ],
       },
       {
         titulo: '«Distinto de 0» y «mayor que 0» no son lo mismo',
         parrafos: [
-          'Con 1071 y 462 daría igual, porque los restos nunca bajan de 0. [Con 12 y −18](caso:uno-negativo) se nota. Como −18 no es mayor que 0, `b > 0` no dejaría dar ni una vuelta, y la respuesta sería 12, que no divide a 18.',
+          'A 1071 y 462 les daría igual, porque sus restos nunca bajan de 0. En [12 y −18](caso:uno-negativo) se nota. Como −18 no es mayor que 0, `b > 0` no dejaría dar ni una vuelta, y la respuesta sería 12, que no divide a 18.',
         ],
       },
     ],
@@ -351,9 +352,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Python lo escribe casi igual',
+        titulo: 'Un programa también puede hacerlo de una vez',
         parrafos: [
-          'Su orden `a, b = b, a % b` cambia los dos a la vez, como la flecha, y el programa no necesita guardar nada aparte.',
+          'En Python, que es otro lenguaje, la orden `a, b = b, a % b` cambia los dos a la vez, como la flecha, y no hace falta guardar nada aparte.',
         ],
       },
     ],
@@ -375,13 +376,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un 0 delante cuesta una vuelta',
         parrafos: [
-          '[Con 1071 y 0](caso:b-es-cero) se sale sin haber dado ninguna. Con 0 y 1071 no, porque el 0 está en `a` y nadie lo mira. 1071 cabe cero veces en 0 y sobra 0, la vuelta los deja en 1071 y 0, y entonces ya se puede salir.',
+          'De [1071 y 0](caso:b-es-cero) se sale sin dar ni una vuelta. De 0 y 1071 no, porque el 0 está en `a` y nadie lo mira. 1071 cabe cero veces en 0 y sobra 0, la vuelta los deja en 1071 y 0, y entonces ya se puede salir.',
         ],
       },
       {
         titulo: 'Acabar y que se sepa',
         parrafos: [
-          'Sin esta flecha la máquina llegaría a 21 y 0 y se quedaría en la burbuja, porque la otra ya no se puede seguir. Tendría la respuesta dentro, pero desde fuera no se distinguiría de una que va por la mitad de la cuenta.',
+          'Sin esta flecha se llegaría a 21 y 0 y ya no se podría salir de la burbuja, porque la otra pide que `b` no sea 0. La respuesta estaría dentro, pero desde fuera no se distinguiría de una cuenta que va por la mitad.',
         ],
       },
     ],
@@ -391,7 +392,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Dentro pone `a`, sin ningún número, porque [el dibujo](dibujo) es el mismo para todas las parejas. [Con 1071 y 462](caso:la-cuenta), al llegar aquí `a` vale 21.',
+          'Dentro pone `a`, sin ningún número, porque [el dibujo](dibujo) es el mismo para todas las parejas. Al llegar aquí [desde 1071 y 462](caso:la-cuenta), `a` vale 21.',
         ],
       },
       {
@@ -403,13 +404,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con dos ceros no hay un mayor',
         parrafos: [
-          'A 0 y a 0 los dividen el 1, el 1000 y cualquier otro, y ninguno es el último. La máquina contesta 0, que es lo que había en `a`, sin avisar de que la pregunta no tenía respuesta. Stepanov y McJones, que al empezar cada función escriben lo que se le puede dar, dejan fuera esa pareja.{eop §5.4, p. 75}',
+          'A 0 y a 0 los dividen el 1, el 1000 y cualquier otro, y ninguno es el último. El dibujo contesta 0, que es lo que había en `a`, sin avisar de que la pregunta no tenía respuesta. Stepanov y McJones, que al empezar cada función escriben lo que se le puede dar, dejan fuera esa pareja.{eop §5.4, p. 75}',
         ],
       },
       {
         titulo: 'Un divisor con signo menos',
         parrafos: [
-          '[Con 12 y −18](caso:uno-negativo) llega un −6. Los divide a los dos sin que sobre nada, igual que el 6, y ninguna vuelta ha hecho mal su división. Pero se había pedido el mayor, y entre −6 y 6 el mayor es 6.',
+          'De [12 y −18](caso:uno-negativo), dividiendo como en C, sale un −6. Los divide a los dos sin que sobre nada, igual que el 6, y ninguna vuelta ha hecho mal su división. Pero se había pedido el mayor, y entre −6 y 6 el mayor es 6.',
         ],
       },
     ],
@@ -425,7 +426,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Hace lo que pone, aunque no tenga sentido',
         parrafos: [
-          'Nadie revisa lo que se le da. [Con un 0 detrás](caso:b-es-cero) acierta, porque la condición lo tenía previsto. [Con un número negativo](caso:uno-negativo) contesta −6, y [con uno que no cabe](caso:no-caben) hace la cuenta con otro distinto y contesta tan tranquilo. En ningún caso dice que algo iba mal.',
+          'Nadie revisa lo que se le da. Cuando [el segundo es un 0](caso:b-es-cero) acierta, porque la condición lo tenía previsto. A [12 y −18](caso:uno-negativo) les contesta −6, y si [uno de los dos no cabe](caso:no-caben), hace la cuenta con otro distinto y contesta tan tranquilo. En ningún caso dice que algo iba mal.',
         ],
       },
       {
@@ -453,13 +454,14 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con un número negativo se tuerce',
         parrafos: [
-          'En C el resto lleva el signo del primero.{c23 §6.5.6, párr. 7, p. 84} [Con 12 y −18](caso:uno-negativo) las parejas son (12, −18), (−18, 12), (12, −6) y (−6, 0), y contesta −6. La cuenta termina igual, pero el máximo común divisor es 6. Quien quiera admitir negativos tiene que quitarles el signo antes de empezar, en la [flecha que entra](dibujo/inicio).',
+          'En C el resto lleva el signo del primero.{c23 §6.5.6, párr. 7, p. 84} Las parejas de [12 y −18](caso:uno-negativo) son (12, −18), (−18, 12), (12, −6) y (−6, 0), y contesta −6. La cuenta termina igual, pero el máximo común divisor es 6. Quien quiera admitir negativos tiene que quitarles el signo antes de empezar, en la [flecha que entra](dibujo/inicio).',
         ],
       },
       {
         titulo: 'Hasta dónde llega un `int`',
         parrafos: [
-          'La palabra `int` dice que son enteros, y también cuánto sitio ocupan. Hoy son 4 bytes en casi todos los ordenadores, con los que se llega a 2 147 483 647, aunque la norma solo promete 32 767.{c23 §5.2.5.3.2, párr. 3, p. 23} Si le dan un 4 294 967 301 no protesta. [GCC se queda con la parte que cabe](caso:no-caben), que es un 5,{gcc §4.5, p. 575} y la cuenta sale mal desde el principio. En Python un entero ocupa lo que haga falta, y allí la misma receta acierta.',
+          'La palabra `int` dice que son enteros, y también cuánto sitio ocupa cada uno. En casi todos los ordenadores son 4 bytes, es decir, 32 ceros y unos, y con ellos se llega a 2 147 483 647. La norma de C, que es el documento que dice qué significa cada cosa del lenguaje, solo promete llegar a 32 767.{c23 §5.2.5.3.2, párr. 3, p. 23}',
+          'Si el número es más grande, lo que pasa depende de cuándo llegue. Cuando está escrito en el propio programa, como en `mcd(4294967301, 3)`, el compilador, que es quien traduce el C a las órdenes del procesador, lo ve y avisa. Cuando llega con el programa ya en marcha no protesta nadie, y [se guarda la parte que cabe](caso:no-caben). Con un compilador como GCC es un 5,{gcc §4.5, p. 575} y la cuenta sale mal desde el principio. En Python, que es otro lenguaje, un entero ocupa lo que haga falta, y allí la misma receta acierta.',
         ],
       },
     ],
@@ -475,19 +477,19 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Mira cuatro veces para dar tres vueltas',
         parrafos: [
-          'Pregunta antes de entrar y cada vez que se llega a la llave que cierra, nunca en medio.{c23 §6.8.6.2, p. 156} Con 1071 y 462 se encuentra un 462, un 147, un 21 y un 0, y la cuarta vez ya no entra. [Si el 0 está desde el principio](caso:b-es-cero), mira una vez y no da ninguna. Mientras se está dentro puede haber en `b` cualquier número, que [hasta volver arriba](caso:una-vuelta-despacio) nadie se fija en él.',
+          'Pregunta antes de entrar y cada vez que se llega a la llave que cierra, nunca en medio.{c23 §6.8.6.2, p. 156} En la cuenta de 1071 y 462 se encuentra un 462, un 147, un 21 y un 0, y la cuarta vez ya no entra. [Si el 0 está desde el principio](caso:b-es-cero), mira una vez y no da ninguna. Mientras se está dentro puede haber en `b` cualquier número, porque [hasta volver arriba](caso:una-vuelta-despacio) nadie se fija en él.',
         ],
       },
       {
         titulo: 'Si falta un signo, deja de preguntar',
         parrafos: [
-          'En C `=` es la orden de guardar, así que [`while (b = 0)`](caso:con-un-solo-igual) pone un 0 en `b` y luego mira lo que ha guardado.{c23 §6.5.17.1, párr. 3, p. 91} Un 0 cuenta como «no», y el programa contesta siempre con el primer número, sea cual sea el segundo. Para el lenguaje está bien escrito. Clang avisa de que parece un despiste, y GCC solo lo dice si se le piden los avisos con `-Wall`.{gcc §3.9, p. 121}',
+          'En C `=` es la orden de guardar, así que [`while (b = 0)`](caso:con-un-solo-igual) pone un 0 en `b` y luego mira lo que ha guardado.{c23 §6.5.17.1, párr. 3, p. 91} Un 0 cuenta como «no», y el programa contesta siempre con el primer número, sea cual sea el segundo. Para el lenguaje está bien escrito. Al traducirlo, un compilador como Clang avisa de que parece un despiste, y GCC, que es otro, solo lo dice si se le piden los avisos con `-Wall`.{gcc §3.9, p. 121}',
         ],
       },
       {
         titulo: 'Con `if` se daría una vuelta y nada más',
         parrafos: [
-          '`if` hace la misma pregunta una sola vez. Con 1071 y 462 la función se quedaría en 462, y solo acertaría cuando el segundo es 0 o cabe justo en el primero.',
+          '`if` hace la misma pregunta una sola vez. Para 1071 y 462 el programa contestaría 462, y solo acertaría cuando el segundo es 0 o cabe justo en el primero.',
         ],
       },
     ],
@@ -513,9 +515,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Entre 0, la norma no promete nada',
+        titulo: 'Entre 0, C no promete nada',
         parrafos: [
-          'No dice que haya un error ni que salga un 0. Lo deja sin definir,{c23 §6.5.6, párr. 6, p. 84} y [cada máquina hace lo suyo](caso:sin-la-guarda). Un procesador de Intel no hace esa división,{intel IDIV, p. 3-443} y Linux corta el programa. Uno de RISC-V sigue adelante, y contesta que han sobrado los 21.{riscv §4.5, tabla 22, p. 69}',
+          'La norma del lenguaje no dice que haya un error ni que salga un 0. Lo deja sin definir,{c23 §6.5.6, párr. 6, p. 84} y [cada procesador hace lo suyo](caso:sin-la-guarda). Los de Intel no hacen esa división,{intel IDIV, p. 3-443} y Linux corta el programa. Los de otra familia, la RISC-V, siguen adelante y contestan que han sobrado los 21.{riscv §4.5, tabla 22, p. 69}',
         ],
       },
     ],
@@ -553,7 +555,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Entrega lo que vale `a` a quien pidió la cuenta y termina ahí mismo.{c23 §6.8.7.5, párr. 2 y 3, p. 158} Lo que sale es el número. [Los sitios](programa/sitios) en los que se ha calculado desaparecen con él ya fuera.',
+          'Entrega lo que vale `a` a quien pidió la cuenta y termina ahí mismo.{c23 §6.8.7.5, párr. 2 y 3, p. 158} Lo que sale es el número, y [los sitios](programa/sitios) en los que se ha calculado desaparecen justo después.',
         ],
       },
       {
@@ -565,13 +567,13 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Un número y nada más',
         parrafos: [
-          'No tiene manera de decir «esto no se puede». [Con un negativo](caso:uno-negativo) o [con uno que no cabía](caso:no-caben) entrega lo que haya en `a`, y quien lo recibe no puede distinguirlo de una respuesta buena.',
+          'No tiene manera de decir «esto no se puede». Si uno era [negativo](caso:uno-negativo) o [no cabía](caso:no-caben), entrega lo que haya en `a`, y quien lo recibe no puede distinguirlo de una respuesta buena.',
         ],
       },
       {
         titulo: 'Se puede olvidar, y el programa se traduce igual',
         parrafos: [
-          'GCC no dice nada si no se le piden los avisos con `-Wall`.{gcc §3.9, p. 123} La norma deja sin definir qué recibe entonces quien usa el resultado,{c23 §6.9.2, párr. 13, p. 160} así que puede salir bien en las pruebas y mal después.',
+          'Un compilador como GCC no dice nada si no se le piden los avisos con `-Wall`.{gcc §3.9, p. 123} La norma de C deja sin definir qué recibe entonces quien usa el resultado,{c23 §6.9.2, párr. 13, p. 160} así que puede salir bien en las pruebas y mal después.',
         ],
       },
     ],
@@ -581,7 +583,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
     apartados: [
       {
         parrafos: [
-          'Cada número vive en un hueco de la memoria, y el nombre es la manera de referirse a él. Un `int` ocupa 4 bytes, así que entre los tres son 12, los mismos para 21 y 13 que para dos números de diez cifras.',
+          'Cada número vive en un hueco de la memoria, y el nombre es la manera de referirse a él. Un `int` ocupa 4 bytes, que son 32 ceros y unos, así que entre los tres son 12 bytes, los mismos para 21 y 13 que para dos números de diez cifras.',
         ],
       },
       {

@@ -12,13 +12,13 @@ const lamina: Lamina = {
   titulo: 'La misma receta con palabras, con un dibujo y con un programa',
   pregunta: '¿Qué hace lo mismo en las tres, y con qué números dejan de estar de acuerdo?',
   omite: [
-    'El programa no lleva la línea que escribe los números en la pantalla, porque para calcular no hace falta. Tampoco las llaves que abren y cierran la función.',
+    'El programa no lleva la línea que escribe los números en la pantalla, porque para calcular no hace falta. Tampoco las llaves que lo abren y lo cierran.',
     'En la hoja solo se ven las tres últimas filas, y en una de verdad quedan todas.',
-    'Los sitios de la memoria están dibujados juntos y en orden. Un compilador puede repartirlos de otra manera, o no llegar a usar la memoria.',
+    'Los sitios de la memoria están dibujados juntos y en orden. El compilador, que es quien traduce el programa para el procesador, puede repartirlos de otra manera, o no llegar a usar la memoria.',
   ],
   fuentes: [
     DPV,
-    { recurso: 'lee-seshia-2025-embedded-systems-2ed', lugar: '§3.4, pp. 60 y 61' },
+    { recurso: 'lee-seshia-2025-embedded-systems-2ed', lugar: '§3.3.1, p. 49, y §3.4, pp. 60 y 61' },
     { recurso: '06-1996-abelson-sussman-sicp-2ed', lugar: '§1.2.5, nota 42, p. 63' },
     { recurso: '08-book-2009-stepanov-elements-of-programming', lugar: '§5.4, p. 75' },
     { recurso: C23, lugar: '§6.5.6, p. 84, y §6.8, pp. 155 a 158' },
@@ -147,7 +147,7 @@ const lamina: Lamina = {
       categoria: 'ilustracion',
       queEs: 'El camino hacia el final. Lleva la condición contraria a la de la otra flecha.',
       porQue: 'Con las dos guardas, siempre se puede seguir una flecha, y nunca las dos.',
-      sinElla: 'Al llegar `b` a 0 la máquina se quedaría parada en la burbuja sin entregar nada.',
+      sinElla: 'Al llegar `b` a 0 no se podría salir de la burbuja, y nadie entregaría la respuesta.',
     },
     {
       id: 'dibujo/final',

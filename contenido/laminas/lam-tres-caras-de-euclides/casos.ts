@@ -131,10 +131,17 @@ function loQuePasa(a: number, b: number): string {
     : `${quedan} El ${n(a)} ya no hace falta.`;
 }
 
+/** Lo que se contesta con un 0 de segundo. Las palabras mandan dividir entre él, y de ahí no pasan. */
+function sinDividir(a: number): string {
+  const contestan = `El dibujo y el programa contestan ${n(a)}.`;
+  if (a === 0) return `${contestan} A 0 lo divide cualquier número, así que no hay ninguno que sea el mayor.`;
+  if (a < 0) return `${contestan} El máximo común divisor es ${n(-a)}, y se han quedado con el signo menos.`;
+  return `${contestan} Con palabras sigue faltando el resto, y no hay ninguna frase que diga qué hacer.`;
+}
+
 /** Lo que se contesta y si es de verdad el mayor número que divide a los dos. */
 function laRespuesta([a, b]: Pareja, sale: number): string {
-  if (sale === 0)
-    return 'Contesta 0. A 0 lo divide cualquier número, así que no hay ninguno que sea el mayor.';
+  if (b === 0) return sinDividir(a);
   if (sale < 0)
     return `Contesta ${n(sale)}. El máximo común divisor es ${n(-sale)}, y se ha quedado con el signo menos.`;
   if (sale === 1) return 'La respuesta es 1. Ningún número mayor divide a los dos.';
@@ -407,7 +414,7 @@ const CAMBIADAS: Contado<Estado> = (() => {
       ),
       enElPrograma(
         'programa/devolver',
-        'Contesta 0, y contestaría 0 con cualquier otra pareja que dé una vuelta.',
+        'Contesta 0, y contestaría 0 con cualquier otra pareja que llegue a dar una vuelta.',
         { ...ceros, otraVuelta: false, devuelve: 0 },
       ),
     ],
@@ -447,7 +454,7 @@ const SIN_LA_GUARDA: Contado<Estado> = (() => {
       ),
       paso(
         'programa/pasar',
-        'En uno de RISC-V, el resto de dividir entre 0 es el propio 21. Quedan 0 y 21.',
+        'En los de otra familia, la RISC-V, el resto de dividir entre 0 es el propio 21. Quedan 0 y 21.',
         { ...roto, memoria: { a: cero, b: veintiuno }, encendidas: ['programa/pasar'] },
       ),
       paso(
@@ -514,7 +521,7 @@ const CON_UN_SOLO_IGUAL: Contado<Estado> = (() => {
   };
 })();
 
-/** Un número que no cabe en los 4 bytes de un `int`. GCC le quita 2³² las veces que haga falta, y aquí queda un 5. */
+/** Un número que no cabe en los 4 bytes de un `int`. GCC hace que se le quite 2³² las veces que haga falta, y aquí queda un 5. */
 const NO_CABEN: Contado<Estado> = (() => {
   const [caben, tres] = [2 ** 32, 3];
   const grande = caben + 5;
@@ -538,7 +545,7 @@ const NO_CABEN: Contado<Estado> = (() => {
       }),
       paso(
         'programa/parametros',
-        `Con los 4 bytes de un \`int\` se pueden escribir ${n(caben)} números distintos. GCC le quita esa cantidad, y en \`a\` queda un ${n(queda ?? 0)}.`,
+        `Con los 32 ceros y unos de un \`int\` se escriben ${n(caben)} números distintos, y este se pasa. Al guardarlo en \`a\` se le quita esa cantidad y queda un ${n(queda ?? 0)}.`,
         { ...enLaHoja, memoria: llega, encendidas: ['programa/parametros'] },
       ),
       paso(

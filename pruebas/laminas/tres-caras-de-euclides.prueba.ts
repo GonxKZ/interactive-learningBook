@@ -199,7 +199,7 @@ describe('las cuentas que se dan hechas en los relatos', () => {
 
   it('21 y 13 dan seis vueltas, y con el mayor delante no hay otra pareja más pequeña que las dé', () => {
     expect(texto('palabras/para')).toContain(
-      'no hay otra más pequeña, con el mayor delante, que necesite tantas',
+      'no hay otra pareja más pequeña, con el mayor delante, que necesite tantas',
     );
     expect(vueltas(21, 13)).toBe(6);
     const menores = Array.from({ length: 21 }, (_, i) => i + 1).flatMap((a) =>
@@ -259,8 +259,9 @@ describe('contar con dos números', () => {
   });
 
   it.each([
-    [1071, 0, 'La respuesta es 1071.'],
-    [0, 0, 'Contesta 0. A 0 lo divide cualquier número'],
+    [1071, 0, 'El dibujo y el programa contestan 1071. Con palabras sigue faltando el resto'],
+    [0, 0, 'El dibujo y el programa contestan 0. A 0 lo divide cualquier número'],
+    [-6, 0, 'El dibujo y el programa contestan −6. El máximo común divisor es 6'],
     [12, -18, 'Contesta −6. El máximo común divisor es 6'],
     [21, 13, 'La respuesta es 1. Ningún número mayor divide a los dos.'],
   ])('con %i y %i, la respuesta', (a, b, contesta) => {

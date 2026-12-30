@@ -93,8 +93,10 @@ describe('la cuenta con los números que ponga quien lee', () => {
         expect(Object.is(sale, -0)).toBe(false);
         expect(titulo).toContain(` a ${String(sale).replace('-', '−')}`);
         expect(texto).toContain(
-          sale < 0 ? `es ${String(mayor)}, y se ha quedado con el signo menos` : String(sale),
+          sale < 0 ? `El máximo común divisor es ${String(mayor)}, y se ha` : String(sale),
         );
+        // Con un 0 de segundo, las palabras se quedan sin instrucciones.
+        expect(texto.startsWith('El dibujo y el programa contestan')).toBe(b === 0);
       }),
     );
   });

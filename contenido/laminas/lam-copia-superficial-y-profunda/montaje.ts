@@ -164,6 +164,8 @@ function trozo(mitad: Mitad, cual: Numero, que: Trozo, estado: Estado): readonly
   // La altura que se corrige es la tercera del trozo que tiene la copia.
   const seCorrige = cual === (escena.otro?.y ?? 1) && (mitad === 'superficial' || cual !== 1);
   const como = devuelto > 0 ? 'devuelto' : guardadas(escena).includes(cual) ? bytesDe(alturas) : 'perdido';
+  // A la derecha de la cámara, cada columna tapa el borde de la siguiente, y el número se aparta un poco.
+  const corre = mitad === 'profunda' ? 0.2 : 0;
   const columna = (i: number, y: number, alto: number, texto: string | null, resto = ''): Solido => {
     const suya = i === 2 && seCorrige ? `${pieza}/ultima` : pieza;
     return {
@@ -174,7 +176,7 @@ function trozo(mitad: Mitad, cual: Numero, que: Trozo, estado: Estado): readonly
       mide: [COLUMNA - 0.2, alto, COLUMNA - 0.2],
       material: 'resina',
       luz: Math.max(luz, enciende(estado, suya)),
-      impresos: texto === null ? [] : [letra(texto, 1.5, [0, 0], { letra: 'interfaz' })],
+      impresos: texto === null ? [] : [letra(texto, 1.5, [corre, 0], { letra: 'interfaz' })],
       ...DETRAS,
     };
   };
@@ -226,7 +228,7 @@ function hilo(mitad: Mitad, quien: Quien, { nombre, y }: Objeto, estado: Estado)
     desde,
     hasta,
     { arco: 0.2, radio: 0.13 },
-    { luz: enciende(estado, pieza, quien === 'tercero' ? `${mitad}/${nombre}` : suya), ...DELANTE },
+    { luz: enciende(estado, pieza, quien === 'tercero' ? `${mitad}/${nombre}` : suya), ...DETRAS },
   );
 }
 

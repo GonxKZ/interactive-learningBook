@@ -131,7 +131,11 @@ const figuras = new Set<RayosX>();
 const revisarTodas = (): void => {
   for (const escribir of [...figuras].map((una) => una.revisar())) escribir?.();
 };
-const vigia = new ResizeObserver(revisarTodas);
+const vigia = new ResizeObserver(() => {
+  // Mientras el libro se abre no se toca nada: avisa él, justo antes de repartirse, y así se coloca una vez y no tres.
+  if (document.querySelector('[data-libro]:not([data-abierto])') === null) revisarTodas();
+});
+document.addEventListener('libro:antes-de-repartir', revisarTodas, { capture: true });
 
 class RayosX extends HTMLElement {
   #capas: readonly Capa[] = [];

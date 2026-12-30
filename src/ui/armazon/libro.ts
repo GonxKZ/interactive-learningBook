@@ -3,6 +3,7 @@
  * cuenta cuántas han salido, se lleva la tira a la que toca y se dobla la hoja entre una y otra.
  *
  * Avisos, en el elemento del libro:
+ *   libro:antes-de-repartir  lo que mida según la página se acomoda ahora: después, cada cambio obliga a colocarlo otra vez
  *   libro:antes-de-pasar   con `detail.esperar(promesa)`: da hasta 300 ms para recoger lo que esté levantado
  *   libro:pagina-quieta    con `detail.paginas`, las que se ven, y `detail.bloques`, dónde ha caído cada uno
  * Entre uno y otro, el libro lleva `data-pasando`. Hasta que la hoja está en el aire, dice por qué lado sale.
@@ -156,6 +157,7 @@ export function abrirLibro(libro: HTMLElement): void {
 
   /** Reparte el capítulo en páginas y devuelve cómo escribir las cifras de los índices, que se deja para el final. */
   function componer(): () => void {
+    libro.dispatchEvent(new CustomEvent('libro:antes-de-repartir'));
     ponerTope(0);
     hojas = getComputedStyle(libro).getPropertyValue('--hojas').trim() === '2' ? 2 : 1;
     ancho = paginas.clientWidth / hojas;

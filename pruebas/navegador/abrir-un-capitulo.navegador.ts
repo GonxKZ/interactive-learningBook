@@ -1,6 +1,7 @@
 /**
- * Las letras de un capítulo tienen que estar antes de repartirlo en páginas. La que llega después obliga a colocarlo entero
- * otra vez, que es lo que más tarda al abrirlo. Se mira en el sitio ya construido, que es lo que se publica.
+ * Lo que tiene que estar hecho antes de repartir un capítulo en páginas: las letras y el corte de cada figura de Rayos X. Lo
+ * que llega después obliga a colocarlo entero otra vez, que es lo que más tarda al abrirlo. Se mira en el sitio ya
+ * construido, que es lo que se publica.
  */
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -45,4 +46,31 @@ for (const capitulo of ['dram', 'coherencia', 'raii', 'memoria-virtual'])
       );
     });
     expect(tarde).toEqual([]);
+  });
+
+for (const capitulo of ['raii', 'memoria-virtual'])
+  test(`en «${capitulo}», las figuras se cortan a la vez que se reparte el libro`, async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 768 });
+    // Lo que se cambia sin soltar el hilo llega junto. Cada golpe es una vez que el navegador ha tenido que colocar el texto.
+    await page.addInitScript(() => {
+      const golpes: string[] = [];
+      Object.assign(globalThis, { golpes });
+      new MutationObserver((cambios) => {
+        const suyos = cambios.flatMap(({ target, attributeName }) => {
+          if (!(target instanceof Element)) return [];
+          if (target.matches('.paginas') && attributeName === 'data-compuesto') return ['libro'];
+          return target.matches('.rx-mesa') ? ['corte'] : [];
+        });
+        if (suyos.length > 0) golpes.push([...new Set(suyos)].toSorted().join(' y '));
+      }).observe(document, { subtree: true, attributes: true });
+    });
+    await page.goto(`${servidor?.origen ?? ''}/libro/${capitulo}/`);
+    await expect(page.locator('[data-libro]')).toHaveAttribute('data-abierto', '');
+    const golpes = await page.evaluate(async () => {
+      for (let i = 0; i < 20; i += 1) await new Promise((listo) => requestAnimationFrame(listo));
+      const vistos: unknown = Reflect.get(globalThis, 'golpes');
+      return vistos;
+    });
+    expect(golpes).toContain('corte y libro');
+    expect(golpes).not.toContain('corte');
   });

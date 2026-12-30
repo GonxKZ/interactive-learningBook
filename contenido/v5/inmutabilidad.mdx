@@ -67,7 +67,7 @@ Las tres son independientes. En la tabla hay un ejemplo de cada una y lo que tod
 | Objeto | Lo que tiene en sus huecos | Una tupla de Python, un `record` de Java | Los objetos a los que señalan esos huecos |
 | Estructura | Cada una de sus versiones | Una <T id="lista-enlazada" adelanto="una lista en la que cada nodo guarda un elemento y la dirección del siguiente">lista enlazada</T> a la que solo se añade por delante | Cuál es la última |
 
-Que el objeto no cambie no dice nada del nombre, y por eso a una tupla se le puede añadir un hueco sin que salte ningún error:
+Que el objeto no cambie no dice nada del nombre. Por eso aquí parece que a una tupla se le añade un hueco, y no salta ningún error:
 
 <Codigo ejemplo="inmutabilidad/mas-larga" archivo="mas_larga.py" />
 
@@ -180,7 +180,7 @@ Java sí da un hash a las listas, y deja meterlas en un `HashSet`, un conjunto q
 
 El camino está dentro, y el conjunto contesta las dos veces que no. Al meterlo se eligió el sitio con su hash, que era 1059, y ahora que es 32 837, el camino de tres números se busca en otro, donde no hay nada. El de dos lleva al sitio bueno, pero lo que hay allí tiene un 8 de más y no es igual. Y al meterlo otra vez, el conjunto acaba con dos elementos iguales, lo único que un conjunto no debería tener.
 
-Aleksey Shipilëv dice que es un fallo frecuente <F id="09-2021-shipilev-quark-26-identity-hash-code" en="«Theory»" />. La referencia de Python pide a quien escriba una clase que se pueda cambiar, y que defina cuándo son iguales dos de sus objetos, que no le ponga hash <F id="08-guide-2026-python-datamodel" en="§3.3.1, `__hash__`" />. Así da un error al meter el objeto, y no una respuesta falsa al buscarlo.
+Aleksey Shipilëv dice que es un fallo frecuente <F id="09-2021-shipilev-quark-26-identity-hash-code" en="«Theory»" />. Según la referencia de Python, si los objetos de una clase se pueden cambiar y ella dice cuándo son iguales dos de ellos, no debe tener hash <F id="08-guide-2026-python-datamodel" en="§3.3.1, `__hash__`" />. Así da un error al meter el objeto, y no una respuesta falsa al buscarlo.
 
 ## Guardar la versión de antes
 
@@ -214,7 +214,7 @@ Por detrás no sale tan bien:
 
 <Codigo ejemplo="inmutabilidad/lista" archivo="lista.py" region="detras" />
 
-El 3 tendría que pasar a señalar al 4, y el 3 no se puede cambiar porque lo está usando `vieja`. Hace falta otro 3. Entonces el 2, que señalaba al 3 viejo, tampoco vale, y hay que hacer otro 2 que señale al 3 nuevo, y así hasta el principio. Un nodo solo se puede compartir si todo lo que cuelga de él es igual en las dos versiones, y en una lista, del primer nodo cuelga todo.
+El 3 tendría que pasar a señalar al 4, y el 3 no se puede cambiar porque lo está usando `vieja`. Hace falta otro 3. Entonces el 2, que señalaba al 3 viejo, tampoco vale, y hay que hacer otro 2 que señale al 3 nuevo, y así hasta el principio. Un nodo solo se puede compartir si él y todo lo que cuelga de él son iguales en las dos versiones, y en una lista, del primer nodo cuelga todo.
 
 Hay listas que se recorren en los dos sentidos, porque cada nodo guarda también dónde está el anterior. Con esas no se puede compartir nada, ni siquiera por delante. Al poner un 0 antes del 1, el 1 tiene que apuntarse que ya no es el primero, así que se copia. Como el 2 señalaba al 1 de antes, también hay que copiarlo, y así hasta el último. Para que dos versiones compartan nodos, las direcciones tienen que ir todas de los nuevos a los viejos.
 
@@ -310,11 +310,11 @@ Si el hueco está ocupado por otra pareja, las dos bajan juntas un nivel y se se
 
 La salida de antes acaba con las cuentas. Con cien mil claves, una versión nueva son cuatro nodos, y mil versiones ocupan 1,4 millones de bytes, cuando una sola copia del diccionario de Python ocupa 3,8 millones.
 
-Lo que se ahorra al escribir se paga al leer. El diccionario va derecho al sitio de la clave, y aquí hay que pasar por tres o cuatro nodos que están repartidos por la memoria. Si solo va a haber una versión, el diccionario es mejor.
+Leer cuesta más que en un diccionario, que va derecho al sitio de la clave. Aquí hay que pasar por tres o cuatro nodos que están repartidos por la memoria. Si solo va a haber una versión, el diccionario es mejor.
 
 ### Dos palabras con el mismo hash
 
-Hay parejas que no se separan nunca, porque sus 32 bits son iguales. En un diccionario de español de 86 014 palabras he encontrado una, «descosido» y «limosnador». Con tantas palabras se pueden formar casi 3700 millones de parejas, y un hash de 32 bits solo tiene 4295 millones de valores posibles, así que lo más probable es que salga alguna. Estos son sus grupos de cinco bits, y lo que pasa al meter las dos en el árbol:
+Hay parejas que no se separan nunca, porque sus 32 bits son iguales. En un diccionario de español de 86 014 palabras hay una, «descosido» y «limosnador». Con tantas palabras se pueden formar casi 3700 millones de parejas, y un hash de 32 bits solo tiene 4295 millones de valores posibles, así que lo más probable es que salga alguna. Estos son sus grupos de cinco bits, y lo que pasa al meter las dos en el árbol:
 
 <Salida ejemplo="inmutabilidad/trie" paso="choque" />
 

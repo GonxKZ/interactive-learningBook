@@ -258,7 +258,7 @@ function desdeEstos(
     const nota = pisa * 4 + tapa + suya * 12 + forma * 0.4 + tacha * TACHAR;
     if (mejor === null || nota < mejor.nota) mejor = { nombre, nota };
   }
-  if (mejor !== null && mejor.nombre.tacha === 0 && mejor.nombre.tapa < DEMASIADO) return mejor.nombre;
+  if (mejor?.nombre.tacha === 0 && mejor.nombre.tapa < DEMASIADO) return mejor.nombre;
   const alBorde = arrimado(que, primera, dibujado, pagina);
   if (mejor === null || alBorde === null) return mejor?.nombre ?? alBorde;
   const estropea = ({ tapa, tacha }: Propuesto): number => tacha * TACHAR + tapa;

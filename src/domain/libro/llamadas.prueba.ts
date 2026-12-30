@@ -180,7 +180,7 @@ describe('a qué puntos de una pieza puede llegar su línea', () => {
         [izquierda, arriba],
         [derecha, abajo],
         [derecha, arriba],
-      ].map((par) => par.map((n = 0) => Number(n.toFixed(2)))),
+      ].map((par) => par.map((n) => Number(n.toFixed(2)))),
     );
     expect(margenes.every(({ peor = 0 }) => peor < 1)).toBe(true);
     // Si lo escrito llega de lado a lado, por ahí no hay margen. Y de muchas copias no se sabe en cuál se está.

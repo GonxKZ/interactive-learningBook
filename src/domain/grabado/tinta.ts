@@ -32,7 +32,7 @@ const esRaro = (letra: string): boolean => letra > '\u2010' && !'–‘’“”
 const SUBE = { casiTodas: 0.75, lasAltas: 0.98 } as const;
 const BAJA = { casiTodas: 0.015, conRabo: 0.22 } as const;
 const ALTAS = /[()[\]{}|/\\$¹²³]|\p{Lu}\p{M}/u;
-const CON_RABO = /[gjpqyQ()[\]{}|/\\$,;@_¡¿§µ\u0327]/u;
+const CON_RABO = /[gjpqyQ()[\]{}|/\\$,;@_¡¿§µ]|\u0327/u;
 
 export interface Tinta {
   readonly ancho: number;

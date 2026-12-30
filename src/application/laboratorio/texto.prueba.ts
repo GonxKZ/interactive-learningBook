@@ -71,12 +71,19 @@ describe('faltas evidentes de un texto', () => {
       expect(faltasDeTexto(`Se lee el signo «${signo}», que es el primero.`, 'frase')).toEqual([]);
       expect(faltasDeTexto(`Y al final queda «a${signo}b».`, 'frase')).toEqual([]);
     }
-    expect(faltasDeTexto('El texto es «el arbol  de la la casa».', 'frase')).toEqual([]);
+    expect(faltasDeTexto('El texto es «el agua  de la la casa».', 'frase')).toEqual([]);
+    expect(faltasDeTexto('Dice «se lee «?» y nada más», y sigue.', 'frase')).toEqual([]);
     expect(faltasDeTexto('Se lee «ñ», y falta algo?', 'frase')).toEqual(['cierra ?, pero no lo abre']);
     expect(faltasDeTexto('Se lee «ñ» —o eso parece.', 'frase')).toEqual([
       'usa la raya (—), que el libro no usa',
     ]);
     expect(faltasDeTexto('El valor es «undefined».', 'frase')).toEqual(['deja «undefined» a la vista']);
+  });
+
+  it('en lo citado sí se notan una tilde que falta y una comilla sin cerrar', () => {
+    expect(faltasDeTexto('Es «un nucleo que no espera».', 'frase')).toEqual(['escribe «nucleo» sin tilde']);
+    expect(faltasDeTexto('Se lee «a y luego «b».', 'frase')).toEqual(['abre «, pero no lo cierra']);
+    expect(faltasDeTexto('Se lee «a» y luego b».', 'frase')).toEqual(['cierra », pero no lo abre']);
   });
 
   it('las tildes se exigen en palabras que nunca se escriben sin ella', () => {

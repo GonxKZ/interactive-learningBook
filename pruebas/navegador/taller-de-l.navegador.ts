@@ -144,6 +144,51 @@ test('el compilador no se descarga hasta que el lector está a una página', asy
   expect(pedidos.filter((ruta) => ruta.includes('/montar.'))).toHaveLength(1);
 });
 
+test('en un teléfono pequeño se pone en marcha también si se llega por su última página', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto(`${servidor.origen}/libro/bajar-a-llvm/`);
+  const ultima = (await taller(page).locator('.tl-abre .tl-titulo').last().getAttribute('id')) ?? '';
+  await page.goto(`${servidor.origen}/libro/bajar-a-llvm/?otra-vez#${encodeURIComponent(ultima)}`);
+  await expect(taller(page)).toHaveAttribute('data-vivo', '');
+  await abre(page, 'navegador').click();
+  await expect(abre(page, 'navegador')).toHaveAttribute('aria-expanded', 'true');
+});
+
+test('al pasar a oscuro, la caja se pinta otra vez con los colores de ahora, también parada', async ({
+  page,
+}) => {
+  await abrir(page);
+  await boton(page, 'un paso').click();
+  /** Cuántos puntos hay pintados del todo con cada color, y cuál es ahora el de las partículas. */
+  const pintado = (): Promise<{ color: string; colores: Record<string, number> }> =>
+    taller(page)
+      .locator('.tl-lienzo')
+      .evaluate((lienzo) => {
+        const pincel = lienzo instanceof HTMLCanvasElement ? lienzo.getContext('2d') : null;
+        const gota = new OffscreenCanvas(1, 1).getContext('2d');
+        if (pincel === null || gota === null) throw new Error('No hay caja');
+        gota.fillStyle = getComputedStyle(lienzo).color;
+        gota.fillRect(0, 0, 1, 1);
+        const { data } = pincel.getImageData(0, 0, pincel.canvas.width, pincel.canvas.height);
+        const colores: Record<string, number> = {};
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i + 3] !== 255) continue;
+          const color = data.slice(i, i + 3).join();
+          colores[color] = (colores[color] ?? 0) + 1;
+        }
+        return { color: gota.getImageData(0, 0, 1, 1).data.slice(0, 3).join(), colores };
+      });
+  const claro = await pintado();
+  expect(claro.colores[claro.color]).toBeGreaterThan(500);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect.poll(async () => (await pintado()).color).not.toBe(claro.color);
+  const oscuro = await pintado();
+  expect(oscuro.colores[oscuro.color]).toBeGreaterThan(500);
+  expect(oscuro.colores[claro.color]).toBeUndefined();
+});
+
 test('al escribir cambian a la vez todas las etapas, y un error no detiene nada', async ({ page }) => {
   const fallos = await abrir(page);
   await expect(etapa(page, 'pila')).toContainText('MUL_E');
@@ -283,23 +328,24 @@ test('la hoja que se pasa lleva las partículas dibujadas y el programa por dond
     for (let i = 0; i < 20; i += 1) await otroFotograma();
     const [dibujo, altura] = [original.toDataURL(), ventana.scrollTop];
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-    const elQueVuela = (): Element | null => document.querySelector('.vuelo .cara .tl-lienzo');
-    while (elQueVuela() === null) await otroFotograma();
-    const copiado = elQueVuela();
-    if (!(copiado instanceof HTMLCanvasElement)) throw new Error('No hay copia');
+    // La hoja se dobla en franjas, y cada una lleva su copia de la página.
+    const losQueVuelan = (): readonly HTMLCanvasElement[] =>
+      Array.from(document.querySelectorAll<HTMLCanvasElement>('.vuelo .cara canvas.tl-lienzo'));
+    while (losQueVuelan().length < 3) await otroFotograma();
+    const copiados = losQueVuelan();
     const enBlanco = document.createElement('canvas');
     [enBlanco.width, enBlanco.height] = [original.width, original.height];
     return {
       pintado: dibujo !== enBlanco.toDataURL(),
-      igual: copiado.toDataURL() === dibujo,
+      iguales: copiados.map((uno) => uno.toDataURL() === dibujo),
       altura,
-      suya: copiado.closest('.cara')?.querySelector('.tl-ventana')?.scrollTop,
+      suyas: copiados.map((uno) => uno.closest('.cara')?.querySelector('.tl-ventana')?.scrollTop),
     };
   });
   expect(copia.pintado).toBe(true);
-  expect(copia.igual).toBe(true);
+  expect(new Set(copia.iguales)).toEqual(new Set([true]));
   expect(copia.altura).toBeGreaterThan(0);
-  expect(copia.suya).toBe(copia.altura);
+  expect(new Set(copia.suyas)).toEqual(new Set([copia.altura]));
 });
 
 test('si el texto de antes crece y el taller cambia de página, sigue como lo había dejado el lector', async ({

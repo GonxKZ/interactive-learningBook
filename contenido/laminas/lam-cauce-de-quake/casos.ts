@@ -200,10 +200,9 @@ export function siguen(estado: Omit<Estado, 'cuenta'>): ReadonlySet<string> {
   return new Set(imagen.superficies.map(({ id }) => id));
 }
 
-/** Los polígonos que hay, contando el suelo y el techo. */
-const cuantosHay = ({ caras }: Construido): number => caras.length + SUELO_Y_TECHO;
-const deTodos = (cuantos: number, nivel: Construido): string =>
-  `${String(cuantos)} de ${String(cuantosHay(nivel))} polígonos`;
+/** Los polígonos que hay, contando el suelo, el techo y la puerta si está cerrada. */
+const cuantosHay = ({ nivel, puertaCerrada }: Pick<Estado, 'nivel' | 'puertaCerrada'>): number =>
+  nivel.caras.length + SUELO_Y_TECHO + Number(puertaCerrada);
 
 const QUE_SE_CUENTA: Readonly<Partial<Record<Fase, string>>> = {
   marcas: 'En las hojas marcadas',
@@ -212,12 +211,13 @@ const QUE_SE_CUENTA: Readonly<Partial<Record<Fase, string>>> = {
 };
 /** Lo que se lee debajo del plano mientras se hace una imagen. */
 function cuentaDe(estado: Omit<Estado, 'cuenta'>): Estado['cuenta'] {
-  const { nivel, imagen, fase } = estado;
-  if (!haLlegado(estado, 'marcas')) return ['En todo el nivel hay', `${String(cuantosHay(nivel))} polígonos`];
+  const { imagen, fase } = estado;
+  const todos = String(cuantosHay(estado));
+  if (!haLlegado(estado, 'marcas')) return ['En todo el nivel hay', `${todos} polígonos`];
   const quedan = haLlegado(estado, 'tramos')
     ? new Set(imagen.tramos.map(({ de }) => de)).size
     : siguen(estado).size + SUELO_Y_TECHO;
-  return [QUE_SE_CUENTA[fase] ?? 'Con algo a la vista', deTodos(quedan, nivel)];
+  return [QUE_SE_CUENTA[fase] ?? 'Con algo a la vista', `${String(quedan)} de ${todos} polígonos`];
 }
 
 /** Con cinco cifras o más, los miles aparte. */
@@ -458,7 +458,6 @@ const enLaColumna = (barrido: number, mira: number, cuenta: Estado['cuenta']): E
     barrido,
     trazos: { mirada: [miradaPor(REPOSO, mira)] },
     cuenta,
-    luces: ['tramos'],
   });
 
 const ANDA = siguiente(REPOSO, { ojo: { en: [6, 14.4], rumbo: 0 } });
@@ -542,7 +541,7 @@ export const CASOS: Readonly<Record<string, readonly Estado[]>> = {
       filas: filasDe(NIVEL),
       medidas: soloCon(0),
       trazos: { luz: [deLaLampara(0, [2, 21]), deLaLampara(0, [9, 21])] },
-      cuenta: ['Solo con la del oeste', 'De 0 a 69'],
+      cuenta: ['Solo con la del oeste', 'De 0 a 70'],
       luces: ['luz', 'lampara-0'],
     },
     {
@@ -634,8 +633,8 @@ export const CASOS: Readonly<Record<string, readonly Estado[]>> = {
     { ...SESGADA, reparto: 'cada 16', cuenta: ['Cada 16 píxeles', '15 divisiones'], luces: [] },
   ],
   'detras-del-pilar': [
-    { ...REPOSO, cuenta: ['Medio detrás del pilar', '? de ? píxeles'], luces: ['monstruo'] },
-    { ...REPOSO, monstruo: [6.8, 20], cuenta: ['Detrás del todo', '0 píxeles'], luces: ['monstruo'] },
+    { ...REPOSO, cuenta: ['Asoma por un lado', '864 de 1139 píxeles'], luces: ['monstruo'] },
+    { ...REPOSO, monstruo: [6.8, 20], cuenta: ['Detrás del todo', '0 de 762 píxeles'], luces: ['monstruo'] },
     { ...REPOSO, monstruo: [6, 19], cuenta: ['En la hoja 5', 'Ni se mira'], luces: ['monstruo'] },
   ],
 };

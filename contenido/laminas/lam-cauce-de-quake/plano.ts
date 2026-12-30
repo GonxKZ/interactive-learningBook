@@ -9,7 +9,7 @@ import type { Cara, Punto } from './nivel.ts';
 import {
   MESA,
   NIVEL_MIDE,
-  POCA,
+  MARCO,
   UNO,
   bola,
   enPlano,
@@ -95,10 +95,10 @@ const NUMEROS: ReadonlyMap<number, Punto> = new Map([
   [1, [16.6, 24]],
   [2, [21.6, 17]],
   [3, [3.6, 24.6]],
-  [4, [9.4, 14.6]],
+  [4, [10.4, 10.2]],
   [5, [6, 18.7]],
   [6, [6, 12.6]],
-  [7, [2.3, 14.6]],
+  [7, [2.1, 17.2]],
   [8, [19.6, 4]],
   [9, [5.6, 3.6]],
 ]);
@@ -124,7 +124,7 @@ function suelos(estado: Estado): readonly Solido[] {
         turno: 0,
         impresos: numeradas
           ? [
-              letra(String(numero), 1.2, [(nx - centro[0]) * UNO, (centro[1] - ny) * UNO], {
+              letra(String(numero), 1.35, [(nx - centro[0]) * UNO, (centro[1] - ny) * UNO], {
                 tinta: clara ? 'tinta' : 'claro',
               }),
             ]
@@ -166,6 +166,17 @@ function cortes(estado: Estado): readonly Solido[] {
       'cobre',
       { luz: reciente ? 0.6 : 0, canto: 0.01, aparte: [0, 0.9, 0], turno: 0.1 },
     );
+  });
+}
+
+/** El suelo del paso nuevo, mientras se habla de él. */
+function hueco(estado: Estado): Solido {
+  const id = 'nivel/hueco';
+  if (luzDe(estado, 'paso') === 0) return guardada(id, 'nivel', EN_MEDIO, 'dato');
+  const [x, z] = enPlano([PASO.en, (PASO.desde + PASO.hasta) / 2]);
+  return caja(id, 'nivel', [x, MESA + SUELO, z], [0.7, 0.05, (PASO.hasta - PASO.desde) * UNO - 0.1], 'dato', {
+    luz: 1,
+    turno: 0,
   });
 }
 
@@ -243,6 +254,7 @@ function ojo(estado: Estado): readonly Solido[] {
       const tope = hacia[eje] > 0 ? (eje === 0 ? NIVEL_MIDE.ancho : NIVEL_MIDE.fondo) : 0;
       return Math.abs(hacia[eje]) < 1e-6 ? Infinity : (tope - aqui.en[eje]) / hacia[eje];
     });
+    if (!haLlegado(estado, 'recorrido')) return hiloGuardado(id, 'piramide', [x, z]);
     const t = Math.min(...veces);
     const [fx, fz] = enPlano([aqui.en[0] + hacia[0] * t, aqui.en[1] + hacia[1] * t]);
     return hilo(id, 'piramide', [x, ALTO_DEL_OJO, z], [fx, ALTO_DEL_OJO, fz], 0.09, 'cobre', {
@@ -275,9 +287,9 @@ const RAYAS: Readonly<
     { readonly pieza: Pieza; readonly tramos: number; readonly golpes: number; readonly espera: Planta }
   >
 > = {
-  vista: { pieza: 'listas', tramos: 1, golpes: 0, espera: [15.7, -7.5] },
-  luz: { pieza: 'luz', tramos: 2, golpes: 2, espera: [8.6, -0.4] },
-  mirada: { pieza: 'tramos', tramos: 1, golpes: 3, espera: [0.25, 0.6] },
+  vista: { pieza: 'listas', tramos: 1, golpes: 0, espera: [16.7, 6] },
+  luz: { pieza: 'luz', tramos: 2, golpes: 2, espera: [18, -9] },
+  mirada: { pieza: 'ojo', tramos: 1, golpes: 3, espera: EN_MEDIO },
   fuga: { pieza: 'nivel', tramos: 3, golpes: 0, espera: EN_MEDIO },
 };
 const segmentosDe = (rayas: readonly Raya[]): readonly (readonly [Punto, Punto])[] =>
@@ -337,10 +349,11 @@ const cuenta = ({ cuenta: renglones }: Estado): Solido =>
 
 export const plano = (estado: Estado): readonly Solido[] => [
   caja('plano', 'nivel', [EN_MEDIO[0], 0, EN_MEDIO[1]], [BASE.ancho, MESA, BASE.fondo], 'carton', {
-    luz: POCA * luzDe(estado, 'nivel'),
+    luz: MARCO * luzDe(estado, 'nivel'),
   }),
   ...suelos(estado),
   macizo(),
+  hueco(estado),
   ...cortes(estado),
   ...paredes(estado),
   ...lamparas(estado),

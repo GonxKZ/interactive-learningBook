@@ -57,8 +57,8 @@ export const SUELO: Pintura = ['plastico', -0.1];
 
 export const luzDe = ({ luces }: Estado, ...cuales: readonly string[]): number =>
   cuales.some((uno) => luces.includes(uno)) ? 1 : 0;
-/** En lo grande y en lo que tiene un color que mirar, la luz es poca. */
-export const POCA = 0.12;
+/** La luz del marco de una mesa. Lo que hay encima se queda con su color, que es lo que hay que comparar. */
+export const MARCO = 0.4;
 
 /** Lo que en este momento no está se guarda dentro de la mesa. */
 export const guardada = (id: string, pieza: Pieza, [x, z]: Planta, material: Material = 'papel'): Solido =>

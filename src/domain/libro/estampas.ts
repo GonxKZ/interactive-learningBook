@@ -4,7 +4,7 @@ import { camaraDeEstampa } from '../grabado/geometria.ts';
 import type { Pose, Solido } from '../montaje/montaje.ts';
 import { menorQueSeImprime } from './legible.ts';
 import { letrasALaVista } from './letras-a-la-vista.ts';
-import { anclasDe, bultosDe, colocadorDe, miradaDe, sueltosDe } from './llamadas.ts';
+import { anclasDe, bultosDe, colocadorDe, fueraDe, miradaDe, sueltosDe } from './llamadas.ts';
 import type { Llamada, Pagina, Pedido } from './llamadas.ts';
 import type { Guion } from './recorrido.ts';
 
@@ -46,17 +46,14 @@ export function nombradorDe(
 ): (piezas: readonly IdPieza[]) => readonly Llamada[] {
   const papel = PAPELES[tamano];
   const mirada = miradaDe(camaraDeEstampa(pose, papel.ancho, papel.alto));
-  const colocar = colocadorDe(
-    bultosDe(solidos, 0, mirada),
-    papel,
-    sueltosDe(solidos, 0, mirada),
-    letrasALaVista(solidos, 0, mirada, menorQueSeImprime(papel.ancho, papel.hasta)),
-  );
+  const letras = letrasALaVista(solidos, 0, mirada, menorQueSeImprime(papel.ancho, papel.hasta));
+  const colocar = colocadorDe(bultosDe(solidos, 0, mirada), papel, sueltosDe(solidos, 0, mirada), letras);
+  const seLibra = fueraDe(letras, papel.punto);
   const vistos = new Map<IdPieza, Pedido>();
   const pedidoDe = (pieza: IdPieza): Pedido => {
     const visto = vistos.get(pieza) ?? {
       pieza,
-      anclas: anclasDe(pieza, solidos, 0, mirada),
+      anclas: anclasDe(pieza, solidos, 0, mirada, seLibra),
       ...medidaDelNombre(nombreDe(pieza), papel.letra),
     };
     vistos.set(pieza, visto);

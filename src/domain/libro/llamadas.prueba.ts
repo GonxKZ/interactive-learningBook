@@ -260,6 +260,15 @@ describe('a qué puntos de una pieza puede llegar su línea', () => {
     expect(desde([100, 50, 0], { ...caja, copias }, { ...encima, mide: [60, 1, 60] })).toEqual([]);
   });
 
+  it('si ninguno de los que se ven a la primera sirve, a los que se encuentran mirando más de cerca', () => {
+    const aLaIzquierdaDe = (borde: number): readonly number[] =>
+      anclasDe('chip', [caja], 0, { ojo, proyector }, ([x]) => x < borde).map(({ en: [x] }) => redondo(x));
+    // De los de siempre, el que está más a la izquierda es el -16.
+    expect(aLaIzquierdaDe(-15)).toEqual(sitios([caja]).map((en) => en?.[0]));
+    expect(aLaIzquierdaDe(-17).slice(0, TODOS)).toEqual(sitios([caja]).map((en) => en?.[0]));
+    expect(aLaIzquierdaDe(-17).slice(TODOS)).toContain(-18);
+  });
+
   it('si hay copias, al centro de una de ellas', () => {
     const copias = { cuantas: [3, 1, 1], paso: [10, 0, 0] } as const;
     const equis = new Set(sitios([{ ...caja, copias }]).map((en) => en?.[0]));

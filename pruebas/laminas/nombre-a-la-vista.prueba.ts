@@ -12,7 +12,7 @@ import { PAPELES } from '#dominio/libro/estampas.ts';
 import { leerMontaje } from '#dominio/libro/estados.ts';
 import { SE_QUITA } from '#dominio/libro/legible.ts';
 import { letrasALaVista } from '#dominio/libro/letras-a-la-vista.ts';
-import { anclasDe, bultosDe, duenoDe, miradaDe, tachados } from '#dominio/libro/llamadas.ts';
+import { anclasDe, bultosDe, duenoDe, fueraDe, miradaDe, tachados } from '#dominio/libro/llamadas.ts';
 import type { Ancla } from '#dominio/libro/llamadas.ts';
 import { medidasDelNombre, nombrar, paginaDeNombres } from '#dominio/libro/nombrar.ts';
 import { planoDe } from '#dominio/libro/plano.ts';
@@ -51,12 +51,12 @@ function defectos({ piezas }: Lamina, guion: Guion): readonly string[] {
         const suyo = ancla === undefined ? null : mirada.proyector(ancla);
         const enLaPagina =
           suyo !== null && suyo.x >= 0 && suyo.y >= 0 && suyo.x <= ancho && suyo.y <= alto && suyo.fondo > 0;
-        const otras = (): readonly Ancla[] => anclasDe(pieza, solidos, despiece, mirada);
+        const letras = letrasALaVista(solidos, despiece, mirada, SE_QUITA);
+        const otras = (): readonly Ancla[] => anclasDe(pieza, solidos, despiece, mirada, fueraDe(letras));
         const anclas: readonly Ancla[] = enLaPagina
           ? [{ quien: duenoDe(pieza, [suyo.x, suyo.y], bultos), en: [suyo.x, suyo.y] }]
           : otras();
         const medidas = medidasDelNombre(nombres.get(pieza) ?? '', letra);
-        const letras = letrasALaVista(solidos, despiece, mirada, SE_QUITA);
         const { caja, tapa, linea } = nombrar({ pieza, medidas, anclas, otras }, bultos, pagina, letras);
         const tacha = linea === null ? 0 : tachados(...linea, letras);
         const [x0, y0, x1, y1] = caja;

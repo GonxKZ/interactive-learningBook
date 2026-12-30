@@ -332,7 +332,7 @@ const REJILLA: readonly (readonly [number, number])[] = [
   [0.88, 0.12],
 ];
 
-/** Cuando de esos no se ve ninguno: la cara de arriba entera, mirada más de cerca, y las de los lados. */
+/** Cuando ninguno de esos sirve: la cara de arriba entera, mirada más de cerca, y las de los lados. */
 const APURANDO = [0.5, 0.35, 0.65, 0.2, 0.8, 0.05, 0.95] as const;
 
 /** Los puntos de las caras de los lados que miran hacia el ojo. Solo de una caja suelta: lo demás no tiene lados. */
@@ -418,12 +418,16 @@ const tapaLetra = ({ impresos = [] }: Solido, [x, , z]: V3): boolean =>
     return x > x0 && x < x1 && z > z0 && z < z1;
   });
 
-/** Los puntos de una pieza que se ven y a los que puede llegar una línea, por la cara de arriba. */
+/**
+ * Los puntos de una pieza que se ven y a los que puede llegar una línea, por la cara de arriba. Si a la primera no se
+ * encuentra ninguno que sirva, se mira más de cerca.
+ */
 export function anclasDe(
   pieza: IdPieza,
   solidos: readonly Solido[],
   despiece: number,
   mirada: Mirada,
+  sirve: (en: Punto) => boolean = () => true,
 ): readonly Ancla[] {
   const { ojo, proyector } = mirada;
   const puestos = ponerlos(solidos, despiece);
@@ -453,13 +457,14 @@ export function anclasDe(
       (local, i) => anclaEn(puesto, local, i / 20 + (1 - mide / mayor) / 2),
     ),
   );
-  if (aLaPrimera.length > 0) return aLaPrimera;
-  return repartidos.flatMap(({ puesto }) => {
+  if (aLaPrimera.some(({ en }) => sirve(en))) return aLaPrimera;
+  const apurando = repartidos.flatMap(({ puesto }) => {
     const deArriba = APURANDO.flatMap((fx) => APURANDO.map((fz) => puntoDeArriba(puesto, fx, fz)));
     return [...deArriba, ...puntosDeLado(puesto, ojo)].flatMap((local, i) =>
       anclaEn(puesto, local, 0.5 + i / 100),
     );
   });
+  return [...aLaPrimera, ...apurando];
 }
 
 /** Hacia dónde puede salir una línea, y a cuántas letras de distancia. */

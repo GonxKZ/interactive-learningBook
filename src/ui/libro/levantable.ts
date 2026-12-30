@@ -12,7 +12,15 @@ import type { Punto } from '#dominio/grabado/geometria.ts';
 import { fileteDe } from '#dominio/libro/encuadre.ts';
 import { LEGIBLE, letraMinimaEn, SE_QUITA } from '#dominio/libro/legible.ts';
 import { letrasALaVista } from '#dominio/libro/letras-a-la-vista.ts';
-import { anclasDe, bultosDe, duenoDe, llevados, loQueSeSale, masCerca } from '#dominio/libro/llamadas.ts';
+import {
+  anclasDe,
+  bultosDe,
+  duenoDe,
+  fueraDe,
+  llevados,
+  loQueSeSale,
+  masCerca,
+} from '#dominio/libro/llamadas.ts';
 import type { Ancla, Bulto, Mirada, Rectangulo, Suelto } from '#dominio/libro/llamadas.ts';
 import { nombrar, paginaDeNombres, RENGLONES } from '#dominio/libro/nombrar.ts';
 import type { Medida, Puesto } from '#dominio/libro/nombrar.ts';
@@ -826,10 +834,11 @@ class Levantable {
     const { pieza, corrido } = colgado;
     const formas = this.escribirNombre(aire.capa, aire.rotulo, this.nombreDe(pieza));
     const [ancho, alto] = [aire.marco.clientWidth, aire.marco.clientHeight];
-    const { clave, bultos: quietos, letras } = this.loQueSeVe(aire);
+    const { clave, bultos: quietos, letras: todas } = this.loQueSeVe(aire);
     const bultos = corrido === undefined ? quietos : llevados(quietos, this.mano?.detras, corrido);
     // Mientras se gira o se lleva una pieza no se mira lo que hay escrito, que cambia a cada instante. Al parar, sí.
     const quieta = corrido === undefined && this.gesto?.arrastra !== true;
+    const letras = quieta ? todas : () => [];
     const suyo = this.escrito?.pieza === pieza ? this.escrito : null;
     const con = [pieza, colgado.en, corrido, ancho, alto, this.medido.clave, clave, quieta].join('|');
     if (suyo !== null && this.escritoCon === con) return;
@@ -837,13 +846,13 @@ class Levantable {
       {
         pieza,
         medidas: formas,
-        anclas: this.anclasEn(aire, colgado, bultos),
-        otras: () => this.lasQueSeVen(aire, pieza),
+        anclas: this.anclasEn(aire, colgado, bultos, letras),
+        otras: () => this.lasQueSeVen(aire, pieza, letras()),
         antes: suyo,
       },
       bultos,
       paginaDeNombres({ ancho, alto }, !aire.estrecha),
-      quieta ? letras() : [],
+      letras(),
     );
     this.escrito = { pieza, forma, rumbo };
     const seMuda =
@@ -873,20 +882,22 @@ class Levantable {
     aire: EnElAire,
     { pieza, quien, en }: Colgado,
     bultos: readonly Bulto[],
+    letras: () => readonly Suelto[],
   ): readonly Ancla[] {
     const { clientWidth, clientHeight } = aire.marco;
     if (en !== null && en[0] >= 0 && en[1] >= 0 && en[0] <= clientWidth && en[1] <= clientHeight)
       return [{ quien: quien ?? duenoDe(pieza, en, bultos), en }];
-    return this.lasQueSeVen(aire, pieza);
+    return this.lasQueSeVen(aire, pieza, letras());
   }
 
-  private lasQueSeVen(aire: EnElAire, pieza: string): readonly Ancla[] {
-    const clave = `${pieza} ${this.visto.clave}`;
+  private lasQueSeVen(aire: EnElAire, pieza: string, letras: readonly Suelto[]): readonly Ancla[] {
+    const clave = `${pieza} ${this.visto.clave} ${String(letras.length)}`;
     if (this.anclado.clave !== clave) {
       const nivel = this.paradaDe(this.sitio)?.nivel ?? 0;
       const solidos = niveles(aire.montada)[nivel]?.solidos ?? [];
       const despiece = this.vista?.despieces[nivel] ?? 0;
-      this.anclado = { clave, anclas: anclasDe(pieza, solidos, despiece, this.miradaEn(aire, nivel)) };
+      const mirada = this.miradaEn(aire, nivel);
+      this.anclado = { clave, anclas: anclasDe(pieza, solidos, despiece, mirada, fueraDe(letras)) };
     }
     return this.anclado.anclas;
   }

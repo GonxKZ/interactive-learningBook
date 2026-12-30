@@ -429,15 +429,15 @@ const lamina: Lamina = {
         },
         {
           pieza: 'repetible/espera',
-          texto: 'Con cerrojos, Alba no puede ponerse libre hasta que él cierre su transacción.',
+          texto: 'En lectura repetible, Alba no puede ponerse libre hasta que él cierre su transacción.',
         },
         {
           pieza: 'serializable/flechas',
-          texto: 'Con apuntes ya lo ha hecho. Sale una flecha y no vuelve ninguna.',
+          texto: 'En las otras tres ya lo ha hecho. En serializable sale una flecha y no vuelve ninguna.',
         },
         {
           pieza: 'repetible/final',
-          texto: 'Bruno acaba, y entonces escribe Alba también en la columna de los cerrojos.',
+          texto: 'Bruno acaba, y entonces escribe Alba también en lectura repetible.',
         },
       ],
     },

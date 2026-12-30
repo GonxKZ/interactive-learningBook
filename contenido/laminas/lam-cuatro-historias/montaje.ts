@@ -103,6 +103,14 @@ const TODAS = [
   'instantanea',
   'serializable',
 ] as const satisfies readonly Historia[];
+/**
+ * Un paso de un programa que no es el de la lámina. Solo se cuenta en una columna, y las demás se quedan con sus dos filas
+ * y sin final, porque el que enseñan enteras es el del otro programa.
+ */
+const conOtro = (cual: Historia, tira: readonly Paso[], momento: Partial<Momento>): Estado => ({
+  tira,
+  historias: { ...en(TODAS, tira, {}).historias, ...en([cual], tira, momento).historias },
+});
 
 const DE_UNA_EN_UNA = [alba('lee las dos filas'), alba('se pone libre'), bruno('lee las dos filas')] as const;
 const RESERVANDO = [
@@ -144,19 +152,19 @@ export const estadoDelPaso = pasosDe<Estado>({
     en(['confirmada'], ENTERA, { leido: SUELTO, ...NO_QUEDA_NADIE }),
   ],
   'reservar-las-filas': [
-    en(['confirmada'], RESERVANDO.slice(0, 1), { leido: { alba: 'puesto' }, luz: 'leido' }),
-    en(['confirmada'], RESERVANDO.slice(0, 2), {
+    conOtro('confirmada', RESERVANDO.slice(0, 1), { leido: { alba: 'puesto' }, luz: 'leido' }),
+    conOtro('confirmada', RESERVANDO.slice(0, 2), {
       leido: { alba: 'puesto' },
       flechas: ['bruno'],
       luz: 'choque',
     }),
-    en(['confirmada'], RESERVANDO.slice(0, 3), { leido: { alba: 'suelto' }, libran: ['alba'] }),
-    en(['confirmada'], RESERVANDO, {
+    conOtro('confirmada', RESERVANDO.slice(0, 3), { leido: { alba: 'suelto' }, libran: ['alba'] }),
+    conOtro('confirmada', RESERVANDO, {
       leido: { alba: 'suelto', bruno: 'puesto' },
       libran: ['alba'],
       luz: 'leido',
     }),
-    en(['confirmada'], [...RESERVANDO, bruno('se queda')], { leido: SUELTO, ...QUEDA_BRUNO }),
+    conOtro('confirmada', [...RESERVANDO, bruno('se queda')], { leido: SUELTO, ...QUEDA_BRUNO }),
   ],
   'la-que-espera': [
     en(['repetible'], ESPERANDO.slice(0, 1), { leido: { alba: 'puesto' }, luz: 'leido' }),
@@ -185,16 +193,16 @@ export const estadoDelPaso = pasosDe<Estado>({
     en(['instantanea'], ENTERA, { ...CON_FOTOS, comparadas: 'distintas', ...NO_QUEDA_NADIE }),
   ],
   'la-misma-fila': [
-    en(['instantanea'], ABORTANDO.slice(0, 2), { leido: PUESTO, cuenta: 2, luz: 'leido' }),
-    en(['instantanea'], ABORTANDO.slice(0, 4), { ...CON_LA_CUENTA, cuenta: 2, luz: 'choque' }),
-    en(['instantanea'], ABORTANDO.slice(0, 4), {
+    conOtro('instantanea', ABORTANDO.slice(0, 2), { leido: PUESTO, cuenta: 2, luz: 'leido' }),
+    conOtro('instantanea', ABORTANDO.slice(0, 4), { ...CON_LA_CUENTA, cuenta: 2, luz: 'choque' }),
+    conOtro('instantanea', ABORTANDO.slice(0, 4), {
       ...CON_LA_CUENTA,
       libran: ['alba'],
       cuenta: 1,
       comparadas: 'la misma',
       luz: 'choque',
     }),
-    en(['instantanea'], ABORTANDO, {
+    conOtro('instantanea', ABORTANDO, {
       ...CON_LA_CUENTA,
       cuenta: 1,
       comparadas: 'la misma',
@@ -208,27 +216,33 @@ export const estadoDelPaso = pasosDe<Estado>({
     en(['serializable'], ABORTANDO.slice(0, 4), { leido: PUESTO, flechas: LOS_DOS, luz: 'choque' }),
     en(['serializable'], ABORTANDO, { leido: PUESTO, flechas: LOS_DOS, cae: 'bruno', ...QUEDA_BRUNO }),
   ],
-  // Dos columnas a la vez: con cerrojos hay que esperar a quien mira, y con apuntes no.
+  // Las cuatro a la vez: con cerrojos hasta el final hay que esperar a quien mira, y en las otras tres, no.
   'bruno-solo-mira': [
-    en(['repetible', 'serializable'], MIRANDO.slice(0, 1), { leido: { bruno: 'puesto' } }, 'lecturas'),
+    en(TODAS, MIRANDO.slice(0, 1), { leido: { bruno: 'puesto' } }, 'lecturas'),
     {
       tira: MIRANDO.slice(0, 3),
       historias: {
+        confirmada: { ...NADA, leido: SUELTO },
         repetible: { ...NADA, leido: PUESTO, flechas: ['alba'], luz: 'choque' },
+        instantanea: { ...NADA, leido: PUESTO },
         serializable: { ...NADA, leido: PUESTO },
       },
     },
     {
       tira: MIRANDO.slice(0, 3),
       historias: {
+        confirmada: { ...NADA, leido: SUELTO, libran: ['alba'] },
         repetible: { ...NADA, leido: PUESTO, flechas: ['alba'] },
+        instantanea: { ...NADA, leido: PUESTO, escrito: { alba: 'Alba' }, libran: ['alba'] },
         serializable: { ...NADA, leido: PUESTO, libran: ['alba'], flechas: ['bruno'], luz: 'choque' },
       },
     },
     {
       tira: MIRANDO,
       historias: {
+        confirmada: { ...NADA, leido: SUELTO, ...QUEDA_BRUNO },
         repetible: { ...NADA, leido: SUELTO, ...QUEDA_BRUNO },
+        instantanea: { ...NADA, leido: PUESTO, escrito: { alba: 'Alba' }, ...QUEDA_BRUNO },
         serializable: { ...NADA, leido: PUESTO, flechas: ['bruno'], ...QUEDA_BRUNO },
       },
     },

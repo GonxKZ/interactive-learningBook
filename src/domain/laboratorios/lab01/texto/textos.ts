@@ -1,5 +1,6 @@
 /** Todo lo que cuenta la mesa `texto`: cada letra que se escribe y cada byte que se lee. */
 import type { Narracion } from '#dominio/laboratorios/nucleo/motor.ts';
+import { literal } from '#dominio/texto/marcado.ts';
 import { decimal } from '../comun/bits.ts';
 import {
   esSustituto,
@@ -54,21 +55,17 @@ const NOMBRES: ReadonlyMap<number, string> = new Map([
   [0xfffd, 'la marca de que ahí había algo ilegible'],
 ]);
 
-/** Lo que escribe el lector, tal cual: que un asterisco suyo no se tome por una marca del libro. */
-export const literal = (texto: string): string => texto.replace(/[\\`*[\]]/gu, String.raw`\$&`);
-
-/** El punto como se ve: «ñ». `null` si no se ve nada. */
+/** El punto como se ve: «ñ». `null` si no se ve nada. En una frase va con `literal`; en un dibujo, tal cual. */
 export function dibujoDe(punto: number): string | null {
   if (!existe(punto)) return null;
   const letra = String.fromCodePoint(punto);
   if (NO_SE_VE.test(letra)) return null;
-  return literal(SE_PEGA.test(letra) ? `\u25CC${letra}` : letra);
+  return SE_PEGA.test(letra) ? `\u25CC${letra}` : letra;
 }
 
 /**
- * Una letra dentro de una frase. Lo que no se ve va con su número entre corchetes, «[U+0083]», para que las cuentas
- * salgan y para que no dé la vuelta a lo que lleva detrás. Los puntos que pegan un emoji se quedan, porque se ve lo
- * que hacen.
+ * Una letra entre otras. Lo que no se ve va con su número entre corchetes, «[U+0083]», para que las cuentas salgan y
+ * para que no dé la vuelta a lo que lleva detrás. Los puntos que pegan un emoji se quedan, porque se ve lo que hacen.
  */
 function escribirLetra(letra: string): string {
   if (letra === ' ') return letra;
@@ -76,14 +73,15 @@ function escribirLetra(letra: string): string {
   return puntos
     .map((punto, cual) => {
       const signo = textoDe([punto]);
-      if (!NO_SE_VE.test(signo)) return literal(cual === 0 && SE_PEGA.test(signo) ? `\u25CC${signo}` : signo);
+      if (!NO_SE_VE.test(signo)) return cual === 0 && SE_PEGA.test(signo) ? `\u25CC${signo}` : signo;
       const seNota = conEmoji && (cual + 1 < puntos.length || !UNE.test(signo));
-      return seNota ? signo : literal(`[${codigoDe(punto)}]`);
+      return seNota ? signo : `[${codigoDe(punto)}]`;
     })
     .join('');
 }
 
-const escribirPuntos = (puntos: readonly number[]): string => letrasDe(puntos).map(escribirLetra).join('');
+const escribirPuntos = (puntos: readonly number[]): string =>
+  literal(letrasDe(puntos).map(escribirLetra).join(''));
 
 /** Lo que una persona cuenta como una letra. Un espacio se dibuja «␣», y lo que no se ve va con su número. */
 export function dibujarLetra(letra: string): string {
@@ -96,7 +94,10 @@ export function dibujarLetra(letra: string): string {
 export function nombrar(punto: number): string {
   const dibujo = dibujoDe(punto);
   const nombre = NOMBRES.get(punto);
-  if (dibujo !== null) return nombre === undefined ? `«${dibujo}»` : `«${dibujo}», ${nombre}`;
+  if (dibujo !== null) {
+    const signo = `«${literal(dibujo)}»`;
+    return nombre === undefined ? signo : `${signo}, ${nombre}`;
+  }
   if (nombre !== undefined) return nombre;
   if (existe(punto)) return `${codigoDe(punto)}, que no se ve`;
   return `${codigoDe(punto)}, ${esSustituto(punto) ? 'que es medio par de UTF-16' : 'que no existe'}`;
@@ -112,8 +113,10 @@ export function conCodigo(punto: number): string {
 function presentar(punto: number): string {
   const dibujo = dibujoDe(punto);
   const nombre = NOMBRES.get(punto);
-  if (dibujo !== null)
-    return nombre === undefined ? `El signo «${dibujo}»` : `El signo «${dibujo}», ${nombre},`;
+  if (dibujo !== null) {
+    const signo = `El signo «${literal(dibujo)}»`;
+    return nombre === undefined ? signo : `${signo}, ${nombre},`;
+  }
   return nombre === undefined
     ? 'Un signo que no se ve'
     : `${nombre.charAt(0).toUpperCase()}${nombre.slice(1)}`;

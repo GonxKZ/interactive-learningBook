@@ -1,0 +1,58 @@
+{
+  "id": "memoria-global-de-gpu/anchas",
+  "huella": "54d15121cea9752bcf4def5cde89e0dbad1e7a4136a281c1c0a3e1f22ce4cc36",
+  "huellas": {
+    "manifiesto": "fd3c10ccc42aedacf5312dbb722fe4b7f37ebb54e5ded63677f4ad74a7fd183c",
+    "archivos": [
+      {
+        "nombre": "copiar.cu",
+        "huella": "633da23fb0fdf6b4cd2b89ebde69775443963c1057a27affe6d4ad4e4052bcb4"
+      },
+      {
+        "nombre": "medir.cu",
+        "huella": "b506c21d0a30f69288a538982079cfd0e27277b71fd74c9ce6727de50f62ec47"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:42:26.676Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1401,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 34.72
+  },
+  "pasos": [
+    {
+      "id": "sass-de-4",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin copiar.cu -o copiar.cubin && cuobjdump -sass -fun '_Z10de_4_bytesPKfPf' copiar.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/EXIT/q'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000  MOV R1, c[0x0][0x28] ;\n0010  S2R R4, SR_CTAID.X ;\n0020  MOV R5, 0x4 ;\n0030  ULDC.64 UR4, c[0x0][0x118] ;\n0040  S2R R3, SR_TID.X ;\n0050  IMAD R4, R4, c[0x0][0x0], R3 ;\n0060  IMAD.WIDE R2, R4, R5, c[0x0][0x160] ;\n0070  LDG.E.CONSTANT R3, [R2.64] ;\n0080  IMAD.WIDE R4, R4, R5, c[0x0][0x168] ;\n0090  STG.E [R4.64], R3 ;\n00a0  EXIT ;\n",
+      "errores": ""
+    },
+    {
+      "id": "sass-de-16",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin copiar.cu -o copiar.cubin && cuobjdump -sass -fun '_Z11de_16_bytesPK6float4PS_' copiar.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/EXIT/q'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000  MOV R1, c[0x0][0x28] ;\n0010  S2R R2, SR_CTAID.X ;\n0020  MOV R9, 0x10 ;\n0030  ULDC.64 UR4, c[0x0][0x118] ;\n0040  S2R R3, SR_TID.X ;\n0050  IMAD R2, R2, c[0x0][0x0], R3 ;\n0060  IMAD.WIDE R4, R2, R9, c[0x0][0x160] ;\n0070  LDG.E.128.CONSTANT R4, [R4.64] ;\n0080  IMAD.WIDE R2, R2, R9, c[0x0][0x168] ;\n0090  STG.E.128 [R2.64], R4 ;\n00a0  EXIT ;\n",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 medir.cu -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "leer de              GB/s, de 4    GB/s, de 16\nla L1                      3210           5997\nla L2, 16 MiB              1238           1235\nla DRAM, 256 MiB            249            249\n",
+      "errores": ""
+    }
+  ]
+}

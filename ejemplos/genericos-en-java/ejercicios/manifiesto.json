@@ -1,0 +1,32 @@
+{
+  "id": "genericos-en-java/ejercicios",
+  "titulo": "Clases borradas, y una lista de uno",
+  "archivos": ["Mejor.java", "PorLargo.java", "Tres.java"],
+  "pasos": [
+    {
+      "id": "mejor",
+      "titulo": "Dos cotas",
+      "orden": "javac Mejor.java && javap -s -p Mejor | grep -A1 'T' && javap -c Mejor | grep -E 'checkcast|compareTo:'",
+      "espera": { "clase": "exito", "salida": { "contiene": "checkcast" } }
+    },
+    {
+      "id": "por-largo",
+      "titulo": "Un comparador",
+      "orden": "javac PorLargo.java && javap PorLargo && javap -c PorLargo | sed -n '/compare(java.lang.Object/,$p' | grep checkcast",
+      "espera": { "clase": "exito", "salida": { "contiene": "compare(java.lang.Object, java.lang.Object)" } }
+    },
+    {
+      "id": "tres",
+      "titulo": "Una lista de tres y otra de uno",
+      "orden": "javac Tres.java && java Tres",
+      "espera": { "clase": "exito", "salida": { "contiene": "[1944, 1945, 1949]" } }
+    },
+    {
+      "id": "max",
+      "titulo": "El max de la biblioteca",
+      "orden": "javap -s java.util.Collections | grep -A1 ' max(java.util.Collection<. extends T>);'",
+      "espera": { "clase": "exito", "salida": { "contiene": "descriptor" } }
+    }
+  ],
+  "determinista": true
+}

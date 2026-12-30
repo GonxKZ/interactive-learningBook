@@ -1,0 +1,84 @@
+{
+  "id": "cpython-en-marcha/gil",
+  "huella": "2328d1149f709e6316a9357603c7ad3cd1850ce0d07636ae7bac33e4aa322fb2",
+  "huellas": {
+    "manifiesto": "d744482b5eaff169d5da0459055f0ed196edbf44bc8d20575bc6947840173f51",
+    "archivos": [
+      {
+        "nombre": "cuatro.py",
+        "huella": "0a0750957e2faa58eff1321a6d8759d3860fac1ae83b69fe2839c8bb0127f542"
+      },
+      {
+        "nombre": "pierde.py",
+        "huella": "7f6196ed708531c5d63563bffa3ebb204e9947b2bad0df087195748e14ff43a0"
+      },
+      {
+        "nombre": "propiedad.py",
+        "huella": "6beaadb0e51fc7d730294766b6d9c340bf963443d430351ab003cf820fe89293"
+      },
+      {
+        "nombre": "saldo.py",
+        "huella": "837eb4c9dfa730f3842dcb23df21efa9f3fffcf5d56abb77de89feccf0bd3815"
+      },
+      {
+        "nombre": "cerrojo.py",
+        "huella": "a92e372382aa34934ff5fb10d152e1595434d8b13f3445f369c2573583668829"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:35:20.929Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 47.64
+  },
+  "pasos": [
+    {
+      "id": "cuatro",
+      "orden": "python3 cuatro.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuatro hilos, en la mitad de tiempo que uno: False\n",
+      "errores": ""
+    },
+    {
+      "id": "pierde",
+      "orden": "python3 pierde.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "seguido, faltan:     0\ncon llamada, faltan: 546613\n",
+      "errores": ""
+    },
+    {
+      "id": "propiedad",
+      "orden": "python3 propiedad.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con una propiedad, faltan: 715237\n",
+      "errores": ""
+    },
+    {
+      "id": "saldo",
+      "orden": "python3 saldo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "quedan -100\n",
+      "errores": ""
+    },
+    {
+      "id": "cerrojo",
+      "orden": "python3 cerrojo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "quedan 0\n",
+      "errores": ""
+    }
+  ]
+}

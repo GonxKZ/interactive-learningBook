@@ -1,0 +1,29 @@
+{
+  "id": "inmutabilidad/trie",
+  "huella": "cb925e5c04f6fa19c4f2b4d5a1787badef3f2336acb7fdb788d7d4817022648c",
+  "huellas": {
+    "manifiesto": "17426cd95395e4cd368822a63c1818b2824bc47cbd8387d1e1935ca60996ac00",
+    "archivos": [
+      {
+        "nombre": "trie.py",
+        "huella": "87008291a472c6f2e690dbc0b7977e41c225fac5c28b0031b87cbfef014f580b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:28:45.865Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 trie.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cama      2 22 24\nmesa     18 23  0\nsilla    10 21  4\nlámpara  13  8 21\nmapa de la raíz: 00000000000001000010010000000100, con 4 huecos\nsilla vale 5 y alfombra, None\ncon 1000 claves, una nueva crea 3.4 nodos\ncon 100000 claves, una nueva crea 4.0 nodos\ncopiar el diccionario de Python: 3.8 millones de bytes\nmil versiones del trie: 1.4 millones\n",
+      "errores": ""
+    }
+  ]
+}

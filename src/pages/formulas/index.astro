@@ -1,0 +1,71 @@
+---
+/** Todas las fórmulas del libro, por orden alfabético, cada una con cómo se lee. */
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import Documento from '#ui/armazon/Documento.astro';
+import Libro from '#ui/armazon/Libro.astro';
+import { abrirLibro } from '#ui/composicion/libro.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
+import { dibujarSuelta } from '#ui/editorial/ecuacion/formula.ts';
+import '#ui/estilo/formulas.css';
+
+const ecuaciones = [...(await abrirLibro()).contenido.ecuaciones.values()].sort((una, otra) =>
+  una.titulo.localeCompare(otra.titulo, 'es'),
+);
+const paginaDe = (id: string): string => direccionDe(`ecuacion:${id}`, import.meta.env.BASE_URL);
+---
+
+<Documento titulo="Fórmulas" descripcion="Las fórmulas del libro, con cómo se lee cada una.">
+  <Libro
+    leido={1}
+    cabeceras={['Estratos', 'Fórmulas']}
+    siguiente={ecuaciones[0] === undefined ? null : paginaDe(ecuaciones[0].id)}
+  >
+    <header class="portadilla">
+      <h1>Fórmulas</h1>
+      <p class="portadilla__pregunta">
+        En la página de cada una, los símbolos llevan su nombre escrito al lado. Se tira de cualquiera y se ve
+        qué le pasa al resultado.
+      </p>
+    </header>
+    <ol class="temario">
+      {ecuaciones.map((ecuacion, lugar) => (
+        <li>
+          <p class="temario__numero">{lugar + 1}</p>
+          <div>
+            <h2>
+              <a href={paginaDe(ecuacion.id)}>
+                <Marcado texto={ecuacion.titulo} />
+              </a>
+            </h2>
+            <div class="formula" set:html={dibujarSuelta(ecuacion.tex)} />
+            <p>
+              <Marcado texto={ecuacion.seLee} />
+            </p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </Libro>
+</Documento>
+
+<style>
+  /* El código va en su propia caja, y a ella no llega el subrayado del enlace. */
+  h2 a :global(code) {
+    text-decoration: inherit;
+  }
+
+  .formula {
+    margin-block: calc(var(--renglon) / 2);
+    font-size: 0.92em;
+    text-align: start;
+  }
+
+  .formula :global(.katex-display) {
+    margin: 0;
+    text-align: start;
+  }
+
+  .formula :global(.katex-display > .katex) {
+    text-align: start;
+  }
+</style>

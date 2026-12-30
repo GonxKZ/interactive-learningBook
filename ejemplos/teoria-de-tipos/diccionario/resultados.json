@@ -1,0 +1,83 @@
+{
+  "id": "teoria-de-tipos/diccionario",
+  "huella": "d2b2ee6b880ee91f04315a37a8415b346e4430b29b0f63ffc1ad25ffbfd9d571",
+  "huellas": {
+    "manifiesto": "ae37877a14b464be7adc62e8ef47cf005e3fa1b7c80c9cb651ebc1dae5f9f5b8",
+    "archivos": [
+      {
+        "nombre": "diccionario.cpp",
+        "huella": "46ea96d7555e1d75fbe7fa1d9dde9ad97b9a6eb0b9d60330b681a52be3d17183"
+      },
+      {
+        "nombre": "rasgo.rs",
+        "huella": "7a21716a3b4f2bcb57898ada6ddc664fddef051e6201595f31860c590c06d574"
+      },
+      {
+        "nombre": "de-mas.cpp",
+        "huella": "fc3bd11135725946d6a77f40e504356c17525e6e9bbd52390d0add5d710c2f9d"
+      },
+      {
+        "nombre": "de-mas.rs",
+        "huella": "a09cb757a405697ed650de7848c21bea9ec957d20c2cca1022845f2b11a041ff"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:23:55.776Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "diccionario",
+      "orden": "g++ -std=c++23 -Wall -Wextra diccionario.cpp -o diccionario && ./diccionario",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "25 6.25\n",
+      "errores": ""
+    },
+    {
+      "id": "diccionario-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra diccionario.cpp -o diccionario && ./diccionario",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "25 6.25\n",
+      "errores": ""
+    },
+    {
+      "id": "rasgo",
+      "orden": "rustc --edition 2024 rasgo.rs && ./rasgo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "25 6.25\n",
+      "errores": ""
+    },
+    {
+      "id": "de-mas",
+      "orden": "g++ -std=c++23 -Wall -Wextra de-mas.cpp -o de-mas && ./de-mas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6\n",
+      "errores": ""
+    },
+    {
+      "id": "de-mas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra de-mas.cpp -o de-mas && ./de-mas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6\n",
+      "errores": ""
+    },
+    {
+      "id": "de-mas-rust",
+      "orden": "rustc --edition 2024 de-mas.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0369]: cannot subtract `T` from `T`\n --> de-mas.rs:6:19\n  |\n6 |     x.producto(x) - x\n  |     ------------- ^ - T\n  |     |\n  |     T\n  |\nhelp: consider further restricting type parameter `T` with trait `Sub`\n  |\n5 | fn cuadrado<T: Numero + std::ops::Sub<Output = T>>(x: T) -> T {\n  |                       +++++++++++++++++++++++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0369`.\n"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "que-es-un-tipo/convertir-o-mirar",
+  "titulo": "Convertir un float en entero o mirar sus bits",
+  "archivos": [
+    "bits.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Convertir y mirar",
+      "orden": "g++ -std=c++23 -Wall -Wextra bits.cpp -o bits && ./bits",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mirado     1065353216, en hexadecimal 0x3f800000"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

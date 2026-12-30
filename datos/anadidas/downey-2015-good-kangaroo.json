@@ -1,0 +1,23 @@
+{
+  "id": "downey-2015-good-kangaroo",
+  "title": "GoodKangaroo.py, solution to Exercise 17.2 of Think Python (2nd Edition)",
+  "authors": ["Allen B. Downey"],
+  "year": 2015,
+  "first_year": 2015,
+  "edition": "commit 6dda887 del repositorio del libro",
+  "opened": "2026-12-23",
+  "chapters": ["nombres-en-python"],
+  "category": "guia_curso",
+  "topic_folder": "09_paradigmas_java_gc_y_python",
+  "subtopics": ["python", "valores por defecto", "alias"],
+  "level": "intro",
+  "language": "en",
+  "canonical_url": "https://github.com/AllenDowney/ThinkPython2/blob/6dda88765932f1a76e4da66dfc0d7d0d7d321130/code/GoodKangaroo.py",
+  "access_group": "open_licensed_book_or_work",
+  "access_type": "author_or_publisher_open_access",
+  "license": "CC BY 4.0",
+  "license_family": "Creative Commons BY",
+  "related_ids": ["09-2015-downey-think-python-2nd-edition"],
+  "why_essential": "El libro solo trae el enunciado del ejercicio. Aquí está la explicación del fallo, escrita por el autor: el valor por defecto se calcula una vez, al definir la función.",
+  "web_ready_summary": "El programa de los canguros de Think Python con el fallo y con el arreglo, uno detrás de otro, y comentarios que explican por qué dos canguros acaban compartiendo la bolsa."
+}

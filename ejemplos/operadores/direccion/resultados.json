@@ -1,0 +1,29 @@
+{
+  "id": "operadores/direccion",
+  "huella": "65e849fcf1598024a9fcaa8e68f1854441a8f20f364f87ccc46fa70dfd0ba0ee",
+  "huellas": {
+    "manifiesto": "2f98e877f112191899bff227036da8da3cf3b5801618c6ea9f7b2c11d7711c48",
+    "archivos": [
+      {
+        "nombre": "direccion.cpp",
+        "huella": "567050d3da089ecbbd2aecb3b89681f9d4bd503f6ffbc9a64c93d0f035321338"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:30:15.263Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra direccion.cpp -o direccion && ./direccion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true false 7\n",
+      "errores": ""
+    }
+  ]
+}

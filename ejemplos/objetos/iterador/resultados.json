@@ -1,0 +1,41 @@
+{
+  "id": "objetos/iterador",
+  "huella": "1aea2c719a0222bbb0fbe700aa51c5ea3997282e258b4d6d7d878631471e6042",
+  "huellas": {
+    "manifiesto": "a0662b58e4c32cfac98ec390480e1fb24acc43ed365df9594282f7172d04d4df",
+    "archivos": [
+      {
+        "nombre": "elementos.py",
+        "huella": "31c0549d1ea375b0f005720422b98d963bbb9855a62fdc5341ff26318d1928d2"
+      },
+      {
+        "nombre": "se_escapa.py",
+        "huella": "4cfec43f644c232d6034480ab8387f46fc12d1a45b38ee18248f2d72c347e170"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:27:17.197Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 elementos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 17 24 3 17 24 \nFalse\n",
+      "errores": ""
+    },
+    {
+      "id": "se-escapa",
+      "orden": "python3 se_escapa.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "EnDiccionario: KeyError\nEnLista: ValueError\n",
+      "errores": ""
+    }
+  ]
+}

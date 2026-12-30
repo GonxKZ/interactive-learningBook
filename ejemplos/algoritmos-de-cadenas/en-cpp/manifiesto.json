@@ -1,0 +1,35 @@
+{
+  "id": "algoritmos-de-cadenas/en-cpp",
+  "titulo": "Lo que trae C++",
+  "archivos": [
+    "medir.cpp",
+    "cambiado.cpp",
+    "reloj.hpp",
+    "libro.txt"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Patrones de 4, 16 y 64 letras",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 medir.cpp -o medir && ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "find +0\\.\\d\\d(.|\\n)*boyer_moore_horspool +[1-3]\\.\\d\\d +[01]\\.\\d\\d +0\\.\\d\\d +\\d{2,3}\\n"
+        }
+      }
+    },
+    {
+      "id": "cambiado",
+      "titulo": "Cambiar el patrón después de preparar el buscador",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 cambiado.cpp -o cambiado && ./cambiado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "rata: con find,  3; con el buscador, no está"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,55 @@
+{
+  "id": "orden-de-evaluacion/otros",
+  "huella": "37a9dbc0e7ab1b60740b7c76916f7020f4e9dfa94395eb6cdc56d469e78032c9",
+  "huellas": {
+    "manifiesto": "19d653685fdc0ba2b28f3296f40101c639e6671f194a9b6efcdb594710209f53",
+    "archivos": [
+      {
+        "nombre": "Turno.java",
+        "huella": "e724fecaf62f694a7588c5bba51776304887d0dc53bf1dae261dd461cedfd80a"
+      },
+      {
+        "nombre": "turno.py",
+        "huella": "f8829b34a2bf48cf2456e3826184ed293c064cf968df8748550222a21cbbf2fd"
+      },
+      {
+        "nombre": "turno.rs",
+        "huella": "998bb4f7fefb86009b58539fdaac8165a96062211c9a36a3e86c66692d607454"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:03:42.745Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "java",
+      "orden": "java Turno.java",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Java: Ada y Blas\n++i + ++i es 5\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 turno.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Python: Ada y Blas\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2021 turno.rs -o turno && ./turno",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Rust: Ada y Blas\n",
+      "errores": ""
+    }
+  ]
+}

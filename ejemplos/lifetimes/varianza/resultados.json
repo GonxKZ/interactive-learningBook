@@ -1,0 +1,65 @@
+{
+  "id": "lifetimes/varianza",
+  "huella": "411b4a1eeb405009fb399c2d049ef71702e4635b282eac0286e705705ee42b38",
+  "huellas": {
+    "manifiesto": "268e59f89e35298fbc1697b0474741c545a5653380480d47f5c8cdc163b54156",
+    "archivos": [
+      {
+        "nombre": "vale.rs",
+        "huella": "0e2e03bfb78d1a4aedccc80c768d0a3ff122933ed70601f8ac95711497f06950"
+      },
+      {
+        "nombre": "por-mut.rs",
+        "huella": "c025d0fa97cf6f37222854dc25bdfb4b91fedb4c70162c26f9ecc5c25cb6f21d"
+      },
+      {
+        "nombre": "celda.rs",
+        "huella": "05d161c352f4ba21b296b3bddc4bcd047b28c817e96d93ca89bd4d88338fe7c4"
+      },
+      {
+        "nombre": "funcion.rs",
+        "huella": "d68df0979f3e8a3a40e76e28ce59bffcf81ac12eb411b4e38bd9b3c47a458be4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:54:54.717Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "vale",
+      "orden": "rustc --edition 2024 vale.rs && ./vale",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\nadiós\nhola\n",
+      "errores": ""
+    },
+    {
+      "id": "por-mut",
+      "orden": "rustc --edition 2024 por-mut.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0597]: `corto` does not live long enough\n  --> por-mut.rs:9:28\n   |\n 6 |     let mut saludo: &'static str = \"hola\";\n   |                     ------------ type annotation requires that `corto` is borrowed for `'static`\n 7 |     {\n 8 |         let corto = String::from(\"adiós\");\n   |             ----- binding `corto` declared here\n 9 |         poner(&mut saludo, &corto);\n   |                            ^^^^^^ borrowed value does not live long enough\n10 |     }\n   |     - `corto` dropped here while still borrowed\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0597`.\n"
+    },
+    {
+      "id": "celda",
+      "orden": "rustc --edition 2024 celda.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0597]: `corto` does not live long enough\n  --> celda.rs:11:24\n   |\n 8 |     let saludo: Cell<&'static str> = Cell::new(\"hola\");\n   |                 ------------------ type annotation requires that `corto` is borrowed for `'static`\n 9 |     {\n10 |         let corto = String::from(\"adiós\");\n   |             ----- binding `corto` declared here\n11 |         poner(&saludo, &corto);\n   |                        ^^^^^^ borrowed value does not live long enough\n12 |     }\n   |     - `corto` dropped here while still borrowed\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0597`.\n"
+    },
+    {
+      "id": "funcion",
+      "orden": "rustc --edition 2024 funcion.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0597]: `corto` does not live long enough\n  --> funcion.rs:17:12\n   |\n14 |     let corto = String::from(\"adiós\");\n   |         ----- binding `corto` declared here\n...\n17 |     llamar(&corto, solo_fijos);\n   |            ^^^^^^  ---------- coercion requires that `corto` is borrowed for `'static`\n   |            |\n   |            borrowed value does not live long enough\n18 | }\n   | - `corto` dropped here while still borrowed\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0597`.\n"
+    }
+  ]
+}

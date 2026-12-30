@@ -1,0 +1,36 @@
+{
+  "id": "patologias-concurrentes/acapara",
+  "huella": "c07079b484dde08fe8cede76003eb11e84203c16bc651484d1498d1ab7387d2e",
+  "huellas": {
+    "manifiesto": "84e2308882065a8fc89052e94373bb69ce92f6ef97876fc740ad162a06c569b4",
+    "archivos": [
+      {
+        "nombre": "acapara.cpp",
+        "huella": "c8735191d4b653b025dddfd0a0c9eca68958808abe39b9c7ef6cd6a11338bcd2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:02:32.517Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 60.68
+  },
+  "pasos": [
+    {
+      "id": "dos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra acapara.cpp -o acapara && ./acapara",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "              la mitad  9 de cada 10  la peor\nstd::mutex           2           324     1809\npor turno            0             0        1\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "datos-y-cache/conjunto",
+  "titulo": "Un conjunto hecho con dos arrays",
+  "archivos": [
+    "conjunto.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Meter, preguntar, sacar y vaciar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra conjunto.cpp -o conjunto && ./conjunto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "¿está el 4? false"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

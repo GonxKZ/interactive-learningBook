@@ -1,0 +1,29 @@
+{
+  "id": "evaluacion-perezosa/memoria",
+  "huella": "4c04f83b857f85f06a4e46deeae233feea71577922dfd80107943a078aa4da15",
+  "huellas": {
+    "manifiesto": "3438189d626c5938a38db4199bc459c4141e3a53a936f3355c475bfb2e60b407",
+    "archivos": [
+      {
+        "nombre": "suma.py",
+        "huella": "80e2b716a7dba30c38ee2a7c9316bbfbbb28c877c3af50e76aa668449515e419"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:18:07.137Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 suma.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dan lo mismo: True\ncon la lista, 40.4 millones de bytes a la vez\ncon el generador, 0.0 millones\n",
+      "errores": ""
+    }
+  ]
+}

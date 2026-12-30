@@ -1,0 +1,6 @@
+corro(a.1, b)
+  c = suma_e a.1, 1
+  d = suma_e b, 1
+  a.2 = suma_e c, 1
+  e = suma_e d, a.2
+  devuelve e

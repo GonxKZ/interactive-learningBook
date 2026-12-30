@@ -1,0 +1,523 @@
+Un hilo recorre una lista de números y suma uno en `total` por cada negativo que encuentra. En la lista no hay ninguno, así que no suma nunca. A la vez, otro hilo suma diez millones en la misma variable.
+
+<Salida ejemplo="ocurre-antes/inventada" paso="con-o2" />
+
+Compilamos los mismos dos archivos con `-Ofast` en lugar de `-O2`, y lo volvemos a ejecutar.
+
+<Salida ejemplo="ocurre-antes/inventada" paso="con-ofast" />
+
+Faltan millones de sumas. En el programa solo hay un hilo que escriba en `total`, y ha hecho las diez millones. El procesador tampoco ha perdido ninguna. Las ha pisado alguien que en el código no está.
+
+En <C id="orden-de-la-memoria" /> viste lo que un procesador hace con el orden de los accesos. Entre lo que escribes y el procesador está además el compilador, que mueve, junta, quita y a veces añade. Hace falta que el lenguaje diga qué se puede esperar cuando hay varios hilos, y este capítulo trata de esa promesa.
+
+## La fila que todos tenemos en la cabeza
+
+<Desarrolla tema="consistencia-secuencial" />
+
+Cuando piensas en dos hilos, los imaginas por turnos. Avanza uno, avanza el otro, y cada lectura encuentra lo último que se ha escrito. <Hito id="ms-1979-lamport-happens-before-sc">Desde 1979</Hito> eso se llama <T id="consistencia-secuencial">consistencia secuencial</T>. El resultado es el que saldría si todos los accesos fueran en una sola fila, con los de cada hilo en su orden <F id="lamport-1979-sequential-consistency" en="p. 690" />.
+
+Con programas pequeños se pueden escribir todas las filas. Hemos hecho un programa que las recorre, y que entiende textos como este, con las dos banderas de aquel capítulo:
+
+<Codigo ejemplo="ocurre-antes/enumerar" archivo="banderas.txt" />
+
+Los nombres que empiezan por `r` son de cada hilo. En este otro, el hilo 1 prepara un dato y levanta un aviso, y el 2 lee el dato si lo ve levantado:
+
+<Codigo ejemplo="ocurre-antes/enumerar" archivo="relajado.txt" />
+
+En una sola fila, el primero tiene seis maneras de ir y tres finales, y en ninguno leen los dos un 0. El segundo tiene tres maneras y dos finales. O no ve el aviso, o lo ve y lee un 42. Un 0 no puede salir, porque para ver el aviso tiene que estar hecho lo de antes.
+
+Es fácil de entender, y es lo que querríamos. Ni el compilador ni el procesador lo dan gratis. Para cumplirlo siempre tendrían que hacer los accesos de cada hilo uno detrás de otro y en su orden, también en los trozos de programa donde no hay nadie más mirando, que son casi todos.
+
+La fila tampoco lo arregla todo. Para usarla hay que saber de qué son los pasos. Si una máquina escribiera los números byte a byte, un hilo que guarda 300 y otro que guarda 100 podrían dejar 356, un byte de cada uno, y la fila sería perfecta <F id="adve-boehm-2010-tutorial" en="p. 32" />.
+
+## Un bucle que ya no está
+
+<Desarrolla tema="el-compilador-reordena" />
+
+Esta función espera a que otro hilo ponga `listo` y después devuelve el dato. `listo` es un `bool` corriente.
+
+```cpp
+int recoge() {
+    while (!listo) {}
+    return dato;
+}
+```
+
+<Predice
+  id="que-devuelve"
+  pregunta="El otro hilo tarda un segundo en poner el dato y levantar el aviso. ¿Qué hace `recoge` si se la llama antes, compilada por GCC con `-O2`?"
+>
+  <Opcion>Espera el segundo y devuelve el dato</Opcion>
+  <Opcion>Se queda dando vueltas para siempre</Opcion>
+  <Opcion correcta>Vuelve enseguida con lo que hubiera en el dato</Opcion>
+  <Respuesta>
+
+Es una lectura de `dato` y un `ret`. No mira `listo`, así que no puede esperar.
+
+  </Respuesta>
+</Predice>
+
+A su lado está la misma función con el aviso atómico.
+
+<RayosX id="rx-bucle-que-desaparece" />
+
+GCC llega ahí en dos pasos. Dentro del bucle nadie cambia `listo`, que es una variable corriente. Leerla otra vez no puede dar otra cosa, así que basta con leerla una vez. Quedan entonces dos casos. Si es `true` se sale, y si es `false` se dan vueltas para siempre sin hacer nada.
+
+El segundo caso se lo quita la norma. Un compilador de C++ puede suponer que todo hilo acabará haciendo alguna de unas cuantas cosas, como terminar, escribir en un archivo o tocar una variable atómica <F id="07-spec-2026-wg21-cpp26-n5050" en="§6.10.2.3, párr. 1" />. Dar vueltas sin fin leyendo una variable corriente no está en la lista. Entonces ese caso no se va a dar, y el bucle entero sobra. En GCC lo activa `-ffinite-loops`, que va dentro de `-O2` desde C++11 <F id="04-especificacion-2025-gcc-optimize-strict-aliasing" en="-ffinite-loops" />. En C no va, y por eso en <C id="orden-de-la-memoria" a="el-compilador-también-cruza-accesos-y-elige-la-barrera" /> el mismo GCC dejaba un salto a sí mismo.
+
+Los dos pasos son razonables si hay un solo hilo. Lo que se ha perdido por el camino es que la variable la iba a cambiar otro, y eso el compilador no tenía cómo saberlo. Con `std::atomic` se lo dices, y la lee en todas las vueltas.
+
+## Una escritura que nadie ha escrito
+
+<Desarrolla tema="escrituras-inventadas" />
+
+Ya podemos ver quién ha pisado las sumas del principio. El hilo que cuenta negativos ejecuta esto:
+
+<Codigo ejemplo="ocurre-antes/inventada" archivo="cuenta.cpp" region="cuenta" />
+
+Ir a la memoria en cada negativo es caro. Con `-O2`, GCC lee `total` una vez, lleva la cuenta en `edx` y la guarda al final. En `ecx` apunta si ha sumado alguna vez, y si no ha sumado se salta la escritura.
+
+<Salida ejemplo="ocurre-antes/inventada" paso="sin-permiso" />
+
+`-Ofast` incluye una opción que se llama `-fallow-store-data-races`, «permitir carreras de datos en las escrituras». Con ella sola sale esto:
+
+<Salida ejemplo="ocurre-antes/inventada" paso="con-permiso" />
+
+Es más corto, y ya no se mira nada antes de guardar. Si no había negativos se guarda en `total` lo mismo que se leyó al empezar. Con un hilo no se nota. Con dos, todo lo que haya sumado el otro entre la lectura y la escritura queda borrado, igual que cuando se pierde una suma.
+
+La norma de C++ lo prohíbe. Un compilador no puede añadir una escritura en un sitio que el programa no iba a tocar, porque podría borrar la de otro hilo en un programa que no tenía ninguna carrera <F id="07-spec-2026-wg21-cpp26-n5050" en="§6.10.2.2, nota 19" />. GCC cumple por omisión, y el manual avisa de que la opción solo es segura si ningún otro hilo toca los datos globales <F id="04-especificacion-2025-gcc-optimize-strict-aliasing" en="-fallow-store-data-races" />.
+
+No siempre fue así. En 2005 Hans Boehm enseñó un bucle casi igual en una charla y apuntó que hasta `gcc -O2` lo estropeaba <F id="boehm-2005-slides" en="p. 14" />. En 2011 todavía lo hacía GCC 4.5.1 <F id="boehm-2011-benign-races" en="nota 7" />.
+
+## Los hilos no caben en una biblioteca
+
+<Desarrolla tema="hilos-como-biblioteca" />
+
+Aquella charla se titulaba «Los hilos no se pueden implementar como una biblioteca». Entonces C y C++ no decían ni una palabra de los hilos. Los traía una biblioteca, `pthread`, con su propia regla. Si un hilo puede estar cambiando un sitio de la memoria, ningún otro lo puede leer ni cambiar a la vez, y para eso están los cerrojos <F id="boehm-2005-slides" en="p. 4" />.
+
+La regla parece bastar, y casi basta. Un compilador no sabe qué hay dentro de `pthread_mutex_lock`, así que supone que puede cambiar cualquier variable global y no mueve nada de un lado al otro de la llamada <F id="boehm-2005-slides" en="p. 6" />. Boehm encontró tres agujeros:
+
+- La regla da vueltas sobre sí misma. Para saber si dos hilos pueden coincidir en una variable hay que saber qué valores van a leer, y eso depende de lo que el compilador tenga permitido hacer. Enseguida lo verás con un ejemplo.
+- Nadie dice qué es *un sitio de la memoria*. Si dos variables de un byte están juntas y el compilador las guarda de una vez, los dos hilos cumplen la regla y uno pisa al otro.
+- El compilador añade escrituras, como la que acabas de ver. Si `total` está protegido con un cerrojo que solo se coge cuando hace falta, la escritura añadida cae fuera del cerrojo.
+
+En los tres casos, el programa cumple la regla de la biblioteca y el compilador cumple la del lenguaje, y juntos dan un resultado malo. La biblioteca no puede mandar sobre el compilador. Lo tenía que decir el lenguaje.
+
+Ada lo había hecho en 1983, sin llegar a precisarlo del todo <F id="boehm-adve-2008-pldi" en="p. 2" />. Java nació con un modelo de memoria que resultó estar roto, y lo rehízo en Java 5.0 <F id="09-2005-manson-pugh-adve-the-java-memory-model" en="p. 1 y 2" />. C y C++ lo tienen desde 2011.
+
+## Antes, pero sin mirar el reloj
+
+<Desarrolla tema="orden-parcial-de-lamport" />
+
+La idea con la que se construyó todo es de otro terreno. En 1978 Leslie Lamport pensaba en ordenadores separados que se mandan mensajes. Cada uno tiene su reloj y ninguno va exacto. ¿Cuándo se puede decir que algo pasó antes que otra cosa?
+
+Lamport no usó los relojes. Un suceso **ocurrió antes** que otro en tres casos: si son del mismo ordenador y va delante, si uno es mandar un mensaje y el otro recibir ese mismo mensaje, o si se llega del uno al otro encadenando los dos primeros <F id="lamport-1978-time-clocks" en="p. 559" />.
+
+Aquí hay tres personas que se escriben. La hora es la de la pared, y no se usa para nada.
+
+<Codigo ejemplo="ocurre-antes/mensajes" archivo="tres.txt" />
+
+Carla envió su mensaje a las 10:03, y Ana, el suyo a las 10:02. ¿Fue antes el de Ana? Por el reloj, sí. Pero Carla todavía no había recibido nada de nadie, y nada de lo que hizo Ana pudo influir en lo que escribió. Si las dos horas estuvieran cambiadas, ninguna de las tres notaría la diferencia. Hay siete parejas así.
+
+<Salida ejemplo="ocurre-antes/mensajes" paso="ordenar" />
+
+Es un *orden parcial*. Ordena algunas parejas y deja otras sin ordenar, y que no lo estén no quiere decir que fueran a la vez, sino que nadie puede asegurar cuál fue primero. Que uno ocurriera antes que otro quiere decir que pudo influir en él <F id="lamport-1978-time-clocks" en="p. 559" />. Lo que se puede hacer con esto cuando hay muchas máquinas está en <C id="relojes-logicos" />.
+
+Cambia los ordenadores por hilos. Mandar un mensaje es escribir en una variable, y recibirlo, leer lo que se escribió.
+
+## Dos clases de flechas
+
+<Desarrolla tema="secuenciado-y-sincroniza" />
+
+En C++, un acceso <Define id="ocurre-antes">ocurre antes</Define> que otro si se llega de uno a otro por un camino de flechas, y las hay de dos clases <F id="07-spec-2026-wg21-cpp26-n5050" en="§6.10.2.2, párr. 7" />.
+
+La primera va por dentro de un hilo. Cada instrucción está *secuenciada antes* que la siguiente. La segunda cruza de un hilo a otro. Una operación <Define id="sincroniza-con">sincroniza con</Define> otra cuando la segunda lee lo que dejó la primera y las dos están hechas para eso. Pasa entre soltar un mutex y cogerlo después, y entre escribir en un atómico con `release` y leer ese valor con `acquire` <F id="07-spec-2026-wg21-cpp26-n5050" en="§6.10.2.2, párr. 6 y nota 6" />.
+
+En el artículo de Sarita Adve y Mark Hill, de 1990, está escrito en una línea, con otros nombres <F id="adve-hill-1990-weak-ordering-drf0" en="§4" />:
+
+$$
+\text{ocurre antes} = (\text{secuenciado antes} \,\cup\, \text{sincroniza con})^{+}
+$$
+
+El signo de arriba es el *cierre transitivo*, y quiere decir «y todo lo que salga de encadenarlas». En el programa que recorre las ejecuciones son unas pocas líneas:
+
+<Codigo ejemplo="ocurre-antes/enumerar" archivo="enumerar.py" region="ocurre-antes" />
+
+Pon el aviso con `release` y léelo con `acquire`. De la escritura del dato se va a la del aviso, del aviso se cruza al otro hilo, y de ahí a la lectura del dato.
+
+<Lamina id="lam-grafo-ocurre-antes" recorrido="con-camino" />
+
+Lo que leas en una variable corriente es entonces la última escritura que ocurre antes que tu lectura <F id="07-spec-2026-wg21-cpp26-n5050" en="§6.10.2.2, párr. 9" />. Hay que fijarse en que la flecha que cruza solo está si la lectura encuentra el valor. Si el hilo 2 llega pronto y lee el 0 del principio no se sincroniza con nadie, y por eso el `if` hace falta.
+
+Las flechas se encadenan por hilos que no saben nada del dato. En este programa el primero avisa al segundo y el segundo al tercero, que lee un dato que el segundo ni ha tocado:
+
+<Codigo ejemplo="ocurre-antes/enumerar" archivo="tres.txt" />
+
+<Salida ejemplo="ocurre-antes/enumerar" paso="tres" />
+
+En la última línea de cada lista, el tercero ha visto su aviso y lee 42. Es lo que hace que una cola o un cerrojo sirvan para pasar cosas que no conocen.
+
+## Cuando no hay camino
+
+<Desarrolla tema="carrera-de-datos" />
+
+Dos accesos *chocan* si tocan el mismo sitio y uno de los dos escribe. Hay una <Define id="carrera-de-datos">carrera de datos</Define> cuando dos accesos de hilos distintos chocan, alguno de los dos no es atómico y ninguno ocurre antes que el otro <F id="07-spec-2026-wg21-cpp26-n5050" en="§6.10.2.2, párr. 2 y 17" />. En el código de arriba es la función `carreras`. Un programa que la tiene en alguna de sus ejecuciones no significa nada, y todo lo que haga está permitido.
+
+Mira qué pasa en el laboratorio al cambiar el orden del aviso.
+
+<Laboratorio id="lab09" escena="intercalar/la-bandera" />
+
+<Predice
+  id="que-dice-de-las-banderas"
+  pregunta="Las dos banderas con variables corrientes, y después con atómicas. En una sola fila los finales son los mismos. ¿En cuál de los dos programas hay una carrera de datos?"
+>
+  <Opcion>En los dos</Opcion>
+  <Opcion correcta>Solo en el de las corrientes</Opcion>
+  <Opcion>En ninguno</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="ocurre-antes/enumerar" paso="normales" />
+
+<Salida ejemplo="ocurre-antes/enumerar" paso="banderas" />
+
+  </Respuesta>
+</Predice>
+
+En la primera lista pone que cuatro de las seis filas tienen una carrera, y con la definición de arriba saldrían las seis, porque en ninguna hay flechas de un hilo al otro. Es que ahí se busca de otra manera. En una fila basta con mirar si dos accesos que chocan van seguidos. Si están pegados es que nada los separa, y podrían haber ido al revés o a la vez <F id="boehm-2008-threadsintro" en="«Data races and a more restrictive model»" />. Fila a fila no coinciden, y en el programa entero sí. Con cerrojos y con atómicas en su orden por omisión, si hay una carrera de las unas también la hay de las otras.
+
+Una carrera de datos y una <T id="condicion-de-carrera">condición de carrera</T> son cosas distintas. La primera la define el lenguaje mirando los accesos. La segunda depende de lo que tú querías que hiciera el programa. El contador de <C id="concurrencia-y-paralelismo" a="las-sumas-que-faltan" /> que lee con `load`, suma y guarda con `store` no tiene ninguna carrera de datos, porque todos sus accesos son atómicos, y pierde sumas igual.
+
+<Comparativa titulo="Con carrera de datos, con condición de carrera, con las dos o con ninguna">
+
+|                              | El resultado depende del orden y a veces está mal | El resultado está bien en cualquier orden |
+| ---------------------------- | ------------------------------------------------- | ----------------------------------------- |
+| **Hay carrera de datos**     | `total++` en dos hilos                            | Dos hilos ponen `hay_negativos = true` en un `bool` corriente |
+| **No hay carrera de datos**  | Leer con `load`, sumar y guardar con `store`      | `total.fetch_add(1)`, o `total++` con un mutex |
+
+</Comparativa>
+
+La casilla rara es la de arriba a la derecha. Más adelante verás por qué tampoco vale.
+
+Con el aviso en `relaxed`, la flecha falta en todas las ejecuciones. Da igual que en la prueba el dato llegara siempre un segundo antes.
+
+## Qué es un sitio de la memoria
+
+<Desarrolla tema="posiciones-de-memoria" />
+
+La definición dice «el mismo sitio», y era uno de los agujeros. La norma le puso nombre y medida. Una <Define id="posicion-de-memoria">posición de memoria</Define> es lo que ocupa un número, un puntero o cualquier otro valor simple, o bien una tira de <T id="campo-de-bits">campos de bits</T> seguidos. Dos hilos pueden cambiar a la vez dos posiciones distintas sin estorbarse <F id="07-spec-2026-wg21-cpp26-n5050" en="§6.8.1, párr. 3" />.
+
+Eso obliga al compilador. Con dos `char` seguidos en una `struct`, un hilo puede escribir en uno y otro hilo en el otro. Antes de 2011 un compilador podía copiar la `struct` entera a un registro, cambiar un byte y devolverla entera, y se llevaba por delante lo que hubiera escrito el otro hilo <F id="boehm-adve-2008-pldi" en="p. 2" />. Ya no puede. En los primeros Alpha no se podía hacer bien sin más, porque no tenían una instrucción que escribiera un solo byte <F id="boehm-2005-slides" en="p. 10" />.
+
+Con los campos de bits no hay manera, porque los procesadores escriben de byte en byte como poco. Para cambiar tres bits hay que leer la palabra, cambiar los tres y guardarla. Por eso la norma los cuenta como un sitio solo, y si los quieres separar puedes poner en medio uno de cero bits, o dejar de usar campos de bits. En <C id="structs-por-dentro" a="dos-hilos-en-la-misma-palabra" /> tienes a dos hilos perdiendo sumas por esto.
+
+Dos posiciones distintas pueden estar en la misma línea de caché. Para el lenguaje es correcto, y va más despacio, como viste en <C id="coherencia" />.
+
+## El trato
+
+<Desarrolla tema="sin-carreras-consistencia-secuencial" />
+
+Con la palabra *carrera* bien definida se puede escribir la promesa. Si un programa no tiene carreras de datos, se comporta como si todos sus accesos fueran en una sola fila. Se la llama <Define id="drf-sc">DRF-SC</Define>, por *data-race-free* y *sequentially consistent* <F id="adve-boehm-2010-cacm" en="§3" />.
+
+Se apoya en dos observaciones. Las cosas que hace un compilador, como adelantar una lectura o guardar una cuenta en un registro, no cambian nunca lo que hace un programa con un solo hilo. Y para que otro hilo las note tiene que estar mirando esas variables a la vez, que es justo una carrera <F id="adve-boehm-2010-cacm" en="§3" />. Prohibidas las carreras, no queda nadie que pueda ver la diferencia. Quien programa razona con la fila, y el compilador hace de todo menos inventarse escrituras y cruzar las operaciones de sincronización.
+
+La idea de Adve y Hill, de 1990, era para procesadores <F id="adve-hill-1990-weak-ordering-drf0" en="§3 y §4" />. Java la adoptó en Java 5.0 y C++, en 2011. Juntar a quienes hacían lenguajes, compiladores y procesadores alrededor de la misma promesa es lo que se cuenta como <Hito id="ms-2008-memory-models-jmm-cpp11-arm-lkmm">los modelos de memoria modernos</Hito>, y costó más de veinte años.
+
+Tiene letra pequeña en C++. Hace falta que las atómicas vayan en su orden por omisión, `seq_cst`, o que se usen solo cerrojos <F id="07-spec-2026-wg21-cpp26-n5050" en="§6.10.2.2, nota 18" />. Con `release` y `acquire`, las banderas no tienen ninguna carrera, y sale un final que en la fila no está:
+
+<Salida ejemplo="ocurre-antes/enumerar" paso="sueltas" />
+
+Son los dos ceros. De esos órdenes trata <C id="acquire-y-release" />.
+
+### Las carreras se buscan en la fila
+
+Queda el agujero de la regla que daba vueltas. Boehm preguntaba por este programa, con las dos variables corrientes y a cero:
+
+<Codigo ejemplo="ocurre-antes/enumerar" archivo="si-el-otro.txt" />
+
+<Predice
+  id="si-el-otro-empieza"
+  pregunta="Cada hilo escribe en la variable que lee el otro, si ha visto un 1 en la suya. ¿Hay una carrera de datos?"
+>
+  <Opcion>Sí, en `x` y en `y`</Opcion>
+  <Opcion>Depende del procesador</Opcion>
+  <Opcion correcta>No</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="ocurre-antes/enumerar" paso="si-el-otro" />
+
+  </Respuesta>
+</Predice>
+
+En la fila, nadie ve un 1 porque nadie ha escrito ninguno, y entonces nadie escribe. No hay choque. Con la regla de la biblioteca se podía dudar. Un compilador que escribiera por adelantado y se arrepintiera después haría que los dos vieran un 1 y se dieran la razón el uno al otro <F id="boehm-adve-2008-pldi" en="fig. 1" />. La definición corta el nudo. Para saber si un programa tiene carreras se miran solo sus ejecuciones en una fila, y si en ninguna la hay, está limpio en cualquier máquina. No hace falta saber nada del compilador ni del procesador.
+
+Eso vale con cerrojos y con atómicas en su orden por omisión. Con cualquier otro orden hay que mirar las flechas, porque la fila puede salir limpia y el programa tener una carrera. Con el aviso en `relaxed` ya ha pasado:
+
+<Salida ejemplo="ocurre-antes/enumerar" paso="relajado" />
+
+Ahí la flecha que falta se echa de menos enseguida. Este otro engaña más. Es un cerrojo hecho a mano con las dos banderas, y cada hilo solo escribe el dato si no ha visto la del otro.
+
+<Codigo ejemplo="ocurre-antes/enumerar" archivo="a-mano.txt" />
+
+<Salida ejemplo="ocurre-antes/enumerar" paso="a-mano" />
+
+En una fila nunca escriben los dos, porque los dos ceros no caben. Con `release` y `acquire` sí pueden leer un 0 los dos, y entonces escriben en `dato` a la vez.
+
+## Ninguna carrera es inofensiva
+
+<Desarrolla tema="no-hay-carreras-benignas" />
+
+Hay carreras que parecen no hacer daño. Un contador de visitas en el que da igual perder alguna, un `bool` que se pone a `true` desde varios hilos, una variable que se lee para mostrar cuánto falta. En el código máquina de un x86 tienen sentido. En C y en C++ Boehm fue mirando una por una las que otros habían dado por inofensivas, y encontró para cada una un compilador razonable que la rompía <F id="boehm-2011-benign-races" en="p. 1" />.
+
+Aquí está una. El hilo lee cuántos elementos hay y usa ese número dos veces:
+
+```cpp
+int cuantos = contador;       // otro hilo lo puede cambiar
+if (cuantos > vistos) f = prepara();
+/* …mucho código que necesita todos los registros… */
+if (cuantos > vistos) f();
+```
+
+`cuantos` es una copia, y parece que da igual que `contador` cambie después. Pero si el compilador se queda sin registros tiene que dejar la copia en algún sitio, y puede ahorrarse ese sitio volviendo a leer `contador`, que según él no ha cambiado <F id="boehm-2011-benign-races" en="§2.2" />. Si la segunda vez encuentra otro número, el primer `if` ha dicho que no y el segundo dice que sí, y se llama a una función que nadie ha preparado. No es ni lo que se habría hecho con el valor viejo ni con el nuevo.
+
+<Epi c="observacion">No hemos conseguido que GCC 15 ni Clang 21 lo hagan.</Epi> Nada se lo impide, y al compilar con otra versión puede cambiar.
+
+La casilla rara de la tabla, la de dos hilos que escriben lo mismo, cae de una manera más retorcida. Si el programa escribe seguro en una variable, el compilador puede dar por hecho que nadie más la está tocando, y entonces ya le está permitido añadir otras escrituras en ella. En uno de los ejercicios verás a dos hilos poner un contador a cero y dejarlo en 17.
+
+Por eso en C++ no se habla de carreras buenas <F id="boehm-adve-2008-pldi" en="p. 1" />. Si de verdad da igual el orden, se escribe con `std::atomic` y `relaxed`. En un x86, leer y guardar cuesta lo mismo que con la variable corriente, y el compilador ya sabe que hay alguien al otro lado. Sumar sí es más caro, porque `fetch_add` lleva un `lock` aunque sea `relaxed`. Si el contador de visitas puede perder alguna, se escribe con un `load` y un `store`.
+
+## Java no puede encogerse de hombros
+
+<Desarrolla tema="el-modelo-de-java" />
+
+En Java hay que poder ejecutar código de quien no se conoce, y «este programa no significa nada» no sirve. Con esa respuesta, un programa con una carrera hecha a propósito podría conseguir una referencia a un objeto que no le han dado <F id="09-2005-manson-pugh-adve-the-java-memory-model" en="p. 3" />. Así que el modelo de Java tiene dos partes.
+
+La primera es el mismo trato. Son *acciones de sincronización* coger y soltar un cerrojo, y leer y escribir una variable `volatile`. En cada ejecución están todas en una sola fila, el *orden de sincronización*, y cada lectura de una `volatile` da la última escritura que tiene delante en ella. De ahí salen las flechas, y si no hay carreras hay consistencia secuencial <F id="09-2005-manson-pugh-adve-the-java-memory-model" en="p. 3" />.
+
+Estas son las banderas con variables corrientes y con `volatile`, un millón de veces:
+
+<Codigo ejemplo="ocurre-antes/java" archivo="Banderas.java" />
+
+<Salida ejemplo="ocurre-antes/java" paso="banderas" />
+
+Con `volatile`, las cuatro operaciones están en la misma fila y los dos ceros no caben. Y aquí un hilo que espera una bandera, primero corriente y después `volatile`. Las dos se levantan a la vez:
+
+<Salida ejemplo="ocurre-antes/java" paso="espera" />
+
+El primero ya no se va a enterar nunca. La máquina virtual ha compilado su bucle y ha sacado la lectura fuera, como hacía GCC en C.
+
+<T id="volatile">`volatile`</T> en Java no es el de C++. El de Java se parece a un `std::atomic` en su orden por omisión. El de C y C++ sirve para hablar con dispositivos y no ordena nada entre hilos, y por eso el comité de C++ no quiso usar esa palabra para los atómicos <F id="boehm-adve-2008-pldi" en="nota 2" />.
+
+La segunda parte es para los programas que sí tienen carreras. Una lectura puede dar un valor viejo o uno nuevo, y no uno inventado que no haya escrito nadie <F id="09-2005-manson-pugh-adve-the-java-memory-model" en="§2.2" />. Decir con exactitud qué es «inventado» sin prohibir lo que ya hacían los compiladores ocupa la mayor parte del artículo, y en 2011 Boehm contaba que esa parte no había salido bien <F id="boehm-2011-benign-races" en="p. 1" />.
+
+## Una norma que se puede ejecutar
+
+<Desarrolla tema="un-modelo-con-matematicas" />
+
+El modelo de C++ está escrito en prosa, y a la prosa se le escapan casos. Mientras se preparaba la norma de 2011, Mark Batty y otros cuatro lo escribieron con conjuntos y relaciones, en un lenguaje que un ordenador puede comprobar. Encontraron sitios donde el texto no se entendía, sitios donde no decía lo que querían sus autores y sitios donde, leído al pie de la letra, no funcionaba, y consiguieron que se cambiara una parte del borrador <F id="batty-2011-mathematizing" en="p. 1 y 2" />. También demostraron que las instrucciones con las que se quería traducir a x86 lo cumplen.
+
+Con el modelo escrito así se pueden sacar todas las ejecuciones de un programa pequeño. Su herramienta se llama CPPMEM <F id="batty-2011-mathematizing" en="p. 2" />, y el programa que has estado usando es una versión de juguete de la misma idea. No hace avanzar a los hilos. Se inventa ejecuciones enteras, diciendo de cada lectura qué escritura ha leído, y comprueba si las reglas la admiten:
+
+1. Construye las flechas, y descarta la ejecución si alguna se muerde la cola.
+2. Comprueba que cada lectura corriente da la última escritura que ocurre antes que ella.
+3. Pone en fila las escrituras de cada variable atómica, y mira si con alguna de esas filas ninguna vuelve atrás y todas las `seq_cst` caben juntas.
+4. Si la ejecución vale, busca en ella parejas que choquen sin camino.
+
+En la mesa `intercalar` del laboratorio puedes hacer lo mismo a mano, y preguntarle por qué no puede salir un final. Hay una escena con un caso en el que la norma pide, todavía hoy, algo que los compiladores de x86 no cumplen.
+
+<Laboratorio id="lab09" escena="intercalar/un-fallo-de-la-norma" />
+
+## Un programa que las busca
+
+<Desarrolla tema="detectar-carreras" />
+
+Con programas de verdad no se pueden recorrer todas las ejecuciones. Se puede vigilar una. ThreadSanitizer viene con GCC y con Clang, y se pide con `-fsanitize=thread`. El compilador añade código a cada acceso a la memoria, y una biblioteca lleva la cuenta de quién ha tocado qué <F id="06-2026-clang-thread-sanitizer" en="principio" />.
+
+Este es el aviso de siempre, compilado con `-DRELAJADO`:
+
+<Codigo ejemplo="ocurre-antes/vigilar" archivo="mensaje.cpp" />
+
+<Salida ejemplo="ocurre-antes/vigilar" paso="relajado" />
+
+En este procesador el dato llega siempre a tiempo y el programa imprime 42. ThreadSanitizer avisa igual, porque no mira el resultado. Mira si hay camino.
+
+<Diseccion id="dis-aviso-de-tsan" />
+
+Sin `-DRELAJADO`, con `release` y `acquire`, no dice nada.
+
+Cuando avisa hay que creerle, con una excepción. No entiende las vallas, que verás en <C id="acquire-y-release" />, ni ve lo que hace una biblioteca compilada sin él, y entonces puede dar por carrera lo que no lo es. De las vallas, GCC lo advierte al compilar. Cuando calla, solo se sabe que en esa ejecución no había ninguna carrera. En este programa `total` se suma sin cerrojo, y es una carrera en cuanto se lee el código:
+
+<Codigo ejemplo="ocurre-antes/vigilar" archivo="escapa.cpp" />
+
+<Predice
+  id="cien-veces"
+  pregunta="Se ejecuta cien veces con ThreadSanitizer. ¿En cuántas avisa?"
+>
+  <Opcion>En las cien</Opcion>
+  <Opcion>En la mitad, más o menos</Opcion>
+  <Opcion correcta>En menos de diez</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="ocurre-antes/vigilar" paso="cien" />
+
+  </Respuesta>
+</Predice>
+
+El primer hilo suma y después coge y suelta el cerrojo. Casi siempre termina antes de que el segundo empiece. Entonces el segundo coge el cerrojo que soltó el primero, y eso es una flecha. De la primera suma se llega a la segunda, y en esa ejecución no hay carrera. Solo aparece cuando el segundo se adelanta y es él quien coge antes el cerrojo.
+
+Los cerrojos que se cogen para otra cosa tapan carreras. Por eso hay que usarlo con las pruebas de siempre, muchas veces y con mucho movimiento, y Clang tiene una opción que mete pausas en los sitios donde los hilos se sincronizan para que salgan órdenes raros <F id="06-2026-clang-thread-sanitizer" en="«Adaptive Delay»" />. El programa va entre cinco y quince veces más lento, según su documentación, así que se usa al probar y no en el que se entrega <F id="06-2026-clang-thread-sanitizer" en="principio" />.
+
+## Ejercicios
+
+<Ejercicio id="el-camino-de-tres" titulo="De quién es la flecha que falta" tipo="lapiz">
+
+En el programa de los tres hilos, dibuja los seis accesos en tres columnas y las flechas de la ejecución en la que el tercero lee 42.
+
+1. ¿Cuántas flechas hay de cada clase?
+2. Cambia a `relaxed` solo la escritura de `b`. ¿Hay carrera? ¿Entre qué hilos?
+3. Con esa misma escritura en `relaxed`, el hilo 3 lee también `a`, con `acquire`, y solo lee el dato si ve un 1 en las dos. ¿Hay carrera ahora?
+
+<Pista>
+
+En la tercera, busca otro camino que no pase por el hilo 2.
+
+</Pista>
+
+<Solucion>
+
+1. Tres de dentro, una por hilo: del dato a `a`, de leer `a` a escribir `b` y de leer `b` a leer el dato. Dos que cruzan, por `a` y por `b`.
+2. Sí, entre el 1 y el 3. La flecha de `b` desaparece y con ella el único camino. Que el hilo 2 haya visto el aviso de `a` no le sirve al 3.
+3. No. El hilo 3 ha leído el 1 que el hilo 1 dejó en `a` con `release`, y esa flecha llega sola. Lo que haya en `b` ya no hace falta para el dato. Ahora puede ocurrir que vea el 1 de `b` y todavía un 0 en `a`, y entonces no lo lee.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="parejas-sin-orden" titulo="Sin relación con ninguno de los dos" tipo="lapiz">
+
+Vuelve a los mensajes de Ana, Bruno y Carla.
+
+1. Carla envía su mensaje a las 10:03. ¿Con qué sucesos no tiene relación?
+2. De esos, ¿hay alguna pareja que sí esté ordenada entre sí?
+3. Si *a* no tiene relación con *b*, ni *b* con *c*, ¿se puede decir que *a* no la tiene con *c*?
+
+<Pista>
+
+Mira la lista de parejas. Ana envió a las 10:02 y Bruno recibió a las 10:04.
+
+</Pista>
+
+<Solucion>
+
+1. Con abrir y enviar uno, de Ana, y con recibir uno y enviar dos, de Bruno.
+2. Todas. Ana abre, envía, Bruno recibe y envía. Es un camino entero, y Carla está al lado de todo él.
+3. No. El envío de Ana no tiene relación con el de Carla, y el de Carla tampoco con lo que recibe Bruno. Pero Bruno recibe lo que ha enviado Ana. «No tener relación» no se puede encadenar, y por eso no sirve para hacer grupos de cosas que pasaron a la vez.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="quitar-una-flecha" titulo="Cuál de los dos sobra" tipo="instrumento">
+
+<Laboratorio id="lab09" escena="intercalar/libre" />
+
+Elige el programa del dato y el aviso. Deja la escritura del aviso con `release` y pon la lectura con `relaxed`. Después, al revés.
+
+1. ¿En cuál de los dos casos hay carrera?
+2. ¿Qué flecha falta en cada uno?
+
+<Solucion>
+
+1. En los dos.
+2. La misma, la que cruza. Hacen falta las dos mitades. `release` promete que lo de antes está hecho para quien lo recoja, y `acquire` es quien lo recoge. Con una sola no hay sincronización.
+
+En un x86 los dos programas funcionan, porque el procesador no cruza esos accesos. El compilador sí puede.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="dos-ceros-y-un-diecisiete" titulo="Dos hilos ponen un cero y queda un 17" tipo="lapiz">
+
+`cuenta` vale 17. El hilo 1 la pone a cero y después llama a la función que cuenta negativos sobre una lista que no tiene. El hilo 2 hace las mismas dos cosas al revés.
+
+En el programa solo hay dos escrituras, y las dos ponen un cero. Un compilador que se fíe de que no hay carreras puede convertirlos en esto:
+
+| Hilo 1           | Hilo 2           |
+| ---------------- | ---------------- |
+| `cuenta = 0`     | `r2 = cuenta`    |
+| `r1 = cuenta`    | `cuenta = r2`    |
+| `cuenta = r1`    | `cuenta = 0`     |
+
+1. ¿Por qué aquí el compilador se cree con derecho a añadir `cuenta = r1`, si antes hemos dicho que está prohibido?
+2. Encuentra un orden en el que `cuenta` acabe valiendo 17.
+
+<Pista>
+
+Para la segunda, uno de los dos tiene que leer el 17 antes de que nadie lo borre y devolverlo después.
+
+</Pista>
+
+<Solucion>
+
+1. Lo prohibido es escribir donde el programa no iba a escribir. Aquí cada hilo escribe en `cuenta` sin falta. Si no hay carreras, no puede haber nadie más tocándola en ese rato, y una escritura de más no la puede ver nadie.
+2. El 2 lee 17. El 1 pone el cero. El 2 guarda su 17. El 1 lee ese 17. El 2 pone su cero. El 1 guarda el 17.
+
+Es un ejemplo de Boehm <F id="boehm-2011-benign-races" en="§2.4" />. Ninguno de los dos ha escrito un 17 en su programa, y los dos han escrito un cero.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="vidas-y-puntos" titulo="Las vidas y los puntos" tipo="codigo">
+
+En un juego, las vidas y los puntos van en la misma `struct`, con 12 bits y 20. Un hilo cambia las vidas y otro los puntos, y a veces los números no cuadran.
+
+1. ¿Cuántas posiciones de memoria hay?
+2. Escribe un programa que lo provoque, con miles de partidas, y pásalo por ThreadSanitizer.
+3. Arréglalo sin cerrojos ni atómicos. ¿Cuánto ocupa ahora? {/* sin enlazar: sin cerrojos */}
+
+<Pista>
+
+Un campo sin nombre y de cero bits obliga al siguiente a empezar en otro sitio.
+
+</Pista>
+
+<Solucion>
+
+Una sola. Los dos campos van seguidos, y para cambiar uno se leen y se guardan los cuatro bytes, con los dos dentro.
+
+<Codigo ejemplo="ocurre-antes/campos" archivo="campos.cpp" region="campos" />
+
+<Salida ejemplo="ocurre-antes/campos" paso="ejecutar" />
+
+<Salida ejemplo="ocurre-antes/campos" paso="detector" />
+
+ThreadSanitizer dice que uno ha leído tres bytes y el otro ha escrito cuatro, empezando uno antes. Es lo que decíamos en la disección. Cuando los tamaños no coinciden, es que comparten sitio sin saberlo.
+
+Con `unsigned : 0` son dos posiciones y ocupa el doble. También valdría un `unsigned short` para las vidas y un `unsigned` para los puntos, que son 8 bytes igual por la alineación.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="donde-hay-carrera" titulo="Qué le dirías a quien lo ha escrito" tipo="diseno">
+
+Di en cada caso si hay carrera de datos y qué cambiarías.
+
+1. Un hilo escribe el porcentaje de una descarga en un `int`, y el que dibuja lo lee sesenta veces por segundo.
+2. Un hilo rellena una tabla de un millón de números. Después se crean ocho hilos que solo leen de ella.
+3. Ocho hilos escriben cada uno en su parte de un array de `char`, y las partes no se tocan.
+4. Lo mismo que el anterior, con un `std::vector<bool>`.
+5. Un programa comprueba `if (!preparado)` con un `bool` corriente, y si no lo está coge un mutex, vuelve a mirar, prepara la tabla y pone `preparado` a `true`. Después usa la tabla.
+
+<Pista>
+
+En el cuarto, piensa cuántos bits ocupa cada elemento.
+
+</Pista>
+
+<Solucion>
+
+1. Sí. Basta con `std::atomic<int>` y `relaxed` en los dos lados. No hay nada más que ordenar, porque el porcentaje no anuncia otro dato.
+2. No. Crear un hilo también sincroniza <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.4.3.3, párr. 6" />. Todo lo que hizo quien lo crea ocurre antes que lo primero que haga el nuevo.
+3. No. Cada `char` es una posición. Puede ir más lento en las fronteras, si dos partes caen en la misma línea de caché.
+4. Sí, en las fronteras. `std::vector<bool>` guarda un bit por elemento, y para cambiar uno GCC lee y guarda una palabra de 64, con los del vecino dentro. Se evita con partes que empiecen en múltiplos de 64, o con un `vector<char>`.
+5. Sí. La primera mirada se hace sin el mutex y choca con la escritura de quien prepara. Otro hilo puede ver `preparado` y encontrar la tabla a medias. `preparado` tiene que ser atómico, con `release` al ponerlo y `acquire` al mirarlo sin cerrojo. En C++ es más fácil dejar que lo haga el lenguaje, con una variable `static` dentro de una función.
+
+</Solucion>
+</Ejercicio>

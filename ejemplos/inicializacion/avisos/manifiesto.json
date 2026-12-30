@@ -1,0 +1,27 @@
+{
+  "id": "inicializacion/avisos",
+  "titulo": "La misma variable, leída directamente",
+  "archivos": [
+    "devolver.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "clang",
+      "titulo": "Lo que dice Clang",
+      "orden": "clang++ -std=c++23 -Wall -c devolver.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "variable 'total' is used uninitialized whenever 'if' condition is false"
+      }
+    },
+    {
+      "id": "gcc",
+      "titulo": "Lo que dice GCC, sin optimizar y con -O2",
+      "orden": "for o in -O0 -O2; do echo \"GCC con $o\"; g++ -std=c++23 -Wall -Wextra $o -c devolver.cpp 2>&1; done",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ],
+  "determinista": true
+}

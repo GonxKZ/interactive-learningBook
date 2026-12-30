@@ -63,7 +63,7 @@ function bytesDe(vista: Vista, valor: number, antes: Bytes): Bytes {
   return [datos.getUint8(0), datos.getUint8(1), datos.getUint8(2), datos.getUint8(3)];
 }
 
-/** Un `float` con seis cifras, como lo escribe `printf` con `%g`, y con coma. */
+/** Un `float` con seis cifras significativas y con coma. */
 function floatEnTexto(valor: number): string {
   if (Object.is(valor, -0)) return '-0';
   return String(Number(valor.toPrecision(6))).replace('.', ',');

@@ -1,0 +1,546 @@
+Un auditorio imprime sus programas de mano con un programa en Java. En la columna de los títulos caben once caracteres, y los que son más largos se cortan:
+
+<Codigo ejemplo="cadenas-en-java/cortar" archivo="Cortar.java" region="corta" />
+
+<Codigo ejemplo="cadenas-en-java/cortar" archivo="Cortar.java" region="uso" />
+
+«Solfeo en 𝄞» tiene once. Son seis letras, un espacio, dos letras, otro espacio y una clave de sol. Cabe justo.
+
+<Predice id="un-titulo-que-cabe" pregunta="¿Qué se imprime?">
+  <Opcion>`[Solfeo en 𝄞]`</Opcion>
+  <Opcion>`[Solfeo en ]`</Opcion>
+  <Opcion correcta>`[Solfeo en ?]`</Opcion>
+  <Respuesta>
+  <Salida ejemplo="cadenas-en-java/cortar" paso="corta" />
+
+  Para Java ese título mide doce. Se ha cortado por el once, y al final ha quedado media clave de sol. Media clave no es ningún carácter, y al escribirla sale un signo de interrogación que nadie había puesto.
+
+  </Respuesta>
+</Predice>
+
+Con los títulos corrientes el programa va bien, y nadie se entera hasta que llega uno con un carácter poco corriente. Una cara sonriente en el nombre de un cliente hace lo mismo.
+
+## Para `length`, una clave de sol mide dos
+
+<Desarrolla tema="unidades-utf-16" />
+
+Java trata los textos como una fila de unidades de 16 bits, en UTF-16 <F id="09-2026-jls27" en="§3.1, p. 20" />. Un `char` es una de esas unidades, y `length()` las cuenta. Con 16 bits hay 65 536 números, y Unicode llega bastante más arriba. A los caracteres que no caben se los escribe con dos unidades, un <Define id="par-subrogado">par sustituto</Define>. Cómo se reparten los bits está en <C id="bytes-y-texto" />. Aquí basta con saber que la primera mitad está siempre entre D800 y DBFF, y la segunda, entre DC00 y DFFF <F id="09-2026-jls27" en="§3.1, pp. 19 y 20" />.
+
+`charAt` y `substring` también cuentan unidades. Hay otros métodos que van por <T id="punto-de-codigo">puntos de código</T>, que es como Unicode llama al número de cada carácter. Este programa recorre el mismo texto de las dos maneras:
+
+<Codigo ejemplo="cadenas-en-java/cortar" archivo="Recorre.java" region="uso" />
+
+<Salida ejemplo="cadenas-en-java/cortar" paso="recorre" />
+
+En la primera línea la clave son dos números, `d834` y `dd1e`. En la segunda es uno, `1d11e`. `codePoints` los da en `int` porque en un `char` no caben.
+
+Tampoco se puede escribir una clave de sol entre comillas simples. La especificación dice que eso es un error al compilar <F id="09-2026-jls27" en="§3.10.4, p. 44" />. <Epi c="observacion">El `javac` 21 de esta máquina se lo traga sin decir nada.</Epi>
+
+<Codigo ejemplo="cadenas-en-java/cortar" archivo="Letra.java" region="uso" />
+
+<Salida ejemplo="cadenas-en-java/cortar" paso="letra" />
+
+Se ha quedado con la primera mitad y ha tirado la otra. El 25 ya hace lo que manda la especificación:
+
+<Salida ejemplo="cadenas-en-java/cortar" paso="letra-25" />
+
+La interrogación aparece más tarde, cuando el texto sale del programa, porque la terminal, los archivos y la red no llevan `char` sino bytes, y alguien tiene que decir cómo se pasa de una cosa a la otra. Aquí se pasan a bytes una clave entera y media:
+
+<Codigo ejemplo="cadenas-en-java/cortar" archivo="Sale.java" region="uso" />
+
+<Salida ejemplo="cadenas-en-java/cortar" paso="sale" />
+
+Para media clave no hay nada que escribir en UTF-8, y en su lugar se pone un `3f`, que es una interrogación. Con `año` en ASCII pasa igual, porque ASCII no tiene eñes. En los dos casos se ha perdido un dato y no ha saltado ningún error. Si una base de datos está llena de interrogaciones, suele ser que por el camino alguien ha convertido un texto con un juego de caracteres en el que no cabía.
+
+### Cortar por donde se puede
+
+Para cortar títulos sin partir ningún carácter hay que contar puntos de código. `codePointCount` dice cuántos hay, y `offsetByCodePoints`, en qué posición empieza el que se le pide:
+
+<Codigo ejemplo="cadenas-en-java/cortar" archivo="Enteros.java" region="corta" />
+
+Con un tope de once, luego de diez, y con tres claves seguidas y un tope de dos:
+
+<Salida ejemplo="cadenas-en-java/cortar" paso="enteros" />
+
+En un texto como este, los dos métodos tienen que ir mirando desde el principio, porque cualquiera de los caracteres de delante puede ocupar dos posiciones. `charAt(10)` va derecho a la suya.
+
+Todavía se puede partir algo. La astronauta `👩‍🚀` es una sola figura en la pantalla, y por dentro son tres puntos de código. Si se corta detrás del primero, queda una mujer sin cohete. La biblioteca tiene una clase que busca los cortes donde los vería una persona:
+
+<Codigo ejemplo="cadenas-en-java/cortar" archivo="Figuras.java" region="cuenta" />
+
+<Salida ejemplo="cadenas-en-java/cortar" paso="figuras" />
+
+Para la columna del auditorio, esta es la cuenta que vale. También la necesita un editor que, al pulsar la tecla de borrar, quite la última figura entera. La de `length()` vale para repartir memoria y para moverse por el texto, que es para lo que la usa la biblioteca.
+
+## Por dentro hay un array de bytes
+
+<Desarrolla tema="cadenas-compactas" />
+
+Que un `char` mida 16 bits no obliga a guardar 16 bits por letra. Para ver lo que se guarda hay que leer los campos privados de `String`, y Java no deja:
+
+<Salida ejemplo="cadenas-en-java/por-dentro" paso="cerrado" />
+
+Al arrancar se le puede dar permiso, con `--add-opens java.base/java.lang=ALL-UNNAMED`. Entonces este método los lee:
+
+<Codigo ejemplo="cadenas-en-java/por-dentro" archivo="Campos.java" region="lee" />
+
+<Salida ejemplo="cadenas-en-java/por-dentro" paso="dentro" />
+
+`sol` son tres bytes, uno por letra, y `año` también, porque la ñ es el número 241 y cabe en un byte. El euro es el 8364 y no cabe, así que en `5€` hay cuatro bytes, dos para cada uno, y el 5 lleva detrás un cero que no dice nada.
+
+El campo `coder` avisa de cómo hay que leer los bytes. Si es 0, cada letra ocupa uno y está en Latin-1, que son los 256 primeros números de Unicode. Si es 1, cada unidad ocupa dos y está en UTF-16 <F id="09-2017-jep-254-compact-strings" en="«Description»" />. Un texto guardado así es una <Define id="cadena-compacta">cadena compacta</Define>. `length()` contesta lo mismo en los dos casos, porque con un 1 divide entre dos el número de bytes. También ahorra trabajo a los métodos que cuentan puntos de código, ya que con un 0 no puede haber ningún par y no hace falta mirar las letras.
+
+<Predice id="un-euro-al-final" pregunta="Un texto de mil aes ocupa mil bytes, sin contar las cabeceras. Se le añade un euro al final. ¿Cuántos ocupa el nuevo?">
+  <Opcion>1001</Opcion>
+  <Opcion>1002</Opcion>
+  <Opcion correcta>2002</Opcion>
+  <Respuesta>
+  <Salida ejemplo="cadenas-en-java/por-dentro" paso="euro" />
+
+  Un solo carácter de fuera de Latin-1 pasa el texto entero a dos bytes. En la última línea se ha quitado el euro. Sale otro texto, que vuelve a caber en mil.
+
+  </Respuesta>
+</Predice>
+
+Se podría guardar cada letra con lo que necesite y ahorrar esos mil bytes, pero entonces `charAt(500)` tendría que leer todas las de delante para averiguar dónde está la 500. Si todas miden igual, basta con multiplicar.
+
+Con esto se cierra la cuenta que quedó abierta en <C id="objetos-en-java">el capítulo anterior</C>, donde un texto de una letra pedía 48 bytes y uno de mil, 1040. Un texto son dos objetos. El primero es el `String`, con cuatro campos:
+
+<Salida ejemplo="cadenas-en-java/por-dentro" paso="sitios" />
+
+Delante van los 12 bytes de cabecera, y los campos acaban en el 24. El segundo es el array, que empieza con 16 bytes, los 12 de su cabecera y 4 que dicen cuántos hay. Con una letra son 17, que se redondean a 24. Con mil, 1016. Súmale a cada uno los 24 del `String`.
+
+<Lamina id="lam-string-compacta" />
+
+Como las letras están en otro objeto, dos textos pueden usar las mismas:
+
+<Codigo ejemplo="cadenas-en-java/por-dentro" archivo="Comparte.java" region="uso" />
+
+<Salida ejemplo="cadenas-en-java/por-dentro" paso="comparte" />
+
+`new String` ha hecho otro objeto y le ha puesto el mismo array, y no hay peligro en que lo compartan porque nadie puede cambiar las letras de un `String` (<C id="inmutabilidad" />). El trozo tiene su propio array, así que `substring` copia. Con trozos pequeños no se nota, y sacar mil trozos largos de un texto largo es copiarlo casi entero mil veces.
+
+## La mitad del sitio eran ceros
+
+<Desarrolla tema="por-que-jep-254" />
+
+Hasta Java 8, un `String` llevaba dentro un array de `char`, con dos bytes para cada letra. HotSpot 21 todavía gasta dos por letra si se arranca con `-XX:-CompactStrings`:
+
+<Salida ejemplo="cadenas-en-java/por-dentro" paso="sin-compactar" />
+
+En las dos primeras líneas, la mitad de los bytes son ceros. Quienes propusieron el cambio habían mirado la memoria de muchas aplicaciones, y habían visto que los textos eran una buena parte del montón y que la mayoría no llevaban nada de fuera de Latin-1 <F id="09-2017-jep-254-compact-strings" en="«Motivation»" />. En Java 6 ya se había probado con una opción que guardaba en bytes los textos que solo tenían ASCII y en `char` los demás. Aquel código no era abierto, costaba mantenerlo al día y se quitó <F id="09-2017-jep-254-compact-strings" en="«Alternatives»" />.
+
+UTF-8 quedó descartado desde el principio en la propuesta <F id="09-2017-jep-254-compact-strings" en="«Non-Goals»" />. Las mil aes y el euro habrían cabido en 1003 bytes, y a cambio `charAt` habría dejado de ser una multiplicación. Un bucle con `charAt(i)`, que en Java se escribe a todas horas, tardaría cada vez más según avanza.
+
+La cuenta tampoco sale gratis para los textos corrientes. Antes de leer una letra hay que preguntar cómo está guardada. En el documento esperaban perder algo de velocidad en unos pocos casos y recuperarla porque el recolector tendría menos que hacer <F id="09-2017-jep-254-compact-strings" en="«Description» y «Risks and Assumptions»" />. Y a un texto en griego, en ruso o en japonés le da igual, porque ninguna de sus letras cabe en un byte.
+
+## Dos textos iguales pueden ser un solo objeto
+
+<Desarrolla tema="internado" />
+
+Aquí se compara `nota` con seis cosas que dicen «sol». En otro archivo hay una clase, `Pentagrama`, con una constante `CLAVE` que vale `"sol"`:
+
+<Codigo ejemplo="cadenas-en-java/iguales" archivo="Iguales.java" region="uso" />
+
+<Predice id="seis-soles" pregunta="Solo una de las seis líneas escribe `false`. ¿Cuál?">
+  <Opcion>La segunda, `"so" + "l"`</Opcion>
+  <Opcion correcta>La tercera, `so + "l"`</Opcion>
+  <Opcion>La última, porque el otro está en otra clase</Opcion>
+  <Respuesta>
+  <Salida ejemplo="cadenas-en-java/iguales" paso="iguales" />
+
+  `==` pregunta si las dos referencias llevan al mismo objeto. En la tercera línea, el de la derecha se acaba de hacer.
+
+  </Respuesta>
+</Predice>
+
+La especificación promete que dos literales con las mismas letras son el mismo objeto, estén en la clase que estén. También entra lo que se puede calcular al compilar <F id="09-2026-jls27" en="§3.10.5, pp. 46 y 47" />. `"so" + "l"` es una de esas cuentas, y en el archivo compilado solo hay un `"sol"`. En `so + "l"` hay una variable. La suma se hace al ejecutar, y da un texto nuevo <F id="09-2026-jls27" en="§15.18.1, p. 690" />.
+
+Juntar los que son iguales se llama <Define id="internado-de-cadenas">internar</Define>. Con los literales se hace solo. A los demás se les puede pedir con `intern()`, que es lo que hace la quinta línea.
+
+Que algo se calcule al compilar o al ejecutar depende de detalles que no saltan a la vista:
+
+<Codigo ejemplo="cadenas-en-java/iguales" archivo="Fijo.java" region="uso" />
+
+<Salida ejemplo="cadenas-en-java/iguales" paso="fijo" />
+
+Una variable `final` que empieza con un literal cuenta como constante <F id="09-2026-jls27" en="§4.12.4, p. 104" />, así que el compilador puede hacer la suma. En los bytecodes se ve que la primera comparación llama a algo y que la segunda usa el mismo `sol` del principio:
+
+<Salida ejemplo="cadenas-en-java/iguales" paso="bytecode" />
+
+De aquí viene un fallo muy corriente. Alguien compara dos textos con `==`, lo prueba con literales y funciona, hasta que uno de los dos llega de un archivo o de la red, es otro objeto y la comparación da `false` con las mismas letras delante. Para saber si dos textos dicen lo mismo está `equals`.
+
+## Una tabla que se guarda fuera del montón
+
+<Desarrolla tema="precio-de-intern" />
+
+Un catálogo tiene un millón de obras de mil autores, y como al leerlo de un archivo sale un texto nuevo por obra, el nombre de cada autor acaba mil veces en la memoria. Parece hecho para `intern()`. Un mapa también sirve:
+
+<Codigo ejemplo="cadenas-en-java/tabla" archivo="Repetidos.java" region="unico" />
+
+<Salida ejemplo="cadenas-en-java/tabla" paso="repetidos" />
+
+Los nombres ocupaban 55 MB, y de las dos maneras se quedan en menos de medio. En lo que ahorran no se distinguen. Se distinguen en dónde está la tabla.
+
+La de `intern()` es la misma en la que la JVM tiene los literales. Está escrita en C++, fuera del montón, y cada llamada tiene que salir de Java para llegar a ella. Aleksey Shipilev midió lo que cuesta con Java 8. Hacer un millón de textos y buscarlos en una tabla en la que ya estaban llevaba 650 milisegundos con `intern()` y 94 con un `ConcurrentHashMap` <F id="09-2019-shipilev-quark-10-string-intern" en="«Experiment: Throughput»" />. Parte de la culpa era del tamaño. Aquella tabla tenía 60 013 casillas y no crecía. Con un millón de textos tocaba a casi 17 por casilla, y había que mirarlos uno a uno.
+
+<Epi c="observacion">La de Java 21 empieza con 65 536 y va añadiendo.</Epi> Esto es lo que dice de sí misma con un millón de textos dentro:
+
+<Salida ejemplo="cadenas-en-java/tabla" paso="llena" />
+
+Hay menos de cuatro por casilla. Lo de tener que salir de Java sigue igual, y además el recolector tiene que repasar la tabla, porque desde ella se llega a objetos que están en el montón. En la prueba de Shipilev, un millón de entradas añadía 13 milisegundos a cada pausa de Shenandoah, un recolector hecho para que sean cortas <F id="09-2019-shipilev-quark-10-string-intern" en="«Experiment: GC pauses»" />. Eso era en Java 8. En el 21 se le puede preguntar a cada recolector cuándo lo hace:
+
+<Codigo ejemplo="cadenas-en-java/tabla" archivo="Repasa.java" region="uso" />
+
+<Salida ejemplo="cadenas-en-java/tabla" paso="repasa" />
+
+`Pause` quiere decir que el programa está parado, y `Concurrent`, que sigue en marcha. Shenandoah repasa ahora los textos internados sin parar el programa. G1, que es el que se usa en esta máquina si no se pide otro, todavía lo hace dentro de una pausa (en su registro, las partes de una pausa van delante de ella).
+
+El consejo de Shipilev es quitar `intern()` de donde se llame mucho y, si hacen falta textos sin repetir, usar un mapa propio. Es un objeto como otro cualquiera, y se suelta entero cuando ya no se necesita <F id="09-2019-shipilev-quark-10-string-intern" en="«Observations»" />.
+
+El recolector también puede quitar repetidos por su cuenta, y el mismo artículo dice que eso alivia todavía más <F id="09-2019-shipilev-quark-10-string-intern" en="«Observations»" />. Con `-XX:+UseStringDeduplication`, el recolector busca textos que digan lo mismo y les pone el mismo array:
+
+<Salida ejemplo="cadenas-en-java/tabla" paso="recolector" />
+
+Siguen siendo dos objetos, y `==` da `false` antes y después. Solo se han juntado las letras. El programa no puede notarlo, porque no hay manera de cambiarlas.
+
+## El compilador deja la suma para más tarde
+
+<Desarrolla tema="concatenar-con-invokedynamic" />
+
+Un `+` entre textos no es una instrucción de la máquina virtual. Alguien tiene que decir cómo se hace:
+
+<Codigo ejemplo="cadenas-en-java/concatenar" archivo="Une.java" region="une" />
+
+Hasta Java 8, `javac` lo convertía en esto. Todavía se le puede pedir, con una opción interna:
+
+<Salida ejemplo="cadenas-en-java/concatenar" paso="antes" />
+
+Se crea un `StringBuilder`, se le van añadiendo los cuatro trozos y se le pide el texto. Funciona, y tiene un problema que no se ve en el programa. Como el archivo compilado dice paso a paso cómo hay que hacerlo, si alguien encuentra una manera mejor, los programas que ya estaban compilados no se enteran. HotSpot reconocía esas filas de `append` y las hacía de otra manera por debajo, pero era un apaño delicado, que se rompía con pequeños cambios en los bytecodes <F id="09-2017-jep-280-indify-string-concat" en="«Motivation» y «Alternatives»" />.
+
+Desde Java 9 sale esto otro:
+
+<Salida ejemplo="cadenas-en-java/concatenar" paso="bytecode" />
+
+Es la misma instrucción que hacía las lambdas en <C id="clausuras" />. La primera vez que se llega a ella, la máquina pregunta a la biblioteca qué tiene que hacer, y luego aprovecha la respuesta. En el archivo queda apuntado lo que se quiere, con una receta. Cada `\u0001` es un hueco para un dato, y lo demás se escribe tal cual:
+
+<Salida ejemplo="cadenas-en-java/concatenar" paso="receta" />
+
+Así, una JVM posterior puede juntar los trozos como mejor sepa sin que nadie compile de nuevo <F id="09-2017-jep-280-indify-string-concat" en="«Summary»" />. Hoy ya se nota algo. Estos son los bytes que pide cada llamada a `une`, primero con lo que genera `javac` 21 y después con lo de antes:
+
+<Salida ejemplo="cadenas-en-java/concatenar" paso="bytes" />
+
+<Salida ejemplo="cadenas-en-java/concatenar" paso="bytes-antes" />
+
+«negra (12)» son diez letras. El `String` ocupa 24 y el array, 26 que se redondean a 32. Son los 56, así que no se ha creado nada más. La biblioteca ha mirado cuánto miden los trozos, ha pedido un array de ese tamaño y ha escrito en él. El `StringBuilder` de antes no sabe cuánto va a medir el resultado, así que empieza con un sitio calculado a ojo, y si el texto es largo tiene que pedir otro mayor y copiar lo que llevaba.
+
+<RayosX id="rx-concatenacion-indy" />
+
+### El `+` va de izquierda a derecha
+
+Con textos, el `+` convierte en texto lo que tenga al otro lado. Lo hace de dos en dos y empezando por la izquierda <F id="09-2026-jls27" en="§15.18.1, p. 690" />, y eso da alguna sorpresa:
+
+<Codigo ejemplo="cadenas-en-java/concatenar" archivo="Orden.java" region="uso" />
+
+<Salida ejemplo="cadenas-en-java/concatenar" paso="orden" />
+
+En la primera línea se suman dos enteros y después se pega el texto. En la segunda ya hay un texto a la izquierda cuando llega el 3, y luego se le pega el 2. Una referencia vacía se convierte en las letras `null`, sin protestar. En la quinta línea hay dos `char`, y sumar dos `char` es sumar sus números, 100 y 111. Para tener `do` hace falta que haya un texto delante, aunque esté vacío.
+
+## Letra a letra se copia todo cada vez
+
+<Desarrolla tema="concatenar-en-un-bucle" />
+
+Con una suma suelta no hay que pensar en nada. Con un bucle, sí:
+
+<Codigo ejemplo="cadenas-en-java/concatenar" archivo="Bucle.java" region="mas" />
+
+<Predice id="diez-veces-mas-largo" pregunta="Para hacer un texto de 1000 letras se piden 544 mil bytes en total. ¿Cuántos se piden para uno de 10 000?">
+  <Opcion>Unos 5 millones</Opcion>
+  <Opcion correcta>Unos 50 millones</Opcion>
+  <Opcion>Unos 500 millones</Opcion>
+  <Respuesta>
+  <Salida ejemplo="cadenas-en-java/concatenar" paso="bucle" />
+
+  Diez veces más letras, casi cien veces más bytes. Al final queda un texto que ocupa 10 kB.
+
+  </Respuesta>
+</Predice>
+
+Un `String` no se puede alargar. Como en cada vuelta se hace otro, con todas las letras del anterior y una más, en la vuelta $k$ se copian $k$ letras, y con $n$ vueltas son
+
+$$
+1 + 2 + \dots + n = \frac{n\,(n+1)}{2}
+$$
+
+Con 10 000 vueltas salen 50 005 000. Añade las dos cabeceras de cada texto, 40 bytes por vuelta, y el redondeo, y tienes la cifra de la tabla. `invokedynamic` no ayuda, porque en cada vuelta solo ve dos trozos y no sabe que vendrán más.
+
+Un `StringBuilder` lleva un array con sitio de sobra. Las letras se escriben en él, y cuando se llena pide uno más grande y pasa lo que había:
+
+<Codigo ejemplo="cadenas-en-java/concatenar" archivo="Bucle.java" region="builder" />
+
+`capacity()` dice para cuántas letras tiene sitio. Este programa le va poniendo mil, y lo escribe cada vez que cambia:
+
+<Codigo ejemplo="cadenas-en-java/concatenar" archivo="Capacidad.java" region="uso" />
+
+<Salida ejemplo="cadenas-en-java/concatenar" paso="capacidad" />
+
+Empieza con 16 y crece siempre al doble y dos más. Para llegar a mil letras ha cambiado de array seis veces, y no mil. Como cada array es el doble del anterior, todos los que ha dejado atrás suman menos que el último, y el total no pasa de unas pocas veces lo que mide el texto.
+
+Para 10 000 letras ha pedido 47 mil bytes, unas mil veces menos que el bucle con `+=`. De ahí se ha sacado la regla de usar siempre `StringBuilder`, que se pasa. En una sola expresión, aunque tenga diez trozos, `+` pide justo lo que hace falta y se lee mejor. Lo que hay que mirar es si el texto que va creciendo se vuelve a sumar en cada vuelta.
+
+## El hash se calcula una vez
+
+<Desarrolla tema="hash-de-una-cadena" />
+
+Para usar un texto como clave de un mapa hace falta convertirlo en un número, su <T id="funcion-hash" adelanto="el número con el que se decide en qué casilla de la tabla se busca">hash</T>. Java hace esta cuenta, y se puede repetir a mano:
+
+<Codigo ejemplo="cadenas-en-java/hash" archivo="Hash.java" region="cuenta" />
+
+<Salida ejemplo="cadenas-en-java/hash" paso="hash" />
+
+En cada vuelta se multiplica lo que se llevaba por 31 y se suma la letra. Cuando no cabe en un `int` se pierde lo de arriba, y se sigue.
+
+Para hacerla hay que leer el texto entero, así que con una clave de mil letras serían mil multiplicaciones en cada búsqueda. Como un `String` no cambia, vale con hacerlas la primera vez y guardar el resultado en el campo `hash`. Aquí se miran los campos antes y después de pedirlo, en dos textos:
+
+<Salida ejemplo="cadenas-en-java/hash" paso="guarda" />
+
+Un cero en `hash` quiere decir que nadie lo ha calculado, pero hay textos cuyo hash es cero, y `f5a5a608` es uno. Para no repetir la cuenta con ellos en cada búsqueda está el otro campo, `hashIsZero`, que dice que ese cero va en serio.
+
+El número es el mismo en todas las ejecuciones y en todas las máquinas, y ya no se podría cambiar. Este método elige según un texto:
+
+<Codigo ejemplo="cadenas-en-java/hash" archivo="Elige.java" region="elige" />
+
+<Salida ejemplo="cadenas-en-java/hash" paso="elige" />
+
+`javac` ha calculado el hash de cada caso y lo ha dejado escrito en el archivo. Al ejecutar se pide el del texto que llega y se salta con él. Después se compara con `equals`, por si dos textos tuvieran el mismo. Si una versión nueva de Java hiciera otra cuenta, todos los `switch` ya compilados dejarían de acertar.
+
+Que la cuenta sea fija y conocida tiene una pega, y es que cualquiera puede preparar textos que den el mismo número, como `Aa` y `BB` en la salida de arriba. En Python no se pueden preparar de antemano, porque el hash de un mismo texto cambia cada vez que se arranca. Aquí se pide dos veces en la misma ejecución, y luego en dos ejecuciones:
+
+<Salida ejemplo="cadenas-en-java/hash" paso="python" />
+
+En <C id="tablas-hash" /> se ve qué le pasa a un mapa cuando muchas claves chocan, y uno de los ejercicios del final las fabrica.
+
+## Python elige el ancho por la letra más grande
+
+<Desarrolla tema="cadenas-en-cpython" />
+
+El texto `año 𝄞`, en tres lenguajes:
+
+<Salida ejemplo="cadenas-en-java/tres" paso="mide" />
+
+Java cuenta unidades de 16 bits, Python cuenta puntos de código y Rust, bytes. Detrás de cada cuenta hay una manera de guardarlo.
+
+CPython hace como Java, todas las letras de un texto con el mismo ancho, y en vez de dos anchos tiene tres. Mira cuál es el carácter con el número más alto y usa 1, 2 o 4 bytes para todos <F id="09-2010-pep-0393-flexible-string-repr" en="«Abstract»" />. Con cuatro caben todos los de Unicode, y así nunca hace falta un par. En Python no se puede partir una clave de sol por la mitad.
+
+Estos son los bytes que ocupan cuatro textos de mil caracteres, primero en Java, contando sus dos objetos, y luego en Python:
+
+<Salida ejemplo="cadenas-en-java/tres" paso="java" />
+
+<Salida ejemplo="cadenas-en-java/tres" paso="python" />
+
+Con aes, eñes y euros van a la par. La última línea es la que los separa. Una sola clave de sol entre mil letras lleva el texto a dos bytes por letra en Java y a cuatro en Python. Las eñes le cuestan a Python 16 bytes más que las aes, aunque en los dos casos cada letra ocupa uno. La cabecera de los textos que solo tienen ASCII es más corta, porque en ellos los bytes ya están en UTF-8 y no hay que dejar sitio para otra versión <F id="09-2010-pep-0393-flexible-string-repr" en="«Specification»" />. Cómo es esa cabecera está en <C id="pyobject" />.
+
+CPython también interna textos por su cuenta. Los 256 que tienen una sola letra de Latin-1 están hechos de antemano, y siempre se usan esos <F id="09-2026-cpython-string-interning" en="«Singletons»" />.
+
+## Rust no deja pedir la tercera letra
+
+<Desarrolla tema="cadenas-en-rust" />
+
+En Rust, un `String` es un `Vec<u8>` con bytes en UTF-8 <F id="10-2026-the-rust-programming-language-print" en="«Internal Representation»" />. Cada letra ocupa lo suyo, y se renuncia a que todas midan igual. Lo primero que se pierde es esto:
+
+<Codigo ejemplo="cadenas-en-java/tres" archivo="indice.rs" region="indice" />
+
+<Salida ejemplo="cadenas-en-java/tres" paso="indice" />
+
+El libro de Rust da dos motivos. No está claro qué habría que contestar, si el byte o la letra. Además, quien escribe `s[2]` espera que sea inmediato, y no puede serlo porque para encontrar la tercera letra hay que recorrer las dos de delante <F id="10-2026-the-rust-programming-language-print" en="«Indexing into Strings»" />. Se puede hacer, diciendo qué quieres:
+
+<Codigo ejemplo="cadenas-en-java/tres" archivo="letras.rs" region="letras" />
+
+<Salida ejemplo="cadenas-en-java/tres" paso="letras" />
+
+`as_bytes` da los bytes y `chars`, los puntos de código. `char_indices` da cada uno con el byte en el que empieza, y se ve que la `o` está en el 3, porque la ñ ocupa dos. Con un intervalo de bytes se saca un trozo, y `get` contesta `None` cuando el corte cae dentro de una letra. Para sacar ese trozo no se copia nada, porque es solo una dirección y una longitud que miran al texto original, y el compilador vigila que no dure más que él (<C id="prestamos" />). Java también podría compartir el array, porque el recolector no lo tira mientras alguien lo use, pero entonces un trozo de tres letras mantendría viva la novela de la que salió, y por eso le conviene copiar.
+
+Con corchetes no hay `None` que valga:
+
+<Codigo ejemplo="cadenas-en-java/tres" archivo="parte.rs" region="parte" />
+
+<Salida ejemplo="cadenas-en-java/tres" paso="parte" />
+
+El programa se para y dice qué letra se ha partido. El del auditorio, en Java, siguió adelante e imprimió la interrogación.
+
+<Salida ejemplo="cadenas-en-java/tres" paso="rust" />
+
+Son los mismos cuatro textos de antes. Aquí la clave cuesta cuatro bytes y no cambia a las demás. Los euros salen a tres cada uno, más que en ningún otro.
+
+<Comparativa titulo="Qué cuesta cada manera de guardar un texto">
+
+| | Java | CPython | Rust |
+|---|---|---|---|
+| Bytes por carácter | 1, o 2 por unidad, igual en todo el texto <F id="09-2017-jep-254-compact-strings" en="«Description»" /> | 1, 2 o 4, igual en todo el texto <F id="09-2010-pep-0393-flexible-string-repr" en="«Abstract»" /> | De 1 a 4, según el carácter <F id="yergeau-2003-rfc3629-utf8" en="§3" /> |
+| Lo que cuenta la longitud | Unidades de UTF-16 <F id="09-2026-jls27" en="§3.1, p. 20" /> | Puntos de código <F id="09-2010-pep-0393-flexible-string-repr" en="«Specification»" /> | Bytes <F id="10-2026-the-rust-programming-language-print" en="«Internal Representation»" /> |
+| Ir a la posición 500 | Inmediato, y puede dar media letra | Inmediato, y da un punto de código <F id="09-2010-pep-0393-flexible-string-repr" en="«Rationale»" /> | Hay que recorrer el texto <F id="10-2026-the-rust-programming-language-print" en="«Indexing into Strings»" /> |
+
+</Comparativa>
+
+En la mesa puedes escribir tu propio texto y ver qué hace con él cada uno.
+
+<Instrumento id="ins-unidades-de-codigo" />
+
+Queda un fallo que no tiene que ver con las letras. Los títulos del auditorio están en una `List<String>`. Este método es de un código antiguo, de cuando las listas no decían qué guardaban, y mete un año donde iban títulos:
+
+<Codigo ejemplo="cadenas-en-java/lista" archivo="Lista.java" region="anuario" />
+
+<Codigo ejemplo="cadenas-en-java/lista" archivo="Lista.java" region="uso" />
+
+<Salida ejemplo="cadenas-en-java/lista" paso="lista" />
+
+La lista de textos ha aceptado un número sin rechistar. El error salta después, en la línea 17, que es la de `titulos.get(0)`, y habla de una conversión que no está escrita en ninguna parte. ¿Quién la ha puesto ahí, y por qué la lista no sabía que era de textos? Eso lo cuenta <C id="genericos-en-java">el capítulo siguiente</C>.
+
+## Ejercicios
+
+<Ejercicio id="medir-sin-ejecutar" titulo="Medir sin ejecutar" tipo="lapiz">
+
+Con el texto `año𝄞`, sin espacio:
+
+1. ¿Qué contestan `length()` en Java, `len` en Python y `len()` en Rust?
+2. ¿Cuántos bytes ocupan las letras en cada uno, sin las cabeceras?
+3. ¿Cuánto pide Java en total, con los dos objetos?
+
+<Pista>
+
+La clave está fuera de Latin-1. ¿A quién afecta eso, además de a ella?
+
+</Pista>
+
+<Solucion>
+
+1. En Java, 5, tres letras y un par. En Python, 4. En Rust, una de la `a`, dos de la ñ, una de la `o` y cuatro de la clave son 8.
+2. En Java, cinco unidades de dos bytes, 10. En Python, cuatro caracteres de cuatro bytes, 16, y otros cuatro de un cero que pone al final. En Rust, 8.
+3. El array son 16 y 10, 26, que se redondean a 32. Con los 24 del `String`, 56.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="diez-millones-de-euros" titulo="Diez millones de euros" tipo="lapiz">
+
+Un banco tiene en memoria diez millones de apuntes. Cada uno es un texto de 60 caracteres que acaba en `€`, y todos los demás son letras y números corrientes. Alguien propone escribir `EUR`.
+
+1. ¿Cuánto ocupa cada texto de las dos maneras?
+2. ¿Cuánto se ahorra en total?
+3. ¿Qué otra cosa se podría hacer, sabiendo que el euro está siempre en el mismo sitio?
+
+<Pista>
+
+Con `EUR` el texto tiene dos letras más. Cuenta el array, redondéalo y suma el `String`.
+
+</Pista>
+
+<Solucion>
+
+1. Con `€`, el array son 16 y 120, que ya es múltiplo de ocho, y con el `String`, 160. Con `EUR`, 16 y 62 son 78, que se redondean a 80. En total, 104. Medido:
+
+<Salida ejemplo="cadenas-en-java/concatenar" paso="registro" />
+
+2. 56 bytes por apunte. Son 560 MB, por dos letras más.
+3. No guardarlo. Si todos acaban igual, el símbolo se puede añadir al escribir el apunte en pantalla. Queda un texto de 59 letras que ocupa lo mismo que el de `EUR`. Mejor aún sería no tener un texto, sino la fecha, el importe y lo demás en sus campos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="quien-los-suelta" titulo="¿Quién suelta los textos?" tipo="codigo">
+
+El catálogo de antes quitaba los nombres repetidos con `intern()` o con el método `unico`, que lleva un mapa. El programa se deja en marcha durante meses y cada día lee un catálogo distinto.
+
+1. Un autor deja de salir en los catálogos. ¿Qué pasa con su nombre en cada una de las dos tablas?
+2. Escribe un programa que lo compruebe. Un `WeakReference` lleva a un objeto sin impedir que el recolector se lo lleve.
+3. ¿Dónde pondrías el mapa para que no creciera sin parar?
+
+<Pista>
+
+El mapa es un objeto de Java, con referencias a sus claves y a sus valores. ¿Quién tiene una referencia al mapa?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="cadenas-en-java/tabla" archivo="Suelta.java" region="uso" />
+
+<Salida ejemplo="cadenas-en-java/tabla" paso="suelta" />
+
+La tabla de la máquina virtual no sujeta los textos. Cuando nadie más los usa, el recolector se los lleva y borra la entrada. El mapa sí los sujeta. Como está en un campo `static`, dura lo que el programa, y con cada catálogo tendría algunos nombres más.
+
+Un mapa por catálogo, en una variable local del método que lo lee, se suelta al acabar. Los nombres que ha dejado en las obras siguen vivos, porque las obras los usan.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="textos-que-chocan" titulo="Mil textos con el mismo hash" tipo="codigo">
+
+`Aa` y `BB` tienen el mismo hash, 2112.
+
+1. Compruébalo con lápiz. La `A` es 65, la `B`, 66, y la `a`, 97.
+2. ¿Por qué `AaAa`, `AaBB`, `BBAa` y `BBBB` chocan también?
+3. Escribe un programa que haga 1024 textos distintos con el mismo hash.
+4. Todas esas claves van a la misma casilla de un `HashMap`. Cuenta las comparaciones que hacen falta para meterlas, primero con una clase que solo tenga `equals` y después con otra que además tenga `compareTo`.
+
+<Pista>
+
+En la cuenta, al llegar a la tercera letra da igual cuáles fueran las dos primeras. Solo importa el número que se lleva.
+
+</Pista>
+
+<Solucion>
+
+1. $65 \cdot 31 + 97 = 2112$, y $66 \cdot 31 + 66 = 2112$. La segunda empieza con uno más, que vale 31, y acaba con 31 menos.
+2. Las dos primeras letras dejan 2112 en cualquiera de los casos. A partir de ahí se hace la misma cuenta con las dos siguientes, que también da lo mismo con `Aa` que con `BB`.
+3. Con diez parejas hay dos posibilidades en cada una, y $2^{10}$ textos:
+
+<Codigo ejemplo="cadenas-en-java/hash" archivo="Chocan.java" region="fabrica" />
+
+<Salida ejemplo="cadenas-en-java/hash" paso="chocan" />
+
+4. Con doce parejas, que son 4096 claves:
+
+<Codigo ejemplo="cadenas-en-java/hash" archivo="Casilla.java" region="claves" />
+
+<Salida ejemplo="cadenas-en-java/hash" paso="casilla" />
+
+Si las claves no se pueden ordenar, cada una se compara con todas las que ya están, y son más de ocho millones. Con orden bastan unas 38 por clave. Cuando una casilla se llena, el `HashMap` de Java 21 la convierte en un árbol, y si las claves saben decir cuál va delante, busca en él por mitades. Un `String` sabe, así que mandarle a un servidor escrito en Java nombres que chocan sirve hoy de poco. En un mapa que tenga una lista en cada casilla, con unos pocos kilobytes se le puede dar mucho trabajo a una máquina ajena. Un hash que cambia en cada ejecución, como el de Python, impide llevarlos preparados.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="el-informe" titulo="Un informe de diez mil líneas" tipo="diseno">
+
+Este método junta un informe de 10 000 líneas de 20 letras para mandarlo por la red:
+
+<Codigo ejemplo="cadenas-en-java/concatenar" archivo="Informe.java" region="mas" />
+
+1. Haz la cuenta de cuántas letras se copian en total.
+2. ¿Qué cambia con un `StringBuilder`?
+3. El informe pasa a tener diez millones de líneas. ¿Sigue valiendo?
+
+<Pista>
+
+En la vuelta $k$ el texto tiene $20k$ letras. En la tercera, piensa quién necesita tener el informe entero.
+
+</Pista>
+
+<Solucion>
+
+1. Es veinte veces la suma de 1 a 10 000, unos mil millones. El texto final tiene 200 000.
+2. Baja a 1,4 millones de bytes, y de ellos 640 mil son las propias líneas, que se crean de todas formas:
+
+<Salida ejemplo="cadenas-en-java/concatenar" paso="informe" />
+
+3. Habría que tener 200 MB en un solo texto para mandarlo y tirarlo. No lo necesita nadie. Se puede escribir cada línea en la salida según se hace, y la memoria no depende de cuántas sean:
+
+<Codigo ejemplo="cadenas-en-java/concatenar" archivo="Informe.java" region="escribe" />
+
+</Solucion>
+
+</Ejercicio>

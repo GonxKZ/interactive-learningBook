@@ -1,0 +1,21 @@
+{
+  "id": "semantica-de-valor/copia-que-no-lo-es",
+  "titulo": "Sumar los dobles sin tocar los datos",
+  "archivos": [
+    "doblar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con un vector y con una vista",
+      "orden": "g++ -std=c++23 -Wall -Wextra doblar.cpp -o doblar && ./doblar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "otra vez        24"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

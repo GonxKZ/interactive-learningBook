@@ -1,0 +1,57 @@
+{
+  "id": "fisica-de-cuerpos-rigidos/caliente",
+  "huella": "2adc50906cf7d1f65204f3e8f97b67229832e88c3ecc96f4229fc0b0047f9506",
+  "huellas": {
+    "manifiesto": "b8d60dfa08f0f6530688ed60010bc473572a1c179ee60c21345975fd0bad9f08",
+    "archivos": [
+      {
+        "nombre": "caliente.cpp",
+        "huella": "26ce9c3786333eae2c6e20c2985710911069353ec03de6cb62ae9b77102f6206"
+      },
+      {
+        "nombre": "pila.hpp",
+        "huella": "642c054b4c65b6fee49aa05172c34e321b1c7b67bdfa608b2497cdb2f0f2c1fe"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:58:15.280Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "torre",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror caliente.cpp -o caliente && ./caliente",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vueltas   en frío   en caliente\n      1  -58.56 m        9.88 m\n      2  -25.14 m        9.94 m\n      4   -7.48 m        9.97 m\n     10    3.42 m        9.99 m\n",
+      "errores": ""
+    },
+    {
+      "id": "quitar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror caliente.cpp -o caliente && ./caliente quitar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tal cual    : de 3.71 m a 5.02 m\nsi se olvida: de 3.71 m a 3.71 m\n",
+      "errores": ""
+    },
+    {
+      "id": "alta",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror caliente.cpp -o caliente && ./caliente alta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "segundo   mide      el de abajo sostiene\n      1   31.80 m          139 % de su peso\n      2   31.90 m           82 % de su peso\n      5   31.86 m          102 % de su peso\n     10   31.87 m          100 % de su peso\n",
+      "errores": ""
+    },
+    {
+      "id": "asentarse",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror caliente.cpp -o caliente && ./caliente asentarse",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el de arriba pesa    pasos de diez vueltas\n           5 veces                       4\n          10 veces                       5\n          20 veces                      11\n",
+      "errores": ""
+    }
+  ]
+}

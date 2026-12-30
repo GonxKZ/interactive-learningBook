@@ -1,0 +1,34 @@
+{
+  "id": "instanciacion/compartida",
+  "titulo": "Un contador en una cabecera que incluyen dos archivos",
+  "determinista": true,
+  "archivos": [
+    "veces.hpp",
+    "uno.cpp",
+    "dos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "compartida",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 uno.cpp dos.cpp -o cuenta && ./cuenta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 2 3"
+        }
+      }
+    },
+    {
+      "id": "compartida-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 uno.cpp dos.cpp -o cuenta && ./cuenta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 2 3"
+        }
+      }
+    }
+  ]
+}

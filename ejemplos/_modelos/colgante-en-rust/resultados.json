@@ -1,0 +1,45 @@
+{
+  "id": "_modelos/colgante-en-rust",
+  "huella": "517b4270bd7614a85ee009c21ddd35dbff54c49eb0661781eab90172046d6c7e",
+  "huellas": {
+    "manifiesto": "309905eaf700a49f4926928caf4a127d9746bb07679da46ff7259749ab051870",
+    "archivos": [
+      {
+        "nombre": "colgante.rs",
+        "huella": "f0c5fd66a280f5efa6083678ce31f2f62455e585ceecdff27ebc5f5ab3c38171"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:30:27.202Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "miri": "miri de rustc 1.103.0-nightly (7e1da703d 2026-12-22)",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 43.74
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "rustc --edition 2024 -O colgante.rs -o c && ./c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "23967\n",
+      "errores": ""
+    },
+    {
+      "id": "miri",
+      "orden": "miri colgante.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error: Undefined Behavior: memory access failed: alloc297 has been freed, so this pointer is dangling\n --> colgante.rs:5:29\n  |\n5 |     println!(\"{}\", unsafe { *puntero });\n  |                             ^^^^^^^^ Undefined Behavior occurred here\n  |\n  = help: this indicates a bug in the program: it performed an invalid operation, and caused Undefined Behavior\n  = help: see https://doc.rust-lang.org/nightly/reference/behavior-considered-undefined.html for further information\nhelp: alloc297 was allocated here:\n --> colgante.rs:2:16\n  |\n2 |     let caja = Box::new(42);\n  |                ^^^^^^^^^^^^\nhelp: alloc297 was deallocated here:\n --> colgante.rs:4:5\n  |\n4 |     drop(caja);\n  |     ^^^^^^^^^^\n\nnote: some details are omitted, run with `MIRIFLAGS=-Zmiri-backtrace=full` for a verbose backtrace\n\nerror: aborting due to 1 previous error\n\n"
+    }
+  ]
+}

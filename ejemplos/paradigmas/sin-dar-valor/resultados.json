@@ -1,0 +1,29 @@
+{
+  "id": "paradigmas/sin-dar-valor",
+  "huella": "86d65a9e01972ede9f649686fde0f61036e6ad2ba9181246c5d3380a4321666c",
+  "huellas": {
+    "manifiesto": "5245641b371268114f35ca1c3010bde5e6d2f11098cc64eeb455f526d0a84b61",
+    "archivos": [
+      {
+        "nombre": "producto.py",
+        "huella": "b36fa3fafd69a4b93cc4a872dc51c446468bdcf456530afd824b2527da170a9a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:39:22.820Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 producto.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con_bucle      3500000  hasta 64 bytes a la vez\ncon_listas     3500000  hasta 112303704 bytes a la vez\nde_una_en_una  3500000  hasta 56 bytes a la vez\n",
+      "errores": ""
+    }
+  ]
+}

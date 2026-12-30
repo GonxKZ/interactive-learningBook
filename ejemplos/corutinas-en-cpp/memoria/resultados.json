@@ -1,0 +1,58 @@
+{
+  "id": "corutinas-en-cpp/memoria",
+  "huella": "deff9e1f8fac5e7a91cfbd987661aa2c3d12b543fd389986e903295b9087ee87",
+  "huellas": {
+    "manifiesto": "3a652c36f2b0fceb15d784b941968e31dfb21fd884f4872484008a4a70ce14a2",
+    "archivos": [
+      {
+        "nombre": "pedidos.cpp",
+        "huella": "5d36cbfd3d3a17e40bb85a02db0d47b401a3c89fa604dbdb166ecfd1abe01335"
+      },
+      {
+        "nombre": "bandeja.cpp",
+        "huella": "6fe25417c067ff71fcf810af4b136c62590bf41b2216356e46446bca047358ef"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:02:16.917Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 pedidos.cpp -o pedidos && ./pedidos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma 30000, 1000 peticiones, 40 bytes cada una\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 pedidos.cpp -o pedidos && ./pedidos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma 30000, 0 peticiones, 0 bytes cada una\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-sin-optimizar",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O0 pedidos.cpp -o pedidos && ./pedidos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma 30000, 1000 peticiones, 32 bytes cada una\n",
+      "errores": ""
+    },
+    {
+      "id": "bandeja",
+      "orden": "g++ -std=c++23 -Wall -Wextra bandeja.cpp -o bandeja && ./bandeja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  piden 56 bytes y quedan 256\nserie 1: ha cabido\n  piden 56 bytes y quedan 192\nserie 2: ha cabido\n  piden 56 bytes y quedan 128\nserie 3: ha cabido\n  piden 56 bytes y quedan 64\nserie 4: ha cabido\n  piden 56 bytes y quedan 0\nserie 5: no cabe\n",
+      "errores": ""
+    }
+  ]
+}

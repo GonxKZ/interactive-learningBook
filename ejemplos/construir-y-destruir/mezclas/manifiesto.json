@@ -1,0 +1,39 @@
+{
+  "id": "construir-y-destruir/mezclas",
+  "titulo": "Liberar con la pareja equivocada",
+  "archivos": [
+    "con-free.cpp",
+    "sin-corchetes.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "con-free",
+      "titulo": "new y free, con AddressSanitizer",
+      "orden": "g++ -std=c++23 -w -g -fsanitize=address con-free.cpp -o con-free && ./con-free",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "alloc-dealloc-mismatch"
+      }
+    },
+    {
+      "id": "sin-corchetes",
+      "titulo": "new con corchetes y delete sin ellos",
+      "orden": "g++ -std=c++23 -w sin-corchetes.cpp -o sin-corchetes && stdbuf -oL ./sin-corchetes",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "avisos",
+      "titulo": "Lo que dice GCC al compilar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c con-free.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wmismatched-new-delete]"
+      }
+    }
+  ],
+  "determinista": false
+}

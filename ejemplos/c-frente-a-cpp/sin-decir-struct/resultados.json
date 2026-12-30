@@ -1,0 +1,79 @@
+{
+  "id": "c-frente-a-cpp/sin-decir-struct",
+  "huella": "546b073e53c48d9ffa1093c8a36244fd60c81d2b37826e52131704f26e30cbfc",
+  "huellas": {
+    "manifiesto": "3cc0724748ecf256c4d942fbb38e165f5a056ba7e0b17aa117461c56daaed980",
+    "archivos": [
+      {
+        "nombre": "punto.c",
+        "huella": "adf9ee0ce74805a5f331fb9d7703293ad6f0c29d4ac46644fe312c6f2172a2a6"
+      },
+      {
+        "nombre": "typedef.c",
+        "huella": "f642bf0f5576cf048cc7493b8d04100ef9ce8ebe1debc5604585ef15e6e43afd"
+      },
+      {
+        "nombre": "tapa.c",
+        "huella": "694f1ab74bfa73313a270c05e35826b7bbcd943db14509df72673299b3e597f3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:42:47.481Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra -c punto.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "punto.c:3:10: error: unknown type name ‘punto’\n    3 | int alto(punto p) { return p.y; }\n      |          ^~~~~\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra -c punto.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "punto.c:3:10: error: must use 'struct' tag to refer to type 'punto'\n    3 | int alto(punto p) { return p.y; }\n      |          ^\n      |          struct \n1 error generated.\n"
+    },
+    {
+      "id": "cpp",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra -x c++ -c punto.c && echo \"$c lo acepta\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++ lo acepta\nclang++ lo acepta\n",
+      "errores": ""
+    },
+    {
+      "id": "typedef",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra -c typedef.c && echo \"$c lo acepta\"; done; for c in g++ clang++; do $c -std=c++23 -Wall -Wextra -x c++ -c typedef.c && echo \"$c lo acepta\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc lo acepta\nclang lo acepta\ng++ lo acepta\nclang++ lo acepta\n",
+      "errores": ""
+    },
+    {
+      "id": "tapa-c",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra -c tapa.c && echo \"$c lo acepta\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc lo acepta\nclang lo acepta\n",
+      "errores": ""
+    },
+    {
+      "id": "tapa-cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra -x c++ -c tapa.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "tapa.c:5:13: error: variable ‘tapa suelta’ has initializer but incomplete type\n    5 | struct tapa suelta = {3};\n      |             ^~~~~~\n"
+    }
+  ]
+}

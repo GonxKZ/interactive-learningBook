@@ -1,0 +1,41 @@
+{
+  "id": "rasgos-en-rust/asociados",
+  "huella": "24f1aed0681e99561f58aaa5dbc8af448d717c84ed035d31f3917d5bdf2e1736",
+  "huellas": {
+    "manifiesto": "ea77f36fb7b1e2962083c4cc9b30e77ebab9d0637290a58359a4826a3bcc8925",
+    "archivos": [
+      {
+        "nombre": "cuenta.rs",
+        "huella": "8c1c992f683724511beeca15d23375dec008a526b293bbadc87d64eda3ca328a"
+      },
+      {
+        "nombre": "con-parametro.rs",
+        "huella": "02972019e328af76d68a3e7d7c00c362562c82128d96cff01cd126eaa350ebab"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:39:51.042Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "cuenta",
+      "orden": "rustc --edition 2024 cuenta.rs && ./cuenta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 2 1 \n6\n[(3, 'a'), (2, 'b'), (1, 'c')]\n",
+      "errores": ""
+    },
+    {
+      "id": "con-parametro",
+      "orden": "rustc --edition 2024 con-parametro.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0283]: type annotations needed\n  --> con-parametro.rs:22:9\n   |\n22 |     let que = Nota(7).sacar();\n   |         ^^^           ----- type must be known at this point\n   |\nnote: multiple `impl`s satisfying `Nota: Sacar<_>` found\n  --> con-parametro.rs:7:1\n   |\n 7 | impl Sacar<u32> for Nota {\n   | ^^^^^^^^^^^^^^^^^^^^^^^^\n...\n13 | impl Sacar<String> for Nota {\n   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nhelp: consider giving `que` an explicit type\n   |\n22 |     let que: /* Type */ = Nota(7).sacar();\n   |            ++++++++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0283`.\n"
+    }
+  ]
+}

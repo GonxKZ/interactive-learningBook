@@ -1,0 +1,22 @@
+{
+  "id": "esperar-y-avisar/cola",
+  "titulo": "Una cola con sitio para ocho",
+  "archivos": [
+    "cola.h",
+    "trabajo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Tres hilos meten y cuatro sacan",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra trabajo.cpp -o trabajo && ./trabajo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^recibidos 300000, suman 15000150000$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

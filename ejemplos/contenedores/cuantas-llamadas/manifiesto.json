@@ -1,0 +1,14 @@
+{
+  "id": "contenedores/cuantas-llamadas",
+  "titulo": "Cuántas llamadas al sistema tiene Linux",
+  "archivos": ["contar.sh"],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Contar las de x86-64",
+      "orden": "sh contar.sh",
+      "espera": { "clase": "exito", "salida": { "contiene": "llamadas" } }
+    }
+  ],
+  "determinista": true
+}

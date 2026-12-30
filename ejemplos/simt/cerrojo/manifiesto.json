@@ -1,0 +1,14 @@
+{
+  "id": "simt/cerrojo",
+  "titulo": "Los 32 hilos de un warp se pelean por un cerrojo",
+  "archivos": ["cerrojo.cu"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Un bloque con un solo warp",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 cerrojo.cu -o cerrojo && ./cerrojo",
+      "espera": { "clase": "exito", "salida": { "contiene": "cuenta = 32\n" } }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,32 @@
+{
+  "id": "evaluar-al-compilar/tabla-o-cuenta",
+  "huella": "38701cfe72068bfdac0eacade0cdda0d520911ae847603fd33dc20797f0a0883",
+  "huellas": {
+    "manifiesto": "4fbb82c4d026698bdf0ff472da3f868e764a84cb85fa7d4e02799efd111217d4",
+    "archivos": [
+      {
+        "nombre": "tabla.cpp",
+        "huella": "dad40c05e4adaaae0028ea7db27c0912b09c30f9a40255a64ac100074c65fb49"
+      },
+      {
+        "nombre": "cuenta.cpp",
+        "huella": "a34ed01871e72bb6464caa09592f13a586eb16190dc894268dadb8037a61d89d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:31:39.150Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "for f in tabla cuenta; do g++ -std=c++23 -O2 -c $f.cpp && size $f.o | tail -1 | awk \"{print \\\"$f\\\", \\$1+\\$2+\\$3, \\\"bytes\\\"}\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tabla 40098 bytes\ncuenta 90 bytes\n",
+      "errores": ""
+    }
+  ]
+}

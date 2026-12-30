@@ -1,0 +1,95 @@
+{
+  "id": "ordenar/tiempos",
+  "titulo": "Cuánto tarda cada uno",
+  "archivos": [
+    "entradas.hpp",
+    "particion.hpp",
+    "quicksort.hpp",
+    "radix.hpp",
+    "reloj.hpp",
+    "tamanos.cpp",
+    "patrones.cpp",
+    "patrones.rs",
+    "resumen.awk"
+  ],
+  "pasos": [
+    {
+      "id": "tamanos",
+      "titulo": "Cinco tandas con cinco tamaños",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 tamanos.cpp -o tamanos && ./tamanos | tee tamanos.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^16777216 radix \\d+\\.\\d\\d$"
+        }
+      },
+      "limites": {
+        "segundos": 3600
+      }
+    },
+    {
+      "id": "por-tamano",
+      "titulo": "Nanosegundos por número, la tanda más corta",
+      "orden": "LC_ALL=C awk -f resumen.awk tamanos.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^16777216 +\\d+ "
+        }
+      }
+    },
+    {
+      "id": "patrones-cpp",
+      "titulo": "Cinco tandas con siete listas, en C++",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 patrones.cpp -o patrones && ./patrones | tee patrones.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dos mitades en orden;radix;"
+        }
+      },
+      "limites": {
+        "segundos": 3600
+      }
+    },
+    {
+      "id": "patrones-rust",
+      "titulo": "Las mismas, en Rust",
+      "orden": "rustc --edition 2024 -O patrones.rs -o patrones-rs && ./patrones-rs | tee -a patrones.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dos mitades en orden;sort;"
+        }
+      },
+      "limites": {
+        "segundos": 3600
+      }
+    },
+    {
+      "id": "por-patron",
+      "titulo": "Milisegundos para dieciséis millones, la tanda más corta",
+      "orden": "LC_ALL=C awk -F';' -f resumen.awk patrones.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^dos mitades en orden +\\d+ "
+        }
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "por-patron",
+    "pregunta": "¿Cuánto tarda cada algoritmo según cómo lleguen los números?",
+    "magnitud": "Tiempo de procesador para ordenar 16 777 216 enteros de 32 bits",
+    "unidad": "milisegundos",
+    "variable": "El algoritmo y el orden en que llegan los números",
+    "amenazas": [
+      "Había otros programas en marcha, que se reparten el procesador y la caché de tercer nivel. Se cuenta solo el tiempo de procesador de este, y de cada caso se da la tanda más corta.",
+      "El procesador iba en modo de bajo consumo. A más frecuencia todos bajan, y no todos lo mismo, porque la memoria no se acelera.",
+      "Son enteros de 4 bytes. Con elementos grandes o con comparaciones caras, radix y las versiones sin saltos pierden buena parte de su ventaja.",
+      "`std::sort` es la de libstdc++ 15 y se compila con `-O2`. Otra biblioteca de C++ puede usar otro algoritmo."
+    ]
+  }
+}

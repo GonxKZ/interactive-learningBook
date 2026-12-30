@@ -1,0 +1,21 @@
+{
+  "id": "tablas-hash/cuanto-cabe",
+  "titulo": "Hasta dónde se puede llenar una tabla cuco",
+  "archivos": [
+    "cabe.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Doscientos intentos con cada carga",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 cabe.cpp -o cabe && ./cabe",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^0\\.52 +\\d+ +1\\.89$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,114 @@
+{
+  "id": "genericos-o-virtuales/ejercicios",
+  "huella": "44e6995d059fa29fb47ea3ed7353a89de00473396197a3a7334ef8ad434ca13e",
+  "huellas": {
+    "manifiesto": "77023ee6fbbaefa310626c44f2c89b3ff8d0615a5cdf1256df03d5a4e55de5da",
+    "archivos": [
+      {
+        "nombre": "encadenar.cpp",
+        "huella": "e6618b5294cb467acf437d57c5281b7e8495f1bd938e39183cd2dc39658df644"
+      },
+      {
+        "nombre": "escala.cpp",
+        "huella": "b37be64e688b199bacccc24a2999a235d63c7e7b83a68ed802715da0e9427454"
+      },
+      {
+        "nombre": "cuentas.cpp",
+        "huella": "101cb5f19e15c805141210b1da98e8d830bd0fbb7e9914a83cd8e95df6f0ef93"
+      },
+      {
+        "nombre": "hojas.cpp",
+        "huella": "8a06d9c3e41cb9b6398e9c6148fec6f7f14176cc42c7bb4d45af2a2c503e0463"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:52:53.380Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "encadenar",
+      "orden": "g++ -std=c++23 -Wall -Wextra encadenar.cpp -o encadenar && ./encadenar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "guardar: Guardar cambios\n",
+      "errores": ""
+    },
+    {
+      "id": "encadenar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra encadenar.cpp -o encadenar && ./encadenar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "guardar: Guardar cambios\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-tipo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSIN_TIPO encadenar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "encadenar.cpp: In function ‘int main()’:\nencadenar.cpp:26:21: error: ‘struct Elemento’ has no member named ‘rotulo’\n   26 |     b.id(\"guardar\").rotulo(\"Guardar cambios\");\n      |                     ^~~~~~\n"
+    },
+    {
+      "id": "sin-tipo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSIN_TIPO encadenar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "encadenar.cpp:26:21: error: no member named 'rotulo' in 'Elemento'\n   26 |     b.id(\"guardar\").rotulo(\"Guardar cambios\");\n      |     ~~~~~~~~~~~~~~~ ^\n1 error generated.\n"
+    },
+    {
+      "id": "escala",
+      "orden": "g++ -std=c++23 -Wall -Wextra escala.cpp -o escala && ./escala",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[210, 420, 630] con 1 pasada(s)\n",
+      "errores": ""
+    },
+    {
+      "id": "escala-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra escala.cpp -o escala && ./escala",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[210, 420, 630] con 1 pasada(s)\n",
+      "errores": ""
+    },
+    {
+      "id": "cuentas",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuentas.cpp -o cuentas && ./cuentas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "cuentas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cuentas.cpp -o cuentas && ./cuentas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "hojas",
+      "orden": "g++ -std=c++23 -Wall -Wextra hojas.cpp -o hojas && ./hojas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 * (3 + 4) tiene 3 hojas\n",
+      "errores": ""
+    },
+    {
+      "id": "hojas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra hojas.cpp -o hojas && ./hojas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 * (3 + 4) tiene 3 hojas\n",
+      "errores": ""
+    }
+  ]
+}

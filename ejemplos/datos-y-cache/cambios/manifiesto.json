@@ -1,0 +1,21 @@
+{
+  "id": "datos-y-cache/cambios",
+  "titulo": "Un puntero, un índice y un handle ante los mismos cambios",
+  "archivos": [
+    "cambios.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "A quién encuentra cada uno",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra cambios.cpp -o cambios && ./cambios",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "caducado"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

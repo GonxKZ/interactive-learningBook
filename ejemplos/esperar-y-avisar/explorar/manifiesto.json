@@ -1,0 +1,248 @@
+{
+  "id": "esperar-y-avisar/explorar",
+  "titulo": "Todo lo que puede pasar con unos hilos que se esperan",
+  "archivos": [
+    "explorar.py",
+    "cuantos.py",
+    "sin-dato.txt",
+    "si.txt",
+    "dos.txt",
+    "una.txt",
+    "a-todos.txt",
+    "semaforos.txt",
+    "al-reves.txt",
+    "cita.txt",
+    "cita-mal.txt",
+    "barrera-facil.txt",
+    "barrera.txt",
+    "aviso-antes.txt",
+    "aviso-fuera.txt",
+    "dato-fuera.txt",
+    "lectores.txt",
+    "escritor-antes.txt",
+    "dos-escritores.txt"
+  ],
+  "pasos": [
+    {
+      "id": "sin-dato",
+      "titulo": "Esperar sin apuntar nada",
+      "orden": "python3 explorar.py sin-dato.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  todos parados para siempre +puede pasar$"
+        }
+      }
+    },
+    {
+      "id": "si",
+      "titulo": "Mirar una vez, con «si»",
+      "orden": "python3 explorar.py si.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  no se cumple lo que se exige +puede pasar$"
+        }
+      }
+    },
+    {
+      "id": "dos",
+      "titulo": "Mirar siempre, con «mientras»",
+      "orden": "python3 explorar.py dos.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  todos parados para siempre +nunca$"
+        }
+      }
+    },
+    {
+      "id": "una",
+      "titulo": "Una sola condición para todos",
+      "orden": "python3 explorar.py una.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  todos parados para siempre +puede pasar$"
+        }
+      }
+    },
+    {
+      "id": "a-todos",
+      "titulo": "Una condición, avisando a todos",
+      "orden": "python3 explorar.py a-todos.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  todos parados para siempre +nunca$"
+        }
+      }
+    },
+    {
+      "id": "semaforos",
+      "titulo": "Con tres semáforos",
+      "orden": "python3 explorar.py semaforos.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  todos parados para siempre +nunca$"
+        }
+      }
+    },
+    {
+      "id": "al-reves",
+      "titulo": "Con los semáforos al revés",
+      "orden": "python3 explorar.py al-reves.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  todos parados para siempre +puede pasar$"
+        }
+      }
+    },
+    {
+      "id": "cita",
+      "titulo": "Una cita con dos semáforos",
+      "orden": "python3 explorar.py cita.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  todos parados para siempre +nunca$"
+        }
+      }
+    },
+    {
+      "id": "cita-mal",
+      "titulo": "La misma cita, esperando primero",
+      "orden": "python3 explorar.py cita-mal.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  todos parados para siempre +puede pasar$"
+        }
+      }
+    },
+    {
+      "id": "barrera-facil",
+      "titulo": "Una barrera que solo cuenta",
+      "orden": "python3 explorar.py barrera-facil.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  todos parados para siempre +puede pasar$"
+        }
+      }
+    },
+    {
+      "id": "barrera",
+      "titulo": "Una barrera con número de ronda",
+      "orden": "python3 explorar.py barrera.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  todos parados para siempre +nunca$"
+        }
+      }
+    },
+    {
+      "id": "aviso-antes",
+      "titulo": "Avisar antes de cambiar el dato",
+      "orden": "python3 explorar.py aviso-antes.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  todos parados para siempre +nunca$"
+        }
+      }
+    },
+    {
+      "id": "aviso-fuera",
+      "titulo": "Avisar con el cerrojo ya suelto",
+      "orden": "python3 explorar.py aviso-fuera.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  todos parados para siempre +nunca$"
+        }
+      }
+    },
+    {
+      "id": "dato-fuera",
+      "titulo": "Cambiar el dato sin el cerrojo",
+      "orden": "python3 explorar.py dato-fuera.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  todos parados para siempre +puede pasar$"
+        }
+      }
+    },
+    {
+      "id": "si-hoare",
+      "titulo": "Mirar una vez, si el sitio se cede al avisado",
+      "orden": "python3 explorar.py si.txt hoare",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  todos parados para siempre +nunca$"
+        }
+      }
+    },
+    {
+      "id": "dos-espurios",
+      "titulo": "Con despertares sin aviso",
+      "orden": "python3 explorar.py dos.txt espurios",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  todos parados para siempre +nunca$"
+        }
+      }
+    },
+    {
+      "id": "lectores",
+      "titulo": "Pasa quien lee mientras nadie escriba",
+      "orden": "python3 explorar.py lectores.txt turnos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  cambia se queda sin turno +puede pasar$"
+        }
+      }
+    },
+    {
+      "id": "escritor-antes",
+      "titulo": "Pasa antes quien quiere escribir",
+      "orden": "python3 explorar.py escritor-antes.txt turnos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  cambia se queda sin turno +nunca$"
+        }
+      }
+    },
+    {
+      "id": "dos-escritores",
+      "titulo": "Lo mismo, con dos que escriben",
+      "orden": "python3 explorar.py dos-escritores.txt turnos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  cambia 1 se queda sin turno +puede pasar$"
+        }
+      }
+    },
+    {
+      "id": "cuantos",
+      "titulo": "Con cuántos hilos se puede parar",
+      "orden": "python3 cuantos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^     8  desde 17$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

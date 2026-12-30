@@ -1,0 +1,33 @@
+{
+  "id": "nombres-en-python/dos-iguales",
+  "titulo": "El mismo signo con una lista y con un número",
+  "archivos": [
+    "asignar.py",
+    "mas-igual.py"
+  ],
+  "pasos": [
+    {
+      "id": "asignar",
+      "titulo": "Ejecutar",
+      "orden": "python3 asignar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a: [0, 3, 8]\nn: 5"
+        }
+      }
+    },
+    {
+      "id": "mas-igual",
+      "titulo": "Sumar de dos maneras",
+      "orden": "python3 mas-igual.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con +:  [0, 3] [0, 3, 8]\ncon +=: [0, 3, 8] [0, 3, 8]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,58 @@
+{
+  "id": "memoria-compartida-de-gpu/asincrona",
+  "huella": "559aca497dbd6cc6b228aae4c06270d3f63ea5b88e63f8875f4966cc76c68060",
+  "huellas": {
+    "manifiesto": "87c8bc40e1ba05d22867be9003365faf3cbc1db298a8ff978238409d9e77b9de",
+    "archivos": [
+      {
+        "nombre": "copiar.cu",
+        "huella": "7fb223dde013f670d42e3a9cc8389371542d7cc1bc52a1b9542448f1b79ba1e3"
+      },
+      {
+        "nombre": "tramos.cu",
+        "huella": "4b7dbfd5243e3e909adfd5770eeee3cd261a786e0bd73dab9c4b3b65a3edc509"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:01:41.296Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 41.61
+  },
+  "pasos": [
+    {
+      "id": "de-siempre",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin copiar.cu -o copiar.cubin && cuobjdump -sass -fun '_Z10de_siemprePK6float4PS_' copiar.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/EXIT/q'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000  MOV R1, c[0x0][0x28] ;\n0010  S2R R6, SR_TID.X ;\n0020  MOV R5, 0x10 ;\n0030  ULDC.64 UR4, c[0x0][0x118] ;\n0040  IMAD.WIDE R2, R6, R5, c[0x0][0x160] ;\n0050  LDG.E.128 R8, [R2.64] ;\n0060  IADD3 R0, -R6.reuse, 0xff, RZ ;\n0070  IMAD.WIDE R4, R6, R5, c[0x0][0x168] ;\n0080  STS.128 [R6.X16], R8 ;\n0090  BAR.SYNC.DEFER_BLOCKING 0x0 ;\n00a0  LDS.128 R12, [R0.X16] ;\n00b0  STG.E.128 [R4.64], R12 ;\n00c0  EXIT ;\n",
+      "errores": ""
+    },
+    {
+      "id": "asincrona",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin copiar.cu -o copiar.cubin && cuobjdump -sass -fun '_Z9asincronaPK6float4PS_' copiar.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/EXIT/q'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000  MOV R1, c[0x0][0x28] ;\n0010  S2R R4, SR_TID.X ;\n0020  MOV R5, 0x10 ;\n0030  ULDC.64 UR4, c[0x0][0x118] ;\n0040  SHF.L.U32 R7, R4, 0x4, RZ ;\n0050  IMAD.WIDE R2, R4.reuse, R5, c[0x0][0x160] ;\n0060  IADD3 R0, -R4, 0xff, RZ ;\n0070  IMAD.WIDE R4, R4, R5, c[0x0][0x168] ;\n0080  LDGSTS.E.BYPASS.128 [R7], [R2.64] ;\n0090  LDGDEPBAR ;\n00a0  DEPBAR.LE SB0, 0x0 ;\n00b0  BAR.SYNC.DEFER_BLOCKING 0x0 ;\n00c0  LDS.128 R8, [R0.X16] ;\n00d0  STG.E.128 [R4.64], R8 ;\n00e0  EXIT ;\n",
+      "errores": ""
+    },
+    {
+      "id": "tramos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 tramos.cu -o tramos && ./tramos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                         registros   compartida     ms, uno por SM    ms, tres por SM\nesperando                       72       16 KiB               0.29               0.51\ndos hojas y registros           79       32 KiB               0.26               0.51\ndos hojas y asincrona           62       32 KiB               0.24               0.48\n",
+      "errores": ""
+    }
+  ]
+}

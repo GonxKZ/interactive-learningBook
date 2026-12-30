@@ -1,0 +1,311 @@
+/*
+ * Una página de código. A lo ancho se cuenta en bytes, 64 por renglón, y a lo alto en renglones. El código ocupa la parte
+ * de arriba de cada uno, y por la de abajo pasan los saltos que no salen de él. Los demás van por el margen de la derecha.
+ */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .disposicion {
+    --letra: 0.6875rem;
+    --cosas: 3.375rem;
+    --cuentas: max(24px, 1.5rem);
+    --hueco: 6px;
+    --margen: 8px;
+    --byte: calc((100cqi - var(--margen) - var(--canal)) / 64);
+    --alto-de-cosas: max(calc(1.125rem + 50px), var(--cosas));
+    --trama-de-falta: repeating-linear-gradient(-45deg, var(--linea-firme) 0 1px, transparent 1px 5px);
+    --trama-de-vale: radial-gradient(var(--linea-firme) 1px, transparent 1.4px) 0 0 / 5px 5px;
+    --trama-de-fuera: repeating-linear-gradient(0deg, var(--linea) 0 1px, transparent 1px 4px);
+
+    display: grid;
+    gap: var(--hueco);
+    grid-template-columns: minmax(0, 1fr);
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .disposicion,
+  .disposicion * {
+    box-sizing: border-box;
+  }
+
+  .disposicion :where(b, i, small, p) {
+    margin: 0;
+    font-size: inherit;
+    font-style: normal;
+    font-weight: inherit;
+  }
+
+  .disposicion :where(small) {
+    color: var(--tinta-secundaria);
+    font-size: var(--letra);
+  }
+
+  /* — Lo que puede pasar ——————————————————————————————————————————————————————————————— */
+
+  .disposicion__cosas {
+    display: grid;
+    grid-template-rows: 1.125rem repeat(2, 1fr);
+    block-size: var(--alto-de-cosas);
+    border-block: 1px solid var(--linea);
+  }
+
+  .disposicion__cosas > p {
+    display: grid;
+    grid-template-columns: 2.5rem repeat(3, minmax(0, 1fr));
+    align-items: center;
+    font-size: var(--letra);
+    white-space: nowrap;
+  }
+
+  .disposicion__cosas > p:first-child > span {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .disposicion__cosas i {
+    inline-size: 12px;
+    block-size: 12px;
+    border: 1px solid var(--tinta-secundaria);
+    print-color-adjust: exact;
+  }
+
+  .disposicion__ninguno {
+    grid-column: 2 / -1;
+  }
+
+  .disposicion__cosas [data-pasa] {
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .disposicion [data-zona='falta'] {
+    background: var(--trama-de-falta) var(--papel-elevado);
+  }
+
+  .disposicion [data-zona='vale'] {
+    background: var(--trama-de-vale), var(--papel-elevado);
+  }
+
+  .disposicion [data-zona='fuera'] {
+    background: var(--trama-de-fuera), var(--papel-elevado);
+  }
+
+  /* — El código ————————————————————————————————————————————————————————————————— */
+
+  .disposicion__codigo {
+    --renglon: clamp(
+      35px,
+      (var(--alto-de-dibujo, 26rem) - var(--alto-de-cosas) - var(--cuentas) - 2 * var(--hueco)) /
+        var(--renglones),
+      3rem
+    );
+
+    position: relative;
+    block-size: calc(var(--renglones) * var(--renglon));
+    margin-inline: var(--margen) var(--canal);
+  }
+
+  .disposicion__codigo > * {
+    position: absolute;
+    inset-block-start: calc(var(--alto) * var(--renglon));
+  }
+
+  .disposicion__renglon,
+  .disposicion__trozo,
+  .disposicion__hecho {
+    block-size: calc(0.7 * var(--renglon));
+    margin-block-start: calc(0.08 * var(--renglon));
+  }
+
+  /* La línea de la caché, que viene entera o no viene. */
+  .disposicion__renglon {
+    inset-inline: 0;
+    border: 1px dashed var(--linea-firme);
+    background: color-mix(in oklab, var(--tinta) 4%, var(--papel-elevado));
+    print-color-adjust: exact;
+  }
+
+  .disposicion__renglon[data-tocada]::before {
+    position: absolute;
+    inset-block: -1px;
+    inset-inline-start: calc(-1 * var(--margen));
+    inline-size: 5px;
+    background: var(--tinta);
+    content: '';
+    print-color-adjust: exact;
+  }
+
+  .disposicion__trozo {
+    display: grid;
+    inset-inline-start: calc(var(--desde) * var(--byte));
+    place-items: center;
+    inline-size: calc(var(--mide) * var(--byte));
+    min-block-size: 24px;
+    border: 1px solid var(--tinta-secundaria);
+    print-color-adjust: exact;
+  }
+
+  .disposicion__trozo[data-zona='todos'] {
+    background: var(--papel-elevado);
+  }
+
+  .disposicion__trozo > b {
+    position: relative;
+    z-index: 2;
+    padding: 0 2px;
+    background: var(--papel-elevado);
+    font-size: var(--letra);
+    line-height: 1.1;
+    print-color-adjust: exact;
+  }
+
+  /* Lo que ya se ha ejecutado, encima de la trama y con el rótulo por delante. */
+  .disposicion__hecho {
+    z-index: 1;
+    inset-inline-start: calc(var(--desde) * var(--byte));
+    inline-size: calc(var(--mide) * var(--byte));
+    border-block-end: 4px solid var(--acento);
+    background: color-mix(in oklab, var(--acento) 22%, transparent);
+    pointer-events: none;
+    print-color-adjust: exact;
+  }
+
+  .disposicion__corte {
+    display: grid;
+    inset-inline: 0;
+    place-items: center;
+    block-size: calc(0.6 * var(--renglon));
+    border-block-start: 2px dashed var(--linea-firme);
+    line-height: 1;
+  }
+
+  /* — Los saltos ———————————————————————————————————————————————————————————————— */
+
+  .disposicion__saltos {
+    z-index: 3;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    fill: none;
+    pointer-events: none;
+    stroke: var(--tinta);
+    stroke-width: 1.5;
+  }
+
+  .disposicion__codigo > .disposicion__saltos {
+    inset-block-start: 0;
+  }
+
+  .disposicion__saltos--margen {
+    inset-inline-start: 100%;
+    inline-size: var(--canal);
+  }
+
+  .disposicion path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .disposicion path[data-ultimo] {
+    stroke: var(--acento);
+    stroke-width: 2.75;
+  }
+
+  .disposicion__punta {
+    z-index: 3;
+    background: var(--tinta);
+    print-color-adjust: exact;
+  }
+
+  .disposicion__punta[data-ultimo] {
+    background: var(--acento);
+  }
+
+  /* Vuelve a entrar en el renglón, desde abajo. */
+  .disposicion__punta[data-por='debajo'] {
+    inset-inline-start: calc(var(--desde) * var(--byte));
+    inline-size: 9px;
+    block-size: 8px;
+    margin-block-start: calc(0.78 * var(--renglon));
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    translate: -50% 0;
+  }
+
+  /* Dos que entran en el mismo renglón están a algo más de 0,17. */
+  .disposicion__punta[data-por='margen'] {
+    inset-inline-start: 100%;
+    inline-size: 9px;
+    block-size: calc(0.17 * var(--renglon));
+    clip-path: polygon(0 50%, 100% 0, 100% 100%);
+    translate: 0 -50%;
+  }
+
+  /* Por dónde se va a seguir: dos puntas dentro del renglón, una arriba y otra abajo, que dejan sitio al rótulo. */
+  .disposicion__cursor {
+    --punta: 7px;
+
+    z-index: 3;
+    inset-inline-start: calc(var(--desde) * var(--byte));
+    inline-size: 11px;
+    block-size: calc(0.7 * var(--renglon));
+    margin-block-start: calc(0.08 * var(--renglon));
+    background: var(--acento);
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      50% var(--punta),
+      50% calc(100% - var(--punta)),
+      100% 100%,
+      0 100%,
+      50% calc(100% - var(--punta)),
+      50% var(--punta)
+    );
+    pointer-events: none;
+    print-color-adjust: exact;
+    translate: -50% 0;
+  }
+
+  /* — Las cuentas ——————————————————————————————————————————————————————————————— */
+
+  .disposicion__cuentas {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .disposicion__cuentas > span {
+    display: block;
+    align-content: center;
+    min-block-size: var(--cuentas);
+  }
+
+  .disposicion__cuentas b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Con la letra al doble en un teléfono, el dibujo crece menos que la letra y se desliza hacia los lados. */
+  @container vista (max-width: 12rem) {
+    .disposicion {
+      --letra: 15px;
+      --cosas: 88px;
+      --byte: 6px;
+
+      inline-size: calc(var(--margen) + 64 * var(--byte) + var(--canal));
+      font-size: 16px;
+    }
+
+    .disposicion__cosas {
+      grid-template-rows: 26px repeat(2, 1fr);
+      block-size: var(--cosas);
+    }
+
+    .disposicion__cosas > p {
+      grid-template-columns: 56px repeat(3, minmax(0, 1fr));
+    }
+
+    .disposicion__codigo {
+      --renglon: 40px;
+    }
+  }
+}

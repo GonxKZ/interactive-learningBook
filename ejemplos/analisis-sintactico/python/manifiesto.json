@@ -1,0 +1,36 @@
+{
+  "id": "analisis-sintactico/python",
+  "titulo": "Los árboles y los errores de Python",
+  "archivos": ["arboles.py", "errores.py"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "arboles",
+      "titulo": "Tres cuentas y sus árboles",
+      "orden": "python3 arboles.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "UnaryOp"
+        }
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "errores",
+      "titulo": "Cinco programas mal escritos",
+      "orden": "python3 errores.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "comma"
+        }
+      },
+      "limites": {
+        "segundos": 20
+      }
+    }
+  ]
+}

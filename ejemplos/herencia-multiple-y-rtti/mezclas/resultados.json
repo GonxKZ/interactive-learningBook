@@ -1,0 +1,29 @@
+{
+  "id": "herencia-multiple-y-rtti/mezclas",
+  "huella": "5873a07f1f5280bfcec603972d3a760e48de700e1670ffd597def341e7f9d15a",
+  "huellas": {
+    "manifiesto": "03e7863a19bd43467291000f2fc91ec4a6144610427f7ab921188f82182daba1",
+    "archivos": [
+      {
+        "nombre": "mezclas.cpp",
+        "huella": "ce5e2bf185b2cdcabeffb74516562f79d6fc16fde0b5cae1461712af555b2bd5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:31:20.243Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra mezclas.cpp -o mezclas && ./mezclas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 celdas y 1 número\nCelda mide 16, y sin la mezcla, 16\n",
+      "errores": ""
+    }
+  ]
+}

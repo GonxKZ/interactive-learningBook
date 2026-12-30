@@ -1,0 +1,42 @@
+{
+  "id": "llamadas-remotas/punteros",
+  "huella": "549b06400bb1d8bfae0e5884ab6ad118afc7497a332927a2067c81e88cfb2084",
+  "huellas": {
+    "manifiesto": "16c5e778597b55b35245c0967b1b7646246a6c18a7adef9394fa51fefafa8159",
+    "archivos": [
+      {
+        "nombre": "copias.py",
+        "huella": "0ddc14a44eb523644984186a07400da2e2c186ecd819ebabbcc5e9d9bfafb1fa"
+      },
+      {
+        "nombre": "puntero.c",
+        "huella": "7afef0cd680fd7c547c6c9710d8f1848b0e136cecfd5cad81a5c567562ac365f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:54:22.891Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "copias",
+      "orden": "python3 copias.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de cerca\n  después de ordenar: [3, 7, 12]\n  ¿la guardada es la mía? True\n  yo tengo [3, 7, 12, 20] y se guardó [3, 7, 12, 20]\nde lejos\n  después de ordenar: [12, 3, 7]\n  ¿la guardada es la mía? False\n  yo tengo [12, 3, 7, 20] y se guardó [12, 3, 7]\n",
+      "errores": ""
+    },
+    {
+      "id": "puntero",
+      "orden": "gcc -std=c23 -Wall -Wextra -Werror -o puntero puntero.c && LC_ALL=C ./puntero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "aquí hay un 12\nla dirección ha llegado entera\nal otro lo ha matado Segmentation fault\n",
+      "errores": ""
+    }
+  ]
+}

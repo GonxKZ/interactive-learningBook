@@ -1,0 +1,94 @@
+{
+  "id": "plantillas-de-clase/etiqueta",
+  "huella": "5cb801fe0dec88a911095bc955657bf261f1d3bc5afa35ae09890430f405ad3c",
+  "huellas": {
+    "manifiesto": "c1934977916892f22141e80e55d6df38af9517dd21959a437a3bfb7fe2c0d7e4",
+    "archivos": [
+      {
+        "nombre": "etiqueta.cpp",
+        "huella": "edcd9381f8173fe3abb6bc23315cec2a1f8e836507b6696a72f6865adee65763"
+      },
+      {
+        "nombre": "literal.cpp",
+        "huella": "1a241f9429f99c072acce1bee31b07658adf749652425fcc0e63ba54a8390120"
+      },
+      {
+        "nombre": "privado.cpp",
+        "huella": "d980339a802ab9f3967e8d9a52944d6ba4d5f160e5e67d7993b5cd7a0fce92b8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:48:01.376Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "etiqueta",
+      "orden": "g++ -std=c++23 -Wall -Wextra etiqueta.cpp -o etiqueta && ./etiqueta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1.8 metros\n9.6 segundos\n",
+      "errores": ""
+    },
+    {
+      "id": "etiqueta-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra etiqueta.cpp -o etiqueta && ./etiqueta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1.8 metros\n9.6 segundos\n",
+      "errores": ""
+    },
+    {
+      "id": "mezclar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DMEZCLAR etiqueta.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "etiqueta.cpp: In function ‘int main()’:\netiqueta.cpp:23:12: error: no match for ‘operator=’ (operand types are ‘Medida<Texto<7>{\"metros\"}>’ and ‘Medida<Texto<9>{\"segundos\"}>’)\n   23 |     alto = dura;\n      |            ^~~~\netiqueta.cpp:23:12: note: there are 2 candidates\netiqueta.cpp:12:8: note: candidate 1: ‘constexpr Medida<Texto<7>{\"metros\"}>& Medida<Texto<7>{\"metros\"}>::operator=(const Medida<Texto<7>{\"metros\"}>&)’\n   12 | struct Medida {\n      |        ^~~~~~\netiqueta.cpp:12:8: note: no known conversion for argument 1 from ‘Medida<Texto<9>{\"segundos\"}>’ to ‘const Medida<Texto<7>{\"metros\"}>&’\netiqueta.cpp:12:8: note: candidate 2: ‘constexpr Medida<Texto<7>{\"metros\"}>& Medida<Texto<7>{\"metros\"}>::operator=(Medida<Texto<7>{\"metros\"}>&&)’\netiqueta.cpp:12:8: note: no known conversion for argument 1 from ‘Medida<Texto<9>{\"segundos\"}>’ to ‘Medida<Texto<7>{\"metros\"}>&&’\n"
+    },
+    {
+      "id": "mezclar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DMEZCLAR etiqueta.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "etiqueta.cpp:23:10: error: no viable overloaded '='\n   23 |     alto = dura;\n      |     ~~~~ ^ ~~~~\netiqueta.cpp:12:8: note: candidate function (the implicit copy assignment operator) not viable: no known conversion from 'Medida<Texto<9>{\"segundos\"}>' to 'const Medida<Texto<7>{\"metros\"}>' for 1st argument\n   12 | struct Medida {\n      |        ^~~~~~\netiqueta.cpp:12:8: note: candidate function (the implicit move assignment operator) not viable: no known conversion from 'Medida<Texto<9>{\"segundos\"}>' to 'Medida<Texto<7>{\"metros\"}>' for 1st argument\n   12 | struct Medida {\n      |        ^~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "literal",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c literal.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "literal.cpp:6:16: error: ‘\"metros\"’ is not a valid template argument for type ‘const char*’ because string literals can never be used in this context\n    6 | Medida<\"metros\"> alto{1.8};\n      |                ^\nliteral.cpp:6:23: error: narrowing conversion of ‘1.8e+0’ from ‘double’ to ‘int’ [-Wnarrowing]\n    6 | Medida<\"metros\"> alto{1.8};\n      |                       ^~~\n"
+    },
+    {
+      "id": "literal-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c literal.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "literal.cpp:6:8: error: pointer to subobject of string literal is not allowed in a template argument\n    6 | Medida<\"metros\"> alto{1.8};\n      |        ^\n1 error generated.\n"
+    },
+    {
+      "id": "privado",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c privado.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "privado.cpp:9:17: error: ‘Color’ is not a valid type for a template non-type parameter because it is not structural\n    9 | template <Color C>\n      |                 ^\nprivado.cpp:6:9: note: ‘Color::rgb_’ is not public\n    6 |     int rgb_;\n      |         ^~~~\n"
+    },
+    {
+      "id": "privado-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c privado.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "privado.cpp:9:17: error: type 'Color' of non-type template parameter is not a structural type\n    9 | template <Color C>\n      |                 ^\nprivado.cpp:6:9: note: 'Color' is not a structural type because it has a non-static data member that is not public\n    6 |     int rgb_;\n      |         ^\nprivado.cpp:12:7: error: value of type 'Color' is not implicitly convertible to 'int'\n   12 | Lapiz<Color{0xff0000}> rojo;\n      |       ^~~~~~~~~~~~~~~\nprivado.cpp:9:17: note: template parameter is declared here\n    9 | template <Color C>\n      |                 ^\nprivado.cpp:6:9: warning: private field 'rgb_' is not used [-Wunused-private-field]\n    6 |     int rgb_;\n      |         ^\n1 warning and 2 errors generated.\n"
+    }
+  ]
+}

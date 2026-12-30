@@ -1,0 +1,57 @@
+{
+  "id": "propiedad-en-rust/copiar",
+  "huella": "371d5269a29ce616639bad383c3b8dd51519518dd0ad829b3ded092fce302953",
+  "huellas": {
+    "manifiesto": "d5b82b03e04dc59be57a7e79612c01ff30c2ee185b6779953727900fa96b9414",
+    "archivos": [
+      {
+        "nombre": "copy-con-vec.rs",
+        "huella": "650e75f9164ca9efeb0bdbde98395fa4a982501aee145c7ebcdb0bf3578185a0"
+      },
+      {
+        "nombre": "copy-con-drop.rs",
+        "huella": "a8402250791f52eb9213ed92f112b58e86d4913d4bc1b9e7f2ce2147243aa765"
+      },
+      {
+        "nombre": "clonar.rs",
+        "huella": "f2478ba054579eaadf46574be54609891192da6c513c377ec6a82bf68d899ac5"
+      },
+      {
+        "nombre": "testigo.rs",
+        "huella": "2a6d3586c9ab9e630a65c6ad48cc9ba321194e7c56b06bc0c5cb02e48fdc9972"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:00:18.096Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "copy-con-vec",
+      "orden": "rustc --edition 2024 copy-con-vec.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0204]: the trait `Copy` cannot be implemented for this type\n --> copy-con-vec.rs:2:8\n  |\n1 | #[derive(Clone, Copy)]\n  |                 ---- in this derive macro expansion\n2 | struct Nota {\n  |        ^^^^\n3 |     puntos: Vec<u8>,\n  |     --------------- this field does not implement `Copy`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0204`.\n"
+    },
+    {
+      "id": "copy-con-drop",
+      "orden": "rustc --edition 2024 copy-con-drop.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0184]: the trait `Copy` cannot be implemented for this type; the type has a destructor\n --> copy-con-drop.rs:2:8\n  |\n1 | #[derive(Clone, Copy)]\n  |                 ---- in this derive macro expansion\n2 | struct Descriptor {\n  |        ^^^^^^^^^^ `Copy` not allowed on types with destructors\n  |\nnote: destructor declared here\n --> copy-con-drop.rs:7:5\n  |\n7 |     fn drop(&mut self) {\n  |     ^^^^^^^^^^^^^^^^^^\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0184`.\n"
+    },
+    {
+      "id": "clonar",
+      "orden": "rustc --edition 2024 clonar.rs && ./clonar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "empieza\n    [pide 1000000 bytes]\nahora, a.clone()\n    [pide 1000000 bytes]\n1000000 y 1000000\n    [libera 1000000 bytes]\n    [libera 1000000 bytes]\n",
+      "errores": ""
+    }
+  ]
+}

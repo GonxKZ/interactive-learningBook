@@ -1,0 +1,64 @@
+{
+  "id": "funciones/atributos",
+  "titulo": "Avisos que se piden y promesas que se hacen",
+  "archivos": [
+    "avisos.cpp",
+    "mitad.cpp",
+    "mentira.cpp",
+    "vacia.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Lo que dice GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c avisos.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "‘nodicard’ attribute directive ignored"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Lo que dice Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c avisos.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "unknown attribute 'nodicard' ignored; did you mean 'nodiscard'?"
+      }
+    },
+    {
+      "id": "mitad",
+      "titulo": "Lo que gana assume",
+      "orden": "clang++ -std=c++23 -O2 -masm=intel -fno-asynchronous-unwind-tables -S mitad.cpp -o - | c++filt | grep -vE \"^\\s+\\.|^\\s*#|^\\.L[A-Zf]\" | sed \"s/ *#.*//\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "\tshr\teax"
+        }
+      }
+    },
+    {
+      "id": "mentira",
+      "titulo": "Una suposición falsa",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -O2 mitad.cpp mentira.cpp -o p && echo \"$c: $(./p)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "clang++: -1 2147483646"
+        }
+      }
+    },
+    {
+      "id": "vacia",
+      "titulo": "Lo que ocupa un miembro sin nada",
+      "orden": "g++ -std=c++23 -Wall -Wextra vacia.cpp -o p && ./p && clang++ -std=c++23 -Wall -Wextra vacia.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8 4"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

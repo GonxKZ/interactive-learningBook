@@ -1,0 +1,74 @@
+{
+  "id": "traits-y-sfinae/devolver",
+  "huella": "71c1b4861d959268f40d2d7763840ef87091227bfa078b3fea8449ad16509f8a",
+  "huellas": {
+    "manifiesto": "044260ebcfc8326d83ec15efb266599d1bfe79e5b0bdb33620330ee9ebc7d727",
+    "archivos": [
+      {
+        "nombre": "devolver.cpp",
+        "huella": "104f1b628175a90158b80c9a21dc7e24678ff714f2c37bfb11b0e1b33ad29c5b"
+      },
+      {
+        "nombre": "sin-else.cpp",
+        "huella": "f7032602a0423d984a401f9251f62cfdf47c18b08e2e120ad989a8f9edc8ad7e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:01:01.350Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "devolver",
+      "orden": "g++ -std=c++23 -Wall -Wextra devolver.cpp -o devolver && ./devolver",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 Ana\n",
+      "errores": ""
+    },
+    {
+      "id": "devolver-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra devolver.cpp -o devolver && ./devolver",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 Ana\n",
+      "errores": ""
+    },
+    {
+      "id": "corriente",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCORRIENTE devolver.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "devolver.cpp: In instantiation of ‘auto valor(T) [with T = int]’:\ndevolver.cpp:18:32:   required from here\n   18 |     std::println(\"{} {}\", valor(7), valor(&nombre));\n      |                           ~~~~~^~~\ndevolver.cpp:12:17: error: inconsistent deduction for auto return type: ‘int’ and then ‘double’\n   12 |     else return 7.5;\n      |                 ^~~\ndevolver.cpp:6:14: warning: unused parameter ‘x’ [-Wunused-parameter]\n    6 | auto valor(T x) {\n      |            ~~^\ndevolver.cpp: In instantiation of ‘auto valor(T) [with T = std::__cxx11::basic_string<char>*]’:\ndevolver.cpp:18:42:   required from here\n   18 |     std::println(\"{} {}\", valor(7), valor(&nombre));\n      |                                     ~~~~~^~~~~~~~~\ndevolver.cpp:12:17: error: inconsistent deduction for auto return type: ‘int’ and then ‘double’\n   12 |     else return 7.5;\n      |                 ^~~\ndevolver.cpp:6:14: warning: unused parameter ‘x’ [-Wunused-parameter]\n    6 | auto valor(T x) {\n      |            ~~^\n"
+    },
+    {
+      "id": "corriente-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCORRIENTE devolver.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "devolver.cpp:6:14: warning: unused parameter 'x' [-Wunused-parameter]\n    6 | auto valor(T x) {\n      |              ^\ndevolver.cpp:12:10: error: 'auto' in return type deduced as 'double' here but deduced as 'int' in earlier return statement\n   12 |     else return 7.5;\n      |          ^\ndevolver.cpp:18:27: note: in instantiation of function template specialization 'valor<int>' requested here\n   18 |     std::println(\"{} {}\", valor(7), valor(&nombre));\n      |                           ^\ndevolver.cpp:12:10: error: 'auto' in return type deduced as 'double' here but deduced as 'int' in earlier return statement\n   12 |     else return 7.5;\n      |          ^\ndevolver.cpp:18:37: note: in instantiation of function template specialization 'valor<std::basic_string<char> *>' requested here\n   18 |     std::println(\"{} {}\", valor(7), valor(&nombre));\n      |                                     ^\n1 warning and 2 errors generated.\n"
+    },
+    {
+      "id": "sin-else",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin-else.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-else.cpp: In instantiation of ‘std::size_t ocupa(const T&) [with T = int; std::size_t = long unsigned int]’:\nsin-else.cpp:10:19:   required from here\n   10 | int main() { ocupa(7); }\n      |              ~~~~~^~~\nsin-else.cpp:7:14: error: request for member ‘size’ in ‘x’, which is of non-class type ‘const int’\n    7 |     return x.size() * sizeof(x[0]);\n      |            ~~^~~~\nsin-else.cpp:7:31: error: subscripted value is neither array nor pointer\n    7 |     return x.size() * sizeof(x[0]);\n      |                             ~~^~~~\n"
+    },
+    {
+      "id": "sin-else-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c sin-else.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-else.cpp:7:13: error: member reference base type 'const int' is not a structure or union\n    7 |     return x.size() * sizeof(x[0]);\n      |            ~^~~~~\nsin-else.cpp:10:14: note: in instantiation of function template specialization 'ocupa<int>' requested here\n   10 | int main() { ocupa(7); }\n      |              ^\n1 error generated.\n"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "salir-del-proceso/aio",
+  "titulo": "Pedir algo asíncrono y quedarse esperando",
+  "archivos": [
+    "aio.c",
+    "bytes.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Leer de una tubería vacía con la aio de Linux",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 aio.c -o aio && ./aio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sigue sin volver"
+        }
+      }
+    },
+    {
+      "id": "bytes",
+      "titulo": "Lo que se copia en cada operación",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 bytes.c -o bytes && ./bytes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "64 + 8 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

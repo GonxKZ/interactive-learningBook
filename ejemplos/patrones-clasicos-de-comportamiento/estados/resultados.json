@@ -1,0 +1,79 @@
+{
+  "id": "patrones-clasicos-de-comportamiento/estados",
+  "huella": "8daef1d5bdba8713fb5a830f790b4a3be7202b1d4c24b889efd0fee104ffab77",
+  "huellas": {
+    "manifiesto": "c85b785e6c1767a17e1d4cc341eedd008f75576282add72a97da16f9264e5fae",
+    "archivos": [
+      {
+        "nombre": "contar.hpp",
+        "huella": "2d3de3716bca0005de8ce8e85388486a50670a59141799ba6384f45c29e72f7c"
+      },
+      {
+        "nombre": "comun.hpp",
+        "huella": "82b42b65d07254c93c8cd4528863aab652b15ea52187240c2233c5f4146c7b39"
+      },
+      {
+        "nombre": "con_switch.hpp",
+        "huella": "ed5acc52eca0360c6e0a12579cbe8a314050a47bfa5aaa0b98ff0feff597fa82"
+      },
+      {
+        "nombre": "con_objetos.hpp",
+        "huella": "ea5ec0a3a2015d58a865724c514f80e4b07187abee1d4c7bf649f1c67de262b7"
+      },
+      {
+        "nombre": "con_fijos.hpp",
+        "huella": "91bf52db0ad22ddf24c791a876c039296949f582a2bb81b86bf941ed85d1f905"
+      },
+      {
+        "nombre": "con_variant.hpp",
+        "huella": "9edc727880e90326f0d45a3387176b9db4a60d94ac71a9c884ca4d09f46b899f"
+      },
+      {
+        "nombre": "comparar.cpp",
+        "huella": "54d34e275543506559718094d8890368ee1812727fce6654d4ffd37ad7477758"
+      },
+      {
+        "nombre": "pila.py",
+        "huella": "34ccb1bf5779e11e1138148ce13132ca941466ae5d16e6968c00c5c3f1033c73"
+      },
+      {
+        "nombre": "funciones.c",
+        "huella": "ade3527f84dcc1b5128fa85409a7d0fc226a73c63fd9855f628afacd525a9188"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:33:29.707Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "comparar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror comparar.cpp -o comparar && ./comparar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "switch          40 bytes     0 peticiones por trazo\nobjetos          8 bytes     7 peticiones por trazo\nobjetos fijos   64 bytes     0 peticiones por trazo\nvariant         32 bytes     4 peticiones por trazo\ncon cien mil sucesos al azar, 8244 trazos y puntos, y los cuatro iguales\n",
+      "errores": ""
+    },
+    {
+      "id": "pila",
+      "orden": "python3 pila.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                  con la anterior   con una pila\nal empezar        pincel            pincel\naprieta espacio   mano              mano\naprieta Alt       cuentagotas       cuentagotas\nsuelta Alt        mano              mano\nsuelta espacio    mano              pincel\n",
+      "errores": ""
+    },
+    {
+      "id": "funciones",
+      "orden": "gcc -std=c23 -Wall -Wextra -Wpedantic -Werror funciones.c -o funciones && ./funciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pulsa   se pregunta a quieto, y queda en apretado con 1\nmueve   se pregunta a apretado, y queda en trazando con 2\nmueve   se pregunta a trazando, y queda en trazando con 3\nescape  se pregunta a trazando y a a_medias, y queda en quieto con 0\npulsa   se pregunta a quieto, y queda en apretado con 1\nsuelta  se pregunta a apretado y a a_medias, y queda en quieto con 1\nel estado ocupa 8 bytes\n",
+      "errores": ""
+    }
+  ]
+}

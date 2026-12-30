@@ -1,0 +1,21 @@
+{
+  "id": "dificultar-el-ataque/una-basta",
+  "titulo": "Dos funciones de la misma biblioteca",
+  "archivos": [
+    "cerca.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Tres ejecuciones",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra cerca.c -o cerca && ./cerca && ./cerca && ./cerca",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "puts en"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,41 @@
+{
+  "id": "logica-flujos-y-actores/variables-que-esperan",
+  "huella": "2259248db79e6769f286fabbb1e2b7c2870d389b76300d136b775f362dd06b44",
+  "huellas": {
+    "manifiesto": "e41954f3b84ac232aafe44c6d936af44d6b2205c0a67fb404f06df9b815364d4",
+    "archivos": [
+      {
+        "nombre": "variable.py",
+        "huella": "97b3a73a388d9affbc92fca578383e5b8cbccb6a7959970b239c9efc14d82ab6"
+      },
+      {
+        "nombre": "esperan.py",
+        "huella": "87b72605e238c56dc153cca566440ce6c63f15d85ad6aafc254920670e216bc2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:36:45.250Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ordenes",
+      "orden": "python3 variable.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma, impuesto, base -> 242\nsuma, base, impuesto -> 242\nimpuesto, suma, base -> 242\nimpuesto, base, suma -> 242\nbase, suma, impuesto -> 242\nbase, impuesto, suma -> 242\nun segundo valor no se acepta: ya valía 200\n",
+      "errores": ""
+    },
+    {
+      "id": "esperan",
+      "orden": "python3 esperan.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "siguen esperando: 2\n",
+      "errores": ""
+    }
+  ]
+}

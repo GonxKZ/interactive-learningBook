@@ -1,0 +1,30 @@
+{
+  "id": "dificultar-el-ataque/codigo-nuevo",
+  "titulo": "Escribir código y después ejecutarlo",
+  "archivos": [
+    "codigo.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra codigo.c -o codigo && exec ./codigo",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "zonas",
+      "titulo": "Zonas que se puedan escribir y ejecutar",
+      "orden": "grep wx /proc/self/maps || echo \"ninguna zona con las dos cosas\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ninguna"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

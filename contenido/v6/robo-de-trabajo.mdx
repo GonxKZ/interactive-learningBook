@@ -1,0 +1,537 @@
+Cada punto de este dibujo se calcula aparte. Es un número al que se le hace la misma cuenta una y otra vez, hasta que se dispara. Los de fuera se disparan en una, dos o tres vueltas. Los de la figura no se disparan nunca, y a las mil vueltas dejamos de mirar.
+
+<Salida ejemplo="robo-de-trabajo/fijo" paso="figura" />
+
+Es el conjunto de Mandelbrot, con 512 puntos por lado. Aquí sale una letra por cada 256 puntos. Queremos hacerlo con ocho hilos, y ningún punto necesita a otro, así que parece lo más fácil de repartir que hay. A cada hilo le damos 64 filas:
+
+<Codigo ejemplo="robo-de-trabajo/fijo" archivo="fijo.cpp" region="franjas" />
+
+`pinta` calcula un trozo de una fila y devuelve las vueltas que ha dado en total. `guarda` está para que el compilador no se salte una cuenta que nadie usa.
+
+<Predice
+  id="ocho-franjas"
+  pregunta="Hay ocho núcleos libres, uno para cada hilo. ¿Cuántas veces más rápido puede ir que con un hilo solo?"
+>
+  <Opcion>Ocho</Opcion>
+  <Opcion>Entre cinco y seis</Opcion>
+  <Opcion correcta>Menos de tres</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="robo-de-trabajo/fijo" paso="reparto" />
+
+Es el tiempo de procesador de cada hilo, comparado con el que más ha gastado. La última columna es la suma de todos dividida entre el mayor. Es lo que se ganaría si a cada hilo le tocara un núcleo para él.
+
+  </Respuesta>
+</Predice>
+
+La figura está en el medio, y a los hilos 3 y 4 les ha tocado casi toda. Hasta que no acaban ellos no hay dibujo.
+
+En este capítulo vas a ver cuánto se puede ganar como mucho con un trabajo así, y cómo repartirlo sin saber de antemano qué parte es la cara. Lo segundo se hace robando.
+
+## Repartir a mano
+
+<Desarrolla tema="repartir-a-mano" />
+
+Los hilos 3 y 4 trabajan y los demás los esperan. Casi dos terceras partes del tiempo que tienen entre los ocho se van en no hacer nada.
+
+En la segunda línea de la tabla, el primer hilo hace las filas 0, 8, 16 y así hasta el final, el segundo la 1, la 9, la 17, y ninguno espera. Las filas de al lado cuestan casi lo mismo, y repartidas de una en una a todos les toca un poco de figura. Es una buena solución y cuesta una línea de código, aunque para llegar a ella hemos tenido que mirar el dibujo antes de hacerlo.
+
+Hay tres cosas que un reparto a mano no puede arreglar:
+
+- A veces no se sabe qué parte es la cara hasta que se ha hecho.
+- A un hilo le pueden quitar el procesador a mitad, y los demás acabarán y se quedarán esperándolo aunque el reparto fuera perfecto.
+- Hay trabajos que no se pueden partir al empezar, porque las partes van saliendo. Un programa que juega al ajedrez no sabe qué posiciones va a tener que mirar hasta que ha mirado las anteriores.
+
+Para las dos primeras basta un contador compartido. Cada hilo coge el número siguiente, hace esa fila y vuelve a por otro. Quien va despacio coge menos. A cambio, todos escriben en el mismo contador por cada trozo, y ya viste en <C id="patologias-concurrentes" a="contadores-que-viven-pegados" /> lo que cuesta que una línea de caché vaya de un núcleo a otro. Para la tercera, además, el contador no sirve. Haría falta una lista a la que cualquiera pueda añadir trabajo, y con un cerrojo delante sería <C id="patologias-concurrentes" a="todos-en-la-misma-fila" />.
+
+Antes de buscar un reparto mejor conviene saber hasta dónde puede llegar el mejor de todos.
+
+## El trabajo y la cadena más larga
+
+<Desarrolla tema="trabajo-y-profundidad" />
+
+Vamos a ordenar cuatro números. Se parten en dos mitades, se ordena cada una y se mezclan mirando siempre los primeros. Contamos un paso por cada número que se mira.
+
+```txt
+  3     8     1     5       cuatro números sueltos    1 paso cada uno
+   \   /       \   /
+   3   8       1   5        dos mezclas de dos        2 pasos cada una
+       \       /
+     1   3   5   8          una mezcla de cuatro      4 pasos
+```
+
+Son 4 · 1 + 2 · 2 + 4 = 12 pasos. Con un trabajador se tarda 12.
+
+Con todos los trabajadores del mundo, los cuatro primeros se hacen a la vez y las dos mezclas pequeñas también. La grande tiene que esperar a las dos, y sus cuatro pasos van en fila. Se tarda 1 + 2 + 4 = 7.
+
+Los dos números son el <Define id="trabajo-y-profundidad">trabajo y la profundidad</Define>. El trabajo son todos los pasos, y se escribe T₁ porque es lo que tarda uno solo. La profundidad es la cadena más larga de pasos que se esperan unos a otros, y se escribe T∞. Con P trabajadores se tarda T_P, y hay dos cosas que no puede hacer <F id="mit-6172-2018-lec07" en="diap. 22" />:
+
+- Bajar de T₁/P. En cada turno se hacen P pasos como mucho, y hay T₁.
+- Bajar de T∞. La cadena se recorre paso a paso, haya quien haya.
+
+Al dividir el trabajo entre la profundidad sale el <Define id="paralelismo-de-un-programa">paralelismo</Define> del programa, lo más que se puede acelerar <F id="mit-6172-2018-lec07" en="diap. 26" />. Aquí es 12/7. Con mil procesadores, ordenar estos cuatro números no iría ni el doble de rápido.
+
+Para el dibujo hay que mirar qué se puede partir. Si la tarea más pequeña es una fila, la profundidad es la fila más cara. El programa del principio la ha contado, 384 638 vueltas de un total de 45 306 042. El paralelismo es 118. Con ocho hilos sobra, y lo que ha fallado antes era el reparto.
+
+## Sumar o quedarse con el mayor
+
+<Desarrolla tema="componer-trabajo-y-profundidad" />
+
+Estos dos números se calculan sin ejecutar nada y sin saber cuántos procesadores habrá. Si dos trozos van uno detrás de otro, se suman los dos trabajos y las dos profundidades. Si van a la vez, los trabajos también se suman, y de las profundidades cuenta la mayor <F id="mit-6172-2018-lec07" en="diap. 23 y 24" />.
+
+<Codigo ejemplo="robo-de-trabajo/coste" archivo="coste.h" region="componer" />
+
+Con eso se mide cualquier programa que se parta en dos y se junte. Estas dos funciones calculan lo que costaría un bucle y lo que costaría una ordenación:
+
+<Codigo ejemplo="robo-de-trabajo/coste" archivo="coste.cpp" region="recursivos" />
+
+`bucle` no lanza una tarea por elemento desde un solo sitio, porque lanzar un millón de tareas en fila ya son un millón de pasos seguidos. Se parte por la mitad, cada mitad se vuelve a partir, y a los veinte cortes están todas lanzadas. Así hacen los bucles paralelos en Cilk, una extensión de C para programar con tareas <F id="mit-6172-2018-lec08" en="diap. 16 a 19" />.
+
+<Predice
+  id="ordenar-un-millon"
+  pregunta="Para ordenar un millón de números de esta manera, ¿cuántos procesadores se pueden aprovechar?"
+>
+  <Opcion correcta>Unos diez</Opcion>
+  <Opcion>Unos mil</Opcion>
+  <Opcion>Medio millón</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="robo-de-trabajo/coste" paso="coste" />
+
+  </Respuesta>
+</Predice>
+
+El bucle de un millón tiene una profundidad de 21, y se puede repartir entre casi cien mil. La ordenación se queda en 10,5. La última mezcla son un millón de pasos en fila. La anterior son medio millón, y mientras tanto la otra mitad hace lo mismo a la vez. Sumando, dos millones de pasos seguidos.
+
+Con más números mejora muy poco a poco. El trabajo es n veces lg n + 1, y la profundidad, 2n, así que el paralelismo crece como la mitad de lg n. Para ganar un punto hay que tener cuatro veces más datos. Se arregla cambiando de algoritmo, con una mezcla que también se parta. En el curso de rendimiento del MIT dan para esa versión un paralelismo del orden de n/lg² n <F id="mit-6172-2018-lec07" en="diap. 36" />.
+
+## Como mucho el doble que el mejor
+
+<Desarrolla tema="planificador-voraz" />
+
+Nos falta alguien que diga qué hace cada trabajador en cada momento. Buscar el mejor orden posible es muy caro. Un <Define id="planificador-voraz">planificador voraz</Define> ni lo intenta. Mira cuántos pasos están listos, que son los que ya no esperan a ninguno, y si hay P o más hace P cualesquiera. Si hay menos, los hace todos <F id="mit-6172-2018-lec07" en="diap. 39 a 41" />.
+
+<Codigo ejemplo="robo-de-trabajo/voraz" archivo="voraz.cpp" region="voraz" />
+
+`faltan` es cuántos pasos tienen que acabar antes que ese, y `detras`, los que lo esperan. Cuando un paso se hace, se les descuenta uno a los de detrás, y al que llegue a cero ya se le puede dar turno. Le hemos dado la ordenación de 64 números:
+
+<Salida ejemplo="robo-de-trabajo/voraz" paso="turnos" />
+
+La segunda columna es la mayor de las dos cosas que no puede hacer nadie, y la cuarta, T₁/P + T∞. El voraz siempre está entre las dos, y no es casualidad. Se puede demostrar contando turnos de dos clases:
+
+1. En un turno lleno se hacen P pasos. Como solo hay T₁, no puede haber más de T₁/P turnos llenos.
+2. En un turno que no se llena se hacen todos los pasos que estaban listos. El primero de la cadena más larga que quede por hacer está siempre listo, así que esa cadena se acorta en uno. Si hay varias igual de largas, se acortan todas. No puede haber más de T∞.
+
+Entre los dos, el tope <F id="mit-6172-2018-lec07" en="diap. 42" />:
+
+<Ecuacion id="ec-planificador-voraz" />
+
+El reparto perfecto tampoco puede bajar de T₁/P ni de T∞. El tope es la suma de los dos, y una suma nunca pasa del doble del mayor. Así que un voraz tarda como mucho el doble que el mejor posible, sin haber pensado nada <F id="mit-6172-2018-lec07" en="diap. 43" />.
+
+Aquí puedes elegir cuántos trabajadores hay y ver qué turnos se llenan:
+
+<Instrumento id="ins-planificador-voraz" />
+
+En la práctica le sale mejor que el doble. Si el paralelismo es mucho mayor que P, T∞ se queda pequeño al lado de T₁/P y se tarda casi T₁/P. En el MIT aconsejan que el programa tenga diez veces más paralelismo que procesadores <F id="mit-6172-2018-lec08" en="diap. 29" />. El dibujo tiene 118, y para ocho hilos va bien. Ordenar un millón se queda corto.
+
+En esta cuenta, saber qué está listo y dárselo a quien está libre es gratis <F id="acar-blelloch-2022-cmu15210" en="nota final de «Greedy Scheduling», p. 111 del PDF" />. En un programa de verdad alguien tiene que llevar esa lista, y todos van a preguntarle.
+
+## Cada uno con su cola
+
+<Desarrolla tema="colas-de-dos-extremos" />
+
+La salida es que no haya lista. Cada hilo guarda las tareas que él mismo va creando y las va haciendo. Cuando se queda sin ninguna, elige a otro al azar y le quita una. Se llama <Define id="robo-de-trabajo">robo de trabajo</Define>, y lo usan Cilk y la biblioteca TBB de Intel, entre otros <F id="le-2013-work-stealing-weak-mm" en="§2, p. 1" />.
+
+Vamos a escribirlo. Para el dibujo, la figura va en 1024 trozos de 32 filas por 8 columnas, y una tarea es un puñado de trozos seguidos:
+
+<Codigo ejemplo="robo-de-trabajo/robo" archivo="mapa.cpp" region="dibuja" />
+
+`las_dos` recibe dos funciones que se pueden hacer a la vez y vuelve cuando han acabado las dos. Por dentro hace esto:
+
+<Codigo ejemplo="robo-de-trabajo/robo" archivo="equipo.h" region="las-dos" />
+
+`yo` es el trabajador de este hilo, con su cola y su cuenta de robos. Mete la segunda función en su cola, donde cualquiera puede llevársela, y se pone con la primera. Al volver mira en la cola. Todo lo que `una` haya metido encima ya no está, porque cada `las_dos` recoge lo suyo antes de acabar, así que si queda algo es `aparte`, y la hace él mismo. Si no queda nada es que se la han robado. Entonces espera a que la terminen, y mientras tanto roba a otros:
+
+<Codigo ejemplo="robo-de-trabajo/robo" archivo="equipo.h" region="roba-algo" />
+
+`dado` es un generador de números al azar, uno por hilo. `std::this_thread::yield` le ofrece el procesador a otro cuando el robo no ha salido. Los hilos que no han empezado nada hacen lo mismo, llamar a `roba_algo` hasta que alguien les diga que se acabó. Este equipo no admite funciones que lancen excepciones. `aparte` vive en la pila, y si `una` saliera por las malas, en la cola quedaría un puntero a algo que ya no existe.
+
+La cola se usa por las dos puntas. El dueño mete y saca por la de abajo, y los ladrones roban por la de arriba. Es una <Define id="cola-de-dos-extremos">cola de dos extremos</Define>, en inglés *deque*.
+
+<Lamina id="lam-colas-de-robo" recorrido="del-primero-a-todos" />
+
+El dueño trabaja en su punta como si fuera una <T id="pila">pila</T>. Lo que saca es lo último que metió, la otra mitad del trozo que acaba de partir, y sus datos seguramente están todavía en su caché. Si nadie roba, hace las tareas en el mismo orden que un programa sin hilos.
+
+Por arriba está lo más viejo. Como cada tarea se parte por la mitad, lo más viejo es también lo más grande. Un ladrón que se lleva la mitad del dibujo tarda en volver. Hemos probado también a robar por abajo, con las filas de una en una y una cola con cerrojo, que deja elegir la punta:
+
+<Salida ejemplo="robo-de-trabajo/robo" paso="extremos" />
+
+Por abajo se roban migajas y hay que volver enseguida, y además el ladrón y el dueño irían a la misma punta, con lo que tendrían que ponerse de acuerdo en cada tarea. Con uno en cada lado solo se encuentran cuando queda una.
+
+## La cola de Chase y Lev
+
+<Desarrolla tema="la-cola-de-chase-y-lev" />
+
+La cola que se usaba antes, de Arora, Blumofe y Plaxton, tampoco hacía esperar a nadie, y guardaba las tareas en un array de tamaño fijo que se podía llenar. En 2005, David Chase y Yossi Lev lo cambiaron por uno circular que crece <F id="chase-lev-2005-work-stealing" en="§1, p. 1" />, y es la que se ha quedado en <Hito id="ms-2005-work-stealing-deques">los planificadores que roban</Hito>. La nuestra no crece. Eso queda para un ejercicio.
+
+<Codigo ejemplo="robo-de-trabajo/robo" archivo="cola.h" region="datos" />
+
+`abajo` es el número de la próxima casilla que usará el dueño. `arriba` es el de la tarea más vieja. La cola tiene lo que hay entre los dos. Los números no dan la vuelta, siguen subiendo, y la casilla es el resto de dividirlos entre 1024. `alignas(64)` pone cada uno en su línea de caché, porque uno lo escribe el dueño y el otro, los ladrones.
+
+Para meter solo hay que escribir la casilla y subir `abajo`:
+
+<Codigo ejemplo="robo-de-trabajo/robo" archivo="cola.h" region="mete" />
+
+La valla `release` hace que quien vea el número nuevo vea también lo que hay en la casilla y en la tarea. `arriba` se lee con `acquire` para saber si la casilla que toca ya se la han llevado.
+
+Los que roban la leen por la otra punta. Toca cada parte:
+
+<Diseccion id="dis-robar-por-arriba" />
+
+El dueño saca sin comparar nada, salvo en un caso:
+
+<Codigo ejemplo="robo-de-trabajo/robo" archivo="cola.h" region="saca" />
+
+Primero baja `abajo`, que es decir «esta es para mí», y luego mira `arriba`. Si `arriba` ha pasado de largo no quedaba nada, y deja el número como estaba. Si por debajo quedan más, los ladrones están lejos y la tarea es suya sin más. Si los dos números coinciden, es la última y puede haber un ladrón a punto de llevársela. Entonces hace lo mismo que haría él, intentar subir `arriba` con un <T id="comparar-e-intercambiar">comparar e intercambiar</T>. Solo a uno de los dos le saldrá bien.
+
+`VALLA` es `std::atomic_thread_fence(seq_cst)`. Está en una macro para poder quitarla.
+
+### Lo que pasa sin la valla
+
+El dueño escribe `abajo` y lee `arriba`. El ladrón escribe `arriba` y lee `abajo`. Son las dos banderas de <C id="acquire-y-release" a="las-dos-banderas-necesitan-más" />. Sin nada en medio, la escritura del dueño puede estar todavía en su búfer cuando lee.
+
+Hemos hecho una prueba con un dueño y tres ladrones. El dueño mete tres tareas, las saca, y así hasta seis millones. Cada tarea apunta cuántas veces se ha hecho.
+
+<Predice
+  id="sin-la-valla"
+  pregunta="Quitamos la valla de `saca` y no tocamos nada más. ¿Qué les pasa a las tareas?"
+>
+  <Opcion>Nada, porque un x86 no cambia de orden las escrituras</Opcion>
+  <Opcion>Algunas se hacen dos veces</Opcion>
+  <Opcion>Algunas no se hacen nunca</Opcion>
+  <Opcion correcta>Unas se hacen dos veces y otras ninguna</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="robo-de-trabajo/cola" paso="con-valla" />
+
+<Salida ejemplo="robo-de-trabajo/cola" paso="sin-valla" />
+
+  </Respuesta>
+</Predice>
+
+Han salido tantas repetidas como perdidas, y tiene explicación. Quedan dos tareas, la 0 y la 1. El dueño baja `abajo` a 1 para llevarse la 1, y esa escritura se queda en su búfer. Lee `arriba`, que vale 0, y se la lleva sin comparar, porque debajo hay otra. Mientras, los ladrones roban la 0, y para ellos `abajo` sigue valiendo 2, así que roban también la 1. Ya está repetida.
+
+Ahora `arriba` vale 2 y `abajo` vale 1. Los números se han cruzado. La siguiente tarea que meta el dueño irá a la casilla 1, y `abajo` pasará a 2. Entre los dos no hay nada. Ahí se queda una tarea que nadie va a ver.
+
+Con la valla, el dueño no lee `arriba` hasta que los demás pueden ver lo que ha escrito. Esto es lo que hace el procesador:
+
+<RayosX id="rx-sacar-de-la-cola" />
+
+En el camino de siempre, cuando queda más de una, hay una sola instrucción cara, la valla. El `lock cmpxchg` está detrás de un salto que casi nunca se da.
+
+### Una valla donde parecía sobrar
+
+Los órdenes de memoria de estas tres funciones son los que publicaron Nhat Minh Lê y otros tres autores en 2013 para C11 <F id="le-2013-work-stealing-weak-mm" en="figura 1, p. 3" />. Chase y Lev habían descrito la cola en Java, contando con que todos los accesos iban en una sola fila. En el mismo artículo está la demostración de que una versión para ARM y POWER es correcta, la primera que se hizo <F id="le-2013-work-stealing-weak-mm" en="p. 1" />.
+
+Parece que en `mete` se podría quitar la valla y poner `release` en la última escritura. En un x86 funcionaría igual. Según la norma no basta. `saca` empieza escribiendo en `abajo`, con `relaxed` y antes de su valla. Pon que hay tres tareas y que el dueño baja `abajo` de 3 a 2 para llevarse la última. Un ladrón lee ese 2, ve que hay sitio y va a por la primera. El 2 no lo ha escrito `mete`, y desde C++20 una escritura así corta la <T id="secuencia-de-liberacion">secuencia de liberación</T>, aunque sea del mismo hilo. El ladrón se llevaría la tarea sin tener garantizado que ve lo que hay en ella. La valla de `mete` vale para todas las escrituras que vengan detrás, también para ese 2.
+
+`arriba` solo sube. Por eso, si al comparar sigue valiendo 7, es que nadie se ha llevado la 7. Con un puntero no se podría asegurar, porque puede cambiar y volver a valer lo mismo. Ese problema tiene nombre, ABA, y está en <C id="sin-cerrojos" />.
+
+## Se roba poco
+
+<Desarrolla tema="cuanto-roba-el-que-roba" />
+
+El dibujo otra vez, con ocho hilos. En vez de la figura sale el número del hilo que ha calculado cada trozo:
+
+<Salida ejemplo="robo-de-trabajo/robo" paso="mapa" />
+
+Se ve cómo ha ido. Las zonas de fuera, que no cuestan nada, son casi enteras de un hilo, el que se llevó el trozo grande. En el centro, donde está la figura, las partes son cada vez más pequeñas, porque los que acababan volvían a robar. Nadie le ha dicho al programa dónde estaba lo caro.
+
+Los porcentajes no son iguales porque el portátil estaba haciendo más cosas y a unos hilos les ha tocado menos procesador que a otros. En un reparto a mano, el que menos tuviera habría retrasado a todos, y aquí solo ha hecho menos.
+
+Se han hecho 1024 trozos con 38 robos. Que sean tan pocos no es suerte. Robert Blumofe y Charles Leiserson demostraron que, robando al azar, se tarda de media T₁/P + O(T∞) <F id="mit-6172-2018-lec07" en="diap. 58" />. Es el tope del voraz, y sin nadie que lleve la lista. En el curso del MIT dan la idea en cuatro líneas:
+
+- En cada momento, un trabajador hace una tarea o intenta robar.
+- Lo que gastan entre todos trabajando es T₁.
+- El siguiente paso de la cadena más larga lo está haciendo ya alguien o está arriba en alguna cola. Cada intento de robo tiene una probabilidad de 1/P de ir a por él, y entonces la cadena se acorta. Hacen falta, de media, del orden de P · T∞ intentos.
+- Se reparten entre P, y queda T₁/P + O(T∞).
+
+En lo que cuesta robar no aparece T₁. Hemos repetido el dibujo con cuatro veces más puntos y 4096 trozos, y en cuatro pruebas ha habido entre 48 y 71 robos.
+
+## Que lo normal salga barato
+
+<Desarrolla tema="primero-el-trabajo" />
+
+Si los robos son pocos, da igual que sean caros. Lo que se repite un millón de veces es meter una tarea y volverla a sacar sin que nadie la toque. Este es el precio, con `las_dos` y dos funciones que solo suman uno:
+
+<Salida ejemplo="robo-de-trabajo/robo" paso="precio" />
+
+La unidad es una suma que espera a la anterior, un ciclo. Una tarea cuesta 14, y crear un hilo, más de ochenta mil. Con un cerrojo en la cola sale por algo más del doble, aunque nunca haya que esperar.
+
+A esto le llaman en Cilk el principio de *primero el trabajo*. El camino sin robos tiene que parecerse todo lo posible a un programa sin hilos, y lo que haga falta de más se carga al que roba <F id="mit-6172-2018-lec13" en="diap. 26" />. Nuestra cola lo cumple. El dueño lee, escribe y pone una valla. El ladrón pone otra, compara siempre y a veces se va sin nada.
+
+Importa porque hay que comparar con el programa sin hilos, y no con el paralelo en un solo hilo. Si T_S es lo que tarda el primero, para que ocho hilos vayan ocho veces más rápido hacen falta dos cosas. Una es paralelismo de sobra. La otra es que T_S/T₁ se acerque a 1 <F id="mit-6172-2018-lec13" en="diap. 25" />. Si al partirlo en tareas el programa ha pasado a costar el doble, la mitad de los procesadores se van en compensarlo.
+
+## De qué tamaño se hacen las tareas
+
+<Desarrolla tema="el-tamano-de-la-tarea" />
+
+Con tareas de una suma, catorce ciclos son muchísimo, así que se pone un umbral, y con menos elementos que eso ya no se crean más tareas y se sigue en serie.
+
+<Codigo ejemplo="robo-de-trabajo/robo" archivo="ordena.cpp" region="a-la-vez" />
+
+Hemos ordenado 131 072 números con cinco umbrales. La tercera columna es el tiempo de procesador con un solo trabajador, dividido entre lo que tarda la versión sin tareas. La última es el paralelismo que queda, calculado como antes.
+
+<Salida ejemplo="robo-de-trabajo/robo" paso="umbral" />
+
+Con umbral 1 hay una tarea por número, y el programa cuesta un tercio más antes de haber repartido nada. Con 16 ya casi no se nota. Hasta 256 no se pierde paralelismo, porque lo que marca la profundidad son las mezclas grandes. Con 32 768 quedan cuatro trozos, y con ocho procesadores sobrarían la mitad.
+
+Entre los dos extremos hay mucho sitio, y no hace falta afinar. Si cada tarea hace cien veces más trabajo del que cuesta crearla, el sobrecoste se queda en un 1 %. Después hay que comprobar que siguen quedando muchas más tareas que hilos.
+
+En el dibujo no hemos puesto umbral porque los trozos ya son grandes. El más barato tiene 256 puntos que se disparan a la primera vuelta. Aunque cada uno costase una sola suma, ya serían dieciocho veces lo que cuesta la tarea.
+
+## Dos hermanas y una suma
+
+<Desarrolla tema="carreras-de-determinacion" />
+
+Dos tareas, y cada una suma lo suyo a un total:
+
+<Codigo ejemplo="robo-de-trabajo/carrera" archivo="hermanas.cpp" region="hermanas" />
+
+`cuenta` recorre los números y dice cuántos son múltiplos de tres. El `asm` vacío impide que el compilador haga la cuenta de antemano. El equipo lleva la cola con cerrojo del precio porque ThreadSanitizer no entiende las vallas sueltas, y con la otra avisaría de carreras que no hay. El total tiene que salir 10 100.
+
+Las dos hacen `total +=`, y pueden ir a la vez en dos hilos. Lo hemos ejecutado trescientas veces con ThreadSanitizer, que avisa cuando ve una <T id="carrera-de-datos">carrera de datos</T>:
+
+<Salida ejemplo="robo-de-trabajo/carrera" paso="muchas" />
+
+El total ha salido bien siempre. En 138 de las trescientas, además, ThreadSanitizer no ha dicho nada. En esas no ha habido robo, así que las dos tareas las ha hecho el mismo hilo, una detrás de otra, y entre dos cosas que hace un solo hilo no puede haber ninguna carrera. Un programa con este fallo puede pasar todas las pruebas en un ordenador ocupado y fallar en uno libre.
+
+Lo que tiene mal no depende de quién roba. Dos tareas que podrían ir a la vez usan el mismo sitio, y al menos una escribe. Eso es una <Define id="carrera-de-determinacion">carrera de determinación</Define> <F id="mit-6172-2018-lec07" en="diap. 6" />. Está en el programa, y se puede encontrar en una ejecución sin ningún hilo. Hace falta apuntar en qué rama de qué `las_dos` se hace cada acceso:
+
+<Codigo ejemplo="robo-de-trabajo/carrera" archivo="detector.cpp" region="camino" />
+
+`las_dos` hace aquí las dos cosas seguidas. Lo que guarda es el camino, la lista de ramas por las que se ha pasado hasta llegar. Dos accesos podrían ir a la vez si sus caminos se separan en las dos ramas de una misma pareja. Si se separan antes, porque son de dos parejas distintas, una acabó antes de que empezara la otra.
+
+Con eso, cada variable vigilada compara sus accesos:
+
+<Codigo ejemplo="robo-de-trabajo/carrera" archivo="detector.cpp" region="vigilada" />
+
+Este es el programa de antes, y uno arreglado, en el que cada tarea escribe en una variable suya y se suman al final:
+
+<Codigo ejemplo="robo-de-trabajo/carrera" archivo="detector.cpp" region="con-carrera" />
+
+<Codigo ejemplo="robo-de-trabajo/carrera" archivo="detector.cpp" region="sin-carrera" />
+
+<Salida ejemplo="robo-de-trabajo/carrera" paso="detector" />
+
+La encuentra a la primera, y lo haría en cualquier ejecución que pase por ahí. Cilksan hace esto con programas enteros de Cilk. El compilador le mete un aviso en cada acceso a la memoria. Con unos datos de entrada dados, si el programa puede comportarse de otra manera que sin hilos, garantiza que lo dirá y en qué línea <F id="mit-6172-2018-lec07" en="diap. 11" />. Guarda mucho menos que nosotros, que apuntamos todos los accesos. A cambio no sabe nada de otras entradas. Si las que le das no pasan por el fallo, no lo ve.
+
+Un cerrojo alrededor de `total +=` quitaría la carrera de datos. La de determinación seguiría. En una suma no importa, porque da lo mismo quién sume antes. Si en vez de sumar se añadiera a una lista, saldría en un orden distinto cada vez.
+
+## Una pila con ramas
+
+<Desarrolla tema="pila-de-cactus" />
+
+En C se puede pasar a una función un puntero a una variable local. Si esa función se la lleva otro hilo, tiene que seguir viendo la variable, que está en la pila de quien la llamó. Y pueden ser varias, cada una en un hilo, colgando todas de la misma llamada.
+
+Vistas desde arriba, las pilas de todos los hilos comparten el principio y se separan donde se separaron las tareas. Es una *pila de cactus* <F id="mit-6172-2018-lec07" en="diap. 59" />. Cada rama se ve a sí misma como una pila corriente, desde la raíz hasta su punta.
+
+En Cilk, además, se sabe cuánto ocupa. Si sin hilos hace falta una pila de tamaño S₁, con P trabajadores no se pasa de P · S₁ <F id="mit-6172-2018-lec07" en="diap. 60" />. Se demuestra con una propiedad de su planificador, que toda punta del cactus tiene un trabajador haciéndola en ese momento. Hay P trabajadores, así que hay P puntas como mucho, y el camino de la raíz a cada una cabe en S₁.
+
+Para que se cumpla, quien roba no se lleva la tarea nueva. El hilo que lanza se pone él mismo con ella, y lo que deja para robar es la continuación, el resto de la función que la lanzó <F id="mit-6172-2018-lec13" en="diap. 21 y 29" />. Hace falta ayuda del compilador, porque hay que poder seguir en otro hilo una función que está a medias.
+
+Nuestro equipo es una biblioteca y no puede hacer eso. El que roba se lleva la tarea nueva, y al que le han robado se le queda la función abierta en su pila. Mientras espera, roba otra cosa y la hace encima. Hemos contado las llamadas a `dibuja` sin acabar que hay en la pila más alta:
+
+<Salida ejemplo="robo-de-trabajo/robo" paso="pilas" />
+
+Con un hilo son diez, una por cada tamaño, de 512 filas a una. Con ocho, alguna pila ha llegado a tener 18. Con tareas pequeñas no importa. En una recursión muy honda habría que contar con ello al decidir el tamaño de la pila.
+
+## Lo mismo en C++26
+
+<Desarrolla tema="std-execution" />
+
+`las_dos` sirve para lo que se parte en dos y se junta. Un programa que además lee archivos, pide cosas por la red y usa una tarjeta gráfica necesita decir «cuando acaben estas dos, haz esto en aquel sitio». C++26 lo trae en `std::execution`, que tiene tres piezas <F id="08-paper-2024-dominiak-p2300r10-std-execution" en="§4.2, §4.3 y §5.1" />:
+
+- Un *planificador* es un asa pequeña que dice dónde se va a trabajar. Un grupo de hilos tendría uno.
+- Un *emisor* describe un trabajo y lo que mandará al acabar. Describirlo no lo empieza.
+- Un *receptor* es quien recoge lo que manda. Tiene tres entradas, una para el resultado, otra para un error y otra para cuando se ha cancelado.
+
+La idea cabe en una página. Aquí, un emisor es una función que recibe a quien quiere el resultado y devuelve la operación preparada:
+
+<Codigo ejemplo="robo-de-trabajo/emisores" archivo="emisores.cpp" region="piezas" />
+
+`justo` manda un valor que ya se tiene. `luego` espera lo que mande otro emisor, le aplica una función y manda el resultado. `los_dos` junta dos con nuestro equipo de ladrones. `espera` conecta un emisor con un receptor que guarda el valor, empieza la operación y vuelve con él. Con esas cuatro se describe el dibujo en dos mitades:
+
+<Codigo ejemplo="robo-de-trabajo/emisores" archivo="emisores.cpp" region="usar" />
+
+<Salida ejemplo="robo-de-trabajo/emisores" paso="emisores" />
+
+Con el trabajo descrito todavía no se había hecho ninguna fila. `trabajo` es un objeto, y se puede guardar, pasar a otra función o meter dentro de otro más grande. Los emisores de la norma también son así, y no empiezan hasta que alguien los conecta y los arranca <F id="08-paper-2024-dominiak-p2300r10-std-execution" en="§4.10" />. Un futuro de `std::async`, en cambio, suele llevar ya la tarea en marcha.
+
+Con los nombres de la norma, el mismo reparto se escribiría así <F id="07-spec-2026-wg21-cpp26-n5050" en="§33.9.12.5, §33.9.12.9, §33.9.12.12, §33.9.13.1 y §33.15" />:
+
+```cpp
+using namespace std::execution;
+
+auto sitio = get_parallel_scheduler();
+auto trabajo =
+    when_all(starts_on(sitio, just(0) | then(mitad)),
+             starts_on(sitio, just(lado / 2) | then(mitad)))
+    | then([](long arriba, long abajo) { return arriba + abajo; });
+auto [total] = std::this_thread::sync_wait(trabajo).value();
+```
+
+`just` es nuestro `justo`, `then` es `luego`, `when_all` es `los_dos` y `sync_wait` es `espera`. `starts_on` dice en qué sitio empieza cada uno. No hemos podido compilarlo:
+
+<Salida ejemplo="robo-de-trabajo/emisores" paso="falta" />
+
+<Epi c="norma">La norma pide que el planificador paralelo dé a cada tarea la garantía de progreso *parallel*, y no dice cómo tiene que repartir</Epi> <F id="07-spec-2026-wg21-cpp26-n5050" en="§33.15, párr. 3" />. Quien lo haga puede robar por dentro, y nada de lo que hay en este capítulo cambia. El trabajo y la profundidad son de lo que has descrito.
+
+## Ejercicios
+
+<Ejercicio id="fibonacci-en-tareas" titulo="Fibonacci con dos llamadas" tipo="lapiz">
+
+`fib(n)` llama a `fib(n - 1)` y a `fib(n - 2)`, las dos a la vez, y suma. Con n igual a 0 o a 1 contesta directamente. Cuenta un paso por llamada.
+
+1. ¿Cuáles son el trabajo, la profundidad y el paralelismo de `fib(10)`?
+2. ¿Entre qué dos números de turnos acabará un voraz con 16 trabajadores?
+3. ¿Y con dos trabajadores?
+
+<Pista>
+
+El trabajo cumple T₁(n) = T₁(n − 1) + T₁(n − 2) + 1. Para la profundidad, quédate con la rama más larga.
+
+</Pista>
+
+<Solucion>
+
+1. El trabajo sale 1, 1, 3, 5, 9, 15, 25, 41, 67, 109 y 177, así que son 177 llamadas. La cadena más larga va de `fib(10)` a `fib(1)` y tiene 10. El paralelismo es 17,7.
+2. El trabajo entre 16 da 11,06, más que la profundidad, así que hacen falta 12 turnos como poco. Como mucho, 11,06 + 10, que son 21.
+3. Entre 89 y 98. Con 177/2 = 88,5 y una profundidad de 10, casi todo es trabajo, y se ganará muy cerca del doble.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="el-peor-voraz" titulo="Un voraz con mala suerte" tipo="lapiz">
+
+Hay cuatro trabajadores. El programa tiene una cadena de 4 pasos y otros 12 sueltos, que no esperan a nadie ni nadie los espera.
+
+1. ¿Cuánto tarda el mejor reparto?
+2. ¿Cuánto puede tardar un voraz que elija mal? Un voraz no deja a nadie parado si hay algo listo.
+3. ¿Cuánto daría la cota? ¿Se acerca más al doble con más trabajadores?
+
+<Solucion>
+
+1. Cuatro turnos. En cada uno, un paso de la cadena y tres sueltos.
+2. Siete. En los tres primeros turnos hace los 12 sueltos, que estaban listos. Después le queda la cadena entera, y con ella solo puede trabajar uno.
+3. 16/4 + 4 = 8. Con P trabajadores, una cadena de P pasos y P · (P − 1) sueltos, el mejor tarda P y el que elige mal, 2P − 1. Con 100 trabajadores son 199 turnos contra 100.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="donde-esta-la-carrera" titulo="¿Hay carrera?" tipo="lapiz">
+
+En cada programa, `v` es un `std::vector<int>` con mil números. Di si tiene una carrera de determinación.
+
+```cpp
+// A
+e.las_dos([&] { std::sort(v.begin(), v.begin() + 500); },
+          [&] { std::sort(v.begin() + 500, v.end()); });
+
+// B
+e.las_dos([&] { std::sort(v.begin(), v.begin() + 501); },
+          [&] { std::sort(v.begin() + 500, v.end()); });
+
+// C
+int mayor = v[0];
+auto mira = [&](int desde, int hasta) {
+    for (int k = desde; k < hasta; ++k) mayor = std::max(mayor, v[k]);
+};
+e.las_dos([&] { mira(0, 500); }, [&] { mira(500, 1000); });
+
+// D
+std::mutex m;
+std::vector<int> pares;
+auto busca = [&](int desde, int hasta) {
+    for (int k = desde; k < hasta; ++k)
+        if (v[k] % 2 == 0) { std::scoped_lock l(m); pares.push_back(v[k]); }
+};
+e.las_dos([&] { busca(0, 500); }, [&] { busca(500, 1000); });
+```
+
+¿Cómo arreglarías las que la tengan?
+
+<Solucion>
+
+- A no tiene. Cada tarea toca sus 500 números.
+- B sí. El número 500 lo ordenan las dos.
+- C sí, en `mayor`. Una puede leerlo, la otra escribir uno más grande y la primera taparlo con el suyo. Cada tarea debe calcular el mayor de su mitad en una variable propia, y al volver se comparan los dos.
+- D sí, aunque no tenga ninguna carrera de datos. `pares` sale en un orden distinto según quién llegue antes al cerrojo. Si el orden da igual, se puede dejar. Si no, cada tarea llena su lista y al final se pega la segunda detrás de la primera.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="sin-signo" titulo="Números que no bajan de cero" tipo="lapiz">
+
+En la cola del artículo de 2013, `arriba` y `abajo` son `atomic_size_t`, que no tiene signo <F id="le-2013-work-stealing-weak-mm" en="§2, p. 2, y figura 1, p. 3" />. En la nuestra son `std::int64_t`.
+
+Con la cola recién creada, los dos números valen 0 y el dueño llama a `saca`. Sigue el programa con unos y con otros.
+
+<Solucion>
+
+Con signo, `b` vale −1. `a` vale 0, que es mayor, así que no hay nada. Se devuelve un puntero nulo y `abajo` vuelve a 0.
+
+Sin signo, 0 − 1 da el número más grande que cabe, 18 446 744 073 709 551 615. Ahora `a` es menor que `b`, y `saca` cree que hay muchísimas tareas. Lee una casilla en la que nunca se ha escrito y devuelve lo que haya. En la nuestra hay un puntero nulo y no se nota, pero `abajo` se ha quedado en ese número enorme. Al meter la primera tarea, la cuenta dice que la cola está llena y el programa se corta. Lo hemos probado cambiando el tipo en `cola.h`.
+
+Se arregla con signo, o empezando los dos números en 1. Como `arriba` nunca baja, `abajo` puede quedarse un momento en 0, pero nunca por debajo.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="una-cola-que-crece" titulo="Una cola que crece" tipo="codigo">
+
+Cambia `Cola` para que, al llenarse, reserve un array del doble y copie las tareas. Los ladrones pueden estar robando en ese momento.
+
+1. ¿Hay que cambiar `arriba` y `abajo` al copiar?
+2. Un ladrón ha leído el array viejo y todavía no ha hecho el comparar e intercambiar. ¿Qué pasa si el dueño cambia de array en ese momento?
+3. ¿Cuándo se puede liberar el viejo?
+
+<Pista>
+
+Mira en qué casilla está la tarea 7 en un array de cuatro y en uno de ocho.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="robo-de-trabajo/crece" archivo="crece.cpp" region="crece" />
+
+<Codigo ejemplo="robo-de-trabajo/crece" archivo="crece.cpp" region="roba" />
+
+<Salida ejemplo="robo-de-trabajo/crece" paso="crece" />
+
+1. No. Los números son los mismos, y solo cambia el resto de la división. La tarea 7 estaba en la casilla 3 y pasa a la 7.
+2. Nada malo. El dueño ya no vuelve a escribir en el array viejo, y la tarea sigue donde estaba. Si el ladrón consigue subir `arriba`, es suya, la haya leído de donde la haya leído.
+3. Cuando ningún ladrón pueda estar leyéndolo, y la cola no sabe cuándo es eso. Aquí se guardan todos hasta el final. Entre todos los viejos ocupan menos que el último, porque cada uno es la mitad del siguiente. Cómo saber que ya no lo mira nadie es de lo que trata <C id="reciclar-memoria-compartida" />.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="como-lo-repartes" titulo="Cómo lo repartirías" tipo="diseno">
+
+En cada caso, di si repartirías a mano, robando o con un solo hilo.
+
+1. Sumar mil millones de números que están en un array.
+2. Contar lo que ocupan todos los archivos de un disco, entrando en cada carpeta.
+3. Convertir a gris una foto de 200 por 200 puntos.
+4. Aplicar un filtro a cada fotograma de una película, en una máquina en la que hay otros programas trabajando.
+
+<Solucion>
+
+1. A mano, un trozo seguido para cada hilo. Todos los números cuestan lo mismo, y robar no aportaría nada. Si la máquina está ocupada, con trozos más pequeños y robando.
+2. Robando. Hasta que no se entra en una carpeta no se sabe lo que hay, y cada carpeta es una tarea que crea otras.
+3. Con uno. Son 40 000 puntos con un par de cuentas cada uno, y crear los hilos costaría más.
+4. Robando, con un fotograma o una franja por tarea. Las tareas son parecidas, pero a unos hilos les quitarán el procesador más que a otros.
+
+</Solucion>
+</Ejercicio>

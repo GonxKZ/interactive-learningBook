@@ -1,0 +1,530 @@
+{
+  "id": "especializar-y-sobrecargar/embudo",
+  "titulo": "Cuatro funciones que se llaman igual, y lo que cambia al tocar una cosa",
+  "determinista": true,
+  "archivos": [
+    "enviar.cpp",
+    "situaciones.cpp",
+    "una-conversion.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "enviar",
+      "titulo": "Una carta, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra enviar.cpp -o enviar && ./enviar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "una carta"
+        }
+      }
+    },
+    {
+      "id": "enviar-clang",
+      "titulo": "Una carta, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra enviar.cpp -o enviar && ./enviar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "una carta"
+        }
+      }
+    },
+    {
+      "id": "tres",
+      "titulo": "Con tres argumentos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DTRES enviar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "candidate expects 1 argument, 3 provided"
+      }
+    },
+    {
+      "id": "tres-clang",
+      "titulo": "Con tres argumentos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DTRES enviar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to"
+      }
+    },
+    {
+      "id": "carta",
+      "titulo": "Una carta, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DNADA situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "correo::enviar(Carta const&)"
+        }
+      }
+    },
+    {
+      "id": "carta-clang",
+      "titulo": "Una carta, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DNADA situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "correo::enviar(Carta const&)"
+        }
+      }
+    },
+    {
+      "id": "copias",
+      "titulo": "Con dos argumentos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCOPIAS situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "correo::enviar(Carta const&, int)"
+        }
+      }
+    },
+    {
+      "id": "copias-clang",
+      "titulo": "Con dos argumentos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DCOPIAS situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "correo::enviar(Carta const&, int)"
+        }
+      }
+    },
+    {
+      "id": "siete",
+      "titulo": "Con un 7, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DSIETE situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "enviar(int)"
+        }
+      }
+    },
+    {
+      "id": "siete-clang",
+      "titulo": "Con un 7, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DSIETE situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "enviar(int)"
+        }
+      }
+    },
+    {
+      "id": "texto",
+      "titulo": "Con un texto entre comillas, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DTEXTO situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "enviar(std::string const&)"
+        }
+      }
+    },
+    {
+      "id": "texto-clang",
+      "titulo": "Con un texto entre comillas, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DTEXTO situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "enviar(std::string const&)"
+        }
+      }
+    },
+    {
+      "id": "bool",
+      "titulo": "Un texto, con una función para `bool`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DBOOL situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "enviar(bool)"
+        }
+      }
+    },
+    {
+      "id": "bool-clang",
+      "titulo": "Un texto, con una función para `bool`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DBOOL situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "enviar(bool)"
+        }
+      }
+    },
+    {
+      "id": "de-fuera",
+      "titulo": "Con `::` delante, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DDE_FUERA situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "enviar(int)"
+        }
+      }
+    },
+    {
+      "id": "de-fuera-clang",
+      "titulo": "Con `::` delante, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DDE_FUERA situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "enviar(int)"
+        }
+      }
+    },
+    {
+      "id": "explicita",
+      "titulo": "Con `::` delante y `explicit` en la conversión, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DEXPLICITA situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to ‘enviar(correo::Carta&)’"
+      }
+    },
+    {
+      "id": "explicita-clang",
+      "titulo": "Con `::` delante y `explicit` en la conversión, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DEXPLICITA situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to 'enviar'"
+      }
+    },
+    {
+      "id": "por-defecto",
+      "titulo": "Con un valor por defecto, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DPOR_DEFECTO situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call of overloaded ‘enviar(correo::Carta&)’ is ambiguous"
+      }
+    },
+    {
+      "id": "por-defecto-clang",
+      "titulo": "Con un valor por defecto, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DPOR_DEFECTO situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call to 'enviar' is ambiguous"
+      }
+    },
+    {
+      "id": "nadie",
+      "titulo": "Con tres argumentos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DNADIE situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to ‘enviar(correo::Carta&, int, int)’"
+      }
+    },
+    {
+      "id": "nadie-clang",
+      "titulo": "Con tres argumentos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DNADIE situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to 'enviar'"
+      }
+    },
+    {
+      "id": "borrada",
+      "titulo": "Con la de cartas borrada, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DBORRADA situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of deleted function ‘void correo::enviar(const Carta&)’"
+      }
+    },
+    {
+      "id": "borrada-clang",
+      "titulo": "Con la de cartas borrada, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DBORRADA situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call to deleted function 'enviar'"
+      }
+    },
+    {
+      "id": "empata",
+      "titulo": "Con una plantilla que empata, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DEMPATA situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "correo::enviar(Carta const&)"
+        }
+      }
+    },
+    {
+      "id": "empata-clang",
+      "titulo": "Con una plantilla que empata, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DEMPATA situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "correo::enviar(Carta const&)"
+        }
+      }
+    },
+    {
+      "id": "gana",
+      "titulo": "Con una plantilla que gana, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DGANA situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "enviar(T&)"
+        }
+      }
+    },
+    {
+      "id": "gana-clang",
+      "titulo": "Con una plantilla que gana, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DGANA situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "enviar(T&)"
+        }
+      }
+    },
+    {
+      "id": "postal",
+      "titulo": "Con una clase derivada, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DPOSTAL situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "enviar(T const&)"
+        }
+      }
+    },
+    {
+      "id": "postal-clang",
+      "titulo": "Con una clase derivada, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DPOSTAL situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "enviar(T const&)"
+        }
+      }
+    },
+    {
+      "id": "puntero",
+      "titulo": "Con dos plantillas y un puntero, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DPUNTERO situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "enviar(T*)"
+        }
+      }
+    },
+    {
+      "id": "puntero-clang",
+      "titulo": "Con dos plantillas y un puntero, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DPUNTERO situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "enviar(T*)"
+        }
+      }
+    },
+    {
+      "id": "entero",
+      "titulo": "Con dos plantillas, y una exige, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DENTERO situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "enviar(T), con T entero"
+        }
+      }
+    },
+    {
+      "id": "entero-clang",
+      "titulo": "Con dos plantillas, y una exige, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DENTERO situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "enviar(T), con T entero"
+        }
+      }
+    },
+    {
+      "id": "no-cumple",
+      "titulo": "Con un 2.5, que no cumple la condición, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DENTERO -DDECIMAL situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "enviar(T)\n"
+        }
+      }
+    },
+    {
+      "id": "no-cumple-clang",
+      "titulo": "Con un 2.5, que no cumple la condición, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DENTERO -DDECIMAL situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "enviar(T)\n"
+        }
+      }
+    },
+    {
+      "id": "lista",
+      "titulo": "Con una plantilla de la que no sale T, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DLISTA situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "correo::enviar(Carta const&)"
+        }
+      }
+    },
+    {
+      "id": "lista-clang",
+      "titulo": "Con una plantilla de la que no sale T, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DLISTA situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "correo::enviar(Carta const&)"
+        }
+      }
+    },
+    {
+      "id": "letra",
+      "titulo": "Con una letra, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DLETRA situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "enviar(int)"
+        }
+      }
+    },
+    {
+      "id": "letra-clang",
+      "titulo": "Con una letra, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DLETRA situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "enviar(int)"
+        }
+      }
+    },
+    {
+      "id": "largo",
+      "titulo": "Con un `long`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DLARGO situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call of overloaded ‘enviar(long int)’ is ambiguous"
+      }
+    },
+    {
+      "id": "largo-clang",
+      "titulo": "Con un `long`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DLARGO situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call to 'enviar' is ambiguous"
+      }
+    },
+    {
+      "id": "puntos",
+      "titulo": "Con puntos suspensivos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DPUNTOS situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "correo::enviar(Carta const&)"
+        }
+      }
+    },
+    {
+      "id": "puntos-clang",
+      "titulo": "Con puntos suspensivos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DPUNTOS situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "correo::enviar(Carta const&)"
+        }
+      }
+    },
+    {
+      "id": "dos-argumentos",
+      "titulo": "Cada una gana en un argumento, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DDOS_ARGUMENTOS situaciones.cpp -o situaciones && ./situaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "correo::enviar(Carta const&, int)"
+        }
+      }
+    },
+    {
+      "id": "dos-argumentos-estricto",
+      "titulo": "Cada una gana en un argumento, con GCC y sus reglas al pie de la letra",
+      "orden": "g++ -std=c++23 -Wall -Wextra -pedantic-errors -c -DDOS_ARGUMENTOS situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call of overloaded ‘enviar(correo::Carta&, double)’ is ambiguous"
+      }
+    },
+    {
+      "id": "dos-argumentos-clang",
+      "titulo": "Cada una gana en un argumento, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DDOS_ARGUMENTOS situaciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call to 'enviar' is ambiguous"
+      }
+    },
+    {
+      "id": "una-conversion",
+      "titulo": "Una conversión escrita por alguien y otra del lenguaje",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c una-conversion.cpp && clang++ -std=c++23 -Wall -Wextra -c una-conversion.cpp && echo 'los dos lo aceptan'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "los dos lo aceptan"
+        }
+      }
+    },
+    {
+      "id": "dos-conversiones",
+      "titulo": "Dos conversiones escritas por alguien, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DDOS una-conversion.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "could not convert ‘carta’ from ‘Carta’ to ‘Folio’"
+      }
+    },
+    {
+      "id": "dos-conversiones-clang",
+      "titulo": "Dos conversiones escritas por alguien, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DDOS una-conversion.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no known conversion from 'Carta' to 'Folio' for 1st argument"
+      }
+    }
+  ]
+}

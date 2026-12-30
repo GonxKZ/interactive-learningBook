@@ -1,0 +1,37 @@
+{
+  "id": "registros-de-gpu/dieciseis",
+  "huella": "b1089483f47d9dc3dd20876241c891d685df99a9fa2a3fa96ce7bc776471c97a",
+  "huellas": {
+    "manifiesto": "e8b6ee86c564b1ef0f66b3c386cc2f1647fd14c8ccbfa40e7b9ed99092ec991d",
+    "archivos": [
+      {
+        "nombre": "dieciseis.cu",
+        "huella": "0db57a61e036861fbd35f93092646fe89a88ef25cc69aae7f4aa8cb2a085ec74"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:06:16.321Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 34.92
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 dieciseis.cu -o dieciseis && ./dieciseis",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "            registros  memoria local     ms\ncon indice       22           64 B      2.62\ncomparando       34            0 B      0.44\ncon & 15         22           64 B      2.62\n",
+      "errores": ""
+    }
+  ]
+}

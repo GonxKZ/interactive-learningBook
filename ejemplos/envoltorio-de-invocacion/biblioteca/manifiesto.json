@@ -1,0 +1,73 @@
+{
+  "id": "envoltorio-de-invocacion/biblioteca",
+  "titulo": "Otros envoltorios de la biblioteca",
+  "determinista": true,
+  "archivos": [
+    "hilo.cpp",
+    "otros.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "hilo",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra hilo.cpp -o hilo && ./hilo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8"
+        }
+      }
+    },
+    {
+      "id": "hilo-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra hilo.cpp -o hilo && ./hilo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8"
+        }
+      }
+    },
+    {
+      "id": "tal-cual",
+      "titulo": "Pasando la nota tal cual, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DTAL_CUAL hilo.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "std::thread arguments must be invocable after conversion to rvalues"
+      }
+    },
+    {
+      "id": "tal-cual-clang",
+      "titulo": "Pasando la nota tal cual, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DTAL_CUAL hilo.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "std::thread arguments must be invocable after conversion to rvalues"
+      }
+    },
+    {
+      "id": "otros",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra otros.cpp -o otros && ./otros",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7\n7\n7"
+        }
+      }
+    },
+    {
+      "id": "otros-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra otros.cpp -o otros && ./otros",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7\n7\n7"
+        }
+      }
+    }
+  ]
+}

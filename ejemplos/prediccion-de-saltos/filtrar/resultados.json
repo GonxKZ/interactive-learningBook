@@ -1,0 +1,62 @@
+{
+  "id": "prediccion-de-saltos/filtrar",
+  "huella": "cc41ca08c73655c950a799a256bb58539c342ad452471e931848fa6c72125dd9",
+  "huellas": {
+    "manifiesto": "2815ccdae80a9d7cc1a6280f6d24d164672f04b566ca4d674f86284580ba546d",
+    "archivos": [
+      {
+        "nombre": "filtrar.c",
+        "huella": "3fe7f2fca9e9916b7ced532652695db8efb39dcdf7dc3c98a6af5fba9df342fb"
+      },
+      {
+        "nombre": "medir.c",
+        "huella": "25481a23e95ba154955cc53abd35cb933c3aad8424c857638771515aa91c2e29"
+      },
+      {
+        "nombre": "ciclos.h",
+        "huella": "0a871e0988a5eb5744db97f113ae4c047069c13034c168cbb141d44146395b68"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:47:14.557Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 53.53
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "gcc -std=c23 -Wall -O2 filtrar.c medir.c -o filtrar && ./filtrar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "desordenados: 13.3 ciclos por número, 499057 copiados\nordenados:    2.8 ciclos por número, 499057 copiados\n",
+      "errores": ""
+    },
+    {
+      "id": "bucle",
+      "orden": "objdump -d -M intel --no-show-raw-insn --no-addresses --disassemble=filtrar filtrar | sed -n '/^<filtrar>:/,/ret/p' | grep -v nop",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<filtrar>:\n\tendbr64\n\tmov    r8,rdx\n\ttest   esi,esi\n\tjle    <filtrar+0x40>\n\tmovsxd rsi,esi\n\txor    edx,edx\n\tadd    rsi,rdi\n\txchg   ax,ax\n\tmovzx  eax,BYTE PTR [rdi]\n\ttest   al,al\n\tjns    <filtrar+0x31>\n\tmovsxd rcx,edx\n\tadd    edx,0x1\n\tmov    BYTE PTR [r8+rcx*1],al\n\tadd    rdi,0x1\n\tcmp    rdi,rsi\n\tjne    <filtrar+0x20>\n\tmov    eax,edx\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "con-clang",
+      "orden": "clang -std=c23 -O2 filtrar.c medir.c -o por-separado && ./por-separado; echo; clang -std=c23 -O2 -flto filtrar.c medir.c -o juntos && ./juntos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "desordenados: 12.6 ciclos por número, 499057 copiados\nordenados:    2.1 ciclos por número, 499057 copiados\n\ndesordenados: 0.9 ciclos por número, 499057 copiados\nordenados:    0.8 ciclos por número, 499057 copiados\n",
+      "errores": ""
+    }
+  ]
+}

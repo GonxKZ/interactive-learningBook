@@ -1,0 +1,14 @@
+{
+  "id": "genericos-en-java/abiertos",
+  "titulo": "Mil Stream<String> de cada clase",
+  "archivos": ["Abiertos.java"],
+  "pasos": [
+    {
+      "id": "abiertos",
+      "titulo": "Con 256 archivos abiertos como mucho",
+      "orden": "javac Abiertos.java && ulimit -n 256 && java Abiertos 2>&1 | grep -v 'at java.base'",
+      "espera": { "clase": "exito", "salida": { "contiene": "Too many open files" } }
+    }
+  ],
+  "determinista": true
+}

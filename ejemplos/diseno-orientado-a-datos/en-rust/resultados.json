@@ -1,0 +1,32 @@
+{
+  "id": "diseno-orientado-a-datos/en-rust",
+  "huella": "06d4ac065600d51c21dc9d0fbda8d3be629745491fa8eca06a831f5a356db964",
+  "huellas": {
+    "manifiesto": "bbfafea9cfc2ef10016c69b4a3388b83242cc6e3573f3ec7f9444a5b715d13f6",
+    "archivos": [
+      {
+        "nombre": "fantasma.rs",
+        "huella": "d8050644a28c5932912f09b8e6ea3ec601f42d12f1171da08fd456d9798042f7"
+      },
+      {
+        "nombre": "contar.sh",
+        "huella": "981f82cd3104bb3ea26b461c05f1dafbc8e6329f35b742f6bb26136e37cfac99"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:09:31.718Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "sh contar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                    lecturas  instrucciones\nde una en una            2.0           15.0\nde varias en varias      0.5            3.3\n",
+      "errores": ""
+    }
+  ]
+}

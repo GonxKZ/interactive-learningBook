@@ -1,0 +1,3 @@
+dron        -       40  6  te_ha_visto
+pesado      dron    90  -  -
+bombardero  pesado  -   4  suelta_la_carga

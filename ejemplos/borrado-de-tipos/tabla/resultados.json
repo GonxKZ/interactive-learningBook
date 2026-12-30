@@ -1,0 +1,38 @@
+{
+  "id": "borrado-de-tipos/tabla",
+  "huella": "974c11b6bc9609fdf59b65de1083ae11549420e23fb275d81b0f1a0f77093db7",
+  "huellas": {
+    "manifiesto": "5b319862c2af7e2c4a77680644ece6eb466782d6804d54aebab6292cdff111e0",
+    "archivos": [
+      {
+        "nombre": "tabla.cpp",
+        "huella": "f106a3371df7839972962da9d3b863842e0cea3b5ab4d32e82e0d5052f2c48dd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:40:21.860Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "g++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "«hola»\ncírculo de 3\n16 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "tabla-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "«hola»\ncírculo de 3\n16 bytes\n",
+      "errores": ""
+    }
+  ]
+}

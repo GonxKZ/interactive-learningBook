@@ -1,0 +1,38 @@
+{
+  "id": "arboles-equilibrados/sesgo",
+  "titulo": "Un splay y un std::map cuando unas claves se piden más que otras",
+  "archivos": [
+    "medir.hpp",
+    "nodo.hpp",
+    "splay.hpp",
+    "medir.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Cuatrocientas mil búsquedas por caso, cinco veces",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 medir.cpp -o medir && ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ 1048576   2\\.0 +\\d+\\.\\d +\\d+ +\\d+$"
+        }
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "medir",
+    "pregunta": "¿Cuándo compensa que buscar cambie el árbol?",
+    "magnitud": "Ciclos por búsqueda",
+    "unidad": "ciclos",
+    "variable": "El número de claves y lo desiguales que son las consultas",
+    "amenazas": [
+      "El procesador iba en modo de bajo consumo. A más frecuencia, la memoria principal queda más lejos contada en ciclos.",
+      "Había otros programas usando la caché de tercer nivel y la memoria. Las tandas se reparten a lo largo de la medida y en el texto se usa la más corta.",
+      "La `lfence` impide que una búsqueda empiece antes de que acabe la anterior y cuesta unos veinte ciclos, contados en todas las filas.",
+      "Los nodos del splay ocupan 32 bytes y no guardan valor. Los de `std::map` ocupan 48.",
+      "El splay se ha escrito para que se entienda. Hay versiones que giran mientras bajan y recorren el camino una sola vez."
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "plantillas-de-clase/estaticos",
+  "titulo": "Una cuenta para cada tipo",
+  "determinista": true,
+  "archivos": [
+    "contador.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "contador",
+      "titulo": "Tres fichas de `int` y una de `char`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra contador.cpp -o contador && ./contador",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 1"
+        }
+      }
+    },
+    {
+      "id": "contador-clang",
+      "titulo": "Tres fichas de `int` y una de `char`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra contador.cpp -o contador && ./contador",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 1"
+        }
+      }
+    }
+  ]
+}

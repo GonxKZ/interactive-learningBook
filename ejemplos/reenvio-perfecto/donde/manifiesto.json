@@ -1,0 +1,46 @@
+{
+  "id": "reenvio-perfecto/donde",
+  "titulo": "Dónde sale el error",
+  "determinista": true,
+  "archivos": [
+    "donde.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "dentro",
+      "titulo": "Sin decir qué se pide, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DDENTRO donde.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid conversion from ‘int’ to ‘const int*’"
+      }
+    },
+    {
+      "id": "dentro-clang",
+      "titulo": "Sin decir qué se pide, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DDENTRO donde.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot initialize a parameter of type 'const int *' with an rvalue of type 'int'"
+      }
+    },
+    {
+      "id": "fuera",
+      "titulo": "Diciéndolo, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c donde.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to ‘pasar_si_puede"
+      }
+    },
+    {
+      "id": "fuera-clang",
+      "titulo": "Diciéndolo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c donde.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to 'pasar_si_puede'"
+      }
+    }
+  ]
+}

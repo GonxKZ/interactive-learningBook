@@ -1,0 +1,9 @@
+{
+  "ms-1982-stroustrup-c-with-classes-cpp": "De C con clases a C++: clases, RAII y funciones virtuales",
+  "ms-2002-move-semantics-rvalue-refs": "Semántica de movimiento, referencias a rvalue y unique_ptr, de la propuesta N1377 a C++11",
+  "ms-2008-sparse-sets-and-compact-filters": "Conjuntos dispersos, mapas de bits Roaring y filtros compactos, de Bloom a Binary Fuse",
+  "ms-2014-coroutines-fibers-loom-cpp20": "Corrutinas con pila propia y sin ella, y concurrencia estructurada",
+  "ms-2024-c-pointer-provenance-ts6010": "La procedencia de los punteros en C, de Cerberus a la especificación técnica TS 6010",
+  "ms-2024-c99-c11-c23-evolution": "Las normas de C, de C99 a C2y",
+  "ms-2026-cpp29-opening-and-living-specs": "Se abre el ciclo de C++29: qué es norma publicada y qué es borrador"
+}

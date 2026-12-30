@@ -1,0 +1,4 @@
+expresion = expresion , operador , expresion
+          | "(" , expresion , ")"
+          | NUMERO ;
+operador  = "+" | "-" | "*" | "/" ;

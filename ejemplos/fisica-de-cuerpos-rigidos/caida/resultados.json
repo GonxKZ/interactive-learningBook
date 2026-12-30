@@ -1,0 +1,29 @@
+{
+  "id": "fisica-de-cuerpos-rigidos/caida",
+  "huella": "ffcd20ef0c279257b3fb99bebe84237d368ac0a1ac08030ea2511c5f8a0d285f",
+  "huellas": {
+    "manifiesto": "a912c760f08d26ca45362547e50c8105e961ef9eb3afe7063301b88212b6435a",
+    "archivos": [
+      {
+        "nombre": "caida.cpp",
+        "huella": "8984ffb1cfb89fd5731a3943d3c737e89f5a2e9a4659224f19909f2cc3a44867"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:45:17.639Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror caida.cpp -o caida && ./caida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un paso dura    explícito    semiimplícito    exacto\n         1 s      450.0 m          550.0 m   500.0 m\n       0.1 s      495.0 m          505.0 m   500.0 m\n      0.01 s      499.5 m          500.5 m   500.0 m\n",
+      "errores": ""
+    }
+  ]
+}

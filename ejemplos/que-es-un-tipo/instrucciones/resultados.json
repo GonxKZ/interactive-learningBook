@@ -1,0 +1,38 @@
+{
+  "id": "que-es-un-tipo/instrucciones",
+  "huella": "55f94f3de255952222719bd89d8ad0f51aeda4220871c6d3557767b0114bc93e",
+  "huellas": {
+    "manifiesto": "2e248f61403d9166114587c39ec59b12239e92caa443dc0899b22c3ae476ca7d",
+    "archivos": [
+      {
+        "nombre": "cuentas.cpp",
+        "huella": "f523b5237b3c49b2727c0461100881e5e1ce68bcc0fe71d6b6b38be40065f228"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:57:51.795Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -O2 -S -fcf-protection=none -o - cuentas.cpp | c++filt | grep -vE '^\\s*\\.|^\\.'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por(int, int):\n\tmovl\t%edi, %eax\n\timull\t%esi, %eax\n\tret\npor(unsigned int, unsigned int):\n\tmovl\t%edi, %eax\n\timull\t%esi, %eax\n\tret\npor(float, float):\n\tmulss\t%xmm1, %xmm0\n\tret\npor(double, double):\n\tmulsd\t%xmm1, %xmm0\n\tret\nmitad(int):\n\tmovl\t%edi, %eax\n\tshrl\t$31, %eax\n\taddl\t%edi, %eax\n\tsarl\t%eax\n\tret\nmitad(unsigned int):\n\tmovl\t%edi, %eax\n\tshrl\t%eax\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -O2 -S -o - cuentas.cpp | c++filt | sed 's/ *#.*//' | grep -vE '^\\s*\\.|^\\.|^$'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por(int, int):\n\tmovl\t%edi, %eax\n\timull\t%esi, %eax\n\tretq\npor(unsigned int, unsigned int):\n\tmovl\t%edi, %eax\n\timull\t%esi, %eax\n\tretq\npor(float, float):\n\tmulss\t%xmm1, %xmm0\n\tretq\npor(double, double):\n\tmulsd\t%xmm1, %xmm0\n\tretq\nmitad(int):\n\tmovl\t%edi, %eax\n\tshrl\t$31, %eax\n\taddl\t%edi, %eax\n\tsarl\t%eax\n\tretq\nmitad(unsigned int):\n\tmovl\t%edi, %eax\n\tshrl\t%eax\n\tretq\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "esperar-y-avisar/seqlock",
+  "titulo": "Leer sin escribir en ningún sitio",
+  "archivos": [
+    "seqlock.h",
+    "a-medias.cpp",
+    "cuanto.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "a-medias",
+      "titulo": "Lecturas a medias, mirando el número y sin mirarlo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra a-medias.cpp -o a-medias && ./a-medias",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^mirándolo: 0 a medias"
+        }
+      }
+    },
+    {
+      "id": "cuanto",
+      "titulo": "Leer cuatro números sin nadie más",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra cuanto.cpp -o cuanto && ./cuanto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^seqlock +[01]\\.\\d$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -6,8 +6,12 @@ import { indexar } from './memoria.ts';
 
 interface Arbol {
   readonly texto: string;
-  readonly valor: number;
+  /** Lo que vale, o `null` si por el camino se sale de un `int`: en C eso no tiene resultado. */
+  readonly valor: number | null;
 }
+
+const enUnInt = (valor: number): number | null =>
+  valor === Math.trunc(valor) && Math.abs(valor) < 2 ** 31 ? valor : null;
 
 const VARIABLES = { a: 3, b: -5, c: 12 } as const;
 const memoria = indexar(
@@ -36,7 +40,12 @@ const { arbol } = fc.letrec<{ arbol: Arbol; hoja: Arbol }>((atar) => ({
     fc.tuple(atar('arbol'), fc.constantFrom('+', '-', '*'), atar('arbol')).map(([x, signo, y]) => ({
       texto: `(${x.texto} ${signo} ${y.texto})`,
       // Los enteros de C no tienen cero negativo, y `0 * -5` da uno en JavaScript: `+ 0` lo quita.
-      valor: signo === '+' ? x.valor + y.valor : signo === '-' ? x.valor - y.valor : x.valor * y.valor + 0,
+      valor:
+        x.valor === null || y.valor === null
+          ? null
+          : enUnInt(
+              signo === '+' ? x.valor + y.valor : signo === '-' ? x.valor - y.valor : x.valor * y.valor + 0,
+            ),
     })),
   ),
 }));
@@ -44,7 +53,8 @@ const { arbol } = fc.letrec<{ arbol: Arbol; hoja: Arbol }>((atar) => ({
 describe('leyes de las expresiones', () => {
   test.prop([arbol])('calcular lo escrito da lo que valía al escribirlo', ({ texto, valor }) => {
     const resultado = evaluarExpresion(trocear(texto), { memoria, marco: 'm' });
-    expect(resultado?.valor).toEqual({ clase: 'numero', numero: valor });
+    if (valor === null) expect(resultado).toBeNull();
+    else expect(resultado?.valor).toEqual({ clase: 'numero', numero: valor });
   });
 
   const producto = fc.array(fc.nat(9), { minLength: 1, maxLength: 4 });

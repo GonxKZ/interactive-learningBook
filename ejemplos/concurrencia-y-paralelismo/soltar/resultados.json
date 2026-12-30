@@ -1,0 +1,48 @@
+{
+  "id": "concurrencia-y-paralelismo/soltar",
+  "huella": "eb23d05010b1834dab4d528100529b1b892b204c0b41b807d0fbc9f25a57cc07",
+  "huellas": {
+    "manifiesto": "e1d0008c6a0058846721bd7df2e65cfbbd706acedd8f8571dddc63da90f4b6ef",
+    "archivos": [
+      {
+        "nombre": "soltar.cpp",
+        "huella": "7e59ba1714cdd59c36c8f898ef160afad627ae270d3dbd742595074622f4747f"
+      },
+      {
+        "nombre": "parar.cpp",
+        "huella": "3a9e8ea28f52d7deebb704f99fea407af8e195f13b118103554f91618d86fca4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:23:14.882Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1400,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 59.19
+  },
+  "pasos": [
+    {
+      "id": "soltar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra soltar.cpp -o soltar && ./soltar",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "hola desde un jthread\nmain sigue\nterminate called without an active exception\n"
+    },
+    {
+      "id": "parar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra parar.cpp -o parar && ./parar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sonaron trozos: sí\nprimera petición: true, segunda: false\n",
+      "errores": ""
+    }
+  ]
+}

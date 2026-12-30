@@ -1,0 +1,14 @@
+{
+  "id": "de-cpl-a-c/punteros",
+  "titulo": "Un array dentro de una estructura",
+  "archivos": ["directorio.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Los mismos dieciséis bytes con las reglas de C y con las de NB",
+      "orden": "gcc -std=c23 -Wall -Wextra directorio.c -o directorio && ./directorio",
+      "espera": { "clase": "exito", "salida": { "contiene": "en C:  16 bytes" } }
+    }
+  ],
+  "determinista": true
+}

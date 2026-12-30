@@ -1,0 +1,32 @@
+{
+  "id": "de-cpp20-a-cpp23/una-u-otra",
+  "titulo": "El mismo programa en dos ediciones",
+  "archivos": [
+    "escribe.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "veinte",
+      "titulo": "Con -std=c++20",
+      "orden": "g++ -std=c++20 -Wall -Wextra escribe.cpp -o escribe && ./escribe",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con printf"
+        }
+      }
+    },
+    {
+      "id": "veintitres",
+      "titulo": "Con -std=c++23",
+      "orden": "g++ -std=c++23 -Wall -Wextra escribe.cpp -o escribe && ./escribe",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con std::println"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

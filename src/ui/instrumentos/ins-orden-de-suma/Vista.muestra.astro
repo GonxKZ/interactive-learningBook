@@ -1,0 +1,12 @@
+---
+/** Las escenas del orden de una suma, cada una como sale en el capítulo. */
+import { mesaDelOrden } from '#dominio/instrumentos/ins-orden-de-suma/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-ins-orden-de-suma">
+  <h2 id="muestra-ins-orden-de-suma">La misma lista en varios órdenes</h2>
+  {mesaDelOrden.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDelOrden.ficha.id} escena={id} />
+  ))}
+</section>

@@ -1,0 +1,15 @@
+# Las expresiones de L de `orden` para abajo, sin llamadas ni estructuras
+orden    <- hueco suma (menor suma)?
+suma     <- producto (mas producto)*
+producto <- unario (por unario)*
+unario   <- menos unario / sufijo
+sufijo   <- primario ('.' nombre)*
+primario <- numero / nombre / '(' hueco orden ')' hueco
+
+menor    <- ('<=' / '>=' / '<' / '>') hueco
+mas      <- ('++' / '+' / '-') hueco
+por      <- ('*' / '/' / '%') hueco
+menos    <- '-' hueco
+nombre   <- [\p{L}_] [\p{L}\d_]* hueco
+numero   <- [\d]+ ('.' [\d]+)? hueco
+hueco    <- [ ]*

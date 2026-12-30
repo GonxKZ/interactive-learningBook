@@ -1,0 +1,21 @@
+{
+  "id": "de-dibujar-a-calcular/kernel",
+  "titulo": "Escribir donde uno quiera",
+  "archivos": [
+    "reparte.cu"
+  ],
+  "pasos": [
+    {
+      "id": "reparte",
+      "titulo": "Darle la vuelta a una lista",
+      "orden": "nvcc -std=c++20 -arch=sm_89 reparte.cu -o reparte && ./reparte",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hay 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,1910 @@
+{
+  "huellas": {
+    "almacen": "580e8de2d6cbb0a8578682f48ab01adbe58e5ed3ef8ce049c70dc11d5bda6387",
+    "turnos": "184f5371eb2d019159b46a8027c6d21ddb1d9f7dc8d54ac2bf501c411452a2ae",
+    "tiempos": "755c84e9e1714ff66e38761efe87d4c027ca988a22dab80048f6d32ab2d71203"
+  },
+  "entorno": {
+    "procesador": "NVIDIA GeForce RTX 4070 Laptop GPU, capacidad de cómputo 8.9, controlador 595.112.07",
+    "sistema": "Linux 7.0.0-48-generic",
+    "compilador": "nvcc V13.4.92",
+    "opciones": "-O3 -arch=sm_89 -std=c++20",
+    "aislamiento": "flock sobre el cerrojo de la GPU y nice -n 10; una vuelta de calentamiento y cuatro repeticiones, y la mediana de todos los SM",
+    "cargaInicial": 65.9,
+    "fecha": "2026-12-22"
+  },
+  "reservada": 1024,
+  "registros": [
+    12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 48, 56, 64, 72, 80, 96, 128, 168, 254
+  ],
+  "caben": [
+    {
+      "hilos": 32,
+      "compartida": 0,
+      "tramos": [
+        [12, 24],
+        [96, 20],
+        [128, 16],
+        [168, 12],
+        [254, 8]
+      ]
+    },
+    {
+      "hilos": 32,
+      "compartida": 1000,
+      "tramos": [
+        [12, 24],
+        [96, 20],
+        [128, 16],
+        [168, 12],
+        [254, 8]
+      ]
+    },
+    {
+      "hilos": 32,
+      "compartida": 4096,
+      "tramos": [
+        [12, 20],
+        [128, 16],
+        [168, 12],
+        [254, 8]
+      ]
+    },
+    {
+      "hilos": 32,
+      "compartida": 10000,
+      "tramos": [
+        [12, 9],
+        [254, 8]
+      ]
+    },
+    { "hilos": 32, "compartida": 20480, "tramos": [[12, 4]] },
+    { "hilos": 32, "compartida": 50000, "tramos": [[12, 2]] },
+    {
+      "hilos": 64,
+      "compartida": 0,
+      "tramos": [
+        [12, 24],
+        [48, 20],
+        [56, 18],
+        [64, 16],
+        [72, 14],
+        [80, 12],
+        [96, 10],
+        [128, 8],
+        [168, 6],
+        [254, 4]
+      ]
+    },
+    {
+      "hilos": 64,
+      "compartida": 1000,
+      "tramos": [
+        [12, 24],
+        [48, 20],
+        [56, 18],
+        [64, 16],
+        [72, 14],
+        [80, 12],
+        [96, 10],
+        [128, 8],
+        [168, 6],
+        [254, 4]
+      ]
+    },
+    {
+      "hilos": 64,
+      "compartida": 4096,
+      "tramos": [
+        [12, 20],
+        [56, 18],
+        [64, 16],
+        [72, 14],
+        [80, 12],
+        [96, 10],
+        [128, 8],
+        [168, 6],
+        [254, 4]
+      ]
+    },
+    {
+      "hilos": 64,
+      "compartida": 10000,
+      "tramos": [
+        [12, 9],
+        [128, 8],
+        [168, 6],
+        [254, 4]
+      ]
+    },
+    { "hilos": 64, "compartida": 20480, "tramos": [[12, 4]] },
+    { "hilos": 64, "compartida": 50000, "tramos": [[12, 2]] },
+    {
+      "hilos": 96,
+      "compartida": 0,
+      "tramos": [
+        [12, 16],
+        [48, 13],
+        [56, 12],
+        [64, 10],
+        [72, 9],
+        [80, 8],
+        [96, 6],
+        [128, 5],
+        [168, 4],
+        [254, 2]
+      ]
+    },
+    {
+      "hilos": 96,
+      "compartida": 1000,
+      "tramos": [
+        [12, 16],
+        [48, 13],
+        [56, 12],
+        [64, 10],
+        [72, 9],
+        [80, 8],
+        [96, 6],
+        [128, 5],
+        [168, 4],
+        [254, 2]
+      ]
+    },
+    {
+      "hilos": 96,
+      "compartida": 4096,
+      "tramos": [
+        [12, 16],
+        [48, 13],
+        [56, 12],
+        [64, 10],
+        [72, 9],
+        [80, 8],
+        [96, 6],
+        [128, 5],
+        [168, 4],
+        [254, 2]
+      ]
+    },
+    {
+      "hilos": 96,
+      "compartida": 10000,
+      "tramos": [
+        [12, 9],
+        [80, 8],
+        [96, 6],
+        [128, 5],
+        [168, 4],
+        [254, 2]
+      ]
+    },
+    {
+      "hilos": 96,
+      "compartida": 20480,
+      "tramos": [
+        [12, 4],
+        [254, 2]
+      ]
+    },
+    { "hilos": 96, "compartida": 50000, "tramos": [[12, 2]] },
+    {
+      "hilos": 128,
+      "compartida": 0,
+      "tramos": [
+        [12, 12],
+        [48, 10],
+        [56, 9],
+        [64, 8],
+        [72, 7],
+        [80, 6],
+        [96, 5],
+        [128, 4],
+        [168, 3],
+        [254, 2]
+      ]
+    },
+    {
+      "hilos": 128,
+      "compartida": 1000,
+      "tramos": [
+        [12, 12],
+        [48, 10],
+        [56, 9],
+        [64, 8],
+        [72, 7],
+        [80, 6],
+        [96, 5],
+        [128, 4],
+        [168, 3],
+        [254, 2]
+      ]
+    },
+    {
+      "hilos": 128,
+      "compartida": 4096,
+      "tramos": [
+        [12, 12],
+        [48, 10],
+        [56, 9],
+        [64, 8],
+        [72, 7],
+        [80, 6],
+        [96, 5],
+        [128, 4],
+        [168, 3],
+        [254, 2]
+      ]
+    },
+    {
+      "hilos": 128,
+      "compartida": 10000,
+      "tramos": [
+        [12, 9],
+        [64, 8],
+        [72, 7],
+        [80, 6],
+        [96, 5],
+        [128, 4],
+        [168, 3],
+        [254, 2]
+      ]
+    },
+    {
+      "hilos": 128,
+      "compartida": 20480,
+      "tramos": [
+        [12, 4],
+        [168, 3],
+        [254, 2]
+      ]
+    },
+    { "hilos": 128, "compartida": 50000, "tramos": [[12, 2]] },
+    {
+      "hilos": 160,
+      "compartida": 0,
+      "tramos": [
+        [12, 9],
+        [48, 8],
+        [56, 7],
+        [64, 6],
+        [72, 5],
+        [80, 4],
+        [128, 3],
+        [168, 2],
+        [254, 1]
+      ]
+    },
+    {
+      "hilos": 160,
+      "compartida": 1000,
+      "tramos": [
+        [12, 9],
+        [48, 8],
+        [56, 7],
+        [64, 6],
+        [72, 5],
+        [80, 4],
+        [128, 3],
+        [168, 2],
+        [254, 1]
+      ]
+    },
+    {
+      "hilos": 160,
+      "compartida": 4096,
+      "tramos": [
+        [12, 9],
+        [48, 8],
+        [56, 7],
+        [64, 6],
+        [72, 5],
+        [80, 4],
+        [128, 3],
+        [168, 2],
+        [254, 1]
+      ]
+    },
+    {
+      "hilos": 160,
+      "compartida": 10000,
+      "tramos": [
+        [12, 9],
+        [48, 8],
+        [56, 7],
+        [64, 6],
+        [72, 5],
+        [80, 4],
+        [128, 3],
+        [168, 2],
+        [254, 1]
+      ]
+    },
+    {
+      "hilos": 160,
+      "compartida": 20480,
+      "tramos": [
+        [12, 4],
+        [128, 3],
+        [168, 2],
+        [254, 1]
+      ]
+    },
+    {
+      "hilos": 160,
+      "compartida": 50000,
+      "tramos": [
+        [12, 2],
+        [254, 1]
+      ]
+    },
+    {
+      "hilos": 192,
+      "compartida": 0,
+      "tramos": [
+        [12, 8],
+        [48, 6],
+        [64, 5],
+        [72, 4],
+        [96, 3],
+        [128, 2],
+        [254, 1]
+      ]
+    },
+    {
+      "hilos": 192,
+      "compartida": 1000,
+      "tramos": [
+        [12, 8],
+        [48, 6],
+        [64, 5],
+        [72, 4],
+        [96, 3],
+        [128, 2],
+        [254, 1]
+      ]
+    },
+    {
+      "hilos": 192,
+      "compartida": 4096,
+      "tramos": [
+        [12, 8],
+        [48, 6],
+        [64, 5],
+        [72, 4],
+        [96, 3],
+        [128, 2],
+        [254, 1]
+      ]
+    },
+    {
+      "hilos": 192,
+      "compartida": 10000,
+      "tramos": [
+        [12, 8],
+        [48, 6],
+        [64, 5],
+        [72, 4],
+        [96, 3],
+        [128, 2],
+        [254, 1]
+      ]
+    },
+    {
+      "hilos": 192,
+      "compartida": 20480,
+      "tramos": [
+        [12, 4],
+        [96, 3],
+        [128, 2],
+        [254, 1]
+      ]
+    },
+    {
+      "hilos": 192,
+      "compartida": 50000,
+      "tramos": [
+        [12, 2],
+        [254, 1]
+      ]
+    },
+    {
+      "hilos": 224,
+      "compartida": 0,
+      "tramos": [
+        [12, 6],
+        [48, 5],
+        [64, 4],
+        [80, 3],
+        [96, 2],
+        [168, 1]
+      ]
+    },
+    {
+      "hilos": 224,
+      "compartida": 1000,
+      "tramos": [
+        [12, 6],
+        [48, 5],
+        [64, 4],
+        [80, 3],
+        [96, 2],
+        [168, 1]
+      ]
+    },
+    {
+      "hilos": 224,
+      "compartida": 4096,
+      "tramos": [
+        [12, 6],
+        [48, 5],
+        [64, 4],
+        [80, 3],
+        [96, 2],
+        [168, 1]
+      ]
+    },
+    {
+      "hilos": 224,
+      "compartida": 10000,
+      "tramos": [
+        [12, 6],
+        [48, 5],
+        [64, 4],
+        [80, 3],
+        [96, 2],
+        [168, 1]
+      ]
+    },
+    {
+      "hilos": 224,
+      "compartida": 20480,
+      "tramos": [
+        [12, 4],
+        [80, 3],
+        [96, 2],
+        [168, 1]
+      ]
+    },
+    {
+      "hilos": 224,
+      "compartida": 50000,
+      "tramos": [
+        [12, 2],
+        [168, 1]
+      ]
+    },
+    {
+      "hilos": 256,
+      "compartida": 0,
+      "tramos": [
+        [12, 6],
+        [48, 5],
+        [56, 4],
+        [72, 3],
+        [96, 2],
+        [168, 1]
+      ]
+    },
+    {
+      "hilos": 256,
+      "compartida": 1000,
+      "tramos": [
+        [12, 6],
+        [48, 5],
+        [56, 4],
+        [72, 3],
+        [96, 2],
+        [168, 1]
+      ]
+    },
+    {
+      "hilos": 256,
+      "compartida": 4096,
+      "tramos": [
+        [12, 6],
+        [48, 5],
+        [56, 4],
+        [72, 3],
+        [96, 2],
+        [168, 1]
+      ]
+    },
+    {
+      "hilos": 256,
+      "compartida": 10000,
+      "tramos": [
+        [12, 6],
+        [48, 5],
+        [56, 4],
+        [72, 3],
+        [96, 2],
+        [168, 1]
+      ]
+    },
+    {
+      "hilos": 256,
+      "compartida": 20480,
+      "tramos": [
+        [12, 4],
+        [72, 3],
+        [96, 2],
+        [168, 1]
+      ]
+    },
+    {
+      "hilos": 256,
+      "compartida": 50000,
+      "tramos": [
+        [12, 2],
+        [168, 1]
+      ]
+    },
+    {
+      "hilos": 384,
+      "compartida": 0,
+      "tramos": [
+        [12, 4],
+        [48, 3],
+        [64, 2],
+        [96, 1]
+      ]
+    },
+    {
+      "hilos": 384,
+      "compartida": 1000,
+      "tramos": [
+        [12, 4],
+        [48, 3],
+        [64, 2],
+        [96, 1]
+      ]
+    },
+    {
+      "hilos": 384,
+      "compartida": 4096,
+      "tramos": [
+        [12, 4],
+        [48, 3],
+        [64, 2],
+        [96, 1]
+      ]
+    },
+    {
+      "hilos": 384,
+      "compartida": 10000,
+      "tramos": [
+        [12, 4],
+        [48, 3],
+        [64, 2],
+        [96, 1]
+      ]
+    },
+    {
+      "hilos": 384,
+      "compartida": 20480,
+      "tramos": [
+        [12, 4],
+        [48, 3],
+        [64, 2],
+        [96, 1]
+      ]
+    },
+    {
+      "hilos": 384,
+      "compartida": 50000,
+      "tramos": [
+        [12, 2],
+        [96, 1]
+      ]
+    },
+    {
+      "hilos": 512,
+      "compartida": 0,
+      "tramos": [
+        [12, 3],
+        [48, 2],
+        [72, 1]
+      ]
+    },
+    {
+      "hilos": 512,
+      "compartida": 1000,
+      "tramos": [
+        [12, 3],
+        [48, 2],
+        [72, 1]
+      ]
+    },
+    {
+      "hilos": 512,
+      "compartida": 4096,
+      "tramos": [
+        [12, 3],
+        [48, 2],
+        [72, 1]
+      ]
+    },
+    {
+      "hilos": 512,
+      "compartida": 10000,
+      "tramos": [
+        [12, 3],
+        [48, 2],
+        [72, 1]
+      ]
+    },
+    {
+      "hilos": 512,
+      "compartida": 20480,
+      "tramos": [
+        [12, 3],
+        [48, 2],
+        [72, 1]
+      ]
+    },
+    {
+      "hilos": 512,
+      "compartida": 50000,
+      "tramos": [
+        [12, 2],
+        [72, 1]
+      ]
+    },
+    {
+      "hilos": 640,
+      "compartida": 0,
+      "tramos": [
+        [12, 2],
+        [56, 1]
+      ]
+    },
+    {
+      "hilos": 640,
+      "compartida": 1000,
+      "tramos": [
+        [12, 2],
+        [56, 1]
+      ]
+    },
+    {
+      "hilos": 640,
+      "compartida": 4096,
+      "tramos": [
+        [12, 2],
+        [56, 1]
+      ]
+    },
+    {
+      "hilos": 640,
+      "compartida": 10000,
+      "tramos": [
+        [12, 2],
+        [56, 1]
+      ]
+    },
+    {
+      "hilos": 640,
+      "compartida": 20480,
+      "tramos": [
+        [12, 2],
+        [56, 1]
+      ]
+    },
+    {
+      "hilos": 640,
+      "compartida": 50000,
+      "tramos": [
+        [12, 2],
+        [56, 1]
+      ]
+    },
+    {
+      "hilos": 768,
+      "compartida": 0,
+      "tramos": [
+        [12, 2],
+        [48, 1]
+      ]
+    },
+    {
+      "hilos": 768,
+      "compartida": 1000,
+      "tramos": [
+        [12, 2],
+        [48, 1]
+      ]
+    },
+    {
+      "hilos": 768,
+      "compartida": 4096,
+      "tramos": [
+        [12, 2],
+        [48, 1]
+      ]
+    },
+    {
+      "hilos": 768,
+      "compartida": 10000,
+      "tramos": [
+        [12, 2],
+        [48, 1]
+      ]
+    },
+    {
+      "hilos": 768,
+      "compartida": 20480,
+      "tramos": [
+        [12, 2],
+        [48, 1]
+      ]
+    },
+    {
+      "hilos": 768,
+      "compartida": 50000,
+      "tramos": [
+        [12, 2],
+        [48, 1]
+      ]
+    },
+    { "hilos": 896, "compartida": 0, "tramos": [[12, 1]] },
+    { "hilos": 896, "compartida": 1000, "tramos": [[12, 1]] },
+    { "hilos": 896, "compartida": 4096, "tramos": [[12, 1]] },
+    { "hilos": 896, "compartida": 10000, "tramos": [[12, 1]] },
+    { "hilos": 896, "compartida": 20480, "tramos": [[12, 1]] },
+    { "hilos": 896, "compartida": 50000, "tramos": [[12, 1]] },
+    { "hilos": 1024, "compartida": 0, "tramos": [[12, 1]] },
+    { "hilos": 1024, "compartida": 1000, "tramos": [[12, 1]] },
+    { "hilos": 1024, "compartida": 4096, "tramos": [[12, 1]] },
+    { "hilos": 1024, "compartida": 10000, "tramos": [[12, 1]] },
+    { "hilos": 1024, "compartida": 20480, "tramos": [[12, 1]] },
+    { "hilos": 1024, "compartida": 50000, "tramos": [[12, 1]] }
+  ],
+  "juntos": [
+    { "registros": 40, "hilos": 32, "previstos": 24, "vistos": 24 },
+    { "registros": 40, "hilos": 96, "previstos": 16, "vistos": 16 },
+    { "registros": 40, "hilos": 128, "previstos": 12, "vistos": 12 },
+    { "registros": 40, "hilos": 256, "previstos": 6, "vistos": 6 },
+    { "registros": 40, "hilos": 480, "previstos": 3, "vistos": 3 },
+    { "registros": 56, "hilos": 32, "previstos": 24, "vistos": 24 },
+    { "registros": 56, "hilos": 96, "previstos": 12, "vistos": 12 },
+    { "registros": 56, "hilos": 128, "previstos": 9, "vistos": 9 },
+    { "registros": 56, "hilos": 256, "previstos": 4, "vistos": 4 },
+    { "registros": 56, "hilos": 480, "previstos": 2, "vistos": 2 },
+    { "registros": 80, "hilos": 32, "previstos": 24, "vistos": 24 },
+    { "registros": 80, "hilos": 96, "previstos": 8, "vistos": 8 },
+    { "registros": 80, "hilos": 128, "previstos": 6, "vistos": 6 },
+    { "registros": 80, "hilos": 256, "previstos": 3, "vistos": 3 },
+    { "registros": 80, "hilos": 480, "previstos": 1, "vistos": 1 },
+    { "registros": 128, "hilos": 32, "previstos": 16, "vistos": 16 },
+    { "registros": 128, "hilos": 96, "previstos": 5, "vistos": 5 },
+    { "registros": 128, "hilos": 128, "previstos": 4, "vistos": 4 },
+    { "registros": 128, "hilos": 256, "previstos": 2, "vistos": 2 },
+    { "registros": 128, "hilos": 480, "previstos": 1, "vistos": 1 },
+    { "registros": 128, "hilos": 32, "previstos": 16, "vistos": 16 },
+    { "registros": 128, "hilos": 96, "previstos": 5, "vistos": 5 },
+    { "registros": 128, "hilos": 128, "previstos": 4, "vistos": 4 },
+    { "registros": 128, "hilos": 256, "previstos": 2, "vistos": 2 },
+    { "registros": 128, "hilos": 480, "previstos": 1, "vistos": 1 },
+    { "registros": 168, "hilos": 32, "previstos": 12, "vistos": 12 },
+    { "registros": 168, "hilos": 96, "previstos": 4, "vistos": 4 },
+    { "registros": 168, "hilos": 128, "previstos": 3, "vistos": 3 },
+    { "registros": 168, "hilos": 256, "previstos": 1, "vistos": 1 },
+    { "registros": 254, "hilos": 32, "previstos": 8, "vistos": 8 },
+    { "registros": 254, "hilos": 96, "previstos": 2, "vistos": 2 },
+    { "registros": 254, "hilos": 128, "previstos": 2, "vistos": 2 },
+    { "registros": 254, "hilos": 256, "previstos": 1, "vistos": 1 },
+    { "registros": 254, "hilos": 32, "previstos": 8, "vistos": 8 },
+    { "registros": 254, "hilos": 96, "previstos": 2, "vistos": 2 },
+    { "registros": 254, "hilos": 128, "previstos": 2, "vistos": 2 },
+    { "registros": 254, "hilos": 256, "previstos": 1, "vistos": 1 },
+    { "registros": 254, "hilos": 32, "previstos": 8, "vistos": 8 },
+    { "registros": 254, "hilos": 96, "previstos": 2, "vistos": 2 },
+    { "registros": 254, "hilos": 128, "previstos": 2, "vistos": 2 },
+    { "registros": 254, "hilos": 256, "previstos": 1, "vistos": 1 },
+    { "registros": 254, "hilos": 32, "previstos": 8, "vistos": 8 },
+    { "registros": 254, "hilos": 96, "previstos": 2, "vistos": 2 },
+    { "registros": 254, "hilos": 128, "previstos": 2, "vistos": 2 },
+    { "registros": 254, "hilos": 256, "previstos": 1, "vistos": 1 }
+  ],
+  "tiempos": { "cuenta": [4.06], "lectura": [24.01], "leer": [2], "traer": [2, 2.01], "guardar": [4, 10.22] },
+  "acaban": [
+    { "bloques": 5, "warps": 4, "fines": [52965, 53393, 53685, 53935, 102871] },
+    { "bloques": 1, "warps": 20, "fines": [62282, 64412, 65095, 66234, 66428] }
+  ],
+  "lanzados": [
+    { "clave": "cadenas-1", "registros": 12, "pedidos": 1, "caben": 12, "cuentas": 16384, "fines": [67209] },
+    {
+      "clave": "cadenas-1",
+      "registros": 12,
+      "pedidos": 2,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [67146, 67409]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 12,
+      "pedidos": 3,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [67359, 67758, 68059]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 12,
+      "pedidos": 4,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [67645, 67930, 69366, 69957]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 12,
+      "pedidos": 5,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [67715, 68028, 69139, 70179, 130400]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 12,
+      "pedidos": 6,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [67720, 68036, 69150, 70196, 130414, 135056]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 12,
+      "pedidos": 7,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [67728, 68028, 69153, 70208, 130687, 135555, 137145]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 12,
+      "pedidos": 8,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [67729, 68102, 69162, 70213, 130946, 135902, 138148, 139759]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 12,
+      "pedidos": 9,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [67736, 68062, 69154, 70248, 130995, 135945, 137974, 140023, 194579]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 12,
+      "pedidos": 10,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [67763, 68114, 69148, 70217, 131071, 136000, 137989, 140015, 194700, 202773]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 12,
+      "pedidos": 11,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [67788, 68100, 69160, 70245, 131106, 135962, 138004, 140012, 195052, 203185, 205625]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 12,
+      "pedidos": 12,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [67774, 68137, 69172, 70274, 131070, 135984, 138029, 140071, 195156, 203446, 206792, 209343]
+    },
+    { "clave": "cadenas-2", "registros": 12, "pedidos": 1, "caben": 12, "cuentas": 16384, "fines": [34576] },
+    {
+      "clave": "cadenas-2",
+      "registros": 12,
+      "pedidos": 2,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [35027, 35149]
+    },
+    {
+      "clave": "cadenas-2",
+      "registros": 12,
+      "pedidos": 3,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [35460, 35585, 66493]
+    },
+    {
+      "clave": "cadenas-2",
+      "registros": 12,
+      "pedidos": 4,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [35477, 35698, 67052, 70416]
+    },
+    {
+      "clave": "cadenas-2",
+      "registros": 12,
+      "pedidos": 5,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [35498, 35533, 67678, 70608, 99046]
+    },
+    {
+      "clave": "cadenas-2",
+      "registros": 12,
+      "pedidos": 6,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [35491, 35549, 67706, 70656, 99509, 105050]
+    },
+    {
+      "clave": "cadenas-2",
+      "registros": 12,
+      "pedidos": 7,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [35496, 35571, 67713, 70664, 99827, 105449, 131546]
+    },
+    {
+      "clave": "cadenas-2",
+      "registros": 12,
+      "pedidos": 8,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [35659, 35675, 67919, 70762, 100028, 105522, 132245, 139676]
+    },
+    {
+      "clave": "cadenas-2",
+      "registros": 12,
+      "pedidos": 9,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [35649, 35745, 67362, 70883, 99704, 105767, 132237, 140296, 164238]
+    },
+    {
+      "clave": "cadenas-2",
+      "registros": 12,
+      "pedidos": 10,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [35645, 35728, 67415, 70846, 99875, 105641, 132417, 140342, 164800, 174227]
+    },
+    {
+      "clave": "cadenas-2",
+      "registros": 12,
+      "pedidos": 11,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [35588, 35724, 67659, 70753, 99984, 105710, 132503, 140277, 165179, 174638, 197302]
+    },
+    {
+      "clave": "cadenas-2",
+      "registros": 12,
+      "pedidos": 12,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [35629, 35791, 67682, 70786, 99925, 105726, 132560, 140272, 165233, 174760, 197878, 208486]
+    },
+    { "clave": "cadenas-4", "registros": 14, "pedidos": 1, "caben": 12, "cuentas": 16384, "fines": [18593] },
+    {
+      "clave": "cadenas-4",
+      "registros": 14,
+      "pedidos": 2,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [34376, 34631]
+    },
+    {
+      "clave": "cadenas-4",
+      "registros": 14,
+      "pedidos": 3,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [35301, 51180, 51208]
+    },
+    {
+      "clave": "cadenas-4",
+      "registros": 14,
+      "pedidos": 4,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [51929, 52196, 60087, 68723]
+    },
+    {
+      "clave": "cadenas-4",
+      "registros": 14,
+      "pedidos": 5,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [70569, 70578, 75709, 81428, 86004]
+    },
+    {
+      "clave": "cadenas-4",
+      "registros": 14,
+      "pedidos": 6,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [52057, 79470, 100952, 101344, 102004, 102468]
+    },
+    {
+      "clave": "cadenas-4",
+      "registros": 14,
+      "pedidos": 7,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [81202, 97623, 100742, 107631, 109842, 119313, 119573]
+    },
+    {
+      "clave": "cadenas-4",
+      "registros": 14,
+      "pedidos": 8,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [88235, 93586, 106369, 116727, 120084, 120235, 136146, 136387]
+    },
+    {
+      "clave": "cadenas-4",
+      "registros": 14,
+      "pedidos": 9,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [92379, 109049, 122253, 130682, 134999, 141491, 142874, 153102, 153289]
+    },
+    {
+      "clave": "cadenas-4",
+      "registros": 14,
+      "pedidos": 10,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [84888, 101138, 123974, 137396, 148418, 153832, 160279, 161722, 170120, 170334]
+    },
+    {
+      "clave": "cadenas-4",
+      "registros": 14,
+      "pedidos": 11,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [95016, 116178, 132439, 149624, 160031, 165557, 169169, 174195, 176132, 186021, 187325]
+    },
+    {
+      "clave": "cadenas-4",
+      "registros": 14,
+      "pedidos": 12,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [
+        109017, 128719, 130184, 156641, 166329, 179184, 184473, 185762, 186662, 187236, 202825, 204105
+      ]
+    },
+    { "clave": "cadenas-8", "registros": 22, "pedidos": 1, "caben": 12, "cuentas": 16384, "fines": [18625] },
+    {
+      "clave": "cadenas-8",
+      "registros": 22,
+      "pedidos": 2,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [34560, 34574]
+    },
+    {
+      "clave": "cadenas-8",
+      "registros": 22,
+      "pedidos": 3,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [35721, 51219, 51248]
+    },
+    {
+      "clave": "cadenas-8",
+      "registros": 22,
+      "pedidos": 4,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [62528, 63406, 66132, 68778]
+    },
+    {
+      "clave": "cadenas-8",
+      "registros": 22,
+      "pedidos": 5,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [67629, 70496, 85031, 85535, 85811]
+    },
+    {
+      "clave": "cadenas-8",
+      "registros": 22,
+      "pedidos": 6,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [77664, 86657, 92496, 95906, 102325, 102769]
+    },
+    {
+      "clave": "cadenas-8",
+      "registros": 22,
+      "pedidos": 7,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [82987, 93138, 100533, 101330, 112579, 119187, 119738]
+    },
+    {
+      "clave": "cadenas-8",
+      "registros": 22,
+      "pedidos": 8,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [85606, 92002, 99889, 115009, 118149, 121456, 136153, 136477]
+    },
+    {
+      "clave": "cadenas-8",
+      "registros": 22,
+      "pedidos": 9,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [92526, 111860, 121565, 127845, 134483, 141543, 147450, 153099, 153483]
+    },
+    {
+      "clave": "cadenas-8",
+      "registros": 22,
+      "pedidos": 10,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [111374, 127410, 133934, 136141, 148662, 151055, 161229, 165932, 170239, 170412]
+    },
+    {
+      "clave": "cadenas-8",
+      "registros": 22,
+      "pedidos": 11,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [100500, 130830, 139519, 150987, 156407, 164224, 170341, 178036, 183654, 187182, 187489]
+    },
+    {
+      "clave": "cadenas-8",
+      "registros": 22,
+      "pedidos": 12,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [95214, 136329, 143545, 159219, 168783, 175159, 182040, 185584, 191858, 196996, 204100, 204456]
+    },
+    { "clave": "cadenas-1", "registros": 39, "pedidos": 1, "caben": 12, "cuentas": 16384, "fines": [67187] },
+    {
+      "clave": "cadenas-1",
+      "registros": 39,
+      "pedidos": 2,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [67124, 67402]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 39,
+      "pedidos": 3,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [67634, 67709, 68198]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 39,
+      "pedidos": 4,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [67966, 68056, 68729, 69767]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 39,
+      "pedidos": 5,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [67853, 67989, 69161, 70131, 130862]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 39,
+      "pedidos": 6,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [67934, 68141, 69048, 70207, 130869, 135239]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 39,
+      "pedidos": 7,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [67772, 68175, 69275, 70182, 131253, 135778, 137202]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 39,
+      "pedidos": 8,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [67911, 68105, 69244, 70313, 131231, 136052, 138192, 140064]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 39,
+      "pedidos": 9,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [67947, 68194, 69253, 70236, 131481, 136037, 138283, 140138, 195265]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 39,
+      "pedidos": 10,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [67978, 68168, 69256, 70361, 131333, 136160, 138227, 140256, 195222, 203136]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 39,
+      "pedidos": 11,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [67932, 68293, 69400, 70318, 131533, 136152, 138259, 140338, 195641, 203629, 206051]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 39,
+      "pedidos": 12,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [68076, 68209, 69313, 70493, 131335, 136103, 138363, 140355, 195746, 203659, 207155, 209776]
+    },
+    { "clave": "cadenas-1", "registros": 43, "pedidos": 1, "caben": 10, "cuentas": 16384, "fines": [67242] },
+    {
+      "clave": "cadenas-1",
+      "registros": 43,
+      "pedidos": 2,
+      "caben": 10,
+      "cuentas": 16384,
+      "fines": [67228, 67525]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 43,
+      "pedidos": 3,
+      "caben": 10,
+      "cuentas": 16384,
+      "fines": [67558, 67603, 68653]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 43,
+      "pedidos": 4,
+      "caben": 10,
+      "cuentas": 16384,
+      "fines": [68110, 68409, 69487, 71267]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 43,
+      "pedidos": 5,
+      "caben": 10,
+      "cuentas": 16384,
+      "fines": [68149, 68520, 69615, 71222, 131393]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 43,
+      "pedidos": 6,
+      "caben": 10,
+      "cuentas": 16384,
+      "fines": [68133, 68497, 69698, 71344, 131328, 135811]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 43,
+      "pedidos": 7,
+      "caben": 10,
+      "cuentas": 16384,
+      "fines": [68176, 68499, 69633, 71432, 131884, 136182, 137688]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 43,
+      "pedidos": 8,
+      "caben": 10,
+      "cuentas": 16384,
+      "fines": [68255, 68582, 69603, 71382, 132347, 136840, 138982, 142250]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 43,
+      "pedidos": 9,
+      "caben": 10,
+      "cuentas": 16384,
+      "fines": [68172, 68508, 69713, 71415, 132213, 136934, 139224, 142302, 196191]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 43,
+      "pedidos": 10,
+      "caben": 10,
+      "cuentas": 16384,
+      "fines": [68254, 68549, 69592, 71509, 132371, 136939, 139062, 142497, 196378, 204133]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 43,
+      "pedidos": 12,
+      "caben": 10,
+      "cuentas": 16384,
+      "fines": [68274, 68606, 69611, 71449, 132413, 136978, 139107, 142582, 197195, 205273, 208477, 213057]
+    },
+    { "clave": "cadenas-1", "registros": 92, "pedidos": 1, "caben": 5, "cuentas": 16384, "fines": [67176] },
+    {
+      "clave": "cadenas-1",
+      "registros": 92,
+      "pedidos": 2,
+      "caben": 5,
+      "cuentas": 16384,
+      "fines": [67113, 67802]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 92,
+      "pedidos": 3,
+      "caben": 5,
+      "cuentas": 16384,
+      "fines": [67523, 67670, 68874]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 92,
+      "pedidos": 4,
+      "caben": 5,
+      "cuentas": 16384,
+      "fines": [67667, 68313, 69237, 69987]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 92,
+      "pedidos": 5,
+      "caben": 5,
+      "cuentas": 16384,
+      "fines": [67808, 68290, 69263, 70089, 130835]
+    },
+    {
+      "clave": "cadenas-1",
+      "registros": 92,
+      "pedidos": 12,
+      "caben": 5,
+      "cuentas": 16384,
+      "fines": [67816, 68275, 69278, 70125, 131447, 139767, 141461, 143193, 196947, 208059, 211889, 213744]
+    },
+    { "clave": "cadenas-4", "registros": 92, "pedidos": 1, "caben": 5, "cuentas": 16384, "fines": [18559] },
+    {
+      "clave": "cadenas-4",
+      "registros": 92,
+      "pedidos": 2,
+      "caben": 5,
+      "cuentas": 16384,
+      "fines": [34496, 34503]
+    },
+    {
+      "clave": "cadenas-4",
+      "registros": 92,
+      "pedidos": 3,
+      "caben": 5,
+      "cuentas": 16384,
+      "fines": [34779, 51251, 51653]
+    },
+    {
+      "clave": "cadenas-4",
+      "registros": 92,
+      "pedidos": 4,
+      "caben": 5,
+      "cuentas": 16384,
+      "fines": [51802, 52143, 59777, 68879]
+    },
+    {
+      "clave": "cadenas-4",
+      "registros": 92,
+      "pedidos": 5,
+      "caben": 5,
+      "cuentas": 16384,
+      "fines": [54221, 60574, 65006, 81355, 86231]
+    },
+    {
+      "clave": "cadenas-4",
+      "registros": 92,
+      "pedidos": 12,
+      "caben": 5,
+      "cuentas": 16384,
+      "fines": [52515, 60465, 65292, 83884, 115886, 120701, 139100, 147952, 169436, 187581, 200154, 207169]
+    },
+    { "clave": "tesela-4", "registros": 54, "pedidos": 1, "caben": 9, "cuentas": 16384, "fines": [73364] },
+    {
+      "clave": "tesela-4",
+      "registros": 54,
+      "pedidos": 2,
+      "caben": 9,
+      "cuentas": 16384,
+      "fines": [82271, 131323]
+    },
+    {
+      "clave": "tesela-4",
+      "registros": 54,
+      "pedidos": 3,
+      "caben": 9,
+      "cuentas": 16384,
+      "fines": [86034, 149467, 196854]
+    },
+    {
+      "clave": "tesela-4",
+      "registros": 54,
+      "pedidos": 4,
+      "caben": 9,
+      "cuentas": 16384,
+      "fines": [87059, 153366, 214808, 262435]
+    },
+    {
+      "clave": "tesela-4",
+      "registros": 54,
+      "pedidos": 5,
+      "caben": 9,
+      "cuentas": 16384,
+      "fines": [87307, 154288, 218863, 280549, 327976]
+    },
+    {
+      "clave": "tesela-4",
+      "registros": 54,
+      "pedidos": 6,
+      "caben": 9,
+      "cuentas": 16384,
+      "fines": [87414, 154618, 220005, 284647, 346119, 393555]
+    },
+    {
+      "clave": "tesela-4",
+      "registros": 54,
+      "pedidos": 7,
+      "caben": 9,
+      "cuentas": 16384,
+      "fines": [87346, 154663, 220312, 285776, 350154, 411630, 459108]
+    },
+    {
+      "clave": "tesela-4",
+      "registros": 54,
+      "pedidos": 8,
+      "caben": 9,
+      "cuentas": 16384,
+      "fines": [87648, 154745, 220402, 286067, 351266, 415763, 477228, 524689]
+    },
+    {
+      "clave": "tesela-4",
+      "registros": 54,
+      "pedidos": 9,
+      "caben": 9,
+      "cuentas": 16384,
+      "fines": [87760, 154901, 220515, 286201, 351623, 416930, 481340, 542830, 590237]
+    },
+    {
+      "clave": "tesela-4",
+      "registros": 54,
+      "pedidos": 12,
+      "caben": 9,
+      "cuentas": 16384,
+      "fines": [87727, 154919, 220592, 286308, 351747, 417205, 482792, 548219, 613485, 678066, 739640, 787135]
+    },
+    {
+      "clave": "tesela-4-40",
+      "registros": 40,
+      "pedidos": 1,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [68081]
+    },
+    {
+      "clave": "tesela-4-40",
+      "registros": 40,
+      "pedidos": 2,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [98996, 132147]
+    },
+    {
+      "clave": "tesela-4-40",
+      "registros": 40,
+      "pedidos": 3,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [107027, 156371, 196922]
+    },
+    {
+      "clave": "tesela-4-40",
+      "registros": 40,
+      "pedidos": 4,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [108739, 162130, 224189, 262514]
+    },
+    {
+      "clave": "tesela-4-40",
+      "registros": 40,
+      "pedidos": 5,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [109211, 163453, 231916, 289339, 328023]
+    },
+    {
+      "clave": "tesela-4-40",
+      "registros": 40,
+      "pedidos": 6,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [109456, 163894, 233405, 296190, 354871, 393596]
+    },
+    {
+      "clave": "tesela-4-40",
+      "registros": 40,
+      "pedidos": 7,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [109385, 164120, 233810, 297739, 361975, 420523, 459142]
+    },
+    {
+      "clave": "tesela-4-40",
+      "registros": 40,
+      "pedidos": 8,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [109756, 164167, 234131, 298145, 363496, 427563, 486097, 524700]
+    },
+    {
+      "clave": "tesela-4-40",
+      "registros": 40,
+      "pedidos": 9,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [109846, 164326, 234133, 298358, 364011, 429015, 493149, 551626, 590260]
+    },
+    {
+      "clave": "tesela-4-40",
+      "registros": 40,
+      "pedidos": 10,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [109759, 164572, 234510, 298615, 364466, 429595, 494716, 558716, 617233, 655796]
+    },
+    {
+      "clave": "tesela-4-40",
+      "registros": 40,
+      "pedidos": 11,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [109687, 164473, 234445, 298705, 364519, 429965, 495263, 560300, 624278, 682767, 721378]
+    },
+    {
+      "clave": "tesela-4-40",
+      "registros": 40,
+      "pedidos": 12,
+      "caben": 12,
+      "cuentas": 16384,
+      "fines": [
+        109951, 164539, 234460, 298752, 364629, 430134, 495670, 560955, 625951, 689940, 748340, 786927
+      ]
+    },
+    { "clave": "tesela-6", "registros": 64, "pedidos": 1, "caben": 8, "cuentas": 36864, "fines": [98949] },
+    {
+      "clave": "tesela-6",
+      "registros": 64,
+      "pedidos": 2,
+      "caben": 8,
+      "cuentas": 36864,
+      "fines": [131523, 197072]
+    },
+    {
+      "clave": "tesela-6",
+      "registros": 64,
+      "pedidos": 3,
+      "caben": 8,
+      "cuentas": 36864,
+      "fines": [133089, 230216, 295387]
+    },
+    {
+      "clave": "tesela-6",
+      "registros": 64,
+      "pedidos": 4,
+      "caben": 8,
+      "cuentas": 36864,
+      "fines": [135292, 234197, 330121, 393682]
+    },
+    {
+      "clave": "tesela-6",
+      "registros": 64,
+      "pedidos": 5,
+      "caben": 8,
+      "cuentas": 36864,
+      "fines": [136459, 237262, 335084, 428091, 492109]
+    },
+    {
+      "clave": "tesela-6",
+      "registros": 64,
+      "pedidos": 6,
+      "caben": 8,
+      "cuentas": 36864,
+      "fines": [136347, 238490, 337479, 432613, 526076, 590458]
+    },
+    {
+      "clave": "tesela-6",
+      "registros": 64,
+      "pedidos": 7,
+      "caben": 8,
+      "cuentas": 36864,
+      "fines": [136527, 238499, 338822, 435197, 530511, 624569, 688814]
+    },
+    {
+      "clave": "tesela-6",
+      "registros": 64,
+      "pedidos": 8,
+      "caben": 8,
+      "cuentas": 36864,
+      "fines": [136533, 238538, 338876, 436261, 533205, 629056, 723008, 787167]
+    },
+    {
+      "clave": "tesela-6",
+      "registros": 64,
+      "pedidos": 12,
+      "caben": 8,
+      "cuentas": 36864,
+      "fines": [
+        136545, 238626, 338981, 436347, 534232, 632574, 730777, 828890, 926569, 1022580, 1116604, 1180905
+      ]
+    },
+    {
+      "clave": "tesela-6-40",
+      "registros": 40,
+      "pedidos": 1,
+      "caben": 12,
+      "cuentas": 36864,
+      "fines": [683300]
+    },
+    {
+      "clave": "tesela-6-40",
+      "registros": 40,
+      "pedidos": 2,
+      "caben": 12,
+      "cuentas": 36864,
+      "fines": [1245365, 1272605]
+    },
+    {
+      "clave": "tesela-6-40",
+      "registros": 40,
+      "pedidos": 3,
+      "caben": 12,
+      "cuentas": 36864,
+      "fines": [1676109, 1780945, 1858404]
+    },
+    {
+      "clave": "tesela-6-40",
+      "registros": 40,
+      "pedidos": 4,
+      "caben": 12,
+      "cuentas": 36864,
+      "fines": [1953984, 2148702, 2345788, 2516498]
+    },
+    {
+      "clave": "tesela-6-40",
+      "registros": 40,
+      "pedidos": 5,
+      "caben": 12,
+      "cuentas": 36864,
+      "fines": [2231751, 2614643, 2778999, 3051863, 3179208]
+    },
+    {
+      "clave": "tesela-6-40",
+      "registros": 40,
+      "pedidos": 6,
+      "caben": 12,
+      "cuentas": 36864,
+      "fines": [2478025, 2822834, 3135701, 3434312, 3705112, 3808926]
+    },
+    {
+      "clave": "tesela-6-40",
+      "registros": 40,
+      "pedidos": 7,
+      "caben": 12,
+      "cuentas": 36864,
+      "fines": [2594044, 2932689, 3326583, 3578032, 4031403, 4273528, 4407551]
+    },
+    {
+      "clave": "tesela-6-40",
+      "registros": 40,
+      "pedidos": 8,
+      "caben": 12,
+      "cuentas": 36864,
+      "fines": [2630269, 3070528, 3440784, 3779932, 4296378, 4733398, 5071945, 5198335]
+    },
+    {
+      "clave": "tesela-6-40",
+      "registros": 40,
+      "pedidos": 9,
+      "caben": 12,
+      "cuentas": 36864,
+      "fines": [2649114, 3062686, 3461005, 3806686, 4435700, 4916321, 5377679, 5673726, 5788431]
+    },
+    {
+      "clave": "tesela-6-40",
+      "registros": 40,
+      "pedidos": 10,
+      "caben": 12,
+      "cuentas": 36864,
+      "fines": [2644812, 3093312, 3495496, 3856074, 4583351, 5176529, 5636176, 6061907, 6324228, 6433994]
+    },
+    {
+      "clave": "tesela-6-40",
+      "registros": 40,
+      "pedidos": 11,
+      "caben": 12,
+      "cuentas": 36864,
+      "fines": [
+        2673001, 3106802, 3558853, 3917763, 4663535, 5348958, 5832909, 6323658, 6698540, 6964215, 7081223
+      ]
+    },
+    {
+      "clave": "tesela-6-40",
+      "registros": 40,
+      "pedidos": 12,
+      "caben": 12,
+      "cuentas": 36864,
+      "fines": [
+        2671384, 3128405, 3564473, 3917661, 4672028, 5373171, 5948100, 6472236, 6891805, 7358395, 7642459,
+        7770098
+      ]
+    },
+    { "clave": "tesela-8", "registros": 95, "pedidos": 1, "caben": 5, "cuentas": 65536, "fines": [138146] },
+    {
+      "clave": "tesela-8",
+      "registros": 95,
+      "pedidos": 2,
+      "caben": 5,
+      "cuentas": 65536,
+      "fines": [188213, 270814]
+    },
+    {
+      "clave": "tesela-8",
+      "registros": 95,
+      "pedidos": 3,
+      "caben": 5,
+      "cuentas": 65536,
+      "fines": [191714, 322967, 402607]
+    },
+    {
+      "clave": "tesela-8",
+      "registros": 95,
+      "pedidos": 4,
+      "caben": 5,
+      "cuentas": 65536,
+      "fines": [192975, 331798, 456561, 534549]
+    },
+    {
+      "clave": "tesela-8",
+      "registros": 95,
+      "pedidos": 5,
+      "caben": 5,
+      "cuentas": 65536,
+      "fines": [193497, 334968, 465258, 586899, 666566]
+    },
+    {
+      "clave": "tesela-8",
+      "registros": 95,
+      "pedidos": 12,
+      "caben": 5,
+      "cuentas": 65536,
+      "fines": [
+        193525, 335058, 467509, 596822, 727711, 860633, 993337, 1125584, 1257432, 1387852, 1512747, 1592755
+      ]
+    },
+    {
+      "clave": "tesela-8-64",
+      "registros": 64,
+      "pedidos": 1,
+      "caben": 8,
+      "cuentas": 65536,
+      "fines": [1219224]
+    },
+    {
+      "clave": "tesela-8-64",
+      "registros": 64,
+      "pedidos": 2,
+      "caben": 8,
+      "cuentas": 65536,
+      "fines": [2351353, 2497817]
+    },
+    {
+      "clave": "tesela-8-64",
+      "registros": 64,
+      "pedidos": 3,
+      "caben": 8,
+      "cuentas": 65536,
+      "fines": [3080656, 3524506, 3652489]
+    },
+    {
+      "clave": "tesela-8-64",
+      "registros": 64,
+      "pedidos": 4,
+      "caben": 8,
+      "cuentas": 65536,
+      "fines": [3526377, 4200183, 4565931, 4817673]
+    },
+    {
+      "clave": "tesela-8-64",
+      "registros": 64,
+      "pedidos": 5,
+      "caben": 8,
+      "cuentas": 65536,
+      "fines": [3771848, 4481934, 5092690, 5773829, 6074161]
+    },
+    {
+      "clave": "tesela-8-64",
+      "registros": 64,
+      "pedidos": 6,
+      "caben": 8,
+      "cuentas": 65536,
+      "fines": [3853193, 4648970, 5354637, 6430645, 6989522, 7309106]
+    },
+    {
+      "clave": "tesela-8-64",
+      "registros": 64,
+      "pedidos": 7,
+      "caben": 8,
+      "cuentas": 65536,
+      "fines": [3873125, 4673779, 5465058, 6694312, 7569426, 8314177, 8535011]
+    },
+    {
+      "clave": "tesela-8-64",
+      "registros": 64,
+      "pedidos": 8,
+      "caben": 8,
+      "cuentas": 65536,
+      "fines": [3883069, 4671915, 5507497, 6759389, 7875855, 9018697, 9525613, 9776032]
+    },
+    {
+      "clave": "tesela-8-64",
+      "registros": 64,
+      "pedidos": 12,
+      "caben": 8,
+      "cuentas": 65536,
+      "fines": [
+        3969539, 4801028, 5682358, 6981286, 8311957, 9724708, 10841211, 12185342, 13177914, 14375839,
+        14867686, 15125677
+      ]
+    },
+    {
+      "clave": "tesela-12",
+      "registros": 182,
+      "pedidos": 1,
+      "caben": 2,
+      "cuentas": 147456,
+      "fines": [228697]
+    },
+    {
+      "clave": "tesela-12",
+      "registros": 182,
+      "pedidos": 2,
+      "caben": 2,
+      "cuentas": 147456,
+      "fines": [371708, 429982]
+    },
+    {
+      "clave": "tesela-12",
+      "registros": 182,
+      "pedidos": 12,
+      "caben": 2,
+      "cuentas": 147456,
+      "fines": [
+        372190, 465187, 766078, 914514, 1174205, 1352966, 1591141, 1785301, 2012477, 2214740, 2435508, 2564156
+      ]
+    }
+  ]
+}

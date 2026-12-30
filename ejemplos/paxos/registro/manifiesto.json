@@ -1,0 +1,53 @@
+{
+  "id": "paxos/registro",
+  "titulo": "Una lista de decisiones",
+  "archivos": [
+    "aceptador.py",
+    "relevo.py",
+    "grupo.py"
+  ],
+  "pasos": [
+    {
+      "id": "relevo",
+      "titulo": "El líder nuevo rellena los huecos",
+      "orden": "python3 relevo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "136 propone «no hacer nada»"
+        }
+      }
+    },
+    {
+      "id": "decidido",
+      "titulo": "Oír las decisiones una vez",
+      "orden": "python3 grupo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ha aplicado"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "tormenta",
+      "titulo": "Insistir con la red atascada",
+      "orden": "python3 grupo.py tormenta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con atasco"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

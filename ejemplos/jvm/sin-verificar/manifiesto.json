@@ -1,0 +1,64 @@
+{
+  "id": "jvm/sin-verificar",
+  "titulo": "Lo que pasa si nadie comprueba",
+  "archivos": [
+    "Cambiazo.java",
+    "cambia.py"
+  ],
+  "pasos": [
+    {
+      "id": "bien",
+      "titulo": "Como lo dejó el compilador",
+      "orden": "javac Cambiazo.java && java Cambiazo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3208380"
+        }
+      }
+    },
+    {
+      "id": "comprueba",
+      "titulo": "Con una instrucción cambiada",
+      "orden": "python3 cambia.py && java -cp mal Cambiazo",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "Bad type on operand stack"
+      }
+    },
+    {
+      "id": "a-ciegas",
+      "titulo": "Sin verificador",
+      "orden": "java -XX:+UnlockDiagnosticVMOptions -XX:-BytecodeVerificationRemote -XX:-CreateCoredumpOnCrash -XX:ErrorFile=informe.txt -cp mal Cambiazo > /dev/null; grep -o 'si_signo.*' informe.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "SIGSEGV"
+        }
+      }
+    },
+    {
+      "id": "hexadecimal",
+      "titulo": "El número, en hexadecimal",
+      "orden": "printf '0x%016x\\n' 12345678",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0x0000000000bc614e"
+        }
+      }
+    },
+    {
+      "id": "opciones",
+      "titulo": "Qué comprueba HotSpot si no se le dice nada",
+      "orden": "java -XX:+UnlockDiagnosticVMOptions -XX:+PrintFlagsFinal -version 2>/dev/null | grep -oE 'BytecodeVerif.*(true|false)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "BytecodeVerificationRemote               = true"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

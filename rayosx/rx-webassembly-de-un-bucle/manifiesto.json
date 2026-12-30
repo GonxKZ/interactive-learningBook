@@ -1,0 +1,13 @@
+{
+  "id": "rx-webassembly-de-un-bucle",
+  "titulo": "Un bucle de C, camino de la máquina",
+  "archivo": "restos.c",
+  "capas": [
+    {
+      "id": "ir-o2",
+      "genera": "llvm-ir",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O2"
+    }
+  ]
+}

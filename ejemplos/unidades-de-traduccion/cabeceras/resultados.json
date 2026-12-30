@@ -1,0 +1,70 @@
+{
+  "id": "unidades-de-traduccion/cabeceras",
+  "huella": "761be800c655db6ed63e5f33cb1bb765a2463f30f8c999c371823cb7fff8a21d",
+  "huellas": {
+    "manifiesto": "5abf8e04fe86471d69e13a8db0d6d0d9a7dd4bc4cc57cbe4bdd4781d20bc6ec3",
+    "archivos": [
+      {
+        "nombre": "contador.h",
+        "huella": "2bf659cb3ecb6c1ebaba5fb94afede21b2fcf6e2fbd2a4dfe2f0e23bb74e93d5"
+      },
+      {
+        "nombre": "estatico.h",
+        "huella": "1110b604140d141583941370cc7f462c2e80b9880e0b8c9adec30b9e1402a368"
+      },
+      {
+        "nombre": "fisica.c",
+        "huella": "be87b9b20f46d4edaf6f881a84638d91ca966de4e6d7ebac99d6b3442f2748fe"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "b35af635a24356a1182708392d1d551beac5ac856aa77aef6b70f241f1acb9d3"
+      },
+      {
+        "nombre": "distinta.c",
+        "huella": "7fe895f2d887fb7847c58370e51a2c8f70818a180a7d09b706cbed45487536a1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:44:18.842Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "repetida",
+      "orden": "gcc -std=c23 -Wall -Wextra principal.c fisica.c -o pasos",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "/usr/bin/x86_64-linux-gnu-ld.bfd: ‹temporal 1›.o:(.bss+0x0): multiple definition of `pasos_dados'; ‹temporal 2›.o:(.bss+0x0): first defined here\ncollect2: error: ld returned 1 exit status\n"
+    },
+    {
+      "id": "distinta",
+      "orden": "gcc -std=c23 -c distinta.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "distinta.c:3:6: error: conflicting types for ‘avanza’; have ‘void(int)’\n    3 | void avanza(int veces) { pasos_dados += veces; }\n      |      ^~~~~~\nIn file included from distinta.c:1:\ncontador.h:2:6: note: previous declaration of ‘avanza’ with type ‘void(void)’\n    2 | void avanza(void);\n      |      ^~~~~~\n"
+    },
+    {
+      "id": "estatico",
+      "orden": "cp estatico.h contador.h\ngcc -std=c23 -Wall -Wextra -c principal.c fisica.c\ngcc principal.o fisica.o -o pasos && ./pasos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pasos dados: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "estatico-nombres",
+      "orden": "nm principal.o fisica.o | grep 'pasos_dados\\|:'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "principal.o:\n0000000000000000 b pasos_dados\nfisica.o:\n0000000000000000 b pasos_dados\n",
+      "errores": ""
+    }
+  ]
+}

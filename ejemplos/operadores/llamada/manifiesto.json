@@ -1,0 +1,47 @@
+{
+  "id": "operadores/llamada",
+  "titulo": "El signo y la llamada",
+  "archivos": [
+    "fraccion.hpp",
+    "llamar.cpp",
+    "tazas.cpp",
+    "con-signo.cpp",
+    "con-nombre.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tazas",
+      "titulo": "Tres operadores y tres llamadas",
+      "orden": "g++ -std=c++23 -Wall -Wextra tazas.cpp -o tazas && ./tazas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5/4\n5/4"
+        }
+      }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Escribirlo de las dos maneras",
+      "orden": "g++ -std=c++23 -Wall -Wextra llamar.cpp -o llamar && ./llamar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5/6   5/6"
+        }
+      }
+    },
+    {
+      "id": "mismo-codigo",
+      "titulo": "Comparar lo que escribe el compilador",
+      "orden": "for f in con-signo con-nombre; do g++ -std=c++23 -O2 -S $f.cpp -o - | grep -v \"\\.file\" > $f.s; done; cmp con-signo.s con-nombre.s && echo \"las dos funciones son iguales\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "las dos funciones son iguales"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

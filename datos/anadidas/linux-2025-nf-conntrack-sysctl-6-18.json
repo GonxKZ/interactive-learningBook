@@ -1,0 +1,23 @@
+{
+  "id": "linux-2025-nf-conntrack-sysctl-6-18",
+  "title": "Netfilter Conntrack Sysfs variables",
+  "authors": ["The kernel development community"],
+  "year": 2025,
+  "first_year": 2025,
+  "edition": "documentación de Linux 6.18",
+  "opened": "2026-12-23",
+  "chapters": ["pila-de-red"],
+  "category": "especificacion",
+  "topic_folder": "03_sistema_operativo_y_memoria_virtual",
+  "subtopics": ["NAT", "UDP"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://www.kernel.org/doc/html/v6.18/networking/nf_conntrack-sysctl.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "Linux kernel documentation (GPL-2.0)",
+  "license_family": "GNU GPL / GFDL",
+  "related_ids": [],
+  "why_essential": "Da los plazos con los que Linux olvida una conversación de UDP.",
+  "web_ready_summary": "Cuánto recuerda Linux cada conversación cuando hace de cortafuegos o de traductor de direcciones."
+}

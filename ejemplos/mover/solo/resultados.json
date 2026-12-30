@@ -1,0 +1,37 @@
+{
+  "id": "mover/solo",
+  "huella": "1ba7ce2d9aef91a4dbc1a17dcc2ac5cfbea541846c8b5c2cd2491abc538d3ff1",
+  "huellas": {
+    "manifiesto": "48aa0534af7380e69be097b5fceb7b0641315d01528adb05e4306dbd44f0b303",
+    "archivos": [
+      {
+        "nombre": "solo.cpp",
+        "huella": "f94b05375b559f97c6753b8bccbe1fc87f065a39c1a5ef18cc6340dd9e166d89"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:55:03.487Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra solo.cpp -o solo && ./solo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "std::unique_ptr  se copia: false  se mueve: true\nstd::thread      se copia: false  se mueve: true\nstd::ofstream    se copia: false  se mueve: true\n",
+      "errores": ""
+    },
+    {
+      "id": "copiar",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -DCOPIAR -c solo.cpp 2>&1 | grep error; exit 1",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "solo.cpp:24:26: error: use of deleted function ‘std::basic_ofstream<_CharT, _Traits>::basic_ofstream(const std::basic_ofstream<_CharT, _Traits>&) [with _CharT = char; _Traits = std::char_traits<char>]’\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "prefijos/orden-de-llegada",
+  "titulo": "Esperar a un trozo que nadie ha empezado",
+  "archivos": [
+    "orden.cu"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "4096 bloques que se numeran de tres maneras",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 orden.cu -o orden && ./orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^con turno +0 se cansan de esperar, 4096 prefijos bien$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

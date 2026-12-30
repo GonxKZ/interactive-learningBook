@@ -1,0 +1,55 @@
+{
+  "id": "semantica-de-valor/otros-lenguajes",
+  "titulo": "Copiar una lista en cuatro lenguajes",
+  "archivos": [
+    "estela.cpp",
+    "Estela.java",
+    "estela.py",
+    "estela.rs"
+  ],
+  "pasos": [
+    {
+      "id": "cpp",
+      "titulo": "En C++",
+      "orden": "g++ -std=c++23 -Wall -Wextra estela.cpp -o estela && ./estela",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "real 8.1, prueba 99"
+        }
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "En Java",
+      "orden": "java Estela.java",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "real 99.0, prueba 99.0"
+        }
+      }
+    },
+    {
+      "id": "python",
+      "titulo": "En Python",
+      "orden": "python3 estela.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "real 99.0 prueba 99.0"
+        }
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "En Rust",
+      "orden": "rustc --edition 2024 estela.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "borrow of moved value"
+      }
+    }
+  ],
+  "determinista": true
+}

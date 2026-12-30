@@ -1,0 +1,42 @@
+{
+  "id": "luz-y-materiales/bytes",
+  "huella": "d4183a128ba9b55d29b9610b149eac694ca97158ccf40d8217a19e175181a74f",
+  "huellas": {
+    "manifiesto": "3c884dcb0cf99cbd0ad98fd8b970b1cf108fad07e0b39ab121022c69348d2aff",
+    "archivos": [
+      {
+        "nombre": "normal.c",
+        "huella": "3ea967fe2c5a1611bcdd59db4c6c4b0fde3223f0b2efcab8d2cbfe3292a55620"
+      },
+      {
+        "nombre": "ancho.py",
+        "huella": "d47a5d297d9ae3a1e2a20412c7ac4180f38753e3a166fe643eb365093fd92b46"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:44:25.673Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "normal",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -Werror normal.c -lm -o normal && ./normal",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un millón de direcciones     bytes   peor, en grados   media\nx, y, z de 8 bits               3            0.3852  0.1701\noctaedro, 2 de 8 bits           2            0.9459  0.3368\noctaedro, 2 de 12 bits          3            0.0591  0.0209\noctaedro, 2 de 16 bits          4            0.0037  0.0013\n",
+      "errores": ""
+    },
+    {
+      "id": "ancho",
+      "orden": "python3 ancho.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un G-búfer de 24 bytes por muestra\n  posición          8\n  normal            4\n  color difuso      4\n  color del brillo  4\n  triángulo         4\n\n                                    24 bytes         4 bytes\n1920 × 1080, una muestra               50 MB            8 MB\n  a 60 imágenes                     6.0 GB/s        1.0 GB/s\n1920 × 1080, ocho                     398 MB           66 MB\n  a 60 imágenes                    47.8 GB/s        8.0 GB/s\n3840 × 2160, una muestra              199 MB           33 MB\n  a 60 imágenes                    23.9 GB/s        4.0 GB/s\n\ncuatro millones de píxeles, cuatro muestras: 46 GB/s\n",
+      "errores": ""
+    }
+  ]
+}

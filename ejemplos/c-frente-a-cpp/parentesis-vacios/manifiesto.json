@@ -1,0 +1,69 @@
+{
+  "id": "c-frente-a-cpp/parentesis-vacios",
+  "titulo": "Una función declarada con los paréntesis vacíos",
+  "archivos": [
+    "area.c",
+    "antigua.c"
+  ],
+  "pasos": [
+    {
+      "id": "c17",
+      "titulo": "Como C17, con todos los avisos",
+      "orden": "gcc -std=c17 -Wall -Wextra -c area.c && echo \"GCC no dice nada\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "GCC no dice nada"
+        }
+      }
+    },
+    {
+      "id": "c23",
+      "titulo": "Como C23",
+      "orden": "gcc -std=c23 -Wall -Wextra -c area.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "too many arguments to function ‘area’"
+      }
+    },
+    {
+      "id": "cpp",
+      "titulo": "Como C++",
+      "orden": "g++ -std=c++23 -Wall -Wextra -x c++ -c area.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "too many arguments to function ‘int area()’"
+      }
+    },
+    {
+      "id": "antigua-c17",
+      "titulo": "La definición antigua, como C17",
+      "orden": "gcc -std=c17 -Wall -Wextra -c antigua.c && echo \"GCC no dice nada\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "GCC no dice nada"
+        }
+      }
+    },
+    {
+      "id": "antigua-c23",
+      "titulo": "La definición antigua, como C23",
+      "orden": "gcc -std=c23 -Wall -Wextra -c antigua.c",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "old-style function definition"
+      }
+    },
+    {
+      "id": "antigua-cpp",
+      "titulo": "La definición antigua, como C++",
+      "orden": "g++ -std=c++23 -Wall -Wextra -x c++ -c antigua.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "was not declared in this scope"
+      }
+    }
+  ],
+  "determinista": true
+}

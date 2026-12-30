@@ -1,0 +1,21 @@
+{
+  "id": "construir-y-destruir/a-mano",
+  "titulo": "new y delete, escritos a mano",
+  "archivos": [
+    "a-mano.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Crear una partícula buena y otra mala",
+      "orden": "g++ -std=c++23 -Wall -Wextra a-mano.cpp -o a-mano && ./a-mano",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no hay partícula"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,21 @@
+{
+  "id": "patrones-de-la-nube/anomalias",
+  "titulo": "Dos sagas mezcladas de todas las maneras",
+  "archivos": [
+    "ordenes.py"
+  ],
+  "pasos": [
+    {
+      "id": "ordenes",
+      "titulo": "Todos los órdenes",
+      "orden": "python3 ordenes.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lectura sucia"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

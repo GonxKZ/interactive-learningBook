@@ -1,0 +1,28 @@
+{
+  "id": "rx-lambda-java-invokedynamic",
+  "titulo": "Dos lambdas de Java, en bytecodes",
+  "archivo": "Lambdas.java",
+  "capas": [
+    {
+      "id": "bytecode",
+      "genera": "bytecode-jvm"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "bytecode",
+      "contiene": "invokedynamic #7,",
+      "texto": "Los paréntesis van vacíos porque esta lambda no captura nada. Le vale siempre el mismo objeto."
+    },
+    {
+      "capa": "bytecode",
+      "contiene": "invokedynamic #11,",
+      "texto": "La `I` es la `n`, que se acaba de cargar con `iload_0`. Lo que da es un objeto con ella dentro."
+    },
+    {
+      "capa": "bytecode",
+      "contiene": "private static int lambda$recuerda$1(int);",
+      "texto": "El cuerpo de la lambda, sacado a un método. La `n` capturada le llega como parámetro."
+    }
+  ]
+}

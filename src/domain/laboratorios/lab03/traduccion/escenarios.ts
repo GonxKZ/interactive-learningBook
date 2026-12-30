@@ -17,7 +17,8 @@ import { configurar } from './tipos.ts';
 type EscenaDeTraduccion = Escenario<ConfiguracionDeTraduccion, EstadoDeTraduccion, AccionDeTraduccion>;
 type FinalDeTraduccion = Final<EstadoDeTraduccion>;
 
-const X = 0x7f3a_1234_5678n;
+/** Donde dice el programa `misma-direccion` que está su `x`. Es la que se parte a mano en el libro. */
+const X = 0x5555_5555_8010n;
 const LISTA = 0x7f3a_1240_0000n;
 const PAGINA = 4096n;
 
@@ -40,6 +41,8 @@ const leerX = acceder(X, { variable: 'x' });
 const cambiarA = (proceso: string): Orden => ({ tipo: 'cambiar-de-proceso', nucleo: 0, proceso });
 
 const SIN_ATAJOS = { tlb1: 0, tlb2: 0, cacheDeNiveles: 0 };
+/** Cada paso es un acceso entero, y las tablas se ven de lejos: lo que importa es lo que va recordando la TLB. */
+const DE_UN_VISTAZO = { tlb2: 0, detalle: 'ordenes', tablasPorDentro: false } as const;
 
 const lineasLeidas = ({ estado }: FinalDeTraduccion): number => estado.cuentas.lecturasDeTablas;
 const lineas = (cuantas: number): string => `${numeroEscrito(cuantas)} ${cuantas === 1 ? 'línea' : 'líneas'}`;
@@ -64,12 +67,19 @@ const nueveNueveNueveNueveDoce: EscenaDeTraduccion = {
   titulo: 'Nueve, nueve, nueve, nueve y doce',
   invitacion:
     'La dirección se parte en cuatro números de nueve bits y uno de doce. Cada uno de los cuatro dice qué línea hay que leer en la tabla siguiente. Cambia un bit y mira a qué tabla afecta.',
-  configuracion: configurar({ ...X_Y_LA_VECINA, ...SIN_ATAJOS, nucleos: ['A'], guion: [leerX] }),
+  configuracion: configurar({
+    ...X_Y_LA_VECINA,
+    ...SIN_ATAJOS,
+    seRetoca: 'direccion',
+    nucleos: ['A'],
+    guion: [leerX],
+  }),
   comparar: {
-    rotulos: [`La variable \`x\`, en ${hex(X)}`, `La variable \`y\`, en ${hex(X + PAGINA)}`],
+    rotulos: ['Leer `x`', 'Leer `y`'],
     configuracion: configurar({
       ...X_Y_LA_VECINA,
       ...SIN_ATAJOS,
+      seRetoca: 'direccion',
       nucleos: ['A'],
       guion: [acceder(X + PAGINA, { variable: 'y' })],
     }),
@@ -113,19 +123,22 @@ const cuatroLecturasParaUna: EscenaDeTraduccion = {
 
 // ── La TLB ──
 
-const listaDe = (cuantas: number, bits?: 21): readonly PaginaDeclarada[] =>
-  bits === undefined
-    ? Array.from({ length: cuantas }, (_, i) =>
-        pagina(LISTA + BigInt(i) * PAGINA, 0xa00 + i, `trozo ${i} de la lista`),
-      )
-    : [pagina(LISTA, 0xa00, 'la lista entera', { bits })];
-const laLista = (cuantas: number, bits?: 21) =>
-  montar('x86-64', [{ nombre: 'A', identificador: 1, paginas: listaDe(cuantas, bits) }]);
-/** Lee elementos de ocho bytes: 512 caben en una página. */
-const leerLista = (...posiciones: readonly number[]): readonly Orden[] =>
-  posiciones.map((posicion) =>
-    acceder(LISTA + BigInt(posicion) * 8n, { variable: `lista[${numeroEscrito(posicion)}]` }),
+const enUnProceso = (...paginas: readonly PaginaDeclarada[]) =>
+  montar('x86-64', [{ nombre: 'A', identificador: 1, paginas }]);
+/** La lista, en páginas de 4 KiB seguidas desde la que contiene `donde`. */
+const enPaginas = (donde: bigint, cuantas: number) =>
+  enUnProceso(
+    ...Array.from({ length: cuantas }, (_, i) =>
+      pagina(donde - (donde % PAGINA) + BigInt(i) * PAGINA, 0xa00 + i, `trozo ${i} de la lista`),
+    ),
   );
+const laLista = (cuantas: number) => enPaginas(LISTA, cuantas);
+/** Lee elementos de ocho bytes de una lista que empieza en `donde`: 512 caben en una página. */
+const leerDesde = (donde: bigint, ...posiciones: readonly number[]): readonly Orden[] =>
+  posiciones.map((posicion) =>
+    acceder(donde + BigInt(posicion) * 8n, { variable: `lista[${numeroEscrito(posicion)}]` }),
+  );
+const leerLista = (...posiciones: readonly number[]): readonly Orden[] => leerDesde(LISTA, ...posiciones);
 
 const laChuleta: EscenaDeTraduccion = {
   id: 'la-chuleta',
@@ -136,7 +149,7 @@ const laChuleta: EscenaDeTraduccion = {
     ...laLista(6),
     nucleos: ['A'],
     guion: leerLista(0, 512, 1024, 1536, 2048, 2560),
-    detalle: 'ordenes',
+    ...DE_UN_VISTAZO,
   }),
   comparar: {
     rotulos: ['Uno de cada página', 'Seis seguidos'],
@@ -144,7 +157,7 @@ const laChuleta: EscenaDeTraduccion = {
       ...laLista(6),
       nucleos: ['A'],
       guion: leerLista(0, 1, 2, 3, 4, 5),
-      detalle: 'ordenes',
+      ...DE_UN_VISTAZO,
     }),
   },
   horizonte: 6,
@@ -167,19 +180,17 @@ const unaPaginaDeMas: EscenaDeTraduccion = {
     'En esta TLB pequeña caben cuatro páginas, y detrás no hay otra. Un programa da dos vueltas a una lista que ocupa cinco. Fíjate en a quién olvida cada vez.',
   configuracion: configurar({
     ...laLista(5),
-    tlb2: 0,
     nucleos: ['A'],
     guion: leerLista(...[0, 1, 2, 3, 4, 0, 1, 2, 3, 4].map((i) => i * 512)),
-    detalle: 'ordenes',
+    ...DE_UN_VISTAZO,
   }),
   comparar: {
     rotulos: ['Cinco páginas', 'Cuatro páginas'],
     configuracion: configurar({
       ...laLista(4),
-      tlb2: 0,
       nucleos: ['A'],
       guion: leerLista(...[0, 1, 2, 3, 0, 1, 2, 3].map((i) => i * 512)),
-      detalle: 'ordenes',
+      ...DE_UN_VISTAZO,
     }),
   },
   horizonte: 10,
@@ -195,19 +206,25 @@ const unaPaginaDeMas: EscenaDeTraduccion = {
   },
 };
 
-const repartidos = leerLista(0, 512, 1024, 1536);
+/** La que el libro parte con los dos tamaños: la entrada 241 de la PD es donde se separan los caminos. */
+const EN_LA_PILA = 0x7ffd_5e3c_1a48n;
+const DOS_MEGAS = PAGINA * 512n;
+const EN_UNA_GRANDE = enUnProceso(
+  pagina(EN_LA_PILA - (EN_LA_PILA % DOS_MEGAS), 0xa00, 'la lista entera', { bits: 21 }),
+);
+const repartidos = leerDesde(EN_LA_PILA, 0, 512, 1024, 1536);
 const paginasGrandes: EscenaDeTraduccion = {
   id: 'paginas-grandes',
   titulo: 'Páginas de 2 MiB',
   invitacion:
     'La misma lista, repartida en páginas de 4 KiB o dentro de una sola de 2 MiB. El programa lee un número cada 4 KiB. Mira dónde acaba cada recorrido y cuánto ocupa en la TLB.',
-  configuracion: configurar({ ...laLista(4, 21), nucleos: ['A'], guion: repartidos }),
+  configuracion: configurar({ ...EN_UNA_GRANDE, tlb2: 0, nucleos: ['A'], guion: repartidos }),
   comparar: {
-    rotulos: ['Una página de 2 MiB', 'Páginas de 4 KiB'],
-    configuracion: configurar({ ...laLista(4), nucleos: ['A'], guion: repartidos }),
+    rotulos: ['Una de 2 MiB', 'De 4 KiB'],
+    configuracion: configurar({ ...enPaginas(EN_LA_PILA, 4), tlb2: 0, nucleos: ['A'], guion: repartidos }),
   },
-  horizonte: 27,
-  fotogramas: [0, 7, 8, 17],
+  horizonte: 23,
+  fotogramas: [0, 6, 8, 16],
   prediccion: {
     pregunta: '¿Cuántas líneas de tablas harán falta para los cuatro números, con la página de 2 MiB?',
     opciones: ['3', '4', '7', '12'],
@@ -223,10 +240,10 @@ const paginasGrandes: EscenaDeTraduccion = {
 const CON_UN_LIMITE = montar('x86-64', [
   { nombre: 'A', identificador: 1, paginas: [pagina(X, 0xabc, 'x = 42')] },
 ]);
-/** La línea 145 de la PD, sin el bit de escritura. La última línea sí lo tiene. */
-const SIN_ESCRIBIR_EN_EL_PD = {
+/** La línea 170 de la PD, sin el bit de escritura. La última línea sí lo tiene. */
+const SIN_ESCRIBIR_EN_LA_PD = {
   ...CON_UN_LIMITE.tablas,
-  [0x1002]: { 145: (CON_UN_LIMITE.tablas[0x1002]?.[145] ?? 0n) & ~2n },
+  [0x1002]: { 170: (CON_UN_LIMITE.tablas[0x1002]?.[170] ?? 0n) & ~2n },
 };
 const intentos: readonly Orden[] = [leerX, acceder(X, { variable: 'x', clase: 'escribir', valor: 'x = 43' })];
 
@@ -237,16 +254,17 @@ const noTienesPermiso: EscenaDeTraduccion = {
     'La última línea dice que en esta página se puede escribir. La de la PD, una tabla antes, dice que no. El programa lee `x` y después intenta cambiarla.',
   configuracion: configurar({
     ...CON_UN_LIMITE,
-    tablas: SIN_ESCRIBIR_EN_EL_PD,
+    tablas: SIN_ESCRIBIR_EN_LA_PD,
+    tlb2: 0,
     nucleos: ['A'],
     guion: intentos,
   }),
   comparar: {
-    rotulos: ['La PD no deja escribir', 'Todas las tablas dejan'],
-    configuracion: configurar({ ...CON_UN_LIMITE, nucleos: ['A'], guion: intentos }),
+    rotulos: ['La PD no deja', 'Todas dejan'],
+    configuracion: configurar({ ...CON_UN_LIMITE, tlb2: 0, nucleos: ['A'], guion: intentos }),
   },
-  horizonte: 16,
-  fotogramas: [0, 7, 9, 11],
+  horizonte: 13,
+  fotogramas: [0, 6, 8, 10],
   prediccion: {
     pregunta: '¿Qué pasará al escribir, si una tabla dice que no y la última dice que sí?',
     opciones: [
@@ -317,14 +335,14 @@ const cambioDeContexto: EscenaDeTraduccion = {
   titulo: 'Volver y que siga todo ahí',
   invitacion:
     'Dos procesos se turnan en un núcleo, y cada uno usa dos páginas. En una historia, cada entrada de la TLB lleva el número de su proceso. En la otra no lo lleva, y hay que vaciarla en cada turno.',
-  configuracion: configurar({ ...TURNOS, nucleos: ['A'], guion: guionDeTurnos, detalle: 'ordenes' }),
+  configuracion: configurar({ ...TURNOS, nucleos: ['A'], guion: guionDeTurnos, ...DE_UN_VISTAZO }),
   comparar: {
     rotulos: ['Con el número de proceso', 'Vaciando la TLB'],
     configuracion: configurar({
       ...TURNOS,
       nucleos: ['A'],
       guion: guionDeTurnos,
-      detalle: 'ordenes',
+      ...DE_UN_VISTAZO,
       conIdentificador: false,
     }),
   },
@@ -342,7 +360,7 @@ const cambioDeContexto: EscenaDeTraduccion = {
   },
 };
 
-const OTRO_SITIO = 0x5600_0000_2678n;
+const OTRO_SITIO = 0x5600_0000_2010n;
 const COMPARTIDO = montar('x86-64', [
   { nombre: 'A', identificador: 1, paginas: [pagina(X, 0xabc, 'hola')] },
   { nombre: 'B', identificador: 2, paginas: [pagina(OTRO_SITIO, 0xabc, 'hola')] },
@@ -385,6 +403,8 @@ const DOS_NUCLEOS = montar('x86-64', [
   { nombre: 'A', identificador: 1, paginas: [pagina(X, 0xabc, 'x = 42')] },
   { nombre: 'B', identificador: 2, paginas: [pagina(DE_B, 0x5de, 'otra cosa de B')] },
 ]);
+/** Lo que recuerda cada núcleo cabe en una TLB, y las tablas se ven de lejos: aquí importa quién avisa a quién. */
+const SOLO_LA_TLB = { tlb2: 0, cacheDeNiveles: 0, tablasPorDentro: false };
 const guionDeAviso: readonly Orden[] = [
   { ...leerX, nucleo: 1 },
   { tipo: 'quitar', nucleo: 0, direccion: X },
@@ -404,13 +424,19 @@ const avisarALosDemas: EscenaDeTraduccion = {
   titulo: 'Avisar a los demás núcleos',
   invitacion:
     'El proceso A corre en dos núcleos. En el 0, el sistema operativo le quita una página y le da el marco a B. El núcleo 1 había usado esa página hace un momento y la tiene en su TLB. Aquí nadie le avisa.',
-  configuracion: configurar({ ...DOS_NUCLEOS, nucleos: ['A', 'A'], guion: guionDeAviso, avisar: false }),
+  configuracion: configurar({
+    ...DOS_NUCLEOS,
+    ...SOLO_LA_TLB,
+    nucleos: ['A', 'A'],
+    guion: guionDeAviso,
+    avisar: false,
+  }),
   comparar: {
     rotulos: ['Sin avisar', 'Avisando'],
-    configuracion: configurar({ ...DOS_NUCLEOS, nucleos: ['A', 'A'], guion: guionDeAviso }),
+    configuracion: configurar({ ...DOS_NUCLEOS, ...SOLO_LA_TLB, nucleos: ['A', 'A'], guion: guionDeAviso }),
   },
-  horizonte: 23,
-  fotogramas: [0, 9, 10, 13, 16],
+  horizonte: 19,
+  fotogramas: [0, 7, 8, 11, 14],
   prediccion: {
     pregunta: '¿Qué obtendrá el núcleo 1 al volver a leer `x`, que ya no es de A?',
     opciones: ['`x = 42`, lo que había', 'La contraseña de B', 'Una excepción'],
@@ -532,7 +558,8 @@ const dosRaicesEnAArch64: EscenaDeTraduccion = {
 
 // ── Libre ──
 
-const TODA_LA_RAM = pagina(0xffff_8880_0000_0000n, 0x4_0000, 'datos del sistema operativo', {
+/** El sistema operativo tiene toda la RAM seguida en su mitad, empezando por el marco 0. */
+const TODA_LA_RAM = pagina(0xffff_8880_0000_0000n, 0, 'la RAM entera', {
   bits: 30,
   usuario: false,
   global: true,
@@ -545,7 +572,7 @@ const DE_TODO = montar('x86-64', [
       pagina(0x40_1000n, 0x210, 'el código de A', { ejecutar: true, escribir: false }),
       pagina(X, 0xabc, 'x = 42'),
       pagina(X + PAGINA, 0xabd, 'y = 7'),
-      pagina(0x7f3a_4000_0000n, 0x2_0000, '2 MiB de A', { bits: 21 }),
+      pagina(0x7f3a_4000_0000n, 0x400, '2 MiB de A', { bits: 21 }),
       TODA_LA_RAM,
     ],
   },
@@ -566,6 +593,7 @@ const libre: EscenaDeTraduccion = {
     'Escribe una dirección, cambia bits de las tablas, pasa de un proceso a otro o quita páginas. Prueba a apagar un bit de una línea que la TLB ya recuerde y mira quién se entera.',
   configuracion: configurar({
     ...DE_TODO,
+    seRetoca: 'todo',
     nucleos: ['A', 'B'],
     guion: [
       acceder(0x40_1000n, { clase: 'ejecutar', variable: 'main' }),

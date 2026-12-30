@@ -1,0 +1,40 @@
+{
+  "id": "categorias-de-valor/asignar",
+  "titulo": "Asignar a un resultado",
+  "archivos": [
+    "asignar.cpp",
+    "asignar.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "En C++",
+      "orden": "g++ -std=c++23 -Wall -Wextra asignar.cpp -o asignar && ./asignar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "9 2"
+        }
+      }
+    },
+    {
+      "id": "despues",
+      "titulo": "Con ++ detrás",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -DDESPUES -c asignar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "lvalue required as left operand"
+      }
+    },
+    {
+      "id": "en-c",
+      "titulo": "En C",
+      "orden": "gcc -std=c23 -fno-diagnostics-show-caret -c asignar.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "lvalue required as left operand"
+      }
+    }
+  ],
+  "determinista": true
+}

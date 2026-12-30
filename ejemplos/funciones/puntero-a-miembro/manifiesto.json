@@ -1,0 +1,54 @@
+{
+  "id": "funciones/puntero-a-miembro",
+  "titulo": "Guardar cuál de las funciones de una clase",
+  "archivos": [
+    "girar.cpp",
+    "palabras.cpp",
+    "sin-parentesis.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "girar",
+      "titulo": "En los dos",
+      "orden": "g++ -std=c++23 -Wall -Wextra girar.cpp -o p && ./p && clang++ -std=c++23 -Wall -Wextra girar.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8 16"
+        }
+      }
+    },
+    {
+      "id": "palabras",
+      "titulo": "Lo que hay dentro",
+      "orden": "g++ -std=c++23 -Wall -Wextra palabras.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pintar   ptr = 17         adj = 0"
+        }
+      }
+    },
+    {
+      "id": "palabras-clang",
+      "titulo": "Lo que hay dentro, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra palabras.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pintar   ptr = 17         adj = 0"
+        }
+      }
+    },
+    {
+      "id": "sin-parentesis",
+      "titulo": "Sin los paréntesis",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c sin-parentesis.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "called object type"
+      }
+    }
+  ],
+  "determinista": true
+}

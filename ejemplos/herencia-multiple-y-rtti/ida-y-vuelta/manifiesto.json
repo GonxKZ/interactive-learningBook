@@ -1,0 +1,33 @@
+{
+  "id": "herencia-multiple-y-rtti/ida-y-vuelta",
+  "titulo": "Un puntero que pierde su tipo",
+  "archivos": [
+    "mal.cpp",
+    "bien.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "mal",
+      "titulo": "El aviso que no llega",
+      "orden": "g++ -std=c++23 -Wall -Wextra mal.cpp -o mal && ./mal",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sí"
+        }
+      }
+    },
+    {
+      "id": "bien",
+      "titulo": "Entregar lo que se va a recoger",
+      "orden": "g++ -std=c++23 -Wall -Wextra bien.cpp -o bien && ./bien",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

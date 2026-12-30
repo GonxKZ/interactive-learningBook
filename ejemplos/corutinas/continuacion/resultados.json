@@ -1,0 +1,29 @@
+{
+  "id": "corutinas/continuacion",
+  "huella": "d7c44f25aead03036a9a03a5c38eee49c03006709c00ba69c17911ee68f95903",
+  "huellas": {
+    "manifiesto": "91abb343f11a69c79c0f44fbe6451bc5376c70ba2e28cbd2106146e400d7bd65",
+    "archivos": [
+      {
+        "nombre": "elige.py",
+        "huella": "53dd08f8fe6c4a3ce892a7886e3866b7dd06808eae31d2e4a671c6a8dc26ca6a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:50:46.592Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 elige.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "11 21\n3 4 5\n5 12 13\n6 8 10\n8 15 17\n9 12 15\n12 16 20\n15 20 25\n",
+      "errores": ""
+    }
+  ]
+}

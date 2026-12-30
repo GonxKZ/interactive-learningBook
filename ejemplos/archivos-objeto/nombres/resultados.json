@@ -1,0 +1,55 @@
+{
+  "id": "archivos-objeto/nombres",
+  "huella": "c24d2137de794423d3ef945986f9e15370d119eaf5c5e123eb961cbcb1b5bd31",
+  "huellas": {
+    "manifiesto": "66da016e804fe5e7111da0025a35aa3c3566d48d6b85a64b3d92770c3e5ffe4e",
+    "archivos": [
+      {
+        "nombre": "nombres.c",
+        "huella": "316fc6dac574d51e2a3623cfc8d71deba458007878c84b49c88df8148dbe704e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:40:48.981Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 -c nombres.c && nm nombres.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 B contador\n0000000000000000 t doble\n                 U falta\n0000000000000012 T interna\n0000000000000000 D limite\n0000000000000004 b llamadas.0\n0000000000000033 T suma\n0000000000000004 d veces\n",
+      "errores": ""
+    },
+    {
+      "id": "optimizado",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -c nombres.c && nm nombres.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 B contador\n                 U falta\n0000000000000000 T interna\n0000000000000004 D limite\n0000000000000004 b llamadas.0\n0000000000000020 T suma\n0000000000000000 d veces\n",
+      "errores": ""
+    },
+    {
+      "id": "puntero",
+      "orden": "echo 'int contador; int *quien = &contador;' > puntero.c\ngcc -std=c23 -c puntero.c && readelf -rW puntero.o | grep contador | cut -c1-54,75-",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000  0000000200000001 R_X86_64_64         contador + 0\n",
+      "errores": ""
+    },
+    {
+      "id": "visibilidad",
+      "orden": "readelf -sW nombres.o | grep -E 'Vis|OBJECT|FUNC'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   Num:    Value          Size Type    Bind   Vis      Ndx Name\n     5: 0000000000000000     4 OBJECT  LOCAL  DEFAULT    3 veces\n     6: 0000000000000004     4 OBJECT  LOCAL  DEFAULT    4 llamadas.0\n     7: 0000000000000000    22 FUNC    GLOBAL HIDDEN     1 interna\n     8: 0000000000000020    46 FUNC    GLOBAL DEFAULT    1 suma\n    10: 0000000000000004     4 OBJECT  GLOBAL DEFAULT    3 limite\n    11: 0000000000000000     4 OBJECT  GLOBAL DEFAULT    4 contador\n",
+      "errores": ""
+    }
+  ]
+}

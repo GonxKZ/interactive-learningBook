@@ -1,0 +1,58 @@
+{
+  "id": "inicializacion/marcador",
+  "huella": "6efa81a4935eb45edf972c1c3c0e8acb6ed370a2816e965259dee556ebb2d1c0",
+  "huellas": {
+    "manifiesto": "42b3503bc8fbe0889046e909249213d1aa1d07ed5616e792cb0bf7347b397ccc",
+    "archivos": [
+      {
+        "nombre": "marcador.cpp",
+        "huella": "b9e3f388dde98474c2561c542bf16451c489d7bf68249c9a793ef6efd2ce864b"
+      },
+      {
+        "nombre": "sietes.cpp",
+        "huella": "ba8adcc9dcb0fec422f14d3b7a6759b693307fad70f8f15b4656af5b4c0f15d6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:20:01.092Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall marcador.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "marcador.cpp: In function ‘int main()’:\nmarcador.cpp:7:18: warning: empty parentheses were disambiguated as a function declaration [-Wvexing-parse]\n    7 |     Marcador casa();\n      |                  ^~\nmarcador.cpp:7:18: note: remove parentheses to default-initialize a variable\n    7 |     Marcador casa();\n      |                  ^~\n      |                  --\nmarcador.cpp:7:18: note: or replace parentheses with braces to aggregate-initialize a variable\nmarcador.cpp:8:10: error: request for member ‘sumar’ in ‘casa’, which is of non-class type ‘Marcador()’\n    8 |     casa.sumar(3);\n      |          ^~~~~\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 marcador.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "marcador.cpp:7:18: warning: empty parentheses interpreted as a function declaration [-Wvexing-parse]\n    7 |     Marcador casa();\n      |                  ^~\nmarcador.cpp:7:18: note: replace parentheses with an initializer to declare a variable\n    7 |     Marcador casa();\n      |                  ^~\n      |                  {}\nmarcador.cpp:8:5: error: base of member reference is a function; perhaps you meant to call it with no arguments?\n    8 |     casa.sumar(3);\n      |     ^~~~\n      |         ()\n1 warning and 1 error generated.\n"
+    },
+    {
+      "id": "sietes",
+      "orden": "g++ -std=c++23 -Wall -Wextra sietes.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[7, 7, 7]\n[3, 7]\n",
+      "errores": ""
+    },
+    {
+      "id": "sietes-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra sietes.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[7, 7, 7]\n[3, 7]\n",
+      "errores": ""
+    }
+  ]
+}

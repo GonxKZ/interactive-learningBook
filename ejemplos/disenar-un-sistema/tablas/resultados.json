@@ -1,0 +1,29 @@
+{
+  "id": "disenar-un-sistema/tablas",
+  "huella": "6a8ca84e65d32af70fb8ed02aada6ac5c3e53d6aafe13f69b0a1bd8a73e6fcb0",
+  "huellas": {
+    "manifiesto": "b314946184a40c1e2309589d7483a38fa4f1da7e3b1a2e04f02d2485c21c57c2",
+    "archivos": [
+      {
+        "nombre": "tablas.py",
+        "huella": "e5e66a381ff48f2c0eeef0b67748ee8e93fd2cb1eb90079d1fa1449e53608962"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:52:32.622Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "tablas",
+      "orden": "python3 tablas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en su sitio ('foto 7', 'persona 7', 300)    926 instrucciones\nrepetido    ('foto 7', 'persona 7', 300)     11 instrucciones\ncambiar el nombre, en su sitio   1 filas\ncambiar el nombre, repetido     40 filas\n",
+      "errores": ""
+    }
+  ]
+}

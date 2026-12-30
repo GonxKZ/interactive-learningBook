@@ -1,0 +1,21 @@
+{
+  "id": "evaluacion-perezosa/por-nombre",
+  "titulo": "Sumar cualquier cosa, con el argumento sin calcular",
+  "archivos": [
+    "suma.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Tres sumas",
+      "orden": "python3 suma.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5050"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

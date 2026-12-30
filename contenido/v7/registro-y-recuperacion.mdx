@@ -1,0 +1,568 @@
+Un banco muy pequeño tiene seis cuentas con 100 euros cada una, repartidas de dos en dos en tres páginas del disco. Cinco transacciones trabajan a la vez:
+
+<Codigo ejemplo="registro-y-recuperacion/motor" archivo="ver.py" region="historia" />
+
+El primer número dice qué transacción es. Las que han llegado a `confirma` son la 1, la 3 y la 4, y a esos tres clientes ya se les ha contestado que su operación está hecha. La 2 y la 5 seguían a medias cuando se ha ido la luz. Al volver, en el disco hay esto:
+
+<Salida ejemplo="registro-y-recuperacion/motor" paso="disco" />
+
+<Predice id="que-hay-que-arreglar" pregunta="Compara el disco con lo que se ha prometido. ¿Qué tiene que hacer el banco antes de abrir?">
+  <Opcion>Nada. Lo que ha llegado al disco está guardado</Opcion>
+  <Opcion>Quitar los cambios de la 2</Opcion>
+  <Opcion correcta>Quitar los cambios de la 2 y añadir uno de la 4</Opcion>
+  <Respuesta>
+  A Eva le faltan 50 euros y a Bea le sobran 20 por una transacción que no llegó a confirmar, mientras que a Dani le faltan los 5 que le ingresó la 4, que sí se habían prometido. De la 5 no queda ni rastro, porque su cambio solo estaba en la memoria.
+  </Respuesta>
+</Predice>
+
+Lo has sabido porque tenías la historia delante. La base de datos arranca sin haber visto nada, con esas tres páginas y sin nadie a quien preguntar. En <C id="transacciones">el capítulo anterior</C>, confirmar era una línea que cambiaba unos diccionarios en la memoria. Ahora tiene que servir de algo cuando la memoria se pierde.
+
+## El hilo de Ariadna y las migas de Hansel
+
+<Desarrolla tema="deshacer-y-rehacer" />
+
+Hay que hacer dos cosas, y son las únicas que hace cualquier recuperación. <Define id="deshacer-y-rehacer">Deshacer</Define> es quitar del disco lo que escribió una transacción que no confirmó. Rehacer es volver a escribir lo que cambió una que sí lo hizo, si no había llegado.
+
+Para eso hace falta que cada cambio deje algo escrito aparte, y Jim Gray lo explicaba en 1981 con dos cuentos <F id="16_pap_1981_gray_transaction_concept_virtues_limitations" en="«Logging and locking», pp. 13-14" />. Ariadna le da a Teseo un ovillo para que lo vaya soltando por el laberinto, y siguiéndolo hacia atrás consigue salir. Es un registro para deshacer. El Minotauro sigue muerto, dice Gray, porque no era un objeto protegido. Hansel y Gretel dejan migas, que sirven para volver sobre sus pasos y también para que sus padres los encuentren siguiéndolas hacia delante, así que con ellas se puede deshacer y rehacer. Se las comió un pájaro, y fue el primer fallo de un registro.
+
+De los cuentos saca un protocolo. Hacer algo deja un apunte. Con el apunte y el estado nuevo se recupera el viejo, y con el apunte y el viejo, el nuevo <F id="16_pap_1981_gray_transaction_concept_virtues_limitations" en="figura 3, p. 13" />. Los apuntes tienen que guardarse en algo que no se coman los pájaros, que para él son varios discos que no se estropeen a la vez.
+
+Pone una condición más, y va a dar trabajo. La luz se puede ir también mientras se está deshaciendo o rehaciendo. Hacerlo dos veces tiene que dejar lo mismo que hacerlo una <F id="16_pap_1981_gray_transaction_concept_virtues_limitations" en="p. 15 y figura 5, p. 16" />.
+
+## Por qué había cosas de más y de menos
+
+<Desarrolla tema="robar-y-forzar" />
+
+La memoria de nuestro banco solo tiene sitio para dos de las tres páginas. Cuando hace falta la tercera hay que echar a una, y si tiene cambios hay que escribirla en el disco. En la página 2 estaba el cambio con el que la transacción 2 le quitó 50 euros a Eva, y como tocó echarla llegó al disco sin que nadie lo hubiera confirmado. A eso se le llama **robar** (*steal*), porque se le quita la página a quien la estaba usando.
+
+Al confirmar la 4 pasó lo contrario. Se le contestó que sí sin llevar su página al disco. Quien obliga a escribirlas todas antes de contestar está **forzando** (*force*). <Define id="robar-y-forzar">Robar y forzar</Define> son dos decisiones independientes, y de ellas depende lo que habrá que hacer después de un corte <F id="16_gui_2024_cmu_15445_20_database_logging_recovery_notes" en="§2, p. 1" />:
+
+<Comparativa titulo="Qué queda por hacer después de un corte">
+
+| | Se fuerza al confirmar | No se fuerza |
+|---|---|---|
+| **No se roba** | Nada | Rehacer |
+| **Se roba** | Deshacer | Deshacer y rehacer |
+
+</Comparativa>
+
+La casilla con más trabajo es la que eligen casi todas las bases de datos comerciales <F id="16_pap_2007_hellerstein_stonebraker_hamilton_architecture_database_system" en="§6.4, p. 89" />. Si no se roba, una página muy usada puede no encontrar nunca el momento de ir al disco, porque siempre tiene algo a medias de alguien <F id="16_pap_1992_mohan_aries_wal_transaction_recovery" en="§2, p. 14" />. Si se fuerza, cada confirmación espera a que se escriban varias páginas repartidas por el disco, y las más usadas se escriben enteras una vez por cada transacción que las toca. Los cortes de luz son raros y las confirmaciones no paran, así que compensa trabajar más al arrancar.
+
+## Lo más fácil es no tener nada que arreglar
+
+<Desarrolla tema="sin-robar-y-forzando" />
+
+Empecemos por la otra esquina. Cada transacción guarda sus cambios en la memoria. Si aborta, se tiran. Si confirma, se escriben sus páginas y se espera a que estén:
+
+<Codigo ejemplo="registro-y-recuperacion/motor" archivo="sin_registro.py" region="directo" />
+
+`pagina` trae siempre la del disco, así que en ella no hay nada de las demás transacciones. Como todo lo que escribe una transacción tiene que caber en la memoria hasta el final, la que quiera cambiar un millón de filas quizá no pueda <F id="16_gui_2024_cmu_15445_20_database_logging_recovery_notes" en="§2, p. 2" />. A cambio, dicen las notas de Carnegie Mellon, no hay que deshacer ni rehacer nunca nada.
+
+Vamos a comprobarlo cortando la luz. Hemos hecho un disco de mentira que se puede apagar en cualquier paso:
+
+<Codigo ejemplo="registro-y-recuperacion/motor" archivo="disco.py" region="disco" />
+
+Lo que se escribe se queda en camino hasta que alguien sincroniza, que es lo que hace <C id="sobrevivir-a-un-apagon">`fsync`</C>. Si el corte llega antes, de lo que estaba en camino puede haber llegado cualquier parte, y el disco no tiene por qué haber respetado el orden. `tras_el_corte` fabrica el disco que quedaría si solo hubieran llegado las que se le digan.
+
+Con él se pueden hacer todos los cortes. Una historia un poco más larga, con seis transacciones, se repite apagando el disco en el primer paso, en el segundo y así hasta el último, y cada vez con todas las combinaciones de escrituras que pudieron llegar, o con unas cuantas elegidas si son más de cuatro:
+
+<Codigo ejemplo="registro-y-recuperacion/motor" archivo="cortar.py" region="cortes" />
+
+Después de cada corte se arranca y se miran los saldos. Tienen que ser los que habrían dejado ellas solas las transacciones a las que ya se había contestado. Si el corte pilla a una confirmando, se da por bueno que esté y que no esté, siempre que sea entera.
+
+<Predice id="directo-a-su-sitio" pregunta="No se roba y se fuerza. ¿En cuántos de los 28 cortes quedan mal los saldos?">
+  <Opcion>En ninguno. No hay nada que deshacer ni que rehacer</Opcion>
+  <Opcion correcta>En 12</Opcion>
+  <Opcion>En los 28</Opcion>
+  <Respuesta>
+  Una transacción que pasa dinero de una página a otra tiene que escribir las dos, y puede llegar una sola. Entonces el dinero ha salido de una cuenta y no ha entrado en ninguna.
+  </Respuesta>
+</Predice>
+
+La tabla de antes da por hecho que todas las páginas de una transacción llegan al disco de golpe, y un disco corriente no sabe hacer eso. Una sola página la damos por entera de momento, aunque también se puede partir. Para que varias parezcan una hace falta algún truco. Antes de llegar al registro vamos a ver dos.
+
+## Escribir la página en otro sitio y cambiar un puntero
+
+<Desarrolla tema="paginas-sombra" />
+
+El primero es no tocar lo que había. Las páginas nuevas se escriben en sitios libres. Una tabla dice dónde está cada una, y también se escribe otra tabla en vez de cambiar la que vale. Al final hay dos versiones completas de la base de datos que comparten casi todo, y un dato muy pequeño, la raíz, que dice cuál es la buena. Confirmar es cambiar la raíz. Son las <Define id="paginas-sombra">páginas sombra</Define> (*shadow paging*):
+
+<Codigo ejemplo="registro-y-recuperacion/motor" archivo="sin_registro.py" region="sombra" />
+
+La raíz es un byte, y un byte llega o no llega. Si la luz se va antes, vale la tabla vieja, y las páginas nuevas son basura en sitios que constan como libres. Si se va después, vale la nueva. En 72 cortes no hay ninguno malo, y al arrancar no hay que hacer nada, solo leer la raíz.
+
+Es lo que hace un sistema de archivos que <C id="sobrevivir-a-un-apagon" a="escribir-siempre-en-un-sitio-nuevo">escribe siempre en un sitio nuevo</C>, y en <C id="motor-de-almacenamiento" /> verás una base de datos en Python hecha así. El precio se paga cada día <F id="16_gui_2024_cmu_15445_20_database_logging_recovery_notes" en="§3, p. 3" />:
+
+- Hay que escribir las páginas y también la tabla. Las tablas grandes se hacen en forma de árbol, para copiar solo el camino que lleva a lo que ha cambiado.
+- Las páginas que estaban juntas acaban repartidas, y recorrerlas en orden se vuelve lento.
+- Alguien tiene que saber qué sitios han quedado libres. En nuestro programa se mira la tabla entera cada vez.
+- Solo hay una raíz. Si dos transacciones preparan cada una su tabla, la que confirme la segunda borra a la primera, así que escriben de una en una o confirman juntas.
+
+System R, una base de datos de investigación de IBM, usaba páginas sombra. El artículo de ARIES dedica varias páginas a explicar por qué no conviene copiarla <F id="16_pap_1992_mohan_aries_wal_transaction_recovery" en="§1.1, pp. 4-5, y §10, pp. 42-49" />.
+
+## Guardar una copia de lo que se va a pisar
+
+<Desarrolla tema="el-diario" />
+
+El segundo truco es escribir encima, pero después de haber copiado las páginas viejas en un archivo aparte, el diario:
+
+<Codigo ejemplo="registro-y-recuperacion/motor" archivo="sin_registro.py" region="diario" />
+
+Lo que confirma es borrar el diario. Mientras exista, lo que hay en los datos no es de fiar y al arrancar se vuelve a poner lo viejo. Va con una suma por si el corte llegó cuando se estaba escribiendo, y si no cuadra se tira sin más, porque entonces los datos todavía no se habían tocado.
+
+SQLite trabaja así si no se le dice otra cosa. Este programa mata un proceso con `SIGKILL` a mitad de una transacción que ha cambiado 2000 filas. Le hemos dejado diez páginas de memoria para que tenga que robar:
+
+<Salida ejemplo="registro-y-recuperacion/con-sqlite" paso="diario" />
+
+El archivo `-journal` ocupa casi lo mismo que la base de datos porque lleva copiadas casi todas sus páginas. La siguiente conexión lo encuentra, devuelve cada página a su sitio y lo borra. La suma sale bien sin que hayamos escrito una sola línea para eso.
+
+<Nota titulo="SQLite no dejó de usar el diario en 2010">
+
+Las notas de Carnegie Mellon dicen que SQLite lo usó hasta 2010 y que entonces se cambió al registro de escritura anticipada. Ese año, en la versión 3.7.0, llegó la opción de usarlo <F id="sqlite-2024-documentacion-3-46-1" en="`wal.html`, introducción" />. Lo que trae puesto de fábrica sigue siendo el diario <F id="sqlite-2024-documentacion-3-46-1" en="`pragma.html`, «PRAGMA journal_mode»" />, y así lo dice la primera línea de la salida.
+
+</Nota>
+
+No lo confundas con <C id="sobrevivir-a-un-apagon" a="apuntar-lo-que-se-va-a-hacer-antes-de-hacerlo">el diario de un sistema de archivos</C>. Aquel guarda cómo van a quedar los bloques y sirve para rehacer. Este guarda cómo estaban, y sirve para deshacer.
+
+Cada página se escribe dos veces, una en el diario y otra en su sitio, y hay que esperar al disco tres veces por transacción. En esta tabla están las tres maneras con la misma historia, y en la última fila la que viene ahora:
+
+<Salida ejemplo="registro-y-recuperacion/motor" paso="comparar" />
+
+La columna de dos cortes cuenta los que llegan mientras se está arrancando después del primero. Con páginas sombra no los hay, porque arrancar no escribe nada. `esperas` son las veces que se sincroniza.
+
+El registro no ha escrito ninguna página, y las tres que han cambiado siguen en la memoria. Ya se escribirán una vez, y no ocho. Lo que ha escrito son 26 apuntes de 48 bytes, uno detrás de otro en el mismo archivo.
+
+## El registro va siempre por delante
+
+<Desarrolla tema="tres-reglas-del-wal" />
+
+En lugar de copiar páginas se apunta cada cambio, en un archivo al que solo se añade por el final. Se llama <Define id="registro-de-escritura-anticipada">registro de escritura anticipada</Define> (*write-ahead log*, WAL), y el nombre es la primera de sus tres reglas. Hellerstein, Stonebraker y Hamilton las cuentan así <F id="16_pap_2007_hellerstein_stonebraker_hamilton_architecture_database_system" en="§6.4, pp. 88-89" />:
+
+1. El apunte de un cambio llega al disco antes que la página cambiada.
+2. Los apuntes llegan en orden. Ninguno va antes que los anteriores.
+3. Al confirmar se apunta, y no se contesta hasta que ese apunte está en el disco.
+
+En español se llama registro a las dos cosas, al archivo y a cada una de sus líneas. Para no liarnos, aquí el registro es el archivo y cada línea es un apunte.
+
+Los autores avisan de que mucha gente solo recuerda la primera regla. Con ella se puede deshacer, porque de todo lo que haya en una página del disco hay un apunte que dice qué había antes. La segunda y la tercera juntas permiten rehacer, porque si está el apunte de confirmar están también todos los anteriores. En nuestro motor son tres funciones:
+
+<Codigo ejemplo="registro-y-recuperacion/motor" archivo="motor.py" region="reglas" />
+
+`asegura` escribe en orden todos los apuntes pendientes, no solo el que le piden, y espera. `echa` la llama antes de escribir una página, y `confirma`, antes de volver. Ninguna de las dos mira si la página que se escribe tiene cosas sin confirmar, ni si las de la transacción han llegado. Se roba y no se fuerza.
+
+Mohan y sus compañeros precisan un poco más la primera. Antes que la página basta con que llegue la mitad del apunte que sirve para deshacer. La de rehacer puede esperar hasta que se confirme <F id="16_pap_1992_mohan_aries_wal_transaction_recovery" en="§1.1, pp. 4-5" />.
+
+El de SQLite es distinto del nuestro. No apunta cambios, copia páginas enteras ya cambiadas al final del archivo `-wal`, y nunca toca los datos con algo sin confirmar <F id="sqlite-2024-documentacion-3-46-1" en="`wal.html`, §2" />. Después de un corte solo tiene que hacer caso de lo que está confirmado. El mismo programa de antes, en ese modo:
+
+<Salida ejemplo="registro-y-recuperacion/con-sqlite" paso="wal" />
+
+Los 200 kB del `-wal` son páginas con el saldo ya restado. Siguen ahí después, y nadie las lee porque detrás no hay ninguna confirmación.
+
+## Un apunte por dentro
+
+<Desarrolla tema="un-registro-por-dentro" />
+
+Gray proponía ocho campos para el apunte de un cambio. El nombre de la transacción, el apunte anterior de la misma, el siguiente, la hora, la clase de operación, el objeto, el valor viejo y el nuevo <F id="16_pap_1981_gray_transaction_concept_virtues_limitations" en="«Logging and locking», p. 14" />. Once años después, ARIES usa casi los mismos <F id="16_pap_1992_mohan_aries_wal_transaction_recovery" en="§4.1, p. 20" />. Los nuestros caben en 48 bytes, y aquí están como los vería un programa en C:
+
+<RayosX id="rx-registro-del-wal" />
+
+El objeto son una página y un hueco dentro de ella. Con `viejo` se deshace y con `nuevo` se rehace. `anterior` ata todos los de una transacción en una cadena que se recorre hacia atrás, sin tener que leer los de las demás. El que apuntaba al siguiente ha desaparecido, porque cuando se escribe un apunte todavía no se sabe cuál va a ser, y para rellenarlo después habría que volver a un sitio ya escrito.
+
+Las clases son estas:
+
+<Codigo ejemplo="registro-y-recuperacion/motor" archivo="registro.py" region="campos" />
+
+Para empezar una transacción no hay ninguna. Se sabe que un apunte es el primero de la suya porque `anterior` vale cero. Hay sistemas que sí apuntan el comienzo <F id="16_gui_2024_cmu_15445_20_database_logging_recovery_notes" en="§5, p. 5" />.
+
+El primer campo es una suma de comprobación, y hace más de lo que parece. Después de un corte hay que saber dónde acaba lo que se escribió. La suma dice si un apunte está entero, y además se calcula a partir de la suma del anterior:
+
+<Codigo ejemplo="registro-y-recuperacion/motor" archivo="registro.py" region="suma" />
+
+Sin esa segunda parte hay un fallo que tarda dos cortes en aparecer. En el primero se pierde el apunte 20 y llega el 21. La base de datos arranca, ve que falta el 20, da por terminado el registro ahí y sigue trabajando. Escribe otro 20 y se vuelve a ir la luz. Ahora detrás del 20 nuevo hay un 21 entero y correcto, que es de otra vida. Con las sumas encadenadas no cuadra, porque se calculó a partir de un 20 que ya no existe.
+
+## Cada página sabe por dónde va
+
+<Desarrolla tema="numeros-de-secuencia" />
+
+El sitio que ocupa un apunte en el archivo es su <Define id="numero-de-secuencia-del-registro">número de secuencia</Define>, o LSN (*log sequence number*). Como solo se añade por el final, un número mayor es siempre posterior. Los nuestros son múltiplos de 48, y para que se lean mejor los escribimos divididos entre 48.
+
+Cada página guarda en su cabecera el LSN del último cambio que lleva dentro:
+
+<Codigo ejemplo="registro-y-recuperacion/motor" archivo="motor.py" region="cambiar" />
+
+`aplica` cambia el saldo y pone el número. En `echa` tienes el uso más inmediato, que es la primera regla. Antes de escribir una página se mira su LSN y se asegura el registro hasta ahí. Una comparación entre dos números basta, y quien escribe las páginas no necesita saber nada de transacciones.
+
+El otro uso es al arrancar. Si el LSN de la página es mayor o igual que el de un apunte, ese cambio ya está dentro. Vas a ver la historia del principio con el registro a la izquierda y lo que va llegando al disco a la derecha:
+
+<Salida ejemplo="registro-y-recuperacion/motor" paso="historia" />
+
+Sigue la página 0. Al traer la 1 hay que echarla, y lleva dentro un cambio de la transacción 1, que no ha confirmado todavía. Primero se asegura el registro hasta el 2 y luego sale la página, que es la primera regla. Busca después el 16. En cuanto llega al disco, la transacción 4 está confirmada, con su página todavía en la memoria. El 17 se ha quedado en la izquierda y no ha existido nunca para nadie más.
+
+Esta lámina tiene las tres cosas a la vez, el registro, la memoria y el disco. Toca cada página para ver qué apuntes lleva dentro:
+
+<Lamina id="lam-registro-y-paginas" />
+
+## Varias confirmaciones en la misma sincronización
+
+<Desarrolla tema="confirmar-en-grupo" />
+
+Cada confirmación espera a que el disco diga que ha terminado. Las páginas ya no hay que esperarlas, así que lo que limita cuántas transacciones caben en un segundo suele ser el registro <F id="16_lib_2011_aosa_v1_bdb" en="§4.8" />. Y el registro es uno solo, para todas.
+
+La salida es que varias compartan la espera. Mientras el disco está ocupado con una sincronización, las que van llegando se quedan apuntadas, y cuando acaba se llevan todas juntas en la siguiente. Se llama <Define id="confirmacion-en-grupo">confirmación en grupo</Define> (*group commit*). Este programa hace la cuenta sin tocar ningún disco, suponiendo que sincronizar tarda 5 milisegundos:
+
+<Codigo ejemplo="registro-y-recuperacion/grupo" archivo="grupo.py" region="grupo" />
+
+<Salida ejemplo="registro-y-recuperacion/grupo" paso="ejecutar" />
+
+Si llega una cada 20 milisegundos, no hay nada que juntar. Cuando llegan más deprisa de lo que el disco puede, ir de una en una forma una cola que no deja de crecer, y llevándose las que haya nadie espera más de dos sincronizaciones. El grupo se forma solo, y cuanto más trabajo hay mayor es.
+
+También se puede esperar un poco a propósito, por si viene alguien más. En la tercera fila de cada bloque se aguardan 3 milisegundos. Con poca carga es tiempo perdido, y con mucha no cambia nada porque el grupo ya se formaba. Donde se nota es en medio, y lo que ahorra son sincronizaciones, de 81 a 67.
+
+Hay programas a los que esos milisegundos les importan más que lo último que se haya escrito, y muchas bases de datos les dejan quitar la espera. Se contesta sin haber llegado al disco y se sincroniza más tarde. En Berkeley DB lo pide cada aplicación <F id="16_lib_2011_aosa_v1_bdb" en="§4.9" />. Un corte puede llevarse transacciones que ya se habían dado por buenas, y las que queden seguirán enteras, porque las otras dos reglas se cumplen.
+
+## Qué se escribe en el apunte
+
+<Desarrolla tema="fisico-logico-fisiologico" />
+
+Hemos dicho que se apunta el valor viejo y el nuevo. En una página de verdad las filas miden cosas distintas y hay que moverlas para hacer sitio, y no está tan claro qué hay que apuntar. Hay tres maneras <F id="16_gui_2024_cmu_15445_20_database_logging_recovery_notes" en="§6, pp. 5-6" />.
+
+La física apunta los bytes que han cambiado, con su sitio, y para rehacer basta con copiarlos sin entender qué son. La lógica apunta la orden que se ejecutó, por ejemplo la frase en SQL. La tercera se llama fisiológica, juntando las dos palabras, porque dice en qué página ha sido, como la física, y dentro de ella lo cuenta como una operación, «mete esta fila en el hueco 51».
+
+Hemos montado una página de 4096 bytes con cien filas, la tabla de huecos por delante y las filas llenando desde el final, y hemos apuntado dos cambios de las tres maneras:
+
+<Salida ejemplo="registro-y-recuperacion/formas" paso="ejecutar" />
+
+Al meter una fila en medio se mueven las de detrás, y mientras que la física tiene que contar los cien trozos que cambian, a la fisiológica le da igual, porque al repetir la operación se moverán solas. En el segundo caso la física ocupa menos, ya que en cada fila solo cambia un byte del saldo.
+
+La lógica gana siempre en tamaño y tiene dos problemas. Para rehacerla hay que ejecutar otra vez la orden entera, que puede tardar horas. Y una orden toca muchas páginas, de las que unas habrán llegado al disco y otras no. El LSN de una página dice si le falta un cambio suyo. No puede decir si le falta un trozo de una orden que afecta a diez.
+
+Por eso casi todas usan la fisiológica. ARIES rehace siempre página a página y deja que deshacer sea lógico, porque lo que hay que deshacer puede haberse movido <F id="16_pap_2007_hellerstein_stonebraker_hamilton_architecture_database_system" en="§6.4, p. 90" />. Si una transacción metió una clave en un <T id="arbol-b-mas">árbol B+</T> y otra partió después esa hoja, la clave puede estar en la página de al lado. Hay que ir a buscarla.
+
+## Un sitio por el que empezar
+
+<Desarrolla tema="puntos-de-control" />
+
+El registro solo crece, y leerlo desde el principio puede tardar más que todo lo demás. De vez en cuando se hace un punto de control (*checkpoint*), que deja apuntado desde dónde hace falta leer.
+
+El más sencillo lo para todo. Se deja a las transacciones nuevas en la puerta, se espera a que acaben las que hay, se escriben todas las páginas y se apunta que está hecho <F id="16_gui_2024_cmu_15445_20_database_logging_recovery_notes" en="§7, p. 6" />. Después de un corte se empieza ahí, sin nada anterior que mirar. Con una memoria grande, los clientes estarían varios segundos sin respuesta <F id="16_pap_2007_hellerstein_stonebraker_hamilton_architecture_database_system" en="§6.4, p. 91" />.
+
+El <Define id="punto-de-control-difuso">punto de control difuso</Define> (*fuzzy checkpoint*) de ARIES no espera a nadie ni escribe ninguna página. Apunta dos listas, las transacciones que están a medias y las páginas que tienen algo que aún no ha llegado al disco:
+
+<Codigo ejemplo="registro-y-recuperacion/motor" archivo="motor.py" region="punto" />
+
+En la historia son los apuntes del 5 al 9. Las dos últimas líneas guardan en un sitio fijo, al comienzo del archivo, dónde empieza el punto de control. Ese número es lo primero que se lee al arrancar, y se escribe cuando todo lo demás está a salvo. Si la luz se va antes, vale el punto de control anterior.
+
+¿Cada cuánto hay que hacerlo? Muy a menudo molesta, y muy de tarde en tarde alarga el arranque. Este programa hace 20 000 transacciones pequeñas sobre 200 páginas, con ocho de cada diez cambios en las veinte más usadas y sitio para 50 en la memoria. `releer` son los apuntes que habría que leer si la luz se fuera en el peor momento:
+
+<Salida ejemplo="registro-y-recuperacion/motor" paso="puntos" />
+
+Mira las dos primeras columnas. Hacer puntos de control más a menudo no acorta lo que hay que rehacer, y hasta hay más que leer, por los propios apuntes de los puntos. Una página muy usada no se echa nunca de la memoria, y el primero de sus cambios que le falta al disco es de casi el principio. Desde ahí hay que rehacer.
+
+Hace falta además que alguien vaya escribiendo las páginas que llevan mucho tiempo sucias. En las dos columnas de la derecha se escriben, en cada punto, las que ya lo estaban en el anterior, y entonces sí se elige. Con uno cada 100 cambios se releen 442 apuntes, y se escriben 5064 páginas en vez de 2948. En una base de datos de verdad ese trabajo se hace todo el rato por detrás, y ARIES cuenta con ello <F id="16_pap_1992_mohan_aries_wal_transaction_recovery" en="§5.4, p. 29" />.
+
+Lo que queda antes de todo lo que haya que leer se puede borrar. Ojo con lo que hay que leer. Una transacción abierta desde ayer obliga a guardar el registro desde ayer, por si hay que deshacerla.
+
+## Las dos tablas
+
+<Desarrolla tema="tabla-de-paginas-sucias" />
+
+Las dos listas del punto de control salen de dos tablas que el motor lleva siempre en la memoria. La de **transacciones activas** guarda, de cada una, el LSN de su último apunte. Por ahí se empieza a deshacerla, siguiendo los `anterior`. La de **páginas sucias** guarda, de cada página que tiene algo que el disco no tiene, el LSN del primer cambio que le falta. ARIES lo llama `RecLSN` <F id="16_pap_1992_mohan_aries_wal_transaction_recovery" en="§4.3 y §4.4, p. 21" />.
+
+Con el corte se pierden, y lo primero al arrancar es volver a tenerlas. Se cogen las del último punto de control y se leen los apuntes que vienen detrás, corrigiéndolas:
+
+<Codigo ejemplo="registro-y-recuperacion/motor" archivo="recuperar.py" region="analisis" />
+
+Un cambio deja a su transacción activa y a su página sucia, si no lo estaba. Una confirmación quita a la transacción. De las páginas que se escribieron después del punto de control no hay ninguna noticia, así que siguen en la tabla aunque ya estén bien. Es una lista de sospechosas, y cuando se las mire, su LSN dirá que no les falta nada.
+
+El menor de los números de la tabla de páginas es el sitio donde hay que empezar a rehacer. Antes de él, todo lo que se cambió está en el disco. Fíjate en que puede ser anterior al punto de control. En nuestra historia el punto está en el 5 y la página 2 está sucia desde el 2.
+
+## Análisis, rehacer y deshacer
+
+<Desarrolla tema="aries-en-tres-pasadas" />
+
+Ya están todas las piezas. ARIES (<Hito id="ms-1981-gray-transactions-aries">Mohan y otros, 1992</Hito>) recupera la base de datos leyendo el registro tres veces <F id="16_pap_1992_mohan_aries_wal_transaction_recovery" en="§3, p. 18" />:
+
+- **Análisis**, hacia delante, desde el último punto de control. Reconstruye las dos tablas.
+- **Rehacer**, hacia delante, desde el menor `RecLSN`. Escribe en cada página lo que le falte.
+- **Deshacer**, hacia atrás, solo las transacciones que se quedaron activas.
+
+Con el disco del principio hace esto:
+
+<Salida ejemplo="registro-y-recuperacion/motor" paso="recupera" />
+
+Quedan los saldos buenos. Para comprobarlo de cabeza, la 1 pasó 30 de Ana a Caro, la 3 pasó 10 de Dani a Fran y la 4 le ingresó 5 a Dani.
+
+Rehacer es corto porque las tres páginas eran sospechosas y solo a una le faltaba algo:
+
+<Codigo ejemplo="registro-y-recuperacion/motor" archivo="recuperar.py" region="rehacer" />
+
+Se miran dos cosas antes de tocar nada. Si la página no está en la tabla de sucias, o el apunte es anterior a su `RecLSN`, no hace falta ni traerla. Si está, se trae y se compara su LSN. Rehacer no apunta nada nuevo.
+
+<Nota titulo="El fallo que tenía este programa">
+
+La primera versión de `rehaz` usaba `motor.sucias` directamente. Al rehacer puede hacer falta echar una página, y `echa` la quita de esa tabla, con lo que los cambios siguientes de la misma página se daban por hechos. Se equivocaba en 125 de los 181 cortes. En ARIES la tabla que sale del análisis y la que lleva la memoria son dos distintas, y no nos habíamos dado cuenta de por qué.
+
+</Nota>
+
+Para deshacer se busca, de todas las transacciones que quedan, el cambio más reciente:
+
+<Codigo ejemplo="registro-y-recuperacion/motor" archivo="recuperar.py" region="deshacer" />
+
+Así el registro se recorre una sola vez hacia atrás, aunque haya cien transacciones que deshacer.
+
+## Rehacer también lo que se va a deshacer
+
+<Desarrolla tema="repetir-la-historia" />
+
+Vuelve a mirar la salida. Se ha rehecho el apunte 14, que es de la transacción 2, y justo después el 17 lo deshace. Parece trabajo tirado, ya que al empezar a rehacer se sabe quién ha perdido, porque lo ha dicho el análisis. Hemos cambiado dos cosas en el motor. Rehace solo lo de las transacciones confirmadas, y antes de deshacer un cambio mira el LSN de la página para ver si está dentro.
+
+<Predice id="solo-las-ganadoras" pregunta="A Caro le corresponden 130 euros. ¿Qué le queda si se rehace solo lo confirmado?" ejemplo="registro-y-recuperacion/motor" paso="solo-ganadoras">
+  <Opcion>130. Se ha ahorrado un paso y ya está</Opcion>
+  <Opcion salida="caro 100">100</Opcion>
+  <Opcion>160</Opcion>
+  <Respuesta>
+  <Salida ejemplo="registro-y-recuperacion/motor" paso="solo-ganadoras" />
+
+  El apunte 14 sumaba 30 a Caro, y el 15, 5 a Dani, en la misma página. Se ha saltado el 14 y se ha rehecho el 15, con lo que la página ha quedado con LSN 15. Al deshacer, el 14 parece que está dentro, porque es menor que 15. Se le restan 30 euros que nadie le había sumado.
+  </Respuesta>
+</Predice>
+
+El LSN de una página dice «tengo todo lo que hay hasta aquí». Si se rehacen unos cambios sí y otros no, deja de ser verdad. ARIES lo evita rehaciéndolo todo en el mismo orden hasta dejar la base de datos como estaba en el instante del corte, y solo entonces deshace. Lo llaman <Define id="repetir-la-historia">repetir la historia</Define> <F id="16_pap_1992_mohan_aries_wal_transaction_recovery" en="§10.1 y figura 16, pp. 44-46" />.
+
+Cambiar el orden tampoco lo arregla. Si primero se deshace el 14 y se apunta, la página pasa a tener un LSN mayor que 15, y cuando toque rehacer el 15 parecerá que ya está <F id="16_pap_1992_mohan_aries_wal_transaction_recovery" en="§10.1, p. 45" />.
+
+El caso de Caro y Dani solo se da si dos transacciones pueden tener a la vez cambios sin confirmar en la misma página. Las bases de datos que cierran filas sueltas necesitan repetir la historia. Con un cerrojo para cada página entera se libran de este fallo, aunque el artículo cuenta otro que sale también así, si la recuperación se interrumpe <F id="16_pap_1992_mohan_aries_wal_transaction_recovery" en="§10.1, p. 44" />.
+
+## Deshacer también se apunta
+
+<Desarrolla tema="registros-de-compensacion" />
+
+Los apuntes 17, 18 y 19 no estaban antes del corte. Los ha escrito la recuperación, uno por cada cambio deshecho. Son <Define id="registro-de-compensacion">registros de compensación</Define> (*compensation log records*, CLR), y los escribe igual una transacción que aborta por su cuenta un martes cualquiera:
+
+<Codigo ejemplo="registro-y-recuperacion/motor" archivo="motor.py" region="deshacer" />
+
+Un registro de compensación cuenta un cambio como otro cualquiera, así que se rehace como los demás, y como la página queda con su LSN sigue siendo verdad que tiene todo lo que hay hasta ahí. Lo que tiene de especial es que nunca se deshace, y que en `sigue` dice qué cambio de esa transacción toca ahora, que es el anterior al que acaba de deshacer.
+
+Para ver de qué sirve hay que volver a cortar la luz. Esta vez se va mientras se recupera, y del registro nuevo solo han llegado el 17 y el 18:
+
+<Salida ejemplo="registro-y-recuperacion/motor" paso="otra-vez" />
+
+En el segundo intento, el 17 y el 18 son historia y se repiten con el resto. El último apunte de la transacción 2 es el 18, que dice «sigue por 2». Se salta el 11 y el 14, que ya están deshechos, y deshace el 2.
+
+Cada cambio se deshace una sola vez, por muchos cortes que haya, y el trabajo que queda no crece nunca. Se puede saber de antemano cuánto registro hará falta para abortar a todo el mundo, y conviene tenerlo reservado, porque para abortar también hay que escribir y el disco puede estar lleno <F id="16_pap_1992_mohan_aries_wal_transaction_recovery" en="§5.2, pp. 25-27" />. Otros sistemas de la época deshacían varias veces lo mismo, y algunos hasta deshacían lo deshecho <F id="16_pap_1992_mohan_aries_wal_transaction_recovery" en="§3, p. 16" />.
+
+Prueba tú. Corta donde quieras, mira las tablas y vuelve a cortar durante la recuperación:
+
+<Instrumento id="ins-caer-y-recuperar" />
+
+## Por qué parece tan complicado
+
+<Desarrolla tema="por-que-aries-parece-dificil" />
+
+Hemos ido poniendo una pieza detrás de otra, y es normal preguntarse si hacen falta todas. Este programa las quita de una en una y repite todos los cortes, primero uno y después dos seguidos, con el segundo durante la recuperación del primero:
+
+<Salida ejemplo="registro-y-recuperacion/motor" paso="quitar" />
+
+Con el motor entero no falla ninguno. Sin cualquiera de las piezas hay algún corte que deja mal los saldos o que no deja ni arrancar. Mira las dos que fallan pocas veces. Sin encadenar las sumas hacen falta dos cortes, y aun así se nota en 393 de más de dieciséis mil. Empezar por el punto de control en vez de por la página sucia más antigua falla en 13 de 181. Son los fallos que un programa tiene durante años y que un día le tocan a alguien.
+
+En una cosa el disco de mentira nos estaba haciendo un favor. Nunca deja una página a medio escribir, y uno de verdad puede hacerlo, porque escribe por sectores y en una página caben varios. Este otro programa corta en mitad de la página y la parte por todos los sitios:
+
+<Salida ejemplo="registro-y-recuperacion/motor" paso="a-medias" />
+
+Han llegado los ocho bytes del LSN y no los saldos. La página dice que lleva dentro un cambio que no tiene, la recuperación se lo cree, y al deshacerlo le devuelve a Ana 30 euros que en el disco nadie le había quitado. De nada sirve un registro perfecto si miente quien dice qué falta por aplicar.
+
+En la segunda fila, antes de pisar una página se deja entera en otro sitio, y al arrancar se devuelve al suyo:
+
+<Codigo ejemplo="registro-y-recuperacion/motor" archivo="a_medias.py" region="copia" />
+
+PostgreSQL escribe páginas de 8 kB, dieciséis sectores, y guarda cada cierto tiempo una copia entera en el propio registro antes de cambiarlas en el disco. Lleva además una suma en cada página, para darse cuenta si algo se ha estropeado <F id="postgresql-2025-registro-18-1" en="«Reliability»" />.
+
+«ARIES debería ser un artículo bastante sencillo, pero quizá sea el más complicado de esta colección», escriben Bailis, Hellerstein y Stonebraker en el libro donde lo recogen <F id="16_lib_2015_bailis_hellerstein_stonebraker_readings_in_database_systems_5ed" en="cap. 3, p. 11" />. Tiene 69 páginas. Una buena parte discute por qué no vale cada alternativa, y ellos aconsejan saltársela en la primera lectura.
+
+El resto viene de cosas que nuestro banco no tiene. Las transacciones que confirman son casi todas y no pueden pagar por las que abortan, así que los apuntes tienen que ser muy cortos. Un programa puede arrepentirse solo de la mitad de lo que ha hecho y seguir, que es el ejercicio de código. Los índices cambian de forma mientras los usan varias transacciones, y si aborta la que partió una hoja, la hoja se queda partida, porque deshacer eso no le sirve a nadie <F id="16_pap_2007_hellerstein_stonebraker_hamilton_architecture_database_system" en="§6.5.2, p. 93" />. Y hay operaciones, como sumar a un contador, que se pueden dejar hacer a varias a la vez sobre el mismo dato, y entonces no hay ningún valor viejo que restaurar <F id="16_pap_2007_hellerstein_stonebraker_hamilton_architecture_database_system" en="§6.4, pp. 89-91" />.
+
+## Berkeley DB no repite la historia
+
+<Desarrolla tema="recuperacion-en-berkeley-db" />
+
+Berkeley DB es una biblioteca que se enlaza con el programa, sin ningún servidor. Margo Seltzer y Keith Bostic, que la empezaron, contaron cómo está hecha por dentro, y casi todo te va a sonar.
+
+Cada página lleva su LSN, y antes de escribirla se compara. La parte que guarda páginas en memoria se quería usar también para otras cosas, así que no sabe en qué sitio de la página está el número. Se le dice con `set_lsn_offset`, y si no se le dice nada escribe sin mirar <F id="16_lib_2011_aosa_v1_bdb" en="§4.6.2" />. El registro está partido en archivos numerados, para poder borrar los viejos, y un LSN son dos números, el del archivo y el sitio dentro de él <F id="16_lib_2011_aosa_v1_bdb" en="§4.8" />.
+
+Delante de cada apunte van su longitud, dónde empieza el anterior y una suma. Detrás, la transacción y la clase. La clase dice a qué función llamar para deshacerlo o rehacerlo, y así quien hace la recuperación no sabe nada de árboles ni de tablas <F id="16_lib_2011_aosa_v1_bdb" en="§4.8.1" />.
+
+El punto de control es otra versión del difuso. No para a nadie, pero sí escribe todas las páginas sucias. Antes de empezar apunta el LSN más antiguo de las transacciones que están a medias, y todo lo anterior deja de hacer falta <F id="16_lib_2011_aosa_v1_bdb" en="§4.9.1" />.
+
+En la recuperación es donde se separa de ARIES <F id="16_lib_2011_aosa_v1_bdb" en="§4.9.2" />:
+
+1. Lee hacia delante y hace la lista de las transacciones que confirmaron.
+2. Lee hacia atrás hasta el punto de control, y deshace lo de las demás.
+3. Lee otra vez hacia delante, y rehace solo lo de las confirmadas.
+4. Hace un punto de control.
+
+Deshace antes de rehacer y no repite la historia, las dos cosas que acabamos de ver fallar. Los autores no explican por qué les vale. Lo más probable es que sea por los cerrojos. En sus árboles se cierran páginas enteras, con lo que nunca hay en la misma página cambios sin confirmar de dos transacciones, y el caso de Caro y Dani no se puede dar. El artículo de ARIES cuenta eso mismo de DB2, que también rehacía solo lo confirmado, y avisa de que si cerrara filas estropearía los datos <F id="16_pap_1992_mohan_aries_wal_transaction_recovery" en="§10.1, p. 43" />.
+
+De los cerrojos sí hablan. Cerrar filas habría dejado trabajar a más gente a la vez, y prefirieron que hubiera pocos estados posibles al recuperar <F id="16_lib_2011_aosa_v1_bdb" en="§4.7.1" />.
+
+## Más gente lee el registro
+
+<Desarrolla tema="el-registro-como-fuente" />
+
+El registro cuenta, en orden, todo lo que ha cambiado. Hasta aquí solo lo leía la propia base de datos después de un desastre. Lo puede leer cualquiera que quiera tener una copia al día:
+
+<Codigo ejemplo="registro-y-recuperacion/motor" archivo="copia.py" region="copia" />
+
+<Salida ejemplo="registro-y-recuperacion/motor" paso="copia" />
+
+Guarda los cambios de cada transacción sin hacer nada con ellos, y los entrega cuando ve que ha confirmado. La copia tiene los saldos buenos sin haber preguntado nada a la base de datos, que en ese momento tiene dentro lo de la 2 y lo de la 5.
+
+Se usa para mantener otra máquina con los mismos datos, por si la primera se muere, y también para avisar a sistemas que no son bases de datos, como un buscador o una caché. Entonces se llama **captura de cambios** (*change data capture*) <F id="16_gui_2024_cmu_15445_20_database_logging_recovery_notes" en="§5, p. 5" />.
+
+Resuelve algo que en <C id="transacciones" a="un-correo-enviado-no-vuelve">el correo del capítulo anterior</C> quedó a medias. Si un programa guarda un pedido y después avisa a otro servicio, puede caerse entre las dos cosas. Si en la misma transacción apunta el aviso en una tabla, las dos se confirman juntas, y quien lee el registro lo ve y lo manda. Es la <T id="bandeja-de-salida" adelanto="tabla en la que una transacción apunta los avisos que hay que mandar cuando confirme">bandeja de salida</T>, y está en <C id="patrones-de-la-nube" />.
+
+Mandar el registro a otra máquina abre preguntas nuevas. Hay dos copias, cada una con su reloj, y los cambios de una llegan a la otra con retraso. Cuando las dos escriben, ya no hay un solo archivo que diga qué ocurrió antes. De eso trata <C id="relojes-logicos" />.
+
+## Ejercicios
+
+<Ejercicio id="rellenar-las-tablas" titulo="Rellenar las tablas" tipo="lapiz">
+
+Este registro es lo que ha llegado al disco. El punto de control empieza en el 4.
+
+| LSN | Transacción | Qué |
+|---|---|---|
+| 1 | T1 | página 5, de 10 a 20 |
+| 2 | T2 | página 3, de 7 a 9 |
+| 3 | T1 | página 3, otro hueco, de 1 a 2 |
+| 4 | | punto de control |
+| 5 | | activas: T1 (3), T2 (2). Sucias: página 5 (1), página 3 (2) |
+| 6 | T2 | confirma |
+| 7 | T3 | página 8, de 0 a 4 |
+| 8 | T1 | página 5, de 20 a 30 |
+| 9 | T3 | confirma |
+
+En el disco, la página 5 tiene LSN 1, la 3 tiene LSN 3 y la 8 tiene LSN 0. Escribe las dos tablas tras el análisis, di qué se rehace y qué registros de compensación se escriben, con su `sigue`.
+
+<Pista>
+
+El análisis empieza en el 4 y no toca ninguna página. Las tablas pueden tener páginas que ya están bien.
+
+</Pista>
+
+<Pista>
+
+Para rehacer se empieza en el 1. En cada apunte, compara su LSN con el de la página que está en el disco.
+
+</Pista>
+
+<Solucion>
+
+Activas, solo T1, con último LSN 8. T2 y T3 han confirmado. Sucias, la 5 desde el 1, la 3 desde el 2 y la 8 desde el 7.
+
+Se empieza en el 1. La página 5 tiene LSN 1, así que el 1 ya está. La 3 tiene LSN 3, y están el 2 y el 3. Se rehacen el 7, porque la 8 tiene LSN 0, y el 8, porque la 5 tiene LSN 1. El 8 es de la perdedora y se rehace igual.
+
+Después se deshace T1, del último al primero:
+
+- 10 compensa el 8, página 5, de 30 a 20, `sigue` 3.
+- 11 compensa el 3, página 3, de 2 a 1, `sigue` 1.
+- 12 compensa el 1, página 5, de 20 a 10, `sigue` 0.
+- 13, fin de T1.
+
+El error más corriente es no rehacer el 8 porque T1 ha perdido. Entonces la página 5 se quedaría con LSN 1, y al deshacer el 8 habría que darse cuenta de que no está. El otro es poner `sigue` 8 en el apunte 10. Ese campo dice siempre lo que queda por deshacer, y el 8 ya está.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cortar-al-deshacer" titulo="Cortar mientras se deshace" tipo="instrumento">
+
+En el instrumento, deja que una transacción haga cuatro cambios sin confirmar y corta la luz. Durante la recuperación, corta otra vez cuando se hayan escrito dos registros de compensación. Antes de seguir, di cuántos se escribirán en el segundo intento. Corta después una tercera vez, sin que haya dado tiempo a escribir ninguno nuevo. ¿Cambia algo?
+
+<Instrumento id="ins-caer-y-recuperar" />
+
+<Pista>
+
+Mira el campo `sigue` del último apunte de esa transacción.
+
+</Pista>
+
+<Solucion>
+
+Dos. Los cambios eran cuatro, hay dos compensados, y el `sigue` del segundo apunta al segundo cambio, que es el que toca.
+
+Con el tercer corte no cambia nada. El registro sigue igual que antes y el intento siguiente hace lo mismo. En total se escriben cuatro registros de compensación, los mismos que si no se hubiera cortado ninguna vez. Lo que sí se repite es la pasada de rehacer, que tiene cada vez más apuntes que mirar.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="volver-a-una-marca" titulo="Arrepentirse a medias" tipo="codigo">
+
+Un programa reserva un vuelo, después un hotel, y el hotel falla. Quiere deshacer solo lo del hotel y probar con otro sin perder el vuelo.
+
+Añade a `Motor` dos métodos. `marca(tx)` devuelve algo que recuerde por dónde va la transacción, y `vuelve(tx, marca)` deshace todo lo que haya hecho después. Tiene que poder seguir, volver otra vez y, si se corta la luz, recuperarse bien. ¿Hay que tocar `recuperar.py`?
+
+<Pista>
+
+¿Qué número dice cuál es el último apunte de una transacción?
+
+</Pista>
+
+<Pista>
+
+`deshaz` devuelve qué cambio toca después, y ya sabe saltarse lo que esté deshecho.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="registro-y-recuperacion/motor" archivo="marcas.py" region="marcas" />
+
+La marca es el último LSN de la transacción. Es también lo que hace ARIES, que las llama *savepoints* <F id="16_pap_1992_mohan_aries_wal_transaction_recovery" en="§5.2, p. 25" />. En SQL son `SAVEPOINT` y `ROLLBACK TO`.
+
+En `recuperar.py` no hay que cambiar nada. Volver a una marca deja registros de compensación, y la recuperación ya sabe rehacerlos y seguir por donde digan. Para probarlo hemos hecho que cada transacción se arrepienta dos veces antes de acabar, y hemos repetido todos los cortes:
+
+<Codigo ejemplo="registro-y-recuperacion/motor" archivo="marcas.py" region="dudas" />
+
+<Salida ejemplo="registro-y-recuperacion/motor" paso="marcas" />
+
+Un fallo fácil es recorrer la cadena mirando `anterior` en vez de lo que devuelve `deshaz`. Con un solo arrepentimiento funciona. Con dos, el segundo vuelve a deshacer lo que ya había deshecho el primero.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="guardar-la-partida" titulo="Guardar un tablero compartido" tipo="diseno">
+
+Un programa de dibujo tiene un tablero entero en la memoria, unos 40 MB. Varias personas hacen en total unos veinte cambios pequeños por segundo, y cada uno tiene que sobrevivir a un corte en cuanto se le enseña a los demás. Ahora mismo escribe el tablero entero en un archivo con cada cambio, y no da abasto.
+
+Diseña cómo guardarlo. Di qué se escribe y cuándo, cómo se arranca después de un corte y qué hay que hacer para que arrancar no tarde cada vez más. ¿Cuáles de las piezas de este capítulo te sobran?
+
+<Pista>
+
+El tablero cabe en la memoria. ¿Hace falta robar?
+
+</Pista>
+
+<Pista>
+
+Si solo se guarda una copia entera de vez en cuando, tienes que saber qué cambios lleva ya dentro.
+
+</Pista>
+
+<Solucion>
+
+Un registro al que se añade cada cambio, y de vez en cuando una copia entera del tablero. El cambio se apunta, se sincroniza y entonces se enseña a los demás. Con veinte por segundo da tiempo a sincronizar uno a uno en casi cualquier disco, y si crecen se confirman en grupo.
+
+Como el tablero cabe en la memoria, no se roba nunca. En el disco no hay nada sin confirmar, y sobra todo lo de deshacer, con la tabla de transacciones y los registros de compensación. Los apuntes solo llevan lo nuevo, y como la copia es siempre un tablero completo pueden ser lógicos, «mueve la figura 12 a este sitio».
+
+La copia es el punto de control. Se escribe en un archivo nuevo, con el LSN del último cambio que lleva dentro, se sincroniza y <C id="sobrevivir-a-un-apagon">se le cambia el nombre</C> para que sustituya a la anterior, que es una página sombra muy grande. Arrancar es leer la copia y aplicar los apuntes con un LSN mayor. Los anteriores se pueden borrar, después de que el cambio de nombre esté a salvo y no antes.
+
+Hay que decidir cada cuánto se hace. Si aplicar un cambio cuesta diez microsegundos, con una copia por hora quedan como mucho 72 000 cambios, menos de un segundo de arranque. Hacerla no debería parar a nadie, y para eso se copia el tablero en la memoria en un momento o se va copiando por trozos mientras se apuntan los cambios que llegan.
+
+Quedan los detalles que hunden estas cosas. Una suma encadenada en cada apunte, para saber dónde acaba lo bueno. Guardar las dos últimas copias, por si una sale mal. Y una prueba que corte en todos los pasos, como la de este capítulo.
+
+Usar SQLite y guardar cada figura en una fila es otra respuesta buena, y probablemente la mejor si no hay un motivo para escribirlo uno mismo.
+
+</Solucion>
+
+</Ejercicio>

@@ -1,0 +1,21 @@
+{
+  "id": "pyobject/leer-escribe",
+  "titulo": "Un hijo que solo lee",
+  "archivos": [
+    "hijo.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Tres hijos",
+      "orden": "python3 hijo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^leer_numeros -> [56]\\d MiB\\nleer_ceros -> [0-3] MiB$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

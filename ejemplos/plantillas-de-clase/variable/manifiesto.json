@@ -1,0 +1,32 @@
+{
+  "id": "plantillas-de-clase/variable",
+  "titulo": "Un número para cada tipo",
+  "determinista": true,
+  "archivos": [
+    "pi.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "pi",
+      "titulo": "`pi` con tres precisiones, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra pi.cpp -o pi && ./pi",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3.141592741013"
+        }
+      }
+    },
+    {
+      "id": "pi-clang",
+      "titulo": "`pi` con tres precisiones, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra pi.cpp -o pi && ./pi",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3.141592741013"
+        }
+      }
+    }
+  ]
+}

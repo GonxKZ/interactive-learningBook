@@ -1,0 +1,29 @@
+{
+  "id": "borrado-de-tipos/java",
+  "titulo": "Los argumentos de tipo, después de compilar",
+  "determinista": true,
+  "archivos": [
+    "Borrado.java"
+  ],
+  "pasos": [
+    {
+      "id": "borrado",
+      "titulo": "Dos listas y la misma clase",
+      "orden": "javac Borrado.java && java Borrado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true\n7"
+        }
+      }
+    },
+    {
+      "id": "codigo",
+      "titulo": "Lo que queda de `primera`",
+      "orden": "javac Borrado.java && javap -c Borrado | sed -n '/ primera(/,/ireturn/p'",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ]
+}

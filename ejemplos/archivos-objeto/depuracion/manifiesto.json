@@ -1,0 +1,90 @@
+{
+  "id": "archivos-objeto/depuracion",
+  "titulo": "Lo que añade `-g`",
+  "archivos": [
+    "particulas.h",
+    "fisica.c",
+    "principal.c",
+    "bits.c"
+  ],
+  "pasos": [
+    {
+      "id": "tamanos",
+      "titulo": "Con `-g` y sin él",
+      "orden": "clang -std=c23 -O2 -c fisica.c -o sin.o\nclang -std=c23 -O2 -g -ffile-prefix-map=$PWD=. -c fisica.c -o con.o\nstat -c '%5s  %n' sin.o con.o\nreadelf -SW con.o | grep -c ' .debug_'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1600  sin.o"
+        }
+      }
+    },
+    {
+      "id": "mismo-codigo",
+      "titulo": "El código, comparado byte a byte",
+      "orden": "for c in gcc clang; do for n in 0 1 2 3; do\n  $c -std=c23 -O$n -c fisica.c -o a.o; $c -std=c23 -O$n -g -c fisica.c -o b.o\n  for o in a b; do objcopy -O binary -j .text $o.o $o.bin; done\n  cmp a.bin b.bin && printf '%-5s -O%s  iguales\\n' $c $n\ndone; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "clang -O2  iguales"
+        }
+      }
+    },
+    {
+      "id": "particula",
+      "titulo": "La `struct` en DWARF",
+      "orden": "llvm-dwarfdump --name=particula -c con.o |\n  grep -E 'DW_AT_(name|byte_size|type|data_member_location)' | sed 's/^ *//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "DW_AT_data_member_location"
+        }
+      }
+    },
+    {
+      "id": "lineas",
+      "titulo": "De qué línea sale cada dirección",
+      "orden": "llvm-dwarfdump --debug-line con.o | sed -n '/^Address/,/^$/p' | sed '$d' | cut -c1-32",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0x0000000000000043"
+        }
+      }
+    },
+    {
+      "id": "direccion",
+      "titulo": "Una dirección, traducida",
+      "orden": "addr2line -s -e con.o -j .text 0x4a",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fisica.c:14"
+        }
+      }
+    },
+    {
+      "id": "separar",
+      "titulo": "Guardar aparte la información de depuración",
+      "orden": "clang -std=c23 -O2 -g -ffile-prefix-map=$PWD=. principal.c fisica.c -lm -o particulas\nobjcopy --only-keep-debug particulas particulas.debug\ncp particulas reparto && strip --strip-all reparto\nobjcopy --add-gnu-debuglink=particulas.debug reparto\nstat -c '%6s  %n' particulas particulas.debug reparto\nnm reparto\naddr2line -s -e particulas.debug $(nm particulas.debug | grep ' avanza$' | cut -d' ' -f1)",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "reparto"
+        }
+      }
+    },
+    {
+      "id": "bits",
+      "titulo": "Un campo de bits en DWARF",
+      "orden": "clang -std=c23 -g -c bits.c\nllvm-dwarfdump --name=estado -c bits.o |\n  grep -E 'DW_AT_(name|byte_size|bit_size|data_bit_offset)' | sed 's/^ *//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "DW_AT_data_bit_offset"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

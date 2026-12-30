@@ -1,0 +1,31 @@
+{
+  "id": "concurrencia-y-paralelismo/cita",
+  "titulo": "Mandar un mensaje y esperar a que lo recojan",
+  "archivos": [
+    "cita.rs",
+    "cita-mal.rs"
+  ],
+  "pasos": [
+    {
+      "id": "cita",
+      "titulo": "Un canal sin sitio, con sitio para uno y para tres",
+      "orden": "rustc --edition 2024 -O cita.rs -o cita && ./cita",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sitio para 0: espera, espera, espera"
+        }
+      }
+    },
+    {
+      "id": "usar-despues",
+      "titulo": "Leer un mensaje que ya se ha mandado",
+      "orden": "rustc --edition 2024 cita-mal.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0382]"
+      }
+    }
+  ],
+  "determinista": false
+}

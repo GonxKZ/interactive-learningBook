@@ -1,0 +1,45 @@
+{
+  "id": "raii/archivos-malos",
+  "huella": "78c9fbe72d6bf9beb41ae157019983c8094d0a0c090629abbe772d5e6e1e3c0b",
+  "huellas": {
+    "manifiesto": "8cb891114bbff2ce970f35e616998a5d91e89af1a4f702fdfffe085c4fe822e2",
+    "archivos": [
+      {
+        "nombre": "leer.c",
+        "huella": "9301fd66d4fe0828432c0bec15d15b1b20223406f8f75fb55f211cf1a97e9478"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:15:53.564Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "con-tope",
+      "orden": "gcc -std=c23 -Wall -Wextra leer.c -o leer && (ulimit -n 64; ./leer)",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "buena.part: 1000\nbuena.part: -1\nmotivo: Too many open files\n",
+      "errores": ""
+    },
+    {
+      "id": "con-vigilante",
+      "orden": "gcc -std=c23 -g -fsanitize=address leer.c -o leer && ./leer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "buena.part: 1000\nbuena.part: 1000\nmotivo: Success\n",
+      "errores": ""
+    },
+    {
+      "id": "analizador",
+      "orden": "gcc -std=c23 -fanalyzer -fno-diagnostics-show-caret -c leer.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "leer.c: In function ‘leer_cuantas’:\nleer.c:14:44: warning: leak of file descriptor ‘fd’ [CWE-775] [-Wanalyzer-fd-leak]\n  ‘leer_cuantas’: events 1-5\n"
+    }
+  ]
+}

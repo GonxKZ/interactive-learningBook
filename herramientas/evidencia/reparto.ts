@@ -10,6 +10,8 @@ import type { Entorno } from './aislamiento.ts';
 export type Desenlace =
   | { readonly clase: 'al-dia' }
   | { readonly clase: 'guardado'; readonly cambios: boolean; readonly detalle?: string }
+  /** Aquí no se puede ejecutar, y no es culpa del ejemplo. Lo que hubiera guardado se queda como estaba. */
+  | { readonly clase: 'saltado'; readonly motivo: string }
   | { readonly clase: 'fallo'; readonly errores: readonly string[] };
 
 /** Ejemplos a la vez. La máquina es compartida: más no acaba antes para nadie. */
@@ -66,6 +68,9 @@ export async function repartir(
           console.log(`${desenlace.cambios ? 'guardado ' : 'sin cambios'} ${id} (${detalle}${segundos} s)`);
           break;
         }
+        case 'saltado':
+          console.warn(`saltado     ${id}: ${desenlace.motivo}`);
+          break;
         case 'fallo':
           fallos += 1;
           console.error(`FALLA       ${id} (${segundos} s)`);

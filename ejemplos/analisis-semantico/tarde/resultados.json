@@ -1,0 +1,71 @@
+{
+  "id": "analisis-semantico/tarde",
+  "huella": "810c0ce21e4a2b81570bdb1897d582aff7293e6ea66c1c39c5701a46292e7744",
+  "huellas": {
+    "manifiesto": "cd63ea5a2c36e0ee73d851fdd58e5dae9342dbca8fe54dac281bcc469c261553",
+    "archivos": [
+      {
+        "nombre": "tarde.py",
+        "huella": "5f1bbd29b2961764a6112cf7fe56ae8ee8c7a4bfb7cd4bd37d7822495e8d2e5f"
+      },
+      {
+        "nombre": "tres.c",
+        "huella": "eea82cf2d91ef09cee386baf312af55c86e10d92195268cf718dac9e7f3b1977"
+      },
+      {
+        "nombre": "vuelta.js",
+        "huella": "880f1672a6e457595b81907e9e47138606efc56a1dae2a8eb3f634818e4bd54d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:55:15.310Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "tres-js",
+      "orden": "node -p '\"tres\" * 2'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "NaN\n",
+      "errores": ""
+    },
+    {
+      "id": "tres-python",
+      "orden": "python3 -c 'print(\"tres\" * 2)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "trestres\n",
+      "errores": ""
+    },
+    {
+      "id": "tres-c",
+      "orden": "gcc -c tres.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "tres.c:1:27: error: invalid operands to binary * (have ‘char *’ and ‘int’)\n    1 | const char *tres = \"tres\" * 2;\n      |                    ~~~~~~ ^\n      |                    |\n      |                    char *\n"
+    },
+    {
+      "id": "python",
+      "orden": "python3 -u tarde.py 2>&1 | grep -v File",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "van pocos\nTraceback (most recent call last):\n    print(avisa(300))\n          ~~~~~^^^^^\n    return 'van ' + cola + ' en la cola'\n           ~~~~~~~^~~~~~\nTypeError: can only concatenate str (not \"int\") to str\n",
+      "errores": ""
+    },
+    {
+      "id": "vuelta",
+      "orden": "node vuelta.js 2>&1 | grep Error",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "RangeError: Maximum call stack size exceeded\n",
+      "errores": ""
+    }
+  ]
+}

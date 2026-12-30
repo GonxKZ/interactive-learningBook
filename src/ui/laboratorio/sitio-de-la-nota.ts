@@ -22,7 +22,7 @@ interface Lamina {
   readonly cinta: number;
   /** Ninguno, si la pieza queda a un lado de la nota. */
   readonly pieza: Tramo | null;
-  /** La tira y la rueda, si la nota puede caerles encima. */
+  /** La tira, la rueda y los botones que el dibujo marque con `data-mandos`, si la nota puede caerles encima. */
   readonly mandos: readonly Tramo[];
 }
 

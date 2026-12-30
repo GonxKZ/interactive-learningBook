@@ -1,0 +1,41 @@
+{
+  "id": "lifetimes/ej-firmas",
+  "huella": "dfd28fdb3caba4d964c59f159a30bc2d308c74cbf58d48dda1bf98eb646b5ed9",
+  "huellas": {
+    "manifiesto": "9a00cc840165d214ae3b5d66aaaac84b91d16f4318813eed8bd800783c6c2e4b",
+    "archivos": [
+      {
+        "nombre": "original.rs",
+        "huella": "513168fd704a52f4d66da0806f778a12d323ea107e4545445086446d9096645c"
+      },
+      {
+        "nombre": "comprobadas.rs",
+        "huella": "132e8592cbd032e0b18c742e70e37fd5d0a2e4b95af9efbc5662f7442c861938"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:52:35.270Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "original",
+      "orden": "rustc --edition 2024 original.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0106]: missing lifetime specifier\n  --> original.rs:20:32\n   |\n20 | fn elegir(a: &str, b: &str) -> &str {\n   |              ----     ----     ^ expected named lifetime parameter\n   |\n   = help: this function's return type contains a borrowed value, but the signature does not say whether it is borrowed from `a` or `b`\nhelp: consider introducing a named lifetime parameter\n   |\n20 | fn elegir<'a>(a: &'a str, b: &'a str) -> &'a str {\n   |          ++++     ++          ++          ++\n\nerror[E0106]: missing lifetime specifier\n  --> original.rs:24:17\n   |\n24 | fn version() -> &str {\n   |                 ^ expected named lifetime parameter\n   |\n   = help: this function's return type contains a borrowed value, but there is no value for it to be borrowed from\nhelp: consider using the `'static` lifetime, but this is uncommon unless you're returning a borrowed value from a `const` or a `static`\n   |\n24 | fn version() -> &'static str {\n   |                  +++++++\nhelp: instead, you are more likely to want to return an owned value\n   |\n24 - fn version() -> &str {\n24 + fn version() -> String {\n   |\n\nerror: aborting due to 2 previous errors\n\nFor more information about this error, try `rustc --explain E0106`.\n"
+    },
+    {
+      "id": "comprobadas",
+      "orden": "rustc --edition 2024 comprobadas.rs && ./comprobadas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "si no hay: nadie\nhola Ada, 1.0\n",
+      "errores": ""
+    }
+  ]
+}

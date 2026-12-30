@@ -1,0 +1,21 @@
+{
+  "id": "futuros-y-pin/poll",
+  "titulo": "Preguntar dos veces",
+  "archivos": [
+    "poll.rs"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Lo que imprime",
+      "orden": "rustc --edition 2024 poll.rs && ./poll",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Pending\naquí main hace otra cosa"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

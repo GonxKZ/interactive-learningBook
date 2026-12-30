@@ -1,0 +1,97 @@
+{
+  "id": "gramaticas/c",
+  "titulo": "Dónde corta el compilador de C",
+  "archivos": [
+    "cinco-mas.c",
+    "con-espacios.c",
+    "numero.c",
+    "producto.c",
+    "puntero.c",
+    "tres-mas.c"
+  ],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "tres-mas",
+      "titulo": "a+++b",
+      "orden": "clang -std=c23 tres-mas.c -o tres-mas\n./tres-mas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "c = 11"
+        }
+      }
+    },
+    {
+      "id": "cinco-mas",
+      "titulo": "a+++++b",
+      "orden": "clang -std=c23 -fsyntax-only cinco-mas.c",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    },
+    {
+      "id": "cinco-mas-gcc",
+      "titulo": "a+++++b con GCC",
+      "orden": "gcc -std=c23 -fsyntax-only cinco-mas.c",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    },
+    {
+      "id": "fichas",
+      "titulo": "Las fichas de a+++++b",
+      "orden": "clang -fsyntax-only -Xclang -dump-tokens cinco-mas.c 2>&1 | grep c:2 | cut -d\"'\" -f1,2,3 | sed 's/ *\\[.*//; s/[ \\t]*Loc.*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "plusplus"
+        }
+      }
+    },
+    {
+      "id": "con-espacios",
+      "titulo": "a++ + ++b",
+      "orden": "clang -std=c23 con-espacios.c -o con-espacios\n./con-espacios",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "c = 12"
+        }
+      }
+    },
+    {
+      "id": "numero",
+      "titulo": "0xe+1",
+      "orden": "clang -std=c23 -fsyntax-only numero.c",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    },
+    {
+      "id": "producto",
+      "titulo": "El árbol de `T * x` cuando T es una variable",
+      "orden": "clang -std=c23 -w -fsyntax-only -Xclang -ast-dump -fno-color-diagnostics producto.c | sed -n '/CompoundStmt/,$p' | sed -E 's/ 0x[0-9a-f]+//g; s/ <[^>]*>//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "BinaryOperator"
+        }
+      }
+    },
+    {
+      "id": "puntero",
+      "titulo": "El árbol de `T * x` cuando T es un tipo",
+      "orden": "clang -std=c23 -w -fsyntax-only -Xclang -ast-dump -fno-color-diagnostics puntero.c | sed -n '/CompoundStmt/,$p' | sed -E 's/ 0x[0-9a-f]+//g; s/ <[^>]*>//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "VarDecl"
+        }
+      }
+    }
+  ]
+}

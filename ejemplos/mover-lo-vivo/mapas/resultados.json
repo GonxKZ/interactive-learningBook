@@ -1,0 +1,43 @@
+{
+  "id": "mover-lo-vivo/mapas",
+  "huella": "f133281fce39437e0903b4d953c9542ed09b07e746faec893cf66a3c8c9490bf",
+  "huellas": {
+    "manifiesto": "1794a7e39138494e9dc3ebe69405d6878419aeef4cc290ec4c76572fc293f3cf",
+    "archivos": [
+      {
+        "nombre": "Mapas.java",
+        "huella": "05df27dd7532792c6199c0e4f623efcedc92f2c7b198eb7d5162db51db7cc18a"
+      },
+      {
+        "nombre": "desarma.py",
+        "huella": "9be3676410edab90c4ab502b7f408e692d5fc44cc82380994368501f6f88d875"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:48:42.537Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "mapa",
+      "orden": "javac Mapas.java && java -Xbatch -XX:-TieredCompilation -XX:CompileCommand=quiet -XX:CompileCommand=dontinline,Mapas::* -XX:CompileCommand=print,Mapas::medio Mapas 2>/dev/null > mapas.txt; grep -A1 -m1 -o 'ImmutableOopMap.*' mapas.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ImmutableOopMap {rbp=Oop [8]=Oop }\n",
+      "errores": ""
+    },
+    {
+      "id": "codigo",
+      "orden": "python3 desarma.py < mapas.txt | head -4",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mov    QWORD PTR [rsp+0x8],rcx\nmov    DWORD PTR [rsp],edx\nmov    rbp,rsi\nxchg   ax,ax\n",
+      "errores": ""
+    }
+  ]
+}

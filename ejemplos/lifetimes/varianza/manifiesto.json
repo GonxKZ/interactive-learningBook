@@ -1,0 +1,51 @@
+{
+  "id": "lifetimes/varianza",
+  "titulo": "Cuándo sirve lo que dura más",
+  "archivos": [
+    "vale.rs",
+    "por-mut.rs",
+    "celda.rs",
+    "funcion.rs"
+  ],
+  "pasos": [
+    {
+      "id": "vale",
+      "titulo": "Dentro de & y de Box",
+      "orden": "rustc --edition 2024 vale.rs && ./vale",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true\nadiós\nhola"
+        }
+      }
+    },
+    {
+      "id": "por-mut",
+      "titulo": "Dentro de &mut",
+      "orden": "rustc --edition 2024 por-mut.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0597]"
+      }
+    },
+    {
+      "id": "celda",
+      "titulo": "Dentro de Cell",
+      "orden": "rustc --edition 2024 celda.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0597]"
+      }
+    },
+    {
+      "id": "funcion",
+      "titulo": "Dentro de una función",
+      "orden": "rustc --edition 2024 funcion.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0597]"
+      }
+    }
+  ],
+  "determinista": true
+}

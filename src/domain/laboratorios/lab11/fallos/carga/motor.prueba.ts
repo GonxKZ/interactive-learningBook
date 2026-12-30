@@ -358,6 +358,14 @@ describe('las averías', () => {
     expect(otraVez.estado).toBe(apagado);
     expect(otraVez.sucesos[0]?.tipo).toBe('no-procede');
   });
+
+  it('si el lector se adelanta a una avería prevista, a su hora no cambia nada', () => {
+    const configuracion = con({ averias: [{ destino: 'pagos', enMs: 0, salud: 'apagado' }] });
+    const apagado = avanzarCarga(configuracion, { tipo: 'cambia', destino: 'pagos', salud: 'apagado' });
+    const { estado, sucesos } = avanzarCarga(apagado.estado, { tipo: 'sigue' });
+    expect(sucesos).toEqual([{ tipo: 'ya-estaba', destino: 'pagos', salud: 'apagado' }]);
+    expect(estado.destinos).toEqual(apagado.estado.destinos);
+  });
 });
 
 describe('avanzar de un golpe', () => {

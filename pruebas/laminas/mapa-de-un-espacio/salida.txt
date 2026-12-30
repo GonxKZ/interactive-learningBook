@@ -1,0 +1,47 @@
+main 0x5d1be830f3d3
+frase 0x5d1be8310110
+con_valor 0x5d1be8312010
+sin_valor 0x5d1be8312040
+malloc(32) 0x5d1c238a4010
+malloc(1 MiB) 0x7de4d3eff010
+brk 0x5d1c238c5000
+printf 0x7de4d4064080
+vdso 0x7de4d428c000
+ld.so 0x7de4d428e000
+local 0x7ffdd0844814
+argv 0x7ffdd0844b88
+argv[0] 0x7ffdd0845fd3
+envp[0] 0x7ffdd0845fdb
+propia 0x7de4d426877c
+pila del hilo 0x7de4d3efdde4 local, base 0x7de4d36ff000, 8388608 bytes, guarda 4096
+propia (hilo) 0x7de4d3efe6bc
+5d1be830e000-5d1be830f000 r--p 00000000 00:26 790184                     ./plano
+5d1be830f000-5d1be8310000 r-xp 00001000 00:26 790184                     ./plano
+5d1be8310000-5d1be8311000 r--p 00002000 00:26 790184                     ./plano
+5d1be8311000-5d1be8312000 r--p 00002000 00:26 790184                     ./plano
+5d1be8312000-5d1be8313000 rw-p 00003000 00:26 790184                     ./plano
+5d1be8313000-5d1be8317000 rw-p 00000000 00:00 0 
+5d1c238a4000-5d1c238c5000 rw-p 00000000 00:00 0                          [heap]
+7de4cc000000-7de4cc021000 rw-p 00000000 00:00 0 
+7de4cc021000-7de4d0000000 ---p 00000000 00:00 0 
+7de4d36fe000-7de4d3eff000 rw-p 00000000 00:00 0 
+7de4d3eff000-7de4d4000000 rw-p 00000000 00:00 0 
+7de4d4000000-7de4d4028000 r--p 00000000 103:04 28319770                  /usr/lib/x86_64-linux-gnu/libc.so.6
+7de4d4028000-7de4d41c0000 r-xp 00028000 103:04 28319770                  /usr/lib/x86_64-linux-gnu/libc.so.6
+7de4d41c0000-7de4d420e000 r--p 001c0000 103:04 28319770                  /usr/lib/x86_64-linux-gnu/libc.so.6
+7de4d420e000-7de4d4212000 r--p 0020e000 103:04 28319770                  /usr/lib/x86_64-linux-gnu/libc.so.6
+7de4d4212000-7de4d4214000 rw-p 00212000 103:04 28319770                  /usr/lib/x86_64-linux-gnu/libc.so.6
+7de4d4214000-7de4d4221000 rw-p 00000000 00:00 0 
+7de4d4268000-7de4d426b000 rw-p 00000000 00:00 0 
+7de4d4284000-7de4d4286000 rw-p 00000000 00:00 0 
+7de4d4286000-7de4d428a000 r--p 00000000 00:00 0                          [vvar]
+7de4d428a000-7de4d428c000 r--p 00000000 00:00 0                          [vvar_vclock]
+7de4d428c000-7de4d428e000 r-xp 00000000 00:00 0                          [vdso]
+7de4d428e000-7de4d428f000 r--p 00000000 103:04 28319764                  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7de4d428f000-7de4d42be000 r-xp 00001000 103:04 28319764                  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7de4d42be000-7de4d42c9000 r--p 00030000 103:04 28319764                  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7de4d42c9000-7de4d42cb000 r--p 0003b000 103:04 28319764                  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7de4d42cb000-7de4d42cc000 rw-p 0003d000 103:04 28319764                  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7de4d42cc000-7de4d42cd000 rw-p 00000000 00:00 0 
+7ffdd0825000-7ffdd0846000 rw-p 00000000 00:00 0                          [stack]
+ffffffffff600000-ffffffffff601000 --xp 00000000 00:00 0                  [vsyscall]

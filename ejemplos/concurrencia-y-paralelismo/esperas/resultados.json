@@ -1,0 +1,45 @@
+{
+  "id": "concurrencia-y-paralelismo/esperas",
+  "huella": "fe50c7eaa89656422f04ab256a14c8e5013cf51bc2dcdc5273928492fb5113aa",
+  "huellas": {
+    "manifiesto": "c3c53b59d7f56bfb362d99c50741769810381d753654463e9c8f05db900468bf",
+    "archivos": [
+      {
+        "nombre": "esperas.c",
+        "huella": "4b795f36171ae46e8df82593aeb237802830c098bba8a97f901cb1d286f1247e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:42:37.119Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "strace": "strace -- version 6.19"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 59.73
+  },
+  "pasos": [
+    {
+      "id": "esperar",
+      "orden": "gcc -std=gnu23 -O2 -Wall -Wextra esperas.c -o esperas && ./esperas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "read bloqueando: 5 bytes, trabajo mientras: 0\nread sin bloquear: 5 bytes tras 14898 veces sin nada\naio_read: 5 bytes, trabajo mientras: 25601, texto: listo\n",
+      "errores": ""
+    },
+    {
+      "id": "quien-lee",
+      "orden": "strace -ff -o t -e trace=clone3,read,pread64 ./esperas > salida.txt; cat $(ls t.* | sort -t. -k2 -n | tail -1) | grep -o 'read([0-9]*, \"listo\"'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "read(5, \"listo\"\n",
+      "errores": ""
+    }
+  ]
+}

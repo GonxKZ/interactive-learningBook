@@ -1,0 +1,41 @@
+{
+  "id": "pyobject/tipos",
+  "huella": "f008d3d146dc6df8ac6aa2354e4c6b7a1da35b5dda5de1e35d8490bf460f3a9a",
+  "huellas": {
+    "manifiesto": "0fbe5899c6b94a81fdead35141bbc4214b4bdfebb1526d4d0f15d5170fbdd308",
+    "archivos": [
+      {
+        "nombre": "cadena.py",
+        "huella": "23ad8946d73142b8067bb07131a985d1f2477658c6405b93bc01c2bea5e1e7b0"
+      },
+      {
+        "nombre": "largo.py",
+        "huella": "73ec28d97d868d308a0ca23ac9e1f1994a943fdf731f503c97780ef4363c711c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:41:20.884Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "cadena",
+      "orden": "python3 cadena.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<class '__main__.Particula'>\n<class 'type'>\n<class 'type'>\n<class 'int'> <class 'type'> <class 'builtin_function_or_method'>\n",
+      "errores": ""
+    },
+    {
+      "id": "largo",
+      "orden": "python3 largo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "100\n3\n",
+      "errores": ""
+    }
+  ]
+}

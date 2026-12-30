@@ -1,0 +1,29 @@
+{
+  "id": "construir-y-destruir/sin-memoria",
+  "huella": "f393343efdbf72c6ec38bb73d39ad9df9b3a9533bad7e0433fe067d66eb52c06",
+  "huellas": {
+    "manifiesto": "b6953be7916ea61c569caed32a62c1174c3097a9248e9d8b902d7505a1defcbe",
+    "archivos": [
+      {
+        "nombre": "sin-memoria.cpp",
+        "huella": "0fa6e9ebfd1086c3a207245d7662208cd423d06e35871ea8f807c56232143a54"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:25:11.230Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra sin-memoria.cpp -o sin-memoria && ./sin-memoria",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "malloc:        puntero nulo\nnew (nothrow): puntero nulo\nnew:           lanza std::bad_alloc\n",
+      "errores": ""
+    }
+  ]
+}

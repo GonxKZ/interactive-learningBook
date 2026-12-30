@@ -1,0 +1,41 @@
+{
+  "id": "raft/cerrojos",
+  "titulo": "Dos cerrojos con ZooKeeper",
+  "archivos": [
+    "zookeeper.py",
+    "cerrojos.py"
+  ],
+  "pasos": [
+    {
+      "id": "cuestan",
+      "titulo": "Lo que cuesta cada uno",
+      "orden": "python3 cerrojos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1000"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "se-cae",
+      "titulo": "Se cae uno de la fila",
+      "orden": "python3 cerrojos.py se-cae",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lo tiene Carla"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

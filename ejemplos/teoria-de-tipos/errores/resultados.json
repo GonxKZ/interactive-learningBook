@@ -1,0 +1,68 @@
+{
+  "id": "teoria-de-tipos/errores",
+  "huella": "d49107132fdf262f2b1e318b85585513394895ddfc809656371dd09bca152cc1",
+  "huellas": {
+    "manifiesto": "8061734b4d145a8fef6c5bac7f29e66f043144f01e70a4863c83d7c5b7041a10",
+    "archivos": [
+      {
+        "nombre": "tres.cpp",
+        "huella": "79054f468d7a0d21e84dfc36dc394c17f13ecbb7dba319a78e0e1757648b88eb"
+      },
+      {
+        "nombre": "Tres.java",
+        "huella": "22ca3d736c0df6ed60e6d2fc2906be3d67653c7b8607c6280069b65c314e5771"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:25:07.650Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "molde",
+      "orden": "g++ -std=c++23 -Wall -Wextra tres.cpp -o tres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "molde-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tres.cpp -o tres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "asan-molde",
+      "orden": "g++ -std=c++23 -g -fsanitize=address tres.cpp -o tres && ./tres",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "=================================================================\n==‹pid›==ERROR: AddressSanitizer: stack-buffer-overflow on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x10›\nREAD of size 4 at ‹A› thread T0\n    #0 ‹B-0x1› in std::basic_format_arg<std::basic_format_context<std::__format::_Sink_iter<char>, char> >::basic_format_arg<int>(int&) /usr/include/c++/15/format:3984\n    #1 ‹B-0x10d0› in std::__format::_Arg_value<std::basic_format_context<std::__format::_Sink_iter<char>, char> > std::__format::_Arg_store<std::basic_format_context<std::__format::_Sink_iter<char>, char>, int>::_S_make_elt<int>(int&) /usr/include/c++/15/format:4279\n    #2 ‹B-0x5dbd› in std::__format::_Arg_store<std::basic_format_context<std::__format::_Sink_iter<char>, char>, int>::_Arg_store<int>(int&) /usr/include/c++/15/format:4290\n    #3 ‹B-0x5dbd› in auto std::make_format_args<std::basic_format_context<std::__format::_Sink_iter<char>, char>, int>(int&) /usr/include/c++/15/format:4340\n    #4 ‹B-0x5dbd› in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > std::format<int&>(std::basic_format_string<char, std::type_identity<int&>::type>, int&) /usr/include/c++/15/format:4893\n    #5 ‹B-0x9407› in void std::println<int&>(_IO_FILE*, std::basic_format_string<char, std::type_identity<int&>::type>, int&) /usr/include/c++/15/print:125\n    #6 ‹D› in void std::println<int&>(std::basic_format_string<char, std::type_identity<int&>::type>, int&) /usr/include/c++/15/print:131\n    #7 ‹D-0x9cbc› in main tres.cpp:15\n    #8 ‹E› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #9 ‹E+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #10 ‹D-0x9f5b› in _start (tres+0x6a44) (BuildId: 6deee2772a7cd71c01cf56f4aa851dc2f216fc59)\n\nAddress ‹A› is located in stack of thread T0 at offset 72 in frame\n    #0 ‹D-0x9e87› in main tres.cpp:11\n\n  This frame has 6 object(s):\n    [32, 33) '<unknown>'\n    [48, 52) '<unknown>'\n    [64, 72) 'animal' (line 13) <== Memory access at offset 72 overflows this variable\n    [96, 112) '<unknown>'\n    [128, 144) '<unknown>'\n    [160, 184) 'notas' (line 17)\nHINT: this may be a false positive if your program uses some custom stack unwind mechanism, swapcontext or vfork\n      (longjmp and C++ exceptions *are* supported)\nSUMMARY: AddressSanitizer: stack-buffer-overflow tres.cpp:15 in main\nShadow bytes around the buggy address:\n  ‹A-0x2c8›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x248›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x1c8›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x148›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0xc8›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>‹A-0x48›: f1 f1 f1 f1 01 f2 04 f2 00[f2]f2 f2 00 00 f2 f2\n  ‹A+0x38›: 00 00 f2 f2 00 00 00 f3 f3 f3 f3 f3 f3 f3 f3 f3\n  ‹A+0xb8›: f1 f1 f1 f1 00 00 f2 f2 00 00 f2 f2 00 00 00 00\n  ‹A+0x138›: f3 f3 f3 f3 f3 f3 f3 f3 f3 f3 f3 f3 f3 f3 f3 f3\n  ‹A+0x1b8›: f1 f1 f1 f1 00 00 f2 f2 00 00 f2 f2 00 00 f2 f2\n  ‹A+0x238›: 00 00 f2 f2 00 00 f2 f2 00 00 f3 f3 f3 f3 f3 f3\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==‹pid›==ABORTING\n"
+    },
+    {
+      "id": "asan-vector",
+      "orden": "g++ -std=c++23 -g -fsanitize=address tres.cpp -o tres && ./tres vector",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "=================================================================\n==‹pid›==ERROR: AddressSanitizer: heap-use-after-free on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x10›\nREAD of size 4 at ‹A› thread T0\n    #0 ‹B-0x1› in std::basic_format_arg<std::basic_format_context<std::__format::_Sink_iter<char>, char> >::basic_format_arg<int const>(int const&) /usr/include/c++/15/format:3984\n    #1 ‹B-0x11a9› in std::__format::_Arg_value<std::basic_format_context<std::__format::_Sink_iter<char>, char> > std::__format::_Arg_store<std::basic_format_context<std::__format::_Sink_iter<char>, char>, int>::_S_make_elt<int const>(int const&) /usr/include/c++/15/format:4279\n    #2 ‹B-0x490f› in std::__format::_Arg_store<std::basic_format_context<std::__format::_Sink_iter<char>, char>, int>::_Arg_store<int const>(int const&) /usr/include/c++/15/format:4290\n    #3 ‹B-0x490f› in auto std::make_format_args<std::basic_format_context<std::__format::_Sink_iter<char>, char>, int const>(int const&) /usr/include/c++/15/format:4340\n    #4 ‹B-0x490f› in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > std::format<int const&>(std::basic_format_string<char, std::type_identity<int const&>::type>, int const&) /usr/include/c++/15/format:4893\n    #5 ‹B-0x9120› in void std::println<int const&>(_IO_FILE*, std::basic_format_string<char, std::type_identity<int const&>::type>, int const&) /usr/include/c++/15/print:125\n    #6 ‹D› in void std::println<int const&>(std::basic_format_string<char, std::type_identity<int const&>::type>, int const&) /usr/include/c++/15/print:131\n    #7 ‹D-0xa2a0› in main tres.cpp:20\n    #8 ‹E› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #9 ‹E+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #10 ‹D-0xa6ef› in _start (tres+0x6a44) (BuildId: 6deee2772a7cd71c01cf56f4aa851dc2f216fc59)\n\n‹A› is located 0 bytes inside of 12-byte region [‹A›,‹A+0xc›)\nfreed by thread T0 here:\n    #0 ‹F› in operator delete(void*, unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:190\n    #1 ‹B-0x12a6› in std::__new_allocator<int>::deallocate(int*, unsigned long) /usr/include/c++/15/bits/new_allocator.h:172\n    #2 ‹D+0x85ef› in std::allocator<int>::deallocate(int*, unsigned long) /usr/include/c++/15/bits/allocator.h:215\n    #3 ‹D+0x85ef› in std::allocator_traits<std::allocator<int> >::deallocate(std::allocator<int>&, int*, unsigned long) /usr/include/c++/15/bits/alloc_traits.h:649\n    #4 ‹D+0x85ef› in std::_Vector_base<int, std::allocator<int> >::_M_deallocate(int*, unsigned long) /usr/include/c++/15/bits/stl_vector.h:396\n    #5 ‹B-0x261c› in std::vector<int, std::allocator<int> >::_Guard_alloc::~_Guard_alloc() /usr/include/c++/15/bits/stl_vector.h:1883\n    #6 ‹B-0x4e96› in void std::vector<int, std::allocator<int> >::_M_realloc_append<int>(int&&) /usr/include/c++/15/bits/vector.tcc:640\n    #7 ‹D+0x89b5› in int& std::vector<int, std::allocator<int> >::emplace_back<int>(int&&) /usr/include/c++/15/bits/vector.tcc:123\n    #8 ‹D-0x115› in std::vector<int, std::allocator<int> >::push_back(int&&) /usr/include/c++/15/bits/stl_vector.h:1434\n    #9 ‹D-0xa35c› in main tres.cpp:19\n    #10 ‹E› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #11 ‹E+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #12 ‹D-0xa6ef› in _start (tres+0x6a44) (BuildId: 6deee2772a7cd71c01cf56f4aa851dc2f216fc59)\n\npreviously allocated by thread T0 here:\n    #0 ‹F-0x1160› in operator new(unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:109\n    #1 ‹D-0x49e› in std::__new_allocator<int>::allocate(unsigned long, void const*) /usr/include/c++/15/bits/new_allocator.h:151\n    #2 ‹D-0x66b3› in std::allocator<int>::allocate(unsigned long) /usr/include/c++/15/bits/allocator.h:203\n    #3 ‹D-0x66b3› in std::allocator_traits<std::allocator<int> >::allocate(std::allocator<int>&, unsigned long) /usr/include/c++/15/bits/alloc_traits.h:614\n    #4 ‹D-0x66b3› in std::_Vector_base<int, std::allocator<int> >::_M_allocate(unsigned long) /usr/include/c++/15/bits/stl_vector.h:387\n    #5 ‹D-0x6db8› in void std::vector<int, std::allocator<int> >::_M_range_initialize_n<int const*, int const*>(int const*, int const*, unsigned long) /usr/include/c++/15/bits/stl_vector.h:1985\n    #6 ‹D-0x7119› in std::vector<int, std::allocator<int> >::vector(std::initializer_list<int>, std::allocator<int> const&) /usr/include/c++/15/bits/stl_vector.h:712\n    #7 ‹D-0xa3ea› in main tres.cpp:17\n    #8 ‹E› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #9 ‹E+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #10 ‹D-0xa6ef› in _start (tres+0x6a44) (BuildId: 6deee2772a7cd71c01cf56f4aa851dc2f216fc59)\n\nSUMMARY: AddressSanitizer: heap-use-after-free tres.cpp:20 in main\nShadow bytes around the buggy address:\n  ‹A-0x290›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x210›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x190›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x110›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x90›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>‹A-0x10›: fa fa[fd]fd fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x70›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0xf0›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x170›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x1f0›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x270›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==‹pid›==ABORTING\n"
+    },
+    {
+      "id": "java",
+      "orden": "javac Tres.java && java -cp . Tres 2>&1 || true",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Exception in thread \"main\" java.lang.ClassCastException: class Tres$Animal cannot be cast to class Tres$Perro (Tres$Animal and Tres$Perro are in unnamed module of loader 'app')\n\tat Tres.main(Tres.java:9)\n",
+      "errores": ""
+    }
+  ]
+}

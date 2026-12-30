@@ -1,0 +1,54 @@
+{
+  "id": "rasgos-en-rust/limites",
+  "huella": "a596d377f2f3e9957d2433880116877fde2990a29987375b88c1f73f368760a5",
+  "huellas": {
+    "manifiesto": "321478456a0da46b61abedecc875a4a3ade48585c6147e04783cf36055f466b4",
+    "archivos": [
+      {
+        "nombre": "plantilla.cpp",
+        "huella": "544f609fb7ab925943f5b0a98415bea923c1f1d034e2d67af90e7e037ab4c759"
+      },
+      {
+        "nombre": "sin-limite.rs",
+        "huella": "9079d0e70a02aa4f6d537700eb7e3ce86653baa528ac2c6b4840548d864bc57a"
+      },
+      {
+        "nombre": "no-cumple.rs",
+        "huella": "2d6139650ae5f7c72e902ecab100bf62ab10f3994f6431e4bd58771cd8521cb5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:42:16.154Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "plantilla",
+      "orden": "g++ -std=c++23 -Wall -Wextra plantilla.cpp -o plantilla && ./plantilla && echo compila",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compila\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-limite",
+      "orden": "rustc --edition 2024 sin-limite.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0599]: no method named `area` found for reference `&T` in the current scope\n --> sin-limite.rs:4:23\n  |\n4 |         suma += forma.area();\n  |                       ^^^^ method not found in `&T`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0599`.\n"
+    },
+    {
+      "id": "no-cumple",
+      "orden": "rustc --edition 2024 no-cumple.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0277]: the trait bound `&str: Forma` is not satisfied\n  --> no-cumple.rs:10:26\n   |\n10 |     println!(\"{}\", total(&[\"un texto\"]));\n   |                    ----- ^^^^^^^^^^^^^ the trait `Forma` is not implemented for `&str`\n   |                    |\n   |                    required by a bound introduced by this call\n   |\nhelp: this trait has no implementations, consider adding one\n  --> no-cumple.rs:1:1\n   |\n 1 | trait Forma {\n   | ^^^^^^^^^^^\nnote: required by a bound in `total`\n  --> no-cumple.rs:5:13\n   |\n 5 | fn total<T: Forma>(formas: &[T]) -> u64 {\n   |             ^^^^^ required by this bound in `total`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`.\n"
+    }
+  ]
+}

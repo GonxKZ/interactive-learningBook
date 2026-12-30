@@ -1,0 +1,37 @@
+{
+  "id": "clases/amiga",
+  "huella": "99d3820a9c63aaabaf38d3a7c0642fbec3eee802b3bf4c09b12aec8b0fad8aa4",
+  "huellas": {
+    "manifiesto": "4f9c0c87f61e5ce34f3b058bce1121a82a37ffc105420db24668bcf7738f81a2",
+    "archivos": [
+      {
+        "nombre": "caja.cpp",
+        "huella": "9676fa516cc4afdd606866275c9dde6359c661a197f647a61c306bb553493f26"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:38:02.778Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra caja.cpp -o caja && ./caja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 y 1\n",
+      "errores": ""
+    },
+    {
+      "id": "por-mi-cuenta",
+      "orden": "g++ -std=c++23 -DPOR_MI_CUENTA -c caja.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "caja.cpp: In function ‘int main()’:\ncaja.cpp:27:18: error: ‘Particula::Particula(int)’ is private within this context\n   27 |     Particula c{0};\n      |                  ^\ncaja.cpp:9:14: note: declared private here\n    9 |     explicit Particula(int numero) : numero_{numero} {}\n      |              ^~~~~~~~~\n"
+    }
+  ]
+}

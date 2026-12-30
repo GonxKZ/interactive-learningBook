@@ -1,0 +1,21 @@
+{
+  "id": "swisstables/semilla",
+  "titulo": "Dos tablas de Rust y una clave",
+  "archivos": [
+    "semilla.rs"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con semilla y sin ella",
+      "orden": "rustc --edition 2024 -O semilla.rs -o semilla && ./semilla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^dos tablas corrientes: +hashes distintos$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

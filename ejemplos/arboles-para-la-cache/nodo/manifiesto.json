@@ -1,0 +1,50 @@
+{
+  "id": "arboles-para-la-cache/nodo",
+  "titulo": "El tamaño del nodo de un árbol B+ en memoria",
+  "archivos": [
+    "arbol-mas.hpp",
+    "arbol-csb.hpp",
+    "medir.hpp",
+    "medir.cpp",
+    "resumen.awk"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Quince tandas de treinta mil búsquedas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O3 -mavx2 medir.cpp -o medir && ./medir | tee medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^buscar 4000000 CSB\\+64 \\d+\\.\\d$"
+        }
+      }
+    },
+    {
+      "id": "resumen",
+      "titulo": "La medida más corta de cada caso",
+      "orden": "LC_ALL=C awk -f resumen.awk medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^B\\+512 +\\d+ +\\d+ +\\d+ +\\d+$"
+        }
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "medir",
+    "pregunta": "¿Cuántos bytes conviene que tenga un nodo que está en la memoria?",
+    "magnitud": "Ciclos por operación",
+    "unidad": "ciclos",
+    "variable": "El tamaño del nodo y el número de claves",
+    "amenazas": [
+      "El procesador iba en modo de bajo consumo. A más frecuencia, la memoria principal queda más lejos contada en ciclos.",
+      "Había otros programas usando la caché de tercer nivel y la memoria. Las tandas se reparten a lo largo de la medida y en el texto se usa la más corta.",
+      "La `lfence` impide que una búsqueda empiece antes de que acabe la anterior. Sin ella el procesador adelanta trabajo de la siguiente y todas salen más baratas.",
+      "Dentro de cada nodo se comparan todas las casillas con instrucciones vectoriales. Con una búsqueda binaria dentro del nodo, los grandes saldrían de otra manera.",
+      "Las claves son enteros de 4 bytes y no llevan valor. Con claves más largas caben menos en cada nodo."
+    ]
+  }
+}

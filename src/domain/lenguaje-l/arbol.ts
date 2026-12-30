@@ -1,7 +1,7 @@
 /**
  * El árbol de un programa visto como un dibujo: nodos con su rótulo, su padre y sus hijos.
  */
-import { hijosDe, type ClaseDeNodo, type Nodo } from './ast.ts';
+import { hijosDe, type ClaseDeNodo, type FuncionConCuerpo, type Nodo, type Programa } from './ast.ts';
 import type { Tramo } from './posicion.ts';
 
 /** Cómo se llama cada clase de nodo cuando se habla de ella. */
@@ -143,6 +143,26 @@ export function indexarArbol(raiz: Nodo): ReadonlyMap<number, LugarEnElArbol> {
     pendientes.push(...hijos.reverse());
   }
   return lugares;
+}
+
+/** Cuántos nodos hay en el camino más largo hacia abajo, contándolo a él. */
+export const nivelesDe = (nodo: Nodo): number =>
+  1 + Math.max(0, ...hijosDe(nodo).map(({ nodo: hijo }) => nivelesDe(hijo)));
+
+export interface FuncionDelArbol {
+  readonly nodo: FuncionConCuerpo;
+  readonly niveles: number;
+}
+
+/** Todas las funciones de un programa, también las que están dentro de otras, por su número de nodo. */
+export function funcionesDe(programa: Programa): ReadonlyMap<number, FuncionDelArbol> {
+  const funciones = new Map<number, FuncionDelArbol>();
+  for (const { nodo } of indexarArbol(programa).values()) {
+    if (nodo.clase === 'funcion' || nodo.clase === 'regla' || nodo.clase === 'funcion-anonima') {
+      funciones.set(nodo.id, { nodo, niveles: nivelesDe(nodo) });
+    }
+  }
+  return funciones;
 }
 
 /**

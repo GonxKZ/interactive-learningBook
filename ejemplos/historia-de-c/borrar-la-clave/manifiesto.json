@@ -1,0 +1,32 @@
+{
+  "id": "historia-de-c/borrar-la-clave",
+  "titulo": "Un memset que desaparece y otro que se queda",
+  "archivos": [
+    "borrar.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "GCC con -O2",
+      "orden": "gcc -std=c23 -O2 -S -masm=intel borrar.c -o - | grep -E '^con_|call'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "call\\s+\\S*memset_explicit"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Clang con -O2",
+      "orden": "clang -std=c23 -O2 -S -masm=intel borrar.c -o - | grep -E '^con_|call'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "call\\s+\\S*memset_explicit"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

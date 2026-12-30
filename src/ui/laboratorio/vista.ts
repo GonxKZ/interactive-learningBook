@@ -2,6 +2,9 @@
  * Lo que pone cada simulación para que se la vea: una `Vista`, que dibuja un estado, y nada más. Los
  * controles, la línea de tiempo, las fichas, el teclado y el papel los pone el banco, igual para todas.
  *
+ * El dibujo mide de alto lo mismo en todos los pasos y con cualquier ajuste. Si creciera o encogiera, movería lo que
+ * viene detrás en el libro. Lo mide `pruebas/navegador/sitio-de-tu-historia.navegador.ts` en todas las vistas.
+ *
  * Una vista es una función de sus propiedades: con el mismo estado dibuja lo mismo. Se ejecuta también al
  * construir el sitio, sin navegador, y de ahí salen los fotogramas del papel y lo que se ve sin JavaScript.
  */
@@ -146,6 +149,18 @@ export interface Dibujo<Configuracion, Estado, Accion, Suceso> {
    * dice `describir`. Las `alternativas` del motor ya tienen el suyo: aquí van solo las demás.
    */
   readonly acciones?: (estado: Estado) => readonly Accion[];
+  /**
+   * La pieza cerrada en la que está otra, si no se ve hasta abrirla, como los transistores de una puerta. `null` si
+   * tiene que verse. La caja se dibuja siempre, o está a su vez en otra que sí. Lo que se enseña al abrirla lo prueba
+   * la propia vista.
+   */
+  readonly guardadaEn?: (id: IdPieza, estado: Estado) => IdPieza | null;
+  /**
+   * El dibujo mide lo que mide, aunque haya menos sitio. Un título sin pregunta ni ajustes va en la página del dibujo, y
+   * el dibujo le deja su parte de `--alto-de-dibujo`. Con esto se queda como estaba, y el título puede ir en la de
+   * delante.
+   */
+  readonly altoFijo?: true;
 }
 
 /** Una mesa con su dibujo, sin que haga falta conocer sus tipos. */

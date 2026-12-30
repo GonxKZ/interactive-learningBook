@@ -1,0 +1,71 @@
+{
+  "id": "trabajos-del-fotograma/trabajos",
+  "titulo": "Un sistema de trabajos con fibras",
+  "archivos": [
+    "trabajos.hpp",
+    "cambia.S",
+    "animar.cpp",
+    "fibras.cpp",
+    "despues.cpp",
+    "bucle.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "animar",
+      "titulo": "Animar cinco objetos con un solo hilo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror animar.cpp cambia.S -o animar && ./animar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fibra 1: sigue"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "fibras",
+      "titulo": "Esperar sin parar el hilo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror fibras.cpp cambia.S -o fibras && ./fibras",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "12 hijos hechos"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "despues",
+      "titulo": "Lanzar ahora y recoger después",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror despues.cpp cambia.S -o despues && ./despues",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "42 enemigos"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "bucle",
+      "titulo": "Un trabajo por trozo o uno por hilo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror bucle.cpp cambia.S -o bucle && ./bucle",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "uno por hilo"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    }
+  ],
+  "determinista": true
+}

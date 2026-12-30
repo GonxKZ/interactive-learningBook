@@ -58,6 +58,10 @@ describe('de qué se queja el enlazador', () => {
       'En la línea 3 hay algo que este enlazador no entiende: `%%`.',
     ],
     [
+      { clase: 'no-se-entiende', linea: 1, que: '`' },
+      'En la línea 1 hay algo que este enlazador no entiende: «\\`».',
+    ],
+    [
       { clase: 'sin-region', linea: 4, region: 'ROM' },
       'La línea 4 habla de la memoria `ROM`, que no está en `MEMORY`.',
     ],

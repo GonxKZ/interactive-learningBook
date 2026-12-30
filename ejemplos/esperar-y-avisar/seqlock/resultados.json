@@ -1,0 +1,52 @@
+{
+  "id": "esperar-y-avisar/seqlock",
+  "huella": "e7a608a591da4341943d847fc76ef6576f8e9df81aaadcda5069c4619046b771",
+  "huellas": {
+    "manifiesto": "4a77351dc9f376526d65c25407589fc9d190affcb3cccd0769899ff72fbbec01",
+    "archivos": [
+      {
+        "nombre": "seqlock.h",
+        "huella": "85ff5621961f3e423099e07108e6c506d820863245a9ae5730b3e45c76447d40"
+      },
+      {
+        "nombre": "a-medias.cpp",
+        "huella": "1f82e38994da18f5ee321a88705cc9c8238f59275b68a48645fb78975793dc79"
+      },
+      {
+        "nombre": "cuanto.cpp",
+        "huella": "45e4facdc1329b0ec3e7e273192f587c3d8bcc6f76496c9f28786987d8486cbe"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:07:17.126Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 49.27
+  },
+  "pasos": [
+    {
+      "id": "a-medias",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra a-medias.cpp -o a-medias && ./a-medias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tres millones de lecturas de cada clase\nsin mirar el número: 131010 a medias\nmirándolo: 0 a medias, y 1569118 intentos de más\n",
+      "errores": ""
+    },
+    {
+      "id": "cuanto",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra cuanto.cpp -o cuanto && ./cuanto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mutex                2.8\nshared_mutex         2.8\nseqlock              1.0\n",
+      "errores": ""
+    }
+  ]
+}

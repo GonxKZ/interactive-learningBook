@@ -1,0 +1,38 @@
+{
+  "id": "rx-maximo-bocado-en-c",
+  "titulo": "Dónde se corta `cuenta+++b`",
+  "archivo": "bocado.c",
+  "capas": [
+    {
+      "id": "arbol",
+      "genera": "arbol-clang",
+      "opciones": "-std=c23"
+    },
+    {
+      "id": "x86-o0",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O0 -fno-pic"
+    },
+    {
+      "id": "x86-o2",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O2 -fno-pic"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "arbol",
+      "de": "return cuenta+++b;",
+      "contiene": "UnaryOperator",
+      "texto": "El `++` se ha quedado con `cuenta`, y va detrás, *postfix*. La suma está por encima y tiene a `b` al otro lado."
+    },
+    {
+      "capa": "x86-o0",
+      "de": "return cuenta+++b;",
+      "contiene": "addl $1",
+      "texto": "Aquí se le suma uno. La copia que va a la suma es la de antes, que sigue en otro registro."
+    }
+  ]
+}

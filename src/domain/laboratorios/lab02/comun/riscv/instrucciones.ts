@@ -98,6 +98,7 @@ export interface Instruccion {
 /** Qué hace la instrucción, a grandes rasgos: decide por qué unidad pasa y cuánto tarda. */
 export type Clase =
   | 'entera'
+  | 'desplazamiento'
   | 'multiplicacion'
   | 'division'
   | 'carga'
@@ -175,12 +176,12 @@ const base = (
   redondeo: 'no',
 });
 
-const entera = (funcion3: number, funcion7 = 0): Descripcion => ({
-  ...base('R', 'rd, rs1, rs2', OP, funcion3, XXX, 'entera'),
+const entera = (funcion3: number, funcion7 = 0, clase: Clase = 'entera'): Descripcion => ({
+  ...base('R', 'rd, rs1, rs2', OP, funcion3, XXX, clase),
   funcion7,
 });
-const conInmediato = (funcion3: number, funcion7 = 0): Descripcion => ({
-  ...base('I', 'rd, rs1, inmediato', OP_IMM, funcion3, XX_, 'entera'),
+const conInmediato = (funcion3: number, funcion7 = 0, clase: Clase = 'entera'): Descripcion => ({
+  ...base('I', 'rd, rs1, inmediato', OP_IMM, funcion3, XX_, clase),
   funcion7,
 });
 const extensionM = (funcion3: number, clase: Clase): Descripcion => ({
@@ -232,17 +233,17 @@ const DESCRIPCIONES: Readonly<Record<Operacion, Descripcion>> = {
   xori: conInmediato(0b100),
   ori: conInmediato(0b110),
   andi: conInmediato(0b111),
-  slli: conInmediato(0b001),
-  srli: conInmediato(0b101),
-  srai: conInmediato(0b101, 0b0100000),
+  slli: conInmediato(0b001, 0, 'desplazamiento'),
+  srli: conInmediato(0b101, 0, 'desplazamiento'),
+  srai: conInmediato(0b101, 0b0100000, 'desplazamiento'),
   add: entera(0b000),
   sub: entera(0b000, 0b0100000),
-  sll: entera(0b001),
+  sll: entera(0b001, 0, 'desplazamiento'),
   slt: entera(0b010),
   sltu: entera(0b011),
   xor: entera(0b100),
-  srl: entera(0b101),
-  sra: entera(0b101, 0b0100000),
+  srl: entera(0b101, 0, 'desplazamiento'),
+  sra: entera(0b101, 0b0100000, 'desplazamiento'),
   or: entera(0b110),
   and: entera(0b111),
   mul: extensionM(0b000, 'multiplicacion'),

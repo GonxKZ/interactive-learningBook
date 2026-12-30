@@ -1,0 +1,54 @@
+{
+  "id": "inicializacion/irritante",
+  "huella": "e72bd2c8e2f48d7deb4657477a0f36d06b18f9d4d066216e5c3c2ee0e02e1fa7",
+  "huellas": {
+    "manifiesto": "4c62ef6e675804c56c2d7d55c894dfc27a005c842268bfa90998aad01079fde4",
+    "archivos": [
+      {
+        "nombre": "partidas.cpp",
+        "huella": "18c3f3e380ecec6df74862f8cae90965b147c3e54c802dfe7c9d5ed5a5ac568b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:23:54.791Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "avisos",
+      "orden": "clang++ -std=c++23 -c partidas.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "partidas.cpp:23:14: warning: empty parentheses interpreted as a function declaration [-Wvexing-parse]\n   23 |     Partida b();\n      |              ^~\npartidas.cpp:23:14: note: remove parentheses to declare a variable\n   23 |     Partida b();\n      |              ^~\npartidas.cpp:25:14: warning: parentheses were disambiguated as a function declaration [-Wvexing-parse]\n   25 |     Partida d(Reloj());\n      |              ^~~~~~~~~\npartidas.cpp:25:15: note: add a pair of parentheses to declare a variable\n   25 |     Partida d(Reloj());\n      |               ^      \n      |               (      )\npartidas.cpp:28:14: warning: parentheses were disambiguated as a function declaration [-Wvexing-parse]\n   28 |     Partida g(int(puntos));\n      |              ^~~~~~~~~~~~~\npartidas.cpp:28:15: note: add a pair of parentheses to declare a variable\n   28 |     Partida g(int(puntos));\n      |               ^          \n      |               (          )\n3 warnings generated.\n"
+    },
+    {
+      "id": "avisos-gcc",
+      "orden": "g++ -std=c++23 -c partidas.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "partidas.cpp: In function ‘int main()’:\npartidas.cpp:23:14: warning: empty parentheses were disambiguated as a function declaration [-Wvexing-parse]\n   23 |     Partida b();\n      |              ^~\npartidas.cpp:23:14: note: remove parentheses to default-initialize a variable\n   23 |     Partida b();\n      |              ^~\n      |              --\npartidas.cpp:23:14: note: or replace parentheses with braces to value-initialize a variable\npartidas.cpp:25:14: warning: parentheses were disambiguated as a function declaration [-Wvexing-parse]\n   25 |     Partida d(Reloj());\n      |              ^~~~~~~~~\npartidas.cpp:25:14: note: replace parentheses with braces to declare a variable\n   25 |     Partida d(Reloj());\n      |              ^~~~~~~~~\n      |              -\n      |              {       -\n      |                      }\npartidas.cpp:28:14: warning: parentheses were disambiguated as a function declaration [-Wvexing-parse]\n   28 |     Partida g(int(puntos));\n      |              ^~~~~~~~~~~~~\npartidas.cpp:28:14: note: replace parentheses with braces to declare a variable\n   28 |     Partida g(int(puntos));\n      |              ^~~~~~~~~~~~~\n      |              -\n      |              {           -\n      |                          }\n"
+    },
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -w partidas.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a es un objeto\nb es una función\nc es un objeto\nd es una función\ne es un objeto\nf es un objeto\ng es una función\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -w partidas.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a es un objeto\nb es una función\nc es un objeto\nd es una función\ne es un objeto\nf es un objeto\ng es una función\n",
+      "errores": ""
+    }
+  ]
+}

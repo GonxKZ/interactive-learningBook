@@ -1,0 +1,216 @@
+{
+  "id": "simbolos-y-contexto/atlas",
+  "titulo": "Cada símbolo, con todos sus oficios",
+  "determinista": true,
+  "archivos": [
+    "asterisco.cpp",
+    "ampersand.cpp",
+    "angulos.cpp",
+    "corchetes.cpp",
+    "parentesis.cpp",
+    "llaves.cpp",
+    "dos-puntos.cpp",
+    "flecha.cpp",
+    "puntos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "asterisco",
+      "titulo": "GCC, con C++23",
+      "orden": "g++ -std=c++23 -Wall -Wextra asterisco.cpp -o asterisco && ./asterisco",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6\n42\n36\n11\n4 8"
+        }
+      }
+    },
+    {
+      "id": "asterisco-clang",
+      "titulo": "Clang, con C++23",
+      "orden": "clang++ -std=c++23 -Wall -Wextra asterisco.cpp -o asterisco && ./asterisco",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6\n42\n36\n11\n4 8"
+        }
+      }
+    },
+    {
+      "id": "ampersand",
+      "titulo": "GCC, con C++23",
+      "orden": "g++ -std=c++23 -Wall -Wextra ampersand.cpp -o ampersand && ./ampersand",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "12 42\n8 false\n13\ntiene nombre\nestá de paso"
+        }
+      }
+    },
+    {
+      "id": "ampersand-clang",
+      "titulo": "Clang, con C++23",
+      "orden": "clang++ -std=c++23 -Wall -Wextra ampersand.cpp -o ampersand && ./ampersand",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "12 42\n8 false\n13\ntiene nombre\nestá de paso"
+        }
+      }
+    },
+    {
+      "id": "angulos",
+      "titulo": "GCC, con C++23",
+      "orden": "g++ -std=c++23 -Wall -Wextra angulos.cpp -o angulos && ./angulos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true false\n16 10\n8\n15"
+        }
+      }
+    },
+    {
+      "id": "angulos-clang",
+      "titulo": "Clang, con C++23",
+      "orden": "clang++ -std=c++23 -Wall -Wextra angulos.cpp -o angulos && ./angulos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true false\n16 10\n8\n15"
+        }
+      }
+    },
+    {
+      "id": "corchetes",
+      "titulo": "GCC, con C++23",
+      "orden": "g++ -std=c++23 -Wall -Wextra corchetes.cpp -o corchetes && ./corchetes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8\n7\n25\n5 8 10\n0"
+        }
+      }
+    },
+    {
+      "id": "corchetes-clang",
+      "titulo": "Clang, con C++23",
+      "orden": "clang++ -std=c++23 -Wall -Wextra corchetes.cpp -o corchetes && ./corchetes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8\n7\n25\n5 8 10\n0"
+        }
+      }
+    },
+    {
+      "id": "parentesis",
+      "titulo": "GCC, con C++23",
+      "orden": "g++ -std=c++23 -Wall -Wextra parentesis.cpp -o parentesis && ./parentesis",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6\n6\n3\n8 2\ntrue false"
+        }
+      }
+    },
+    {
+      "id": "parentesis-clang",
+      "titulo": "Clang, con C++23",
+      "orden": "clang++ -std=c++23 -Wall -Wextra parentesis.cpp -o parentesis && ./parentesis",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6\n6\n3\n8 2\ntrue false"
+        }
+      }
+    },
+    {
+      "id": "llaves",
+      "titulo": "GCC, con C++23",
+      "orden": "g++ -std=c++23 -Wall -Wextra llaves.cpp -o llaves && ./llaves",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "15 true\n2\n1"
+        }
+      }
+    },
+    {
+      "id": "llaves-clang",
+      "titulo": "Clang, con C++23",
+      "orden": "clang++ -std=c++23 -Wall -Wextra llaves.cpp -o llaves && ./llaves",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "15 true\n2\n1"
+        }
+      }
+    },
+    {
+      "id": "dos-puntos",
+      "titulo": "GCC, con C++23",
+      "orden": "g++ -std=c++23 -Wall -Wextra dos-puntos.cpp -o dos-puntos && ./dos-puntos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 100\nen su casa\nha salido\nblancas"
+        }
+      }
+    },
+    {
+      "id": "dos-puntos-clang",
+      "titulo": "Clang, con C++23",
+      "orden": "clang++ -std=c++23 -Wall -Wextra dos-puntos.cpp -o dos-puntos && ./dos-puntos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 100\nen su casa\nha salido\nblancas"
+        }
+      }
+    },
+    {
+      "id": "flecha",
+      "titulo": "GCC, con C++23",
+      "orden": "g++ -std=c++23 -Wall -Wextra flecha.cpp -o flecha && ./flecha",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3\n3 4\n2 veces\n3.5\n4 true"
+        }
+      }
+    },
+    {
+      "id": "flecha-clang",
+      "titulo": "Clang, con C++23",
+      "orden": "clang++ -std=c++23 -Wall -Wextra flecha.cpp -o flecha && ./flecha",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3\n3 4\n2 veces\n3.5\n4 true"
+        }
+      }
+    },
+    {
+      "id": "puntos",
+      "titulo": "GCC, con C++23",
+      "orden": "g++ -std=c++23 -Wall -Wextra puntos.cpp -o puntos && ./puntos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "60\n3 valores\n60.5\n2 valores\n6\nlo que sea"
+        }
+      }
+    },
+    {
+      "id": "puntos-clang",
+      "titulo": "Clang, con C++23",
+      "orden": "clang++ -std=c++23 -Wall -Wextra puntos.cpp -o puntos && ./puntos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "60\n3 valores\n60.5\n2 valores\n6\nlo que sea"
+        }
+      }
+    }
+  ]
+}

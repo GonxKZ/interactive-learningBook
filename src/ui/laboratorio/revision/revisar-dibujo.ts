@@ -12,12 +12,28 @@ interface Dibujado<Estado> {
   readonly medio: 'pantalla' | 'papel';
   /** Lo que ha repartido el banco para cada pieza. */
   readonly pieza: (id: IdPieza) => AtributosDePieza;
+  /** En qué pieza cerrada está otra, si no se ve hasta abrirla. */
+  readonly guardadaEn: (id: IdPieza) => IdPieza | null;
 }
 
 const CONTROLES = new Set(['button', 'input', 'select', 'textarea', 'a']);
 
+/** Las cajas en las que está guardada una pieza, de dentro afuera, hasta la primera que se dibuja. */
+function cajasDe(
+  id: IdPieza,
+  guardadaEn: (id: IdPieza) => IdPieza | null,
+  seDibuja: (id: IdPieza) => boolean,
+): readonly IdPieza[] {
+  const cajas: IdPieza[] = [];
+  for (let caja = guardadaEn(id); caja !== null && !cajas.includes(caja); caja = guardadaEn(caja)) {
+    cajas.push(caja);
+    if (seDibuja(caja)) break;
+  }
+  return cajas;
+}
+
 function revisarPiezas<Estado>(
-  { examinador, estado, elementos, pieza }: Dibujado<Estado>,
+  { examinador, estado, elementos, pieza, guardadaEn }: Dibujado<Estado>,
   anotar: (mensaje: string) => void,
 ): void {
   const dibujadas = Map.groupBy(
@@ -25,7 +41,11 @@ function revisarPiezas<Estado>(
     ({ atributos }) => atributos.get('data-pieza') ?? '',
   );
   for (const { id, nombre } of examinador.todas(estado)) {
-    if (!dibujadas.has(id)) anotar(`No se dibuja «${id}» (${nombre}), que existe`);
+    if (dibujadas.has(id)) continue;
+    const caja = cajasDe(id, guardadaEn, (otra) => dibujadas.has(otra)).at(-1);
+    if (caja !== undefined && dibujadas.has(caja)) continue;
+    const dondeEsta = caja === undefined ? '' : `. Está guardada en «${caja}», que tampoco se dibuja`;
+    anotar(`No se dibuja «${id}» (${nombre}), que existe${dondeEsta}`);
   }
   for (const [id, suyos] of dibujadas) {
     if (examinador.examinar(estado, id) === null) {

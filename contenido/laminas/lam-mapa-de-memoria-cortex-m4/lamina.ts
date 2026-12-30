@@ -22,6 +22,7 @@ const lamina: Lamina = {
   pregunta: '¿Qué contesta en cada dirección, y cuántas de ellas llevan a algo?',
   omite: [
     'Las regiones están a escala entre ellas y las memorias están a escala dentro de su región. La flash ocupa la parte que le toca de su medio gigabyte, y por eso casi no se ve.',
+    'El puerto A, el VTOR y la MPU se dibujan mucho más grandes de lo que les toca, porque a su escala no se verían. El puerto A es 32 veces más ancho.',
     'Del STM32F429 solo salen la flash, la SRAM y el puerto A. Lleva muchos más periféricos.',
     'La flash aparece repetida desde la dirección 0 cuando el chip arranca, y aquí no se dibuja.',
     'Los alias de los bits y la MPU son opcionales. Quien fabrica el chip puede no ponerlos.',

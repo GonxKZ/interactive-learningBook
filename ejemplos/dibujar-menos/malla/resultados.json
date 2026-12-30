@@ -1,0 +1,41 @@
+{
+  "id": "dibujar-menos/malla",
+  "huella": "d8138296b698945b758adc8971a92e56b49bb9252279b0d544752875330fe69d",
+  "huellas": {
+    "manifiesto": "48db6874adce9763890458e5ea24b35a72834e576c701b61d94d66a954ebf688",
+    "archivos": [
+      {
+        "nombre": "progresiva.hpp",
+        "huella": "4f0edf407d0c7892431991ab8e367bfa82b44629357422b3b5d66d82fa881e8b"
+      },
+      {
+        "nombre": "progresiva.cpp",
+        "huella": "f56b152745191f891e089caba35cf01e9fb38154a78ceb52f241be139cf0ea95"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:15:03.709Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "errores",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror progresiva.cpp -o progresiva && ./progresiva errores",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "triángulos  la que menos     al azar\n      2560       0,66 cm     5,20 cm\n      1280       1,32 cm    14,89 cm\n       640       1,86 cm    22,94 cm\n       320       3,94 cm    32,26 cm\n       160       7,21 cm    51,85 cm\n        80      14,58 cm    83,57 cm\n        40      20,64 cm   105,61 cm\n",
+      "errores": ""
+    },
+    {
+      "id": "volver",
+      "orden": "./progresiva volver",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la roca             2562 vértices  5120 triángulos   92184 bytes\nla base               22 vértices    40 triángulos     744 bytes\n2540 divisiones de 36 bytes,   91440 bytes; con la base, 92184\nrehecha: 5120 triángulos, igual bit a bit\n",
+      "errores": ""
+    }
+  ]
+}

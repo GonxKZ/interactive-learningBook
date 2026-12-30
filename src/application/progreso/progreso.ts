@@ -17,6 +17,9 @@ export type Marca =
       readonly elemento: `capitulo:${IdCapitulo}`;
       /** Lo que va detrás de la almohadilla en el identificador de su sección. */
       readonly apartado: string;
+      /** El título que tenía delante y cuántos bloques había desde él, por si cambia lo de antes. */
+      readonly titulo?: string;
+      readonly tras?: number;
       readonly cuando: Instante;
     }
   /** Lo que el lector apostó antes de ver la respuesta. */
@@ -50,6 +53,8 @@ export interface AlmacenDeProgreso {
   readonly guardar: (marca: Marca) => Promise<void>;
   readonly quitar: (clase: ClaseDeMarca, elemento: Elemento) => Promise<void>;
   readonly vaciar: () => Promise<void>;
+  /** Falso si no se ha podido leer lo guardado: puede haber más de lo que dice `todas`. */
+  readonly completo: () => Promise<boolean>;
 }
 
 export interface Avance {

@@ -1,0 +1,32 @@
+{
+  "id": "referencias/vueltas",
+  "titulo": "Subir un punto a todos",
+  "determinista": true,
+  "archivos": [
+    "vueltas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Sin & y con él, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra vueltas.cpp -o vueltas && ./vueltas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4 6 8\n5 7 9"
+        }
+      }
+    },
+    {
+      "id": "ejecutar-clang",
+      "titulo": "Sin & y con él, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra vueltas.cpp -o vueltas && ./vueltas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4 6 8\n5 7 9"
+        }
+      }
+    }
+  ]
+}

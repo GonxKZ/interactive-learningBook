@@ -1,0 +1,28 @@
+{
+  "id": "arquitecturas-de-software/abi",
+  "titulo": "Un complemento compilado antes de tiempo",
+  "archivos": [
+    "particula-1.h",
+    "particula-2.h",
+    "iman.cpp",
+    "programa.cpp",
+    "cruzar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "cruzar",
+      "titulo": "El complemento de marzo con los dos programas",
+      "orden": "bash cruzar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "y miden 20"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    }
+  ],
+  "determinista": true
+}

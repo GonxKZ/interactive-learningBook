@@ -1,0 +1,23 @@
+{
+  "id": "thomson-2022-rfc9113-http2",
+  "title": "HTTP/2",
+  "authors": ["M. Thomson", "C. Benfield"],
+  "year": 2022,
+  "first_year": 2022,
+  "edition": "RFC 9113",
+  "opened": "2026-12-23",
+  "chapters": ["protocolos-de-la-web"],
+  "category": "especificacion",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": ["HTTP/2"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://www.rfc-editor.org/rfc/rfc9113.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "IETF Trust Legal Provisions",
+  "license_family": "Otra licencia abierta",
+  "related_ids": [],
+  "why_essential": "Define las tramas y los flujos de HTTP/2. Sustituye a la norma de 2015.",
+  "web_ready_summary": "La cabecera de nueve bytes, los diez tipos de trama, los flujos y el control de flujo."
+}

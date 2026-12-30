@@ -160,11 +160,15 @@ describe('construir', () => {
       { tipo: 'cablea', desde: 'a', hasta: 'zeta/a' },
       'Un cable llega a «zeta/a», que no existe.',
     ],
-    ['un cable a sí mismo', { tipo: 'cablea', desde: 'a', hasta: 'a' }, '`a` y `a` ya son el mismo hilo.'],
+    [
+      'un cable a sí mismo',
+      { tipo: 'cablea', desde: 'a', hasta: 'a' },
+      'Un cable no puede unir `a` consigo.',
+    ],
     [
       'un cable que sobra',
       { tipo: 'cablea', desde: 's', hasta: 'n1/arriba' },
-      '`s` y `n1/arriba` ya son el mismo hilo.',
+      'Un cable más entre `s` y el extremo de arriba de `n1` no cambia nada: ya están unidos.',
     ],
     [
       'un cortocircuito soldado',
@@ -201,7 +205,7 @@ describe('construir', () => {
       { tipo: 'corta', desde: 'p1/mando', hasta: 'a' },
       { tipo: 'asienta' },
     );
-    expect(motor.examinar(estado, 'p1/mando')).toMatchObject({ nombre: 'Extremo suelto p1/mando' });
+    expect(motor.examinar(estado, 'p1/mando')).toMatchObject({ nombre: 'Mando de `p1`, sin unir a nada' });
   });
 });
 
@@ -276,7 +280,7 @@ describe('el tiempo', () => {
       tipo: 'asienta',
     });
     const tocado = hacer(quieto, { tipo: 'entrada', entrada: 'a', mv: ALTO });
-    expect(contar(tocado, { tipo: 'paso' })).toBe('Una puerta después, `puerta/s` baja a 0.');
+    expect(contar(tocado, { tipo: 'paso' })).toBe('Una puerta después, la salida de `puerta` baja a 0.');
     const uno = hacer(tocado, { tipo: 'paso' });
     expect(contar(uno, { tipo: 'paso' })).toBe('Una puerta después, `s` sube a 1. Ya no cambia nada más.');
   });
@@ -342,9 +346,9 @@ describe('examinar', () => {
     });
     expect(motor.examinar(suma, 'm1/nand-3/p1')).toMatchObject({
       padre: 'm1/nand-3',
-      nombre: 'pMOS p1 de m1/nand-3',
+      nombre: 'pMOS p1 de la NAND 3 de `m1`',
     });
-    expect(motor.examinar(suma, 'm1/nand-3')).toMatchObject({ padre: 'm1', nombre: 'NAND 3 de m1' });
+    expect(motor.examinar(suma, 'm1/nand-3')).toMatchObject({ padre: 'm1', nombre: 'NAND 3 de `m1`' });
     expect(motor.examinar(suma, 'm1')?.cifras?.map(({ valor: cuanto }) => cuanto)).toEqual(['16']);
     expect(motor.examinar(suma, 'm1/nand-2/s')).toMatchObject({ padre: 'm1' });
   });

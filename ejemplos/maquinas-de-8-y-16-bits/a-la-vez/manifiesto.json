@@ -1,0 +1,21 @@
+{
+  "id": "maquinas-de-8-y-16-bits/a-la-vez",
+  "titulo": "Un rumor que pasa de uno al siguiente",
+  "archivos": [
+    "rumor.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Un solo paso, con un array y con dos",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -Wpedantic -Werror rumor.c -o rumor && ./rumor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dos arrays 1 1 0 0 0 0 0 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

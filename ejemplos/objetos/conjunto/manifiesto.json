@@ -1,0 +1,80 @@
+{
+  "id": "objetos/conjunto",
+  "titulo": "Un conjunto y dos representaciones",
+  "archivos": [
+    "conjunto.h",
+    "lista.c",
+    "bits.c",
+    "uso.c",
+    "mira.c",
+    "fuga.c",
+    "crece.c"
+  ],
+  "pasos": [
+    {
+      "id": "lista",
+      "titulo": "Con una lista",
+      "orden": "gcc -std=c23 -Wall -Wextra uso.c lista.c -o uso && ./uso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hay 2, y el 17 está"
+        }
+      }
+    },
+    {
+      "id": "bits",
+      "titulo": "Con 64 bits",
+      "orden": "gcc -std=c23 -Wall -Wextra uso.c bits.c -o uso && ./uso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hay 2, y el 17 está"
+        }
+      }
+    },
+    {
+      "id": "mira",
+      "titulo": "Mirar dentro",
+      "orden": "gcc -std=c23 -c mira.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "incomplete type"
+      }
+    },
+    {
+      "id": "fuga-lista",
+      "titulo": "Llenarlo, con la lista",
+      "orden": "gcc -std=c23 -Wall -Wextra fuga.c lista.c -o fuga && ./fuga",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ha metido 99 más"
+        }
+      }
+    },
+    {
+      "id": "fuga-bits",
+      "titulo": "Llenarlo, con los bits",
+      "orden": "gcc -std=c23 -Wall -Wextra fuga.c bits.c -o fuga && ./fuga",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ha metido 64 más"
+        }
+      }
+    },
+    {
+      "id": "fuga-crece",
+      "titulo": "Llenarlo, con una lista que crece",
+      "orden": "gcc -std=c23 -Wall -Wextra -fsanitize=address,undefined uso.c crece.c -o uso && ./uso && gcc -std=c23 -Wall -Wextra fuga.c crece.c -o fuga && ./fuga",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ha metido 1000 más"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

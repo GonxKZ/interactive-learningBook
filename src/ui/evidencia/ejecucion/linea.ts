@@ -19,7 +19,7 @@ import {
   valorDeDato,
 } from './expresiones.ts';
 import type { Ambito, Lectura, Resultado, Simbolo, Valor } from './expresiones.ts';
-import { destinoDe, esTexto } from './memoria.ts';
+import { destinoDe, estaLibre, esTexto } from './memoria.ts';
 import type { Memoria } from './memoria.ts';
 import { alGuardar, cabe } from './numeros.ts';
 import {
@@ -201,6 +201,42 @@ export class Linea {
       hallado = resultado;
     }
     return hallado;
+  }
+
+  /**
+   * Lo que la línea escribe, siguiendo un puntero, en un bloque que ya está libre. Ahí no mira el depurador: se sabe
+   * porque la línea se hace entera y ella misma no cambia el puntero.
+   */
+  enLibre(): readonly { readonly apuntaA: string; readonly valor: Resultado | null }[] {
+    const { trozos, seguida } = this.#reparto;
+    if (!seguida) return [];
+    const { antes } = this.#entorno;
+    return trozos.flatMap((trozo) => {
+      const lugar = this.simbolos.findIndex(
+        ({ clase, texto }, k) =>
+          k >= trozo.desde && k < trozo.hasta && clase === 'signo' && ASIGNACIONES.has(texto),
+      );
+      if (lugar < 0) return [];
+      const desde = this.#principio(lugar, trozo);
+      const izquierda = this.simbolos.slice(desde, lugar);
+      // En `p->x`, `p[i]` y `*p`, lo que hay que mirar es `p`; en `a->b->c`, también `a->b`.
+      const punteros = izquierda.flatMap(({ clase, texto }, k) => {
+        if (clase !== 'signo') return [];
+        if (texto === '->' || texto === '[') return [izquierda.slice(0, k)];
+        return texto === '*' && k === 0 ? [izquierda.slice(1)] : [];
+      });
+      for (const puntero of punteros) {
+        const leido = leerExpresion(puntero, antes);
+        const valor = leido.resultado?.valor;
+        if (valor?.clase !== 'puntero' || valor.apuntaA === null || !estaLibre(antes.memoria, valor.apuntaA))
+          continue;
+        if (!this.#sinTocar(leido)) return [];
+        const derecha = { desde: lugar + 1, hasta: hastaElFinal(this.simbolos, lugar + 1) };
+        const escrito = this.simbolos[lugar]?.texto === '=' ? this.evaluar(derecha) : null;
+        return [{ apuntaA: valor.apuntaA, valor: escrito?.resultado ?? null }];
+      }
+      return [];
+    });
   }
 
   /** Si nadie ha podido cambiar un dato entre que se leyó y el final de la línea, o al revés. */

@@ -1,0 +1,29 @@
+{
+  "id": "datos-y-cache/cambios",
+  "huella": "74a234a0270da39a7b0575e1bc53834f9c410c43effefb28dac1efb86753190a",
+  "huellas": {
+    "manifiesto": "40035a30886a2950b83c3003aa0f76bcf591f20a093bc0771ac39e8594a3a116",
+    "archivos": [
+      {
+        "nombre": "cambios.cpp",
+        "huella": "adffc21100fd2fa74ce464a2869ea93563f733e25bfdc6b86ebb3e06843d315b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:33:28.239Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra cambios.cpp -o cambios && ./cambios",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                           puntero    índice     handle\nal apuntar a carla         carla      carla      carla\nse va ana                  fuera      fuera      carla\nllega diego                diego      diego      carla\nllegan cien más            fuera      diego      carla\nse va carla, llega elena   fuera      diego      caducado\n",
+      "errores": ""
+    }
+  ]
+}

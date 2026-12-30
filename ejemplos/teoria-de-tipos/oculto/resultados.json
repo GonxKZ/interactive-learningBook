@@ -1,0 +1,38 @@
+{
+  "id": "teoria-de-tipos/oculto",
+  "huella": "36efb5c3ee92383ed25671300f61adb11101e1f3101a45705e4f5c35594cb5bf",
+  "huellas": {
+    "manifiesto": "3de97e7f5fd7f8426dcbd5a296139283c063c50c770a5676b1ca4e907785966d",
+    "archivos": [
+      {
+        "nombre": "contador.cpp",
+        "huella": "331963d96c0e28c20e6616ad2483b6435664f2189b3895a3f03499229654b3d5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:26:17.594Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contador",
+      "orden": "g++ -std=c++23 -Wall -Wextra contador.cpp -o contador && ./contador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3\n3\n",
+      "errores": ""
+    },
+    {
+      "id": "contador-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra contador.cpp -o contador && ./contador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3\n3\n",
+      "errores": ""
+    }
+  ]
+}

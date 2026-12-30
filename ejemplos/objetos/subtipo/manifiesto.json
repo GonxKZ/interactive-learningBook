@@ -1,0 +1,21 @@
+{
+  "id": "objetos/subtipo",
+  "titulo": "Dos bolsas que compilan",
+  "archivos": [
+    "Sustituye.java"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Los dos usos con las dos",
+      "orden": "javac Sustituye.java && java Sustituye",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "al revés: ejaep y peaje"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

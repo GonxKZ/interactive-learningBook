@@ -12,7 +12,7 @@ const ecuacion: Ecuacion = {
       nombre: 'datos',
       seLee: 'ene mayúscula',
       queEs: 'Cuántos datos hay que recorrer. Están seguidos en la memoria lejana.',
-      unidad: 'datos',
+      unidad: ['dato', 'datos'],
       minimo: 1,
       maximo: 67108864,
       paso: 1,
@@ -26,7 +26,7 @@ const ecuacion: Ecuacion = {
       seLee: 'be mayúscula',
       queEs:
         'Cuántos datos trae cada viaje. Con bloques de 64 bytes y números de 4 bytes, como en este ordenador, son 16.',
-      unidad: 'datos por bloque',
+      unidad: ['dato por bloque', 'datos por bloque'],
       minimo: 1,
       maximo: 1024,
       paso: 1,
@@ -38,8 +38,9 @@ const ecuacion: Ecuacion = {
     tex: 'v',
     nombre: 'viajes',
     seLee: 'uve',
-    unidad: 'bloques',
+    unidad: ['bloque', 'bloques'],
     queEs: 'Los bloques que se traen de la memoria lejana.',
+    escala: 'logaritmica',
   },
   calcular: ({ N = 0, B = 1 }) => Math.ceil(N / B),
   ejemplo: {

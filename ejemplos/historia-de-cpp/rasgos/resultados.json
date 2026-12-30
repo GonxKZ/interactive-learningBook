@@ -1,0 +1,66 @@
+{
+  "id": "historia-de-cpp/rasgos",
+  "huella": "1b358dc88994b8652442c354125721f213d24f5c1c73e5953fa2ec77744f1ad1",
+  "huellas": {
+    "manifiesto": "3917baf67244c686402f48a512f7867b66f9ae53352c6bb18dcbc9c4b14161d2",
+    "archivos": [
+      {
+        "nombre": "rasgos.cpp",
+        "huella": "20740357db154e7a9d4eb956d5537e42d6eda5613de94a27d9432aba783ee535"
+      },
+      {
+        "nombre": "por-si-acaso.cpp",
+        "huella": "17d7efc3db2868fd4cd42419156ab4ece4763eb31ef60290d5b2e1792fc31087"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:52:55.364Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc-23",
+      "orden": "g++ -std=c++23 -Wall -Wextra rasgos.cpp -o rasgos && ./rasgos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "__cplusplus                    202302\nsin __cpp_pack_indexing\nsin __cpp_impl_reflection\n__cpp_lib_print                202211\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc-26",
+      "orden": "g++ -std=c++26 -Wall -Wextra rasgos.cpp -o rasgos && ./rasgos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "__cplusplus                    202400\n__cpp_pack_indexing            202311\nsin __cpp_impl_reflection\n__cpp_lib_print                202211\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-20",
+      "orden": "clang++ -std=c++20 -Wall -Wextra rasgos.cpp -o rasgos && ./rasgos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "__cplusplus                    202002\n__cpp_pack_indexing            202311\nsin __cpp_impl_reflection\nsin __cpp_lib_print\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-caminos",
+      "orden": "for e in 20 26; do g++ -std=c++$e -pedantic-errors -Wall -Wextra por-si-acaso.cpp -o por && ./por; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n7\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-estricto",
+      "orden": "clang++ -std=c++20 -pedantic-errors por-si-acaso.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "por-si-acaso.cpp:6:12: error: pack indexing is a C++2c extension [-Werror,-Wc++26-extensions]\n    6 |     return cosas...[0];\n      |            ^\n1 error generated.\n"
+    }
+  ]
+}

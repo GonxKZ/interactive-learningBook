@@ -1,0 +1,53 @@
+{
+  "id": "inicializacion/globales",
+  "huella": "b666dac011b1989404ec64e6ff33f4d31f34ac0c56206a5d35da6cea41022702",
+  "huellas": {
+    "manifiesto": "f25b6f8f59506af292b0455af95140a23bbe78daad8f391600991d5fcd89f04e",
+    "archivos": [
+      {
+        "nombre": "antes.cpp",
+        "huella": "cd88b63a072c5fb1d203183d75b59491b5df324660fee45e9b4f1fbd21fca6b4"
+      },
+      {
+        "nombre": "ceros.cpp",
+        "huella": "813759d7b6d1e06970e602322a3727438f085d3ce4b89e437659b1f87eb429d3"
+      },
+      {
+        "nombre": "uno.cpp",
+        "huella": "a87446feb29e192f4634b9c5e9d164582cf938b7459222330a92a6e542796e58"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:23:14.624Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "antes",
+      "orden": "g++ -std=c++23 -Wall -Wextra antes.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 0\n",
+      "errores": ""
+    },
+    {
+      "id": "antes-o2",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -O2 antes.cpp -o p && ./p; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 0\n3 0\n",
+      "errores": ""
+    },
+    {
+      "id": "tamanos",
+      "orden": "for f in ceros uno; do g++ -std=c++23 $f.cpp -o $f && stat -c \"%n %s\" $f; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ceros 15800\nuno 415816\n",
+      "errores": ""
+    }
+  ]
+}

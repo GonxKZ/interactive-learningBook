@@ -1,0 +1,50 @@
+{
+  "id": "funciones/mismo-tipo",
+  "huella": "9cb4a24652169afd44db5ecb2043dc5d3c836245f8527b05e2a28048b0382ce8",
+  "huellas": {
+    "manifiesto": "370963b3bc93e360442c461a00b5da4dcc09e9d7109c6cb563c9728303e26954",
+    "archivos": [
+      {
+        "nombre": "comparar.cpp",
+        "huella": "3c4ca18f88f7d5fcb5f7e50b3c9ef6f606dcbb390fd8e81ed23459bd2f3cbba8"
+      },
+      {
+        "nombre": "sumar.cpp",
+        "huella": "ec25feb7d9ff8e55b4591e1315359a06aedd1f887ad6b4db47cc9983a4a15ea5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:15:41.169Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra comparar.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nombres    el mismo\natributo   el mismo\nestatica   el mismo\nen_linea   el mismo\nconstante  el mismo\nflecha     el mismo\ndefecto    el mismo\ncon_const  el mismo\nseria      otro\nreferencia otro\nlarga      otro\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 comparar.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nombres    el mismo\natributo   el mismo\nestatica   el mismo\nen_linea   el mismo\nconstante  el mismo\nflecha     el mismo\ndefecto    el mismo\ncon_const  el mismo\nseria      otro\nreferencia otro\nlarga      otro\n",
+      "errores": ""
+    },
+    {
+      "id": "sumar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sumar.cpp && clang++ -std=c++23 -Wall -Wextra -c sumar.cpp && echo \"se cumple\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se cumple\n",
+      "errores": ""
+    }
+  ]
+}

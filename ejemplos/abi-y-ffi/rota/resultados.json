@@ -1,0 +1,123 @@
+{
+  "id": "abi-y-ffi/rota",
+  "huella": "e6583e116997062fb6eabd754a1a21e39d80b41a27ad1c5960f46b59e72ac0c4",
+  "huellas": {
+    "manifiesto": "cd94b5130d24be8b70ae0e289d5f21899a8717fb795f7268b919e7e3b315acd4",
+    "archivos": [
+      {
+        "nombre": "motor-1.h",
+        "huella": "ad93ee788ae5742d2d509da42eda05761210d3185064274076ba220c82dcd376"
+      },
+      {
+        "nombre": "motor-2.h",
+        "huella": "4aa3f3d04371db503ab556763d40884eb40022bbe91d036880be6bfe39c7792e"
+      },
+      {
+        "nombre": "motor-3.h",
+        "huella": "ec51b05d9def94fc254f58045b77158ec817d0891a387aec937733ce7ecf902a"
+      },
+      {
+        "nombre": "motor.c",
+        "huella": "83cb869eb8103c5b6aed2a3fb5448df5edc5d247974c9b0202306a77da805ce4"
+      },
+      {
+        "nombre": "con-viento.c",
+        "huella": "0931c6c9c332f30989fea2f063247f4a7f42e23011399df056ed52b3b55fae37"
+      },
+      {
+        "nombre": "programa.c",
+        "huella": "4967c5bbac1d318c9c0c58bcba902e30ae73a6c14ad085047de760a325a574ce"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:28:45.999Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "antes",
+      "orden": "cp motor-1.h motor.h\ngcc -std=c23 -Wall -Wextra -O2 -fpic -shared motor.c -o libmotor.so\ngcc -std=c23 -Wall -Wextra -O2 programa.c -L. -lmotor -Wl,-rpath,'$ORIGIN' -o programa\n./programa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en 2 s cae 19.60 m\n",
+      "errores": ""
+    },
+    {
+      "id": "rota",
+      "orden": "cp motor-2.h motor.h\ngcc -std=c23 -Wall -Wextra -O2 -fpic -shared motor.c -o libmotor.so\n./programa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en 2 s cae 1.80 m\n",
+      "errores": ""
+    },
+    {
+      "id": "nadie-avisa",
+      "orden": "readelf -d programa | grep NEEDED | cut -c20-\nnm -D libmotor.so | grep caida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " (NEEDED)             Shared library: [libmotor.so]\n (NEEDED)             Shared library: [libc.so.6]\n0000000000001100 T caida\n",
+      "errores": ""
+    },
+    {
+      "id": "mudado",
+      "orden": "for v in 1 2; do cp motor-$v.h motor.h; gcc -std=c23 -g -c motor.c; pahole -C ajustes motor.o | grep -E \"/. +[0-9]\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tfloat                      gravedad;             /*     0     4 */\n\tfloat                      rebote;               /*     4     4 */\n\tint                        version;              /*     0     4 */\n\tfloat                      gravedad;             /*     4     4 */\n\tfloat                      rebote;               /*     8     4 */\n",
+      "errores": ""
+    },
+    {
+      "id": "recompilado",
+      "orden": "cp motor-2.h motor.h\ngcc -std=c23 -Wall -Wextra -O2 programa.c -L. -lmotor -Wl,-rpath,'$ORIGIN' -o programa\n./programa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en 2 s cae 19.60 m\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-nombres",
+      "orden": "sed \"s/.gravedad = //; s/.rebote = //\" programa.c > en-orden.c\ngrep tierra en-orden.c | head -1\ngcc -std=c23 -Wall -Wextra -O2 -Wno-missing-field-initializers en-orden.c -L. -lmotor -Wl,-rpath,'$ORIGIN' -o en-orden\n./en-orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    struct ajustes tierra = {9.8f, 0.9f};\nen 2 s cae 1.80 m\n",
+      "errores": ""
+    },
+    {
+      "id": "al-final",
+      "orden": "cp motor-1.h motor.h\ngcc -std=c23 -Wall -Wextra -O2 -g -fsanitize=address -fpic -shared motor.c -o libmotor.so\ngcc -std=c23 -Wall -Wextra -O2 -g -fsanitize=address programa.c -L. -lmotor -Wl,-rpath,'$ORIGIN' -o programa\ncp motor-3.h motor.h\ngcc -std=c23 -Wall -Wextra -O2 -g -fsanitize=address -fpic -shared con-viento.c -o libmotor.so\n./programa 2>&1 | grep -oE \"AddressSanitizer: stack[a-z-]*|READ of size 4|'tierra' \\(line.*\" | head -3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "AddressSanitizer: stack-buffer-overflow\nREAD of size 4\n'tierra' (line 5) <== Memory access at offset 40 overflows this variable\n",
+      "errores": ""
+    },
+    {
+      "id": "viento-recompilado",
+      "orden": "cp motor-3.h motor.h\ngcc -std=c23 -Wall -Wextra -O2 -fpic -shared con-viento.c -o libmotor.so\ngcc -std=c23 -Wall -Wextra -O2 programa.c -L. -lmotor -Wl,-rpath,'$ORIGIN' -o programa\n./programa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en 2 s cae 19.60 m\n",
+      "errores": ""
+    },
+    {
+      "id": "soname",
+      "orden": "for v in 1 2; do\n  cp motor-$v.h motor.h\n  gcc -std=c23 -Wall -Wextra -O2 -fpic -shared -Wl,-soname,libmotor.so.$v motor.c -o libmotor.so.$v\n  gcc -std=c23 -Wall -Wextra -O2 programa.c libmotor.so.$v -Wl,-rpath,'$ORIGIN' -o programa-$v\ndone\nfor v in 1 2; do ldd programa-$v | grep -o 'libmotor[^ ]*' | head -1; ./programa-$v; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "libmotor.so.1\nen 2 s cae 19.60 m\nlibmotor.so.2\nen 2 s cae 19.60 m\n",
+      "errores": ""
+    },
+    {
+      "id": "renombrado",
+      "orden": "sed s/gravedad/tiron/ motor-1.h > motor.h\nsed s/gravedad/tiron/ motor.c > renombrado.c\ngcc -std=c23 -Wall -Wextra -O2 -fpic -shared -Wl,-soname,libmotor.so.1 renombrado.c -o libmotor.so.1\n./programa-1\ngcc -std=c23 -c programa.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "en 2 s cae 19.60 m\n",
+      "errores": "programa.c: In function ‘main’:\nprograma.c:5:31: error: ‘struct ajustes’ has no member named ‘gravedad’\n    5 |     struct ajustes tierra = {.gravedad = 9.8f, .rebote = 0.9f};\n      |                               ^~~~~~~~\n"
+    }
+  ]
+}

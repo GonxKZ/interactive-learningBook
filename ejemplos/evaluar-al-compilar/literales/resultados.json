@@ -1,0 +1,50 @@
+{
+  "id": "evaluar-al-compilar/literales",
+  "huella": "86230cfc7fa37d3f1b6a950f7d8f88366416972069797addc49154bdb6f7a5c0",
+  "huellas": {
+    "manifiesto": "eaff8a5dff197142469e8dcd5f310709c3de2d9f137ff1882aa3d87d7f0cd943",
+    "archivos": [
+      {
+        "nombre": "tipos.cpp",
+        "huella": "817e5dcb14978653da594ec2cdfd3cce6c668b5df9f36e724904f60aa917c8b8"
+      },
+      {
+        "nombre": "reserva.cpp",
+        "huella": "1c1d04391506487b24d8d8a4728a25d12fd33e2298e03d3847eba0a723eeeaf4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:30:22.221Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c tipos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "tipos.cpp:14:17: error: the type ‘const Aviso’ of ‘constexpr’ variable ‘aviso’ is not literal\n   14 | constexpr Aviso aviso;\n      |                 ^~~~~\ntipos.cpp:8:8: note: ‘Aviso’ is not literal because:\n    8 | struct Aviso {\n      |        ^~~~~\ntipos.cpp:8:8: note:   ‘Aviso’ does not have ‘constexpr’ destructor\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c tipos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "tipos.cpp:14:17: error: constexpr variable cannot have non-literal type 'const Aviso'\n   14 | constexpr Aviso aviso;\n      |                 ^\ntipos.cpp:10:5: note: 'Aviso' is not literal because its destructor is not constexpr\n   10 |     ~Aviso() { std::puts(\"adiós\"); }\n      |     ^\n1 error generated.\n"
+    },
+    {
+      "id": "reserva",
+      "orden": "for e in 17 20; do printf 'C++%s  ' $e; g++ -std=c++$e -pedantic-errors -c reserva.cpp 2>/dev/null && echo sí || echo no; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "C++17  no\nC++20  sí\n",
+      "errores": ""
+    }
+  ]
+}

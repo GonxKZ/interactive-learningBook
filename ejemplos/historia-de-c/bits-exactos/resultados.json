@@ -1,0 +1,30 @@
+{
+  "id": "historia-de-c/bits-exactos",
+  "huella": "02a3785737aa75acce977e5b0c713ec5911c803cc8803b98da2f5d8f8fc5b752",
+  "huellas": {
+    "manifiesto": "44882780976d70ff184996a80aae03ddeb8ef285d50f69388098aff0a97dd757",
+    "archivos": [
+      {
+        "nombre": "bits.c",
+        "huella": "09c92ea7ca4e16d8d3d17b971d58f118c48343f834fca336de5c432707e1638d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:38:35.379Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra bits.c -o bits && ./bits && clang -std=c23 -Wall -Wextra bits.c -o bits && ./bits",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0, en 2 bytes\n1 byte\n1000000 10100101\n0, en 2 bytes\n1 byte\n1000000 10100101\n",
+      "errores": ""
+    }
+  ]
+}

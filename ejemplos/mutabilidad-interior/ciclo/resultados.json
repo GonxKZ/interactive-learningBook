@@ -1,0 +1,71 @@
+{
+  "id": "mutabilidad-interior/ciclo",
+  "huella": "b4456ebef601239c1dccce48885d29e2244fdd37b9fdb7618056988e6217a93a",
+  "huellas": {
+    "manifiesto": "914c08c1296fd94e1bf6eff2fabc371714b42a2161cc01652886776ebbdb6029",
+    "archivos": [
+      {
+        "nombre": "ciclo.rs",
+        "huella": "693a16601cba2b5d8bfc71eafc25e78db07a2d24db808544368bb69cc3307d5e"
+      },
+      {
+        "nombre": "debil.rs",
+        "huella": "9b7836f9995e450b88b1a7f9952d1db0cd50fe9ad477a9b126d09db8faf0eaf7"
+      },
+      {
+        "nombre": "ciclo.cpp",
+        "huella": "7b7ad5ed72ed71ccdc3e9f31e8a3d9afe88b4baef91b5fbad20a9b303ac9ee1a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:02:21.328Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "valgrind": "valgrind-3.26.0"
+  },
+  "pasos": [
+    {
+      "id": "ciclo",
+      "orden": "rustc --edition 2024 ciclo.rs && ./ciclo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fuertes: 2 y 2\n",
+      "errores": ""
+    },
+    {
+      "id": "ciclo-valgrind",
+      "orden": "valgrind --leak-check=full ./ciclo 2>&1 | sed 's/^==[0-9]*== *//' | grep -E '^(fuertes|se destruye|Sol:|antes)|definitely lost: |indirectly lost: '",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fuertes: 2 y 2\ndefinitely lost: 48 bytes in 1 blocks\nindirectly lost: 48 bytes in 1 blocks\n",
+      "errores": ""
+    },
+    {
+      "id": "debil",
+      "orden": "rustc --edition 2024 debil.rs && ./debil",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Sol: 1 fuertes y 1 débiles\nantes de Ópera está Some(\"Sol\")\nse destruye Sol\nantes de Ópera está None\nse destruye Ópera\n",
+      "errores": ""
+    },
+    {
+      "id": "debil-valgrind",
+      "orden": "rustc --edition 2024 debil.rs && valgrind --leak-check=full ./debil 2>&1 | sed 's/^==[0-9]*== *//' | grep -E '^(fuertes|se destruye|Sol:|antes)|definitely lost: |indirectly lost: '",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Sol: 1 fuertes y 1 débiles\nantes de Ópera está Some(\"Sol\")\nse destruye Sol\nantes de Ópera está None\nse destruye Ópera\ndefinitely lost: 0 bytes in 0 blocks\nindirectly lost: 0 bytes in 0 blocks\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 ciclo.cpp -o ciclo-cpp && valgrind --leak-check=full ./ciclo-cpp 2>&1 | sed 's/^==[0-9]*== *//' | grep -E '^(fuertes|se destruye|Sol:|antes)|definitely lost: |indirectly lost: '",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fuertes: 2 y 2\ndefinitely lost: 40 bytes in 1 blocks\nindirectly lost: 40 bytes in 1 blocks\n",
+      "errores": ""
+    }
+  ]
+}

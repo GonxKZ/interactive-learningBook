@@ -1,0 +1,21 @@
+{
+  "id": "evaluacion-perezosa/grafo",
+  "titulo": "Calcular reescribiendo un grafo",
+  "archivos": [
+    "grafo.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Paso a paso, y contando",
+      "orden": "python3 grafo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2097150"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

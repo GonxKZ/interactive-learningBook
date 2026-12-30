@@ -1,0 +1,66 @@
+{
+  "id": "orden-de-evaluacion/sin-orden",
+  "huella": "1915bc4bfe0fe756f8b6044eb47c39612f38b02fcf0871aa8f2c71f9d1beb0f3",
+  "huellas": {
+    "manifiesto": "a446a718bf2ee901b0f2b1946d50ef57196c9464c1942eca628f1980984a7113",
+    "archivos": [
+      {
+        "nombre": "mas.cpp",
+        "huella": "d53ec467c698d07bf5390659b37e4eb69c8ae07ec6bd647a8b25b9ef2ab68fa6"
+      },
+      {
+        "nombre": "constante.cpp",
+        "huella": "f6a5a347ae8dfd88304ea1ab92b9debfee25ef3b980025651a63a6a2182b876b"
+      },
+      {
+        "nombre": "uno.cpp",
+        "huella": "7bcc79af2d03b4e63845469be217cccdb0517ddc2159b1a6c67ccca5edb74b60"
+      },
+      {
+        "nombre": "dos.cpp",
+        "huella": "cd5c7955d12e5cfe6eeb4c4424e4450e0056f4f5bf572705700430a2cb6027e4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:50:37.431Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "mas",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -w mas.cpp -o p && echo \"$c: $(./p)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++: 6\nclang++: 5\n",
+      "errores": ""
+    },
+    {
+      "id": "constante",
+      "orden": "g++ -std=c++23 -w constante.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5 6\n",
+      "errores": ""
+    },
+    {
+      "id": "avisos",
+      "orden": "for f in uno dos; do for c in g++ clang++; do for e in 14 17; do n=$($c -std=c++$e -Wall -c $f.cpp 2>&1 | grep -c warning:); echo \"$f.cpp, $c, C++$e: $n\"; done; done; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "uno.cpp, g++, C++14: 2\nuno.cpp, g++, C++17: 2\nuno.cpp, clang++, C++14: 1\nuno.cpp, clang++, C++17: 0\ndos.cpp, g++, C++14: 2\ndos.cpp, g++, C++17: 2\ndos.cpp, clang++, C++14: 1\ndos.cpp, clang++, C++17: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c dos.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "dos.cpp:2:10: warning: unsequenced modification and access to 'i' [-Wunsequenced]\n    2 |     i = i++ + i;\n      |          ^    ~\n1 warning generated.\n"
+    }
+  ]
+}

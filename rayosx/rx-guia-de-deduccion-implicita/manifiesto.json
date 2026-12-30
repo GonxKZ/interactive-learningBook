@@ -1,0 +1,39 @@
+{
+  "id": "rx-guia-de-deduccion-implicita",
+  "titulo": "Las guías que nadie ha escrito",
+  "archivo": "caja.cpp",
+  "capas": [
+    {
+      "id": "arbol",
+      "genera": "arbol-clang",
+      "opciones": "-std=c++23"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "Caja caja{2.5};",
+      "texto": "Aquí falta decir de qué es la caja."
+    },
+    {
+      "capa": "arbol",
+      "contiene": "'auto (T) -> Caja<T>'",
+      "texto": "La guía que sale del constructor. Recibe lo mismo que él, y donde iría lo que devuelve una función pone la clase."
+    },
+    {
+      "capa": "arbol",
+      "contiene": "'auto (double) -> Caja<double>'",
+      "texto": "La misma, con `T` ya deducido del 2.5. Lleva la marca `used`, porque es la que ha ganado."
+    },
+    {
+      "capa": "arbol",
+      "contiene": "'auto (Caja<T>) -> Caja<T>'",
+      "texto": "La de la copia, que está siempre. Un `double` no encaja en ella."
+    },
+    {
+      "capa": "arbol",
+      "contiene": "caja 'Caja<double>'",
+      "texto": "La variable, con su tipo completo."
+    }
+  ]
+}

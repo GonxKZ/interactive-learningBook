@@ -1,0 +1,32 @@
+{
+  "id": "repartir-carga-y-maquinas/turnos",
+  "titulo": "A quién le toca la siguiente petición",
+  "archivos": [
+    "turnos.py"
+  ],
+  "pasos": [
+    {
+      "id": "politicas",
+      "titulo": "Lo que gasta cada servidor",
+      "orden": "python3 turnos.py politicas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con notas                    43 %        46 %"
+        }
+      }
+    },
+    {
+      "id": "sumidero",
+      "titulo": "Un servidor que contesta errores muy deprisa",
+      "orden": "python3 turnos.py sumidero",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "al menos cargado              39.7 %"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

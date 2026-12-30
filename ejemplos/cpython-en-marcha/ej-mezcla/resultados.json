@@ -1,0 +1,29 @@
+{
+  "id": "cpython-en-marcha/ej-mezcla",
+  "huella": "ac8cfd1971bd140946c7bea4f6bef1bf25f50debd8026f66a77a982f60f8fbf2",
+  "huellas": {
+    "manifiesto": "91982574566e5b8d755eb237533ce691b10605ef41fe1baddfb22d2e9d6a9039",
+    "archivos": [
+      {
+        "nombre": "mezcla.py",
+        "huella": "a2376513f429869a095a8264b76d8048134afc5deee3b483bdcf801f3155478b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:18:59.869Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 mezcla.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "llamada 2 BINARY_OP_ADD_FLOAT\nllamada 107 BINARY_OP_ADD_INT\nllamada 212 BINARY_OP_ADD_FLOAT\nllamada 317 BINARY_OP_ADD_INT\nllamada 422 BINARY_OP_ADD_FLOAT\nllamada 527 BINARY_OP_ADD_INT\nllamada 632 BINARY_OP_ADD_FLOAT\nllamada 737 BINARY_OP_ADD_INT\nllamada 842 BINARY_OP_ADD_FLOAT\nllamada 947 BINARY_OP_ADD_INT\n",
+      "errores": ""
+    }
+  ]
+}

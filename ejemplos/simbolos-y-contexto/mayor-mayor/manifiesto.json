@@ -1,0 +1,69 @@
+{
+  "id": "simbolos-y-contexto/mayor-mayor",
+  "titulo": "Dos ángulos seguidos, antes y después de C++11",
+  "determinista": true,
+  "archivos": [
+    "tablero.cpp",
+    "desplazar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tablero-98",
+      "titulo": "El tablero, con C++98",
+      "orden": "g++ -std=c++98 -c tablero.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "within a nested template argument list"
+      }
+    },
+    {
+      "id": "tablero-98-clang",
+      "titulo": "El tablero, con C++98 y Clang",
+      "orden": "clang++ -std=c++98 -c tablero.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "a space is required"
+      }
+    },
+    {
+      "id": "tablero-11",
+      "titulo": "El tablero, con C++11",
+      "orden": "g++ -std=c++11 tablero.cpp -o tablero && ./tablero",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8"
+        }
+      }
+    },
+    {
+      "id": "desplazar-98",
+      "titulo": "El desplazamiento, con C++98",
+      "orden": "g++ -std=c++98 desplazar.cpp -o desplazar && ./desplazar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10"
+        }
+      }
+    },
+    {
+      "id": "desplazar-11",
+      "titulo": "El desplazamiento, con C++11",
+      "orden": "g++ -std=c++11 -c desplazar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "has not been declared"
+      }
+    },
+    {
+      "id": "desplazar-11-clang",
+      "titulo": "El desplazamiento, con C++11 y Clang",
+      "orden": "clang++ -std=c++11 -c desplazar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "in the global namespace"
+      }
+    }
+  ]
+}

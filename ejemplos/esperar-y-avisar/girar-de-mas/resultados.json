@@ -1,0 +1,52 @@
+{
+  "id": "esperar-y-avisar/girar-de-mas",
+  "huella": "fd3cbcb406e323631c83baa73d9805b5f6f11010e1489083dcd4daaae46831f7",
+  "huellas": {
+    "manifiesto": "2ee96b5ad1b6295fda8e1c669c1b7ca4d005d1d85f5b411f16c471cba00fec8d",
+    "archivos": [
+      {
+        "nombre": "paralelo.cpp",
+        "huella": "2844611f134bd236d77f6567410d6cd362e56b7e1f7cc680b3876967cc3c85bb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:06:25.334Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 43.55
+  },
+  "pasos": [
+    {
+      "id": "pasiva",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fopenmp paralelo.cpp -o paralelo && OMP_WAIT_POLICY=passive ./paralelo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   70 ms de procesador\n",
+      "errores": ""
+    },
+    {
+      "id": "activa",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fopenmp paralelo.cpp -o paralelo && OMP_WAIT_POLICY=active ./paralelo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 6532 ms de procesador\n",
+      "errores": ""
+    },
+    {
+      "id": "por-defecto",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fopenmp paralelo.cpp -o paralelo && ./paralelo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 6092 ms de procesador\n",
+      "errores": ""
+    }
+  ]
+}

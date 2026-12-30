@@ -93,7 +93,7 @@ export function numeroDeDato({ valor, tipo = '', bytes = 0 }: DatoConTipo): Nume
     if (texto.replace(/e.*$|\D/giu, '').length > 9) return { clase: 'numero', numero, real: true };
     return justoEnTodos(numero) ? { clase: 'numero', numero, real: true, mezclado: true } : null;
   }
-  const ocupa = bytes > 0 ? bytes : largo ? 8 : 4;
+  const ocupa = bytes !== null && bytes > 0 ? bytes : largo ? 8 : 4;
   return {
     clase: 'numero',
     numero,
@@ -142,8 +142,9 @@ const alDerecho = (numero: number, vuelta: number): number => ((numero % vuelta)
 export function alGuardar(valor: Numero, { tipo, bytes }: Pick<DatoEnMemoria, 'tipo' | 'bytes'>): Numero {
   const { clase, natural } = deTipo(tipo);
   if (clase === 'logico') return entero(valor.numero === 0 ? 0 : 1);
-  // De un entero que no cabe quedan los bits de abajo. Si no tiene signo lo dice C; si lo tiene, GCC y Clang.
-  const seRecorta = clase === 'entero' && valor.real !== true && valor.mezclado !== true;
+  // De un entero que no cabe quedan los bits de abajo. Si no tiene signo lo dice C; si lo tiene, GCC y Clang. Los de
+  // Python no tienen tamaño y crecen lo que haga falta.
+  const seRecorta = clase === 'entero' && bytes !== null && valor.real !== true && valor.mezclado !== true;
   const vuelta = 2 ** bitsDe({ tipo, bytes });
   if (seRecorta && vuelta <= VUELTA && Number.isSafeInteger(valor.numero)) {
     const abajo = alDerecho(valor.numero, vuelta);
@@ -157,7 +158,7 @@ export function alGuardar(valor: Numero, { tipo, bytes }: Pick<DatoEnMemoria, 't
 /** Los bits de un sitio. Los de un campo de bits van en su tipo: `unsigned int : 3`. */
 function bitsDe({ tipo, bytes }: Pick<DatoEnMemoria, 'tipo' | 'bytes'>): number {
   const deCampo = / : (\d+)$/u.exec(tipo)?.[1];
-  return deCampo === undefined ? 8 * (bytes > 0 ? bytes : 4) : Number(deCampo);
+  return deCampo === undefined ? 8 * (bytes !== null && bytes > 0 ? bytes : 4) : Number(deCampo);
 }
 
 /** Si en un sitio de ese tipo queda justo ese número. */

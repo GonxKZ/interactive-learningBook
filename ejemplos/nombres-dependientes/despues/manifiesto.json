@@ -1,0 +1,32 @@
+{
+  "id": "nombres-dependientes/despues",
+  "titulo": "Una función escrita después de usarla",
+  "determinista": true,
+  "archivos": [
+    "despues.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "despues",
+      "titulo": "Compilarlo y ejecutarlo con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra despues.cpp -o despues && ./despues",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "geo::medir(Punto)"
+        }
+      }
+    },
+    {
+      "id": "despues-clang",
+      "titulo": "Compilarlo y ejecutarlo con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra despues.cpp -o despues && ./despues",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "geo::medir(Punto)"
+        }
+      }
+    }
+  ]
+}

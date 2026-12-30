@@ -1,0 +1,33 @@
+{
+  "id": "mover/movido",
+  "titulo": "Lo que queda en un objeto movido",
+  "archivos": [
+    "estado.cpp",
+    "reutilizar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Mirar cinco objetos",
+      "orden": "g++ -std=c++23 -Wall -Wextra estado.cpp -o estado && ./estado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quiza    tiene algo"
+        }
+      }
+    },
+    {
+      "id": "reutilizar",
+      "titulo": "Volver a llenar el mismo texto",
+      "orden": "g++ -std=c++23 -Wall -Wextra reutilizar.cpp -o reutilizar && printf 'uno\\ndos\\ntres\\n' | ./reutilizar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 líneas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

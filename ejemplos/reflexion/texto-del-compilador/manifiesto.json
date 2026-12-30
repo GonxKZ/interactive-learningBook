@@ -1,0 +1,32 @@
+{
+  "id": "reflexion/texto-del-compilador",
+  "titulo": "Sacar un nombre del texto de una función",
+  "archivos": [
+    "nombre.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra nombre.cpp -o nombre && ./nombre",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(Estado)77"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra nombre.cpp -o nombre && ./nombre",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(Estado)77"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

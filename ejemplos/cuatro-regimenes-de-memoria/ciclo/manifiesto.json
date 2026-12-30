@@ -1,0 +1,21 @@
+{
+  "id": "cuatro-regimenes-de-memoria/ciclo",
+  "titulo": "Dos que se cuentan la una a la otra",
+  "archivos": [
+    "ciclo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "fuga",
+      "titulo": "Con AddressSanitizer",
+      "orden": "g++ -std=c++23 -g -fsanitize=address ciclo.cpp -o c && ./c 2>&1 | grep SUMMARY",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2064 byte(s) leaked in 2 allocation(s)"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

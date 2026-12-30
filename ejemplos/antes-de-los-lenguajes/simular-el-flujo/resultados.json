@@ -1,0 +1,29 @@
+{
+  "id": "antes-de-los-lenguajes/simular-el-flujo",
+  "huella": "12e882b1c4d3efdf9d78fbdcabc61be9145be2bae4b35b276a58fb2c41f327ea",
+  "huellas": {
+    "manifiesto": "edb9af1877e26d18dc8bed599efd858b8d9189f4ce1b3e22e5a41343fc2749a8",
+    "archivos": [
+      {
+        "nombre": "flujo.c",
+        "huella": "ab841fa13f30d37f3006d553f6c20b471efe7227b34f437709b7a5211301fa3b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:50:25.557Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra flujo.c -o flujo && ./flujo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a leer      desde escribir    462\na comparar  desde leer        463\na comparar  desde sumar      4280\na sumar     desde comparar   4333\na escribir  desde comparar    409\na escribir  desde sumar        53\n",
+      "errores": ""
+    }
+  ]
+}

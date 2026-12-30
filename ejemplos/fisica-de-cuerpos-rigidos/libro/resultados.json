@@ -1,0 +1,41 @@
+{
+  "id": "fisica-de-cuerpos-rigidos/libro",
+  "huella": "9a4508cb96ec021e82a0349c4bd323fde4358a6186f554a336591effc6aa9bba",
+  "huellas": {
+    "manifiesto": "78c3bbc233a894c1474a16b8dd3c81c152c6a715cc39c3c60995b974f95883e8",
+    "archivos": [
+      {
+        "nombre": "libro.cpp",
+        "huella": "4a55312a4974f2643b26266fd26e93f94388d3e9e5c89331d4640b3e432e7ccf"
+      },
+      {
+        "nombre": "tres.hpp",
+        "huella": "c59e35fc5af36e563fc3a569b473760fee0b9d8de29bb648a2a0fb88fa0abf4a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:00:32.480Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror libro.cpp -o libro && ./libro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                0 s    1 s    2 s    3 s    4 s    5 s    6 s   energía   momento\nasador         1.00   1.00   1.00   1.00   1.00   1.00   1.00  2.3e-08   2.4e-15\nvoltereta      1.00   0.96  -0.91  -1.00  -0.98   0.80   1.00  5.9e-06   1.9e-15\npeonza         1.00   1.00   1.00   1.00   1.00   1.00   1.00  3.9e-07   1.8e-15\n",
+      "errores": ""
+    },
+    {
+      "id": "motor",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror libro.cpp -o libro && ./libro motor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                0 s    1 s    2 s    3 s    4 s    5 s    6 s   energía   momento\nvoltereta      1.00   1.00   1.00   1.00   1.00   1.00   1.00  6.7e-16   9.6e-03\n",
+      "errores": ""
+    }
+  ]
+}

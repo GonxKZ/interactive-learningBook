@@ -1,0 +1,21 @@
+{
+  "id": "raii/cerrojos",
+  "titulo": "Una excepción con el cerrojo echado",
+  "archivos": [
+    "cerrojos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con guardián y a mano",
+      "orden": "g++ -std=c++23 -Wall -Wextra cerrojos.cpp -o cerrojos && ./cerrojos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el cerrojo sigue echado"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

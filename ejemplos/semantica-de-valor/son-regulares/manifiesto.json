@@ -1,0 +1,21 @@
+{
+  "id": "semantica-de-valor/son-regulares",
+  "titulo": "Preguntarle a la biblioteca qué tipos son regulares",
+  "archivos": [
+    "preguntar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Diez tipos",
+      "orden": "g++ -std=c++23 -Wall -Wextra preguntar.cpp -o preguntar && ./preguntar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "std::span<double>"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

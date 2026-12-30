@@ -1,0 +1,65 @@
+{
+  "id": "paxos/replicas",
+  "huella": "d4639c6ba2b7bcc64d125ecb3215bd5bf4cdf715e794a773f7e4885da7a280b1",
+  "huellas": {
+    "manifiesto": "e681f89bebd17ed1ff34e8e65448a02fa0cacc10ab7d3990c9a3d7ef907e6279",
+    "archivos": [
+      {
+        "nombre": "parejas.py",
+        "huella": "9342baa2257327fffb1ee9b1444301046d33168d1462259c7a4f38b195e3041e"
+      },
+      {
+        "nombre": "ordenes.py",
+        "huella": "ddb2fbb18d48b808258e1f7f4332b1ae1fcbd9ea1ae62a77a1a88c1b1c2ae122"
+      },
+      {
+        "nombre": "cuantas.py",
+        "huella": "d5e69461b25ee5976dfdbc700c8cdb9bf3a9bdd01ef40dc76f62d4640eb52883"
+      },
+      {
+        "nombre": "latencia.py",
+        "huella": "f636d3851877f6e82b89636d52ed35f083cdf09f52071d3924f1da627b7c9cf3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:00:28.724Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "parejas",
+      "orden": "python3 parejas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "manda uno\n   se pierde: nada\n   se pierde: latido del 2\n   se pierde: latido del 2, apágate del 1\n   se pierde: latido del 1\n   se pierde: latido del 1, latido del 2, apágate del 2\n   se pierde: latido del 1, latido del 2, apágate del 1\nmandan los dos\n   se pierde: latido del 1, apágate del 2\n   se pierde: latido del 1, latido del 2, apágate del 1, apágate del 2\nno queda ninguno\n   se pierde: latido del 1, latido del 2\n",
+      "errores": ""
+    },
+    {
+      "id": "ordenes",
+      "orden": "python3 ordenes.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 2 3    ana  50  bea 100  caro   0\n1 3 2    ana  70  bea   0  caro  80\n2 1 3    ana  50  bea 100  caro   0\n2 3 1    ana  50  bea 100  caro   0\n3 1 2    ana  70  bea   0  caro  80\n3 2 1    ana  70  bea   0  caro  80\n",
+      "errores": ""
+    },
+    {
+      "id": "cuantas",
+      "orden": "python3 cuantas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "máquinas  mayoría  pueden caer   sin mayoría al año   con una en obras\n       1        1            0             3,6 días            siempre\n       2        2            0             7,3 días         365,0 días\n       3        2            1            2,6 horas           7,3 días\n       4        3            1            5,2 horas          10,8 días\n       5        3            2          5,2 minutos          5,2 horas\n       6        4            2         10,3 minutos          8,6 horas\n       7        4            3          0,2 minutos       10,3 minutos\n",
+      "errores": ""
+    },
+    {
+      "id": "latencia",
+      "orden": "python3 latencia.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "milisegundos: la mitad tarda         mismo     Estados   Nueva York\nmenos, y 99 de cada 100             centro      Unidos   y Londres\nuna máquina sola                        2    3      2    3      2    3\ndos fases, tres máquinas                6    7    103  115    158  176\nsolo la segunda, tres máquinas          3    4     51   59     78   91\nsolo la segunda, cinco máquinas         3    4     52   59     80   90\n",
+      "errores": ""
+    }
+  ]
+}

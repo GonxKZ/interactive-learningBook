@@ -1,0 +1,80 @@
+{
+  "id": "cerrojos/seis",
+  "huella": "52f8fada2e2b4f03e67e5c85da67843040231f95da8e1dfc73b6f3f6f1c06bba",
+  "huellas": {
+    "manifiesto": "5943a9f485cfb40c300f3b069de6ea1fa2947091237315d37adff74ea4cfa8df",
+    "archivos": [
+      {
+        "nombre": "cerrojos.h",
+        "huella": "e42b020a95babbe4f8c9cb3541c5b7caef44ac587b948806aa4a2dc582db8326"
+      },
+      {
+        "nombre": "solo.cpp",
+        "huella": "c6bcca8d3dec616f0cccfd9b0019d921c2b3a677068b3ffb5bb96fe1cb7ddbbd"
+      },
+      {
+        "nombre": "un-procesador.cpp",
+        "huella": "b668d130de1165847a7cbdaaea43e540f2093db641ee271f33bb355eb975ffc0"
+      },
+      {
+        "nombre": "compiten.cpp",
+        "huella": "2a1004f14be776a355b9a3ee502bfc89922028886602d914dbc0b4070d6f15f3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:12:04.543Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 55.33
+  },
+  "pasos": [
+    {
+      "id": "dos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra un-procesador.cpp -o un && ./un dos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "intercambio      246 ms\nstd::mutex       103 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "solo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra solo.cpp -o solo && ./solo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "              bytes   tarda\nintercambio     64     1.0\nleer antes      64     1.0\ntiquetes       128     0.9\nMCS             64     1.9\nduerme          64     1.9\nstd::mutex      40     2.7\n",
+      "errores": ""
+    },
+    {
+      "id": "compiten",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra compiten.cpp -o compiten && ./compiten",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                 cambios  llamadas     repite  el que menos\nintercambio          7.4      0.00       85 %           4 %\nleer antes           1.3      0.00       80 %          38 %\nretroceso            1.1      0.00       96 %          26 %\ntiquetes             1.0      0.00        2 %          97 %\nMCS                  1.0      0.00        0 %          95 %\nduerme               2.0      0.06       96 %          42 %\ndos fases            2.2      0.04       70 %          57 %\n",
+      "errores": ""
+    },
+    {
+      "id": "casi-nunca",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra compiten.cpp -o compiten && ./compiten 20000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                 cambios  llamadas     repite  el que menos\nintercambio          5.3      0.00        1 %          49 %\nleer antes           1.0      0.00        0 %          40 %\nretroceso            1.0      0.00        0 %          44 %\ntiquetes             1.0      0.00        0 %          51 %\nMCS                  2.0      0.00        1 %          52 %\nduerme               2.0      0.02        0 %          55 %\ndos fases            2.0      0.00        0 %          70 %\n",
+      "errores": ""
+    },
+    {
+      "id": "un-procesador",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra un-procesador.cpp -o un && ./un",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "intercambio      250 ms\nleer antes       243 ms\ntiquetes         583 ms\nMCS              616 ms\ncede             102 ms\nduerme           104 ms\ndos fases        103 ms\nstd::mutex       104 ms\n",
+      "errores": ""
+    }
+  ]
+}

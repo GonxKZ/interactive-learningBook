@@ -1,0 +1,47 @@
+{
+  "id": "instanciacion/contar",
+  "huella": "cc8d591c7ee9dc9eb79f5fadc789e9e6c3b3c32bfb94dc582f0878929cce1a32",
+  "huellas": {
+    "manifiesto": "39ecbfdfcb3c7a975a0be9b45bf4e55bbac2ae90c67ae05b585c77a26480a276",
+    "archivos": [
+      {
+        "nombre": "contar.cpp",
+        "huella": "a85fa9a9dd7fb5a23b7f00a57f36568095bb5eb41b52019819797e8653b20504"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:26:02.576Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -Wall -Wextra contar.cpp -o contar && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 2 1\n",
+      "errores": ""
+    },
+    {
+      "id": "contar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra contar.cpp -o contar && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 2 1\n",
+      "errores": ""
+    },
+    {
+      "id": "nm",
+      "orden": "g++ -std=c++23 -c contar.cpp\nnm -C contar.o | grep veces",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 W int veces<char>(char)\n0000000000000000 W int veces<double>(double)\n0000000000000000 W int veces<int>(int)\n0000000000000000 u veces<char>(char)::llamadas\n0000000000000000 u veces<double>(double)::llamadas\n0000000000000000 u veces<int>(int)::llamadas\n",
+      "errores": ""
+    }
+  ]
+}

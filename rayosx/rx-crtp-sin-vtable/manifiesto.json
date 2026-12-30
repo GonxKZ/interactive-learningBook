@@ -1,0 +1,15 @@
+{
+  "id": "rx-crtp-sin-vtable",
+  "titulo": "El doble del área, por la tabla y por el tipo",
+  "archivo": "doble.cpp",
+  "capas": [
+    { "id": "gcc-o2", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c++23 -O2 -fcf-protection=none" },
+    { "id": "clang-o2", "genera": "ensamblador", "compilador": "clang", "opciones": "-std=c++23 -O2" }
+  ],
+  "notas": [
+    { "capa": "fuente", "contiene": "return 2 * area();", "texto": "Quién es `area` se sabrá al ejecutar." },
+    { "capa": "fuente", "contiene": "static_cast<D const&>(*this).area()", "texto": "`D` es `Cuadrado`, así que es `Cuadrado::area` y ninguna otra." },
+    { "capa": "gcc-o2", "contiene": "call\t*16(%rax)", "texto": "Con `virtual`, lee la dirección de la tabla y salta a ella. Qué se ejecuta allí no lo sabe." },
+    { "capa": "gcc-o2", "contiene": "mulsd\t%xmm0, %xmm0", "texto": "Con el tipo, `area` se ha copiado aquí dentro. Lado por lado, y la suma de al lado es el doble." }
+  ]
+}

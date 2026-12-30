@@ -1,0 +1,56 @@
+{
+  "id": "construir-y-destruir/mezclas",
+  "huella": "4aa6fbf979008532385ce28c99a0b23f394f08dedb3b3669eda33bf265d57b96",
+  "huellas": {
+    "manifiesto": "5175b20eef7db52a3fd8d2c7a2731aa26d4b4a5de280f42b50cd9cac107f1faa",
+    "archivos": [
+      {
+        "nombre": "con-free.cpp",
+        "huella": "68f8ee001005fa3d1f9184783965e98b29ff40c6c9fb3dc38940ab29031f60ca"
+      },
+      {
+        "nombre": "sin-corchetes.cpp",
+        "huella": "f56e3baa08dcaa2f7dbebae37c2ac9465a19f664bd32986bc569b753482b7975"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:24:31.595Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 55.89
+  },
+  "pasos": [
+    {
+      "id": "con-free",
+      "orden": "g++ -std=c++23 -w -g -fsanitize=address con-free.cpp -o con-free && ./con-free",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "=================================================================\n==‹pid›==ERROR: AddressSanitizer: alloc-dealloc-mismatch (operator new vs free) on ‹A›\n    #0 ‹B› in free ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:51\n    #1 ‹C› in main con-free.cpp:5\n    #2 ‹D› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #3 ‹D+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #4 ‹C-0x13d› in _start (con-free+0x1124) (BuildId: 5fb45abf4706862cf72ba58dc7eb40f20f0d2ce2)\n\n‹A› is located 0 bytes inside of 4-byte region [‹A›,‹A+0x4›)\nallocated by thread T0 here:\n    #0 ‹B+0x2340› in operator new(unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:109\n    #1 ‹C-0x63› in main con-free.cpp:4\n    #2 ‹D› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #3 ‹D+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #4 ‹C-0x13d› in _start (con-free+0x1124) (BuildId: 5fb45abf4706862cf72ba58dc7eb40f20f0d2ce2)\n\nSUMMARY: AddressSanitizer: alloc-dealloc-mismatch con-free.cpp:5 in main\n==‹pid›==HINT: if you don't care about these errors you may set ASAN_OPTIONS=alloc_dealloc_mismatch=0\n==‹pid›==ABORTING\n"
+    },
+    {
+      "id": "sin-corchetes",
+      "orden": "g++ -std=c++23 -w sin-corchetes.cpp -o sin-corchetes && stdbuf -oL ./sin-corchetes",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "Ada\n",
+      "errores": "free(): invalid pointer\n"
+    },
+    {
+      "id": "avisos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c con-free.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "con-free.cpp: In function ‘int main()’:\ncon-free.cpp:5:14: warning: ‘void free(void*)’ called on pointer returned from a mismatched allocation function [-Wmismatched-new-delete]\n    5 |     std::free(n);\n      |     ~~~~~~~~~^~~\ncon-free.cpp:4:23: note: returned from ‘void* operator new(long unsigned int)’\n    4 |     int* n = new int{3};\n      |                       ^\n"
+    }
+  ]
+}

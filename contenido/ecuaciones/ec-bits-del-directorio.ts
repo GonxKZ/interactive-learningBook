@@ -13,7 +13,7 @@ const ecuacion: Ecuacion = {
       nombre: 'número de núcleos',
       seLee: 'ene',
       queEs: 'Cuántos núcleos pueden tener una copia de la línea en sus cachés privadas.',
-      unidad: 'núcleos',
+      unidad: ['núcleo', 'núcleos'],
       minimo: 2,
       maximo: 1024,
       paso: 1,
@@ -25,7 +25,7 @@ const ecuacion: Ecuacion = {
     tex: 'b',
     nombre: 'bits de la entrada',
     seLee: 'be',
-    unidad: 'bits',
+    unidad: ['bit', 'bits'],
     queEs:
       'Lo que el directorio guarda por cada línea. La línea tiene 512 bits de datos, así que al pasar de ahí el apunte ocupa más que lo apuntado.',
   },

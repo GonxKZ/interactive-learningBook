@@ -32,6 +32,8 @@ export const iniciar = (configuracion: Configuracion): Estado => ({
   calculando: null,
   copiados: 0,
   calculados: 0,
+  envios: [],
+  calculos: [],
   ocupado: { arranque: 0, viaje: 0, calculo: 0 },
 });
 
@@ -57,8 +59,9 @@ function copiar(estado: Estado): Paso {
   const bytes = bytesDe(configuracion, lote);
   const viaje = Math.ceil(bytes / anchoDe(enlace));
   const viaja = momento + arranque;
+  const copiando: Copia = { lote, empezo: momento, viaja, acaba: viaja + viaje };
   return {
-    estado: { ...estado, copiando: { lote, empezo: momento, viaja, acaba: viaja + viaje } },
+    estado: { ...estado, copiando, envios: [...estado.envios, copiando] },
     sucesos: [{ tipo: 'sale', lote, bytes, arranque, viaje }],
   };
 }
@@ -75,8 +78,9 @@ function calcular(estado: Estado): Paso {
   if (motivo !== null || configuracion.calculo === null) return noProcede(estado, motivo ?? 'solo-llevar');
   const lote = estado.calculados + 1;
   const dura = Math.ceil(bytesDe(configuracion, lote) / configuracion.calculo);
+  const calculando: Tarea = { lote, empezo: momento, acaba: momento + dura };
   return {
-    estado: { ...estado, calculando: { lote, empezo: momento, acaba: momento + dura } },
+    estado: { ...estado, calculando, calculos: [...estado.calculos, calculando] },
     sucesos: [{ tipo: 'empieza-el-calculo', lote, dura }],
   };
 }
@@ -153,4 +157,12 @@ export function siguiente(estado: Estado): Accion | null {
   if (porQueNoCopiar(estado) === null) return { tipo: 'copiar' };
   if (porQueNoCalcular(estado) === null) return { tipo: 'calcular' };
   return estado.copiando === null && estado.calculando === null ? null : { tipo: 'esperar' };
+}
+
+/** Cuándo se acaba con todo si cada cosa empieza en cuanto puede. */
+export function acabaEn(configuracion: Configuracion): number {
+  let estado = iniciar(configuracion);
+  for (let turno = siguiente(estado); turno !== null; turno = siguiente(estado))
+    estado = reducir(estado, turno).estado;
+  return estado.momento;
 }

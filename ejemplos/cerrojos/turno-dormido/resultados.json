@@ -1,0 +1,29 @@
+{
+  "id": "cerrojos/turno-dormido",
+  "huella": "6f72a0dc0c2461ea30ee3459e9f696950c980bf41cb64e55f576397b40a1fcb4",
+  "huellas": {
+    "manifiesto": "0718742175ef7ebca254be3a3cf9aa0b8f5114f373ccbf3a450bb0aca3ca12ca",
+    "archivos": [
+      {
+        "nombre": "turno.cpp",
+        "huella": "9977d68ccd3fa0490f683b61efafcbd48bbde04426582faef491eeefc602cdd3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:40:15.913Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sumar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra turno.cpp -o turno && ./turno",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "400000\n",
+      "errores": ""
+    }
+  ]
+}

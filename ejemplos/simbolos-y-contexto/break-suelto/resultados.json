@@ -1,0 +1,38 @@
+{
+  "id": "simbolos-y-contexto/break-suelto",
+  "huella": "03482ada85a7579c3cabd6aa18431e30550b6980f2c525cf0a3bd366533e5107",
+  "huellas": {
+    "manifiesto": "91be4938e420607c739de97282edd5b962b5baf4e121013b6ba6073fdbcc47be",
+    "archivos": [
+      {
+        "nombre": "suelto.cpp",
+        "huella": "42f8b7df4354747d429943f5437d854c00c121fe1af5510caca9e65a533f452e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:39:00.747Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -c suelto.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "suelto.cpp: In function ‘void f()’:\nsuelto.cpp:2:5: error: break statement not within loop or switch\n    2 |     break;\n      |     ^~~~~\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -c suelto.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "suelto.cpp:2:5: error: 'break' statement not in loop or switch statement\n    2 |     break;\n      |     ^\n1 error generated.\n"
+    }
+  ]
+}

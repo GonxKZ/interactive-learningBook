@@ -1,0 +1,45 @@
+{
+  "id": "enlazador/tres-enlazadores",
+  "titulo": "El mismo programa con tres enlazadores",
+  "archivos": [
+    "particulas.h",
+    "fisica.c",
+    "principal.c"
+  ],
+  "pasos": [
+    {
+      "id": "firma",
+      "titulo": "Quién ha enlazado cada uno",
+      "orden": "clang -std=c23 -O2 -c principal.c fisica.c\nfor e in bfd lld mold; do\n  clang -fuse-ld=$e principal.o fisica.o -lm -o con-$e\n  echo \"$e: $(stat -c %s con-$e) bytes\"\n  readelf -p .comment con-$e | grep -iE 'lld|mold' | cut -c13-\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "LLD"
+        }
+      }
+    },
+    {
+      "id": "segmentos",
+      "titulo": "En qué byte del archivo empieza cada segmento",
+      "orden": "for e in bfd lld mold; do\n  echo \"$e: $(readelf -lW con-$e | awk '/LOAD/ {print $2}' | xargs)\"\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0x001000"
+        }
+      }
+    },
+    {
+      "id": "iguales",
+      "titulo": "Lo que escriben",
+      "orden": "for e in bfd lld mold; do ./con-$e | md5sum; done | uniq -c",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 "
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -63,8 +63,10 @@ export interface SalidaPreparada {
   readonly fecha: string;
 }
 
-/** A partir de aquí, una salida se lee mejor plegada por partes. */
-const LINEAS_SIN_PLEGAR = 24;
+/** Cuántas se ven de una salida larga antes de plegar el resto. */
+export const LINEAS_A_LA_VISTA = 24;
+/** A partir de aquí, una salida se lee mejor plegada por partes. Por tres líneas no compensa: es lo que ocupa abrirlas. */
+const LINEAS_SIN_PLEGAR = LINEAS_A_LA_VISTA + 3;
 /** Líneas que se enseñan a cada lado de la señalada. */
 const ALREDEDOR = 2;
 

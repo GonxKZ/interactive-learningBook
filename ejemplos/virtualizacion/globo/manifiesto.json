@@ -1,0 +1,23 @@
+{
+  "id": "virtualizacion/globo",
+  "titulo": "Un globo de memoria dentro de una máquina virtual",
+  "archivos": [
+    "maquina.h",
+    "invitado.c",
+    "anfitrion.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Os -ffreestanding -nostdlib -static -fno-pic -no-pie -mno-red-zone -mgeneral-regs-only -fno-stack-protector -fcf-protection=none -Wl,-Ttext=0x10000,-e,inicio,--oformat=binary,--build-id=none invitado.c -o invitado.bin && gcc -std=c23 -Wall -O2 anfitrion.c -o anfitrion && ./anfitrion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el globo se ha quedado con 32"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -514,7 +514,7 @@ export function componerInstantes(
         id: pieza.id,
         nombre: pieza.nombre,
         tipo: tipoLegible(dato.tipo),
-        desplazamiento: dato.direccion === null ? 0 : dato.direccion - pieza.origen,
+        desplazamiento: dato.direccion === null ? null : dato.direccion - pieza.origen,
         bytes: dato.bytes,
         partes,
       };

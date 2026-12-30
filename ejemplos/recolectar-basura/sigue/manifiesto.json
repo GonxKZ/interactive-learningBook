@@ -1,0 +1,32 @@
+{
+  "id": "recolectar-basura/sigue",
+  "titulo": "Cuatro fotos y quién las sujeta",
+  "archivos": [
+    "Sigue.java"
+  ],
+  "pasos": [
+    {
+      "id": "interprete",
+      "titulo": "Con el intérprete",
+      "orden": "javac Sigue.java && java -Xint Sigue",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en ninguna parte                     se ha ido"
+        }
+      }
+    },
+    {
+      "id": "compilado",
+      "titulo": "Con todo compilado",
+      "orden": "java -Xcomp Sigue | tail -1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se ha ido"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

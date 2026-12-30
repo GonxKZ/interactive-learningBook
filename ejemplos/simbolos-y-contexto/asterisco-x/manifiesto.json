@@ -1,0 +1,48 @@
+{
+  "id": "simbolos-y-contexto/asterisco-x",
+  "titulo": "La misma línea con un tipo, con una variable y sin nada",
+  "determinista": true,
+  "archivos": [
+    "tipo.cpp",
+    "variable.cpp",
+    "nada.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tipo",
+      "titulo": "Si T es un tipo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c tipo.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "unused variable"
+      }
+    },
+    {
+      "id": "variable",
+      "titulo": "Si T es una variable",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c variable.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "statement has no effect"
+      }
+    },
+    {
+      "id": "nada",
+      "titulo": "Si no se ha declarado",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c nada.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "not declared"
+      }
+    },
+    {
+      "id": "nada-clang",
+      "titulo": "Si no se ha declarado, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c nada.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "unknown type name"
+      }
+    }
+  ]
+}

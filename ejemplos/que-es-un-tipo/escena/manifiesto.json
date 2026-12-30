@@ -1,0 +1,23 @@
+{
+  "id": "que-es-un-tipo/escena",
+  "titulo": "Una cabecera con cuatro tipos sin definir",
+  "determinista": true,
+  "archivos": [
+    "escena.h",
+    "escena.cpp",
+    "usa.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con GCC y con Clang",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra escena.cpp usa.cpp -o usa && ./usa; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "creada y destruida sin saber qué es una Particula"
+        }
+      }
+    }
+  ]
+}

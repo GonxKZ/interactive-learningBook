@@ -1,0 +1,38 @@
+{
+  "id": "declaradores/anade-cpp",
+  "huella": "93e95825c9e8ff2341ffcd660d0984507ba6158b38d7949a137a26f585c4aa6b",
+  "huellas": {
+    "manifiesto": "dae21b5f4f30f2bcb885b760cbf1a9ad23f6b4f404fe0b62e88d63c7ea7fda3f",
+    "archivos": [
+      {
+        "nombre": "anade.cpp",
+        "huella": "84e00db23db4818b3f09a13a80c90e8ed2316ad350f728287684aaff8e92b1bc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:25:49.064Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "anadir",
+      "orden": "g++ -std=c++23 -Wall -Wextra anade.cpp -o anade && ./anade",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6 60\n33\n3\n",
+      "errores": ""
+    },
+    {
+      "id": "anadir-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra anade.cpp -o anade && ./anade",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6 60\n33\n3\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "protocolos-de-la-web/peticion",
+  "titulo": "Los bytes de una petición y de su respuesta",
+  "archivos": [
+    "escuchar.py",
+    "pesos.py",
+    "chrome.txt"
+  ],
+  "pasos": [
+    {
+      "id": "get",
+      "titulo": "Una petición sin cuerpo",
+      "orden": "python3 escuchar.py entera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "87  bytes en total"
+        }
+      }
+    },
+    {
+      "id": "post",
+      "titulo": "Una petición con cuerpo",
+      "orden": "python3 escuchar.py entera -d nota=pan+y+leche",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Content-Length: 16"
+        }
+      }
+    },
+    {
+      "id": "trozos",
+      "titulo": "Una respuesta sin longitud",
+      "orden": "python3 escuchar.py trozos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "primer y otro trozo"
+        }
+      }
+    },
+    {
+      "id": "pesos",
+      "titulo": "Lo que pesa una petición de Chrome",
+      "orden": "python3 pesos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "566  en total"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

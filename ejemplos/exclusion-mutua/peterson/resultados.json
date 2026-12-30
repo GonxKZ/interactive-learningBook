@@ -1,0 +1,36 @@
+{
+  "id": "exclusion-mutua/peterson",
+  "huella": "312159615336ecb6edb23cae71fedcadebad0b0fb49d1f62a8f91792d83d26d2",
+  "huellas": {
+    "manifiesto": "7140b549a0e0b1ebab9ddfc89f3b74cbdb0b7d3dcecf2e88e8901cfb809c38c3",
+    "archivos": [
+      {
+        "nombre": "peterson.cpp",
+        "huella": "bb4dbe4570d40a4d739c4b109d67d971bc8d4c998aa7b39f6a4ab8c8150da90b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:43:44.944Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 51.29
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra peterson.cpp -o peterson && ./peterson",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                            perdidas   tandas malas\nrelaxed                           55             36\nrelease y acquire                 39             24\nseq_cst                            0              0\ncon una valla                      0              0\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "mover/constante",
+  "huella": "51c7cec8bd6452ee30a269f30dd7c78624d8354ec0a03af53eed0c6f8f9c233d",
+  "huellas": {
+    "manifiesto": "5e0aa6468e47d77f53f9c7326b35b480eb7560c4c5b28e1ab40649f74e074a8a",
+    "archivos": [
+      {
+        "nombre": "espia.hpp",
+        "huella": "ca5145dbd8435b3d2bb5bb68046455a68b68b5de8c860cb5d0cf4d46aea52ff2"
+      },
+      {
+        "nombre": "constante.cpp",
+        "huella": "d047d567398a9cbae1d2b9f440e58d19e7936992c5a7d99c8d4e952625851770"
+      },
+      {
+        "nombre": "sitios.cpp",
+        "huella": "6f05e07a481aa27cf940e46e0441961d6211780b3dd08d4be2c35d41bb05d161"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:09:46.527Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra constante.cpp -o constante && ./constante",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lista.push_back(std::move(suelto));\n    se mueve\nlista.push_back(std::move(fijo));\n    se copia\n",
+      "errores": ""
+    },
+    {
+      "id": "sitios",
+      "orden": "g++ -std=c++23 -Wall -Wextra sitios.cpp -o sitios && ./sitios",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un miembro const\n    se copia\nla captura de una lambda\n    se copia\n  al llamarla\n    se copia\nuna función que devuelve const\n    se copia\n",
+      "errores": ""
+    }
+  ]
+}

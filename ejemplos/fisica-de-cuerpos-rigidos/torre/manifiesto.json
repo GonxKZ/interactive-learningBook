@@ -1,0 +1,22 @@
+{
+  "id": "fisica-de-cuerpos-rigidos/torre",
+  "titulo": "Diez discos apilados que se hunden solos",
+  "archivos": [
+    "torre.cpp",
+    "pila.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y mirar cuánto mide la torre",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror torre.cpp -o torre && ./torre",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10 s:  3.42 m"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

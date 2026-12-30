@@ -1,0 +1,29 @@
+{
+  "id": "ordenar/k-esimo",
+  "huella": "9abb4a43beeb8cc1968579a3240bb2378c5d0583f09416c9654902ee329ec86a",
+  "huellas": {
+    "manifiesto": "2d8e01dd23c8258a88953c30c9122d2749be2ee4606d71c8c2c6951858c22646",
+    "archivos": [
+      {
+        "nombre": "k-esimo.cpp",
+        "huella": "63d993f9ab71b7979cbce7a30647538598bf6de6609f0b502ad41ff25e2c406f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:06:23.365Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 k-esimo.cpp -o k-esimo && ./k-esimo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "comparaciones por elemento, media de 25    el décimo   el del medio\nquickselect                                      2.12           3.06\nstd::nth_element                                 2.14           2.51\nstd::partial_sort                                1.00          17.11\nstd::sort                                       24.23          24.13\n",
+      "errores": ""
+    }
+  ]
+}

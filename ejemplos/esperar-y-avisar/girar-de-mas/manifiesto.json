@@ -1,0 +1,43 @@
+{
+  "id": "esperar-y-avisar/girar-de-mas",
+  "titulo": "Esperar girando entre un trabajo y otro",
+  "archivos": [
+    "paralelo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "pasiva",
+      "titulo": "Durmiendo entre trabajo y trabajo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fopenmp paralelo.cpp -o paralelo && OMP_WAIT_POLICY=passive ./paralelo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +\\d+ ms de procesador$"
+        }
+      }
+    },
+    {
+      "id": "activa",
+      "titulo": "Girando entre trabajo y trabajo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fopenmp paralelo.cpp -o paralelo && OMP_WAIT_POLICY=active ./paralelo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ *\\d{4,5} ms de procesador$"
+        }
+      }
+    },
+    {
+      "id": "por-defecto",
+      "titulo": "Sin decir nada",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fopenmp paralelo.cpp -o paralelo && ./paralelo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ *\\d+ ms de procesador$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

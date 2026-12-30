@@ -1,0 +1,54 @@
+Llamar a `std::move` y nada más
+En un programa se llama a `std::move(a)` y no se hace nada con lo que devuelve. En el otro, con eso se construye `b`. Sigue a `a` en los dos.
+
+── Solo la llamada
+1. [Seguir en `T a(5);`] Nace `a` con un 5. No se copia ni se mueve nada.
+     · programa objeto-1
+2. [Seguir en `std::move(a);`] `std::move` no cambia nada. Devuelve una referencia a `a`, y quien la reciba tiene permiso para vaciarlo.
+     · programa
+3. [Cerrar la llave] Se cierra la llave y muere `a`.
+     · programa objeto-1
+
+programa · El programa = Terminado
+  Se compila con `-std=c++23`. Ha terminado: ha nacido 1 objeto de tipo `T`, con ninguna copia y ningún movimiento.
+  linea-1 · Línea 1 = `T a(5);`
+    En ella pasa una cosa.
+  linea-2 · Línea 2 = `std::move(a);`
+    En ella pasan 2 cosas, contando lo que muere.
+cuentas · Las cuentas = Ninguna copia y ningún movimiento
+  El compilador construye cada objeto en su sitio definitivo siempre que puede.
+objeto-1 · `a` = Ha muerto
+  Es de tipo `T`. Nació de un número, sin copiar ni mover nada.
+
+── Alguien la aprovecha
+1. [Seguir en `T a(5);`] Nace `a` con un 5. No se copia ni se mueve nada.
+     · programa objeto-1
+2. [Seguir en `T b = std::move(a);`] `std::move` no cambia nada. Devuelve una referencia a `a`, y quien la reciba tiene permiso para vaciarlo.
+     · programa
+3. [Seguir en `T b = std::move(a);`] Nace `b` vaciando a `a`: se queda con el 5 y deja un 0.
+     · cuentas objeto-1 objeto-2
+4. [Cerrar la llave] Se cierra la llave y muere `b`.
+     · objeto-2
+5. [Cerrar la llave] Se cierra la llave y muere `a`.
+     · programa objeto-1
+
+programa · El programa = Terminado
+  Se compila con `-std=c++23`. Ha terminado: han nacido 2 objetos de tipo `T`, con ninguna copia y 1 movimiento.
+  linea-1 · Línea 1 = `T a(5);`
+    En ella pasa una cosa.
+  linea-2 · Línea 2 = `T b = std::move(a);`
+    En ella pasan 4 cosas, contando lo que muere.
+cuentas · Las cuentas = Ninguna copia y 1 movimiento
+  El compilador construye cada objeto en su sitio definitivo siempre que puede.
+objeto-1 · `a` = Ha muerto
+  Es de tipo `T`. Nació de un número, sin copiar ni mover nada. Otro objeto se quedó con lo que tenía. Sigue siendo un objeto entero, y morirá cuando le toque.
+objeto-2 · `b` = Ha muerto
+  Es de tipo `T`. Nació vaciando a `a`.
+  → vacia objeto-1: Lo hizo su constructor de movimiento, que se queda con lo de dentro y deja un 0.
+
+── La pregunta
+¿Cuánto vale `a.n` al final de cada programa?
+( ) 5 y 5
+(x) 5 y 0
+( ) 0 y 0
+5 y 0. `std::move` es un `static_cast<T&&>` con un nombre corto: cambia la categoría de la expresión y no genera ninguna instrucción. Quien mueve es el constructor `T(T&&)`, y en el primer programa nadie lo llama.

@@ -89,21 +89,21 @@ export function esperaAReanudarse(
   return pendientes.some((peticion) => peticion.pagina === pagina);
 }
 
-/** Las páginas que se pedirán de aquí al final, en orden, si el lector no interviene. */
-export function futuro(estado: EstadoDeReemplazo): readonly Pagina[] {
+/** Lo que se pedirá de aquí al final, en orden, si el lector no interviene. */
+export function futuro(estado: EstadoDeReemplazo): readonly PeticionEnCurso[] {
   const agenda = agendaDe(estado);
   const hechas = [...agenda.hechas];
   let turno = agenda.turno;
-  const paginas: Pagina[] = [];
+  const pedidas: PeticionEnCurso[] = [];
   for (
     let pedida = quienPideSegun({ ...agenda, hechas, turno });
     pedida !== null;
     pedida = quienPideSegun({ ...agenda, hechas, turno })
   ) {
     const { indice, peticion } = pedida;
-    paginas.push({ proceso: peticion.proceso, pagina: peticion.pagina });
+    pedidas.push(peticion);
     hechas[indice] = (hechas[indice] ?? 0) + 1;
     turno = avanzarTurno(turno, indice, agenda.porTurno);
   }
-  return paginas;
+  return pedidas;
 }

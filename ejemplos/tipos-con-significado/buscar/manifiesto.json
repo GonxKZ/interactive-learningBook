@@ -1,0 +1,80 @@
+{
+  "id": "tipos-con-significado/buscar",
+  "titulo": "Buscar algo que no está",
+  "determinista": true,
+  "archivos": [
+    "menos-uno.cpp",
+    "no-entra.cpp",
+    "con-if.cpp",
+    "sin-mirar.cpp",
+    "con-value.cpp",
+    "medidas.cpp",
+    "tres.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "menos-uno",
+      "titulo": "Optimizado, con GCC y con Clang",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -O2 -Wall -Wextra menos-uno.cpp -o p && ./p; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cuesta 90\ncuesta 0\ncuesta 90\ncuesta 0"
+        }
+      }
+    },
+    {
+      "id": "no-entra",
+      "titulo": "El optional entre los corchetes",
+      "orden": "g++ -std=c++23 -Wall -Wextra no-entra.cpp 2>&1 | head -4",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no match for"
+        }
+      }
+    },
+    {
+      "id": "con-if",
+      "titulo": "Mirando antes",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra con-if.cpp -o con-if && ./con-if; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no está en la tienda\nno está en la tienda"
+        }
+      }
+    },
+    {
+      "id": "medidas",
+      "titulo": "Cuánto ocupa",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra medidas.cpp -o medidas && ./medidas; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bool"
+        }
+      }
+    },
+    {
+      "id": "tres",
+      "titulo": "Un optional de bool",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra tres.cpp -o tres && ./tres; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ha aceptado"
+        }
+      }
+    },
+    {
+      "id": "sin-optimizar",
+      "titulo": "Con GCC y sin optimizar",
+      "orden": "g++ -std=c++23 menos-uno.cpp -o p && exec ./p",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    }
+  ]
+}

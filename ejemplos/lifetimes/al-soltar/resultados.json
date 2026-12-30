@@ -1,0 +1,65 @@
+{
+  "id": "lifetimes/al-soltar",
+  "huella": "cee398dc5e143170b0314cfe99ea414b58cee114d04a22f25f894912c01937d3",
+  "huellas": {
+    "manifiesto": "3c607387352cabfcab79ee11c966a61d97bd8f92b3e03056a01a3680d7eaddbe",
+    "archivos": [
+      {
+        "nombre": "sin-drop.rs",
+        "huella": "64d5c0f3c22ac7a8cfe80ce6aa2fee3ccb84c4d3ddddf1d5705a9e059013a2c1"
+      },
+      {
+        "nombre": "con-drop.rs",
+        "huella": "b9c78d2cbadbefc1bcaad8612a2cbea448f690aca1779b106a178d2b90652ad2"
+      },
+      {
+        "nombre": "vector.rs",
+        "huella": "c22663a29b9ca41f8f8d207e52dd0e96f436cf187fe4ba8b968834de29d80cf1"
+      },
+      {
+        "nombre": "vec.rs",
+        "huella": "cf755e94e882c652270797b8bb3f980560b692f55d703b1c5925c4d4f336df8d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:00:05.634Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "sin-drop",
+      "orden": "rustc --edition 2024 sin-drop.rs && ./sin-drop",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola\n",
+      "errores": ""
+    },
+    {
+      "id": "con-drop",
+      "orden": "rustc --edition 2024 con-drop.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0597]: `texto` does not live long enough\n  --> con-drop.rs:12:21\n   |\n11 |     let texto = String::from(\"hola\");\n   |         ----- binding `texto` declared here\n12 |     vista = Mirando(&texto);\n   |                     ^^^^^^ borrowed value does not live long enough\n13 |     println!(\"{}\", vista.0);\n14 | }\n   | -\n   | |\n   | `texto` dropped here while still borrowed\n   | borrow might be used here, when `vista` is dropped and runs the `Drop` code for type `Mirando`\n   |\n   = note: values in a scope are dropped in the opposite order they are defined\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0597`.\n"
+    },
+    {
+      "id": "vector",
+      "orden": "rustc --edition 2024 vector.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0597]: `texto` does not live long enough\n  --> vector.rs:10:22\n   |\n 9 |     let texto = String::from(\"hola\");\n   |         ----- binding `texto` declared here\n10 |     lista = Mio(vec![&texto]);\n   |                      ^^^^^^ borrowed value does not live long enough\n11 |     println!(\"{}\", lista.0.len());\n12 | }\n   | -\n   | |\n   | `texto` dropped here while still borrowed\n   | borrow might be used here, when `lista` is dropped and runs the `Drop` code for type `Mio`\n   |\n   = note: values in a scope are dropped in the opposite order they are defined\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0597`.\n"
+    },
+    {
+      "id": "vec",
+      "orden": "rustc --edition 2024 vec.rs && ./vec",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1\n",
+      "errores": ""
+    }
+  ]
+}

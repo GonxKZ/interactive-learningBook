@@ -1,0 +1,53 @@
+{
+  "id": "nombres-en-python/lenguaje-o-cpython",
+  "huella": "2b469391648a3b7ed75d20d134ea8eb37ac7044566ae4baf43db609e7a6c3377",
+  "huellas": {
+    "manifiesto": "74a9508fc2f0734299fc99fbb336f24bcc3f54179572bc60b80c9d050a653ded",
+    "archivos": [
+      {
+        "nombre": "adios.py",
+        "huella": "f3b556521e2a41bacc78668a8bccaee5199ab24307bcc14f765b5ab748087ec7"
+      },
+      {
+        "nombre": "iguales.py",
+        "huella": "739188d395c2ae5875c5e1b4975409f1b33c85ca5d6ee0422c566e89a2c9ad48"
+      },
+      {
+        "nombre": "aviso.py",
+        "huella": "cefd9f43adc89eae7eab6c2274447c91818c7839f90f46d9940d97544a1c515b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:06:39.739Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "adios",
+      "orden": "python3 adios.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "del p\ndel q\n  se va la partícula\nfin\n",
+      "errores": ""
+    },
+    {
+      "id": "iguales",
+      "orden": "python3 iguales.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a is b: True\na is c: False\na == c: True\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso",
+      "orden": "python3 aviso.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vale 5\n",
+      "errores": "aviso.py:2: SyntaxWarning: \"is\" with 'int' literal. Did you mean \"==\"?\n  if n is 5:\n"
+    }
+  ]
+}

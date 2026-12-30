@@ -1,0 +1,30 @@
+{
+  "id": "primer-kernel/cluster",
+  "titulo": "Un grupo de dos bloques",
+  "archivos": [
+    "pareja.cu"
+  ],
+  "pasos": [
+    {
+      "id": "ada",
+      "titulo": "Compilado para la tarjeta del libro",
+      "orden": "nvcc -std=c++20 -arch=sm_89 pareja.cu -o pareja",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "__cluster_dims__ is not supported for this GPU architecture"
+      }
+    },
+    {
+      "id": "hopper",
+      "titulo": "Compilado para Hopper",
+      "orden": "nvcc -std=c++20 -arch=sm_90 -c pareja.cu && echo compila",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "compila"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

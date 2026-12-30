@@ -1,0 +1,33 @@
+{
+  "id": "contenedores/filtro",
+  "titulo": "Un filtro que no deja abrir conexiones",
+  "archivos": [
+    "filtro.c",
+    "red.c"
+  ],
+  "pasos": [
+    {
+      "id": "sin",
+      "titulo": "Sin filtro",
+      "orden": "gcc -std=c23 -Wall -O2 red.c -o red && ./red",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tengo un socket"
+        }
+      }
+    },
+    {
+      "id": "con",
+      "titulo": "Con filtro",
+      "orden": "gcc -std=c23 -Wall -O2 red.c -o red && gcc -std=c23 -Wall -O2 filtro.c -o filtro && ./filtro 2>&1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Operation not permitted"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

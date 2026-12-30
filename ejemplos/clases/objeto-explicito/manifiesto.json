@@ -1,0 +1,21 @@
+{
+  "id": "clases/objeto-explicito",
+  "titulo": "Escribir el parámetro que faltaba",
+  "archivos": [
+    "explicito.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Una función miembro con su objeto a la vista",
+      "orden": "g++ -std=c++23 -Wall -Wextra explicito.cpp -o explicito && ./explicito",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "750"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

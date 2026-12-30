@@ -1,0 +1,13 @@
+{
+  "id": "colas-y-contrapresion/registro",
+  "titulo": "Una partición de Kafka en pequeño",
+  "archivos": ["registro.py", "escribe.py", "atras.py", "consume.py"],
+  "pasos": [
+    { "id": "escribe", "titulo": "Escribir y encontrar", "orden": "rm -rf ventas-0 && python3 escribe.py", "espera": { "clase": "exito", "salida": { "contiene": "en memoria" } } },
+    { "id": "atras", "titulo": "Volver atrás", "orden": "rm -rf ventas-0 && python3 atras.py", "espera": { "clase": "exito", "salida": { "contiene": "ya no está" } } },
+    { "id": "despues", "titulo": "Apuntar después de cobrar", "orden": "rm -rf ventas-0 tienda.db && python3 consume.py despues", "espera": { "clase": "exito", "salida": { "contiene": "cobradas dos veces" } } },
+    { "id": "antes", "titulo": "Apuntar antes de cobrar", "orden": "rm -rf ventas-0 tienda.db && python3 consume.py antes", "espera": { "clase": "exito", "salida": { "contiene": "sin cobrar" } } },
+    { "id": "juntos", "titulo": "Apuntar a la vez que se cobra", "orden": "rm -rf ventas-0 tienda.db && python3 consume.py juntos", "espera": { "clase": "exito", "salida": { "contiene": "cobradas dos veces: ninguna" } } }
+  ],
+  "determinista": true
+}

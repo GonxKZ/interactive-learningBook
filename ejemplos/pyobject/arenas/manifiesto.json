@@ -1,0 +1,44 @@
+{
+  "id": "pyobject/arenas",
+  "titulo": "La memoria que pide y la que devuelve",
+  "archivos": [
+    "seguidos.py",
+    "soltar.py"
+  ],
+  "pasos": [
+    {
+      "id": "seguidos",
+      "titulo": "Uno detrás de otro",
+      "orden": "python3 seguidos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "más del 95 %: True"
+        }
+      }
+    },
+    {
+      "id": "ninguno",
+      "titulo": "Soltarlos todos",
+      "orden": "python3 soltar.py ninguno",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^después del del:    1?\\d$"
+        }
+      }
+    },
+    {
+      "id": "algunos",
+      "titulo": "Quedarse con uno de cada cuatro mil",
+      "orden": "python3 soltar.py algunos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^después del del:    [89]\\d$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,61 @@
+{
+  "id": "herencia-y-despacho/destructor",
+  "huella": "10579c8af6f5ab28251021dcea62dc3f012e1b9cf12ebdf141dec410850145e5",
+  "huellas": {
+    "manifiesto": "bb37c3ed330c883bb452a31556d5bc41df1e08b43fa22860813d6a07cf3a7048",
+    "archivos": [
+      {
+        "nombre": "mal.cpp",
+        "huella": "1d923ed15621909e624896222263a4227a3401cbfd15ccbd68eab6571519c1a8"
+      },
+      {
+        "nombre": "bien.cpp",
+        "huella": "b8f2621fac1dda43e2eb4564b78b82fce705df9a48440127476e7b3d2ef669fb"
+      },
+      {
+        "nombre": "compartido.cpp",
+        "huella": "80d5402b70bb8e9d70f7d737a8bd1cf34f9c7c82ce511e68e5818952d6ceea31"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:22:59.073Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "aviso",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -c mal.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "mal.cpp: In function ‘int main()’:\nmal.cpp:19:5: warning: deleting object of abstract class type ‘Nodo’ which has non-virtual destructor will cause undefined behavior [-Wdelete-non-virtual-dtor]\n"
+    },
+    {
+      "id": "mal",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address mal.cpp -o mal && ./mal 2> aviso.txt || { grep -E 'ERROR|size of|SUMMARY' aviso.txt >&2; exit 1; }",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "mal.cpp: In function ‘int main()’:\nmal.cpp:19:5: warning: deleting object of abstract class type ‘Nodo’ which has non-virtual destructor will cause undefined behavior [-Wdelete-non-virtual-dtor]\n   19 |     delete nodo;\n      |     ^~~~~~~~~~~\n==‹pid›==ERROR: AddressSanitizer: new-delete-type-mismatch on ‹A› in thread T0:\n  size of the allocated type:   40 bytes;\n  size of the deallocated type: 8 bytes.\nSUMMARY: AddressSanitizer: new-delete-type-mismatch mal.cpp:19 in main\n"
+    },
+    {
+      "id": "bien",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fsanitize=address bien.cpp -o bien && ./bien",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "muere el texto\nfin\n",
+      "errores": ""
+    },
+    {
+      "id": "compartido",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fsanitize=address compartido.cpp -o compartido && ./compartido",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "muere el número\nfin\n",
+      "errores": ""
+    }
+  ]
+}

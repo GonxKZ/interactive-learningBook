@@ -1,0 +1,70 @@
+{
+  "id": "patrones-clasicos-de-estructura/adaptar",
+  "huella": "b49d2cef86586a2ab219143286c37b7eb32fcadaf0325414d60be985567a1fbb",
+  "huellas": {
+    "manifiesto": "53b065d8e8a5ebdb2e2927a3e423158a0d225e8d5efb9eb18c12952b2e44683a",
+    "archivos": [
+      {
+        "nombre": "altavoz.hpp",
+        "huella": "a3b853aaf07cd45537cddef9630aaa035c5ddffbc2129dd2472d587844703c10"
+      },
+      {
+        "nombre": "adaptar.cpp",
+        "huella": "047e7569b5b592920d1fb0eaccf837f5ea1c9e25114b18fdc741096d19dfc5f7"
+      },
+      {
+        "nombre": "ajeno.rs",
+        "huella": "cb54662f7687f02f0796d28b01d085a1f03962f1f0e96f43e7c3001ab664913b"
+      },
+      {
+        "nombre": "nuevo.rs",
+        "huella": "126404df90deb30c8ab1b59b1aec9e0b8624f3d14709e06a356e9cbbbba2448d"
+      },
+      {
+        "nombre": "altavoz.rs",
+        "huella": "e862b76aecdadb8f221e80a71a7b4e2ea8ab0251c5973b739bb593f1af9e339a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:45:50.770Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "adaptar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror adaptar.cpp -o adaptar && ./adaptar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de clase\n  altavoz: paso.wav al 35 %\nde objeto\n  altavoz: paso.wav al 35 %\nel altavoz solo      24 bytes\nadaptador de clase   32 bytes, con el altavoz dentro\nadaptador de objeto  16 bytes, y el altavoz aparte\n",
+      "errores": ""
+    },
+    {
+      "id": "ajeno",
+      "orden": "rustc --edition 2024 ajeno.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0117]: only traits defined in the current crate can be implemented for types defined outside of the crate\n --> ajeno.rs:5:1\n  |\n5 | impl fmt::Display for Duration {\n  | ^^^^^^^^^^^^^^^^^^^^^^--------\n  |                       |\n  |                       `Duration` is not defined in the current crate\n  |\n  = note: impl doesn't have any local type before any uncovered type parameters\n  = note: for more information see https://doc.rust-lang.org/reference/items/implementations.html#orphan-rules\n  = note: define and implement a trait or new type instead\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0117`.\n"
+    },
+    {
+      "id": "nuevo",
+      "orden": "rustc --edition 2024 -D warnings nuevo.rs && ./nuevo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "has jugado 02:05\nDuration ocupa 16 bytes y Jugado, 16\n",
+      "errores": ""
+    },
+    {
+      "id": "altavoz",
+      "orden": "rustc --edition 2024 -D warnings altavoz.rs && ./altavoz",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "altavoz: paso.wav al 35 %\naltavoz: golpe.wav al 90 %\nel último, al 90 %\nAltavoz ocupa 1 byte\n&mut dyn Sonido, 16 bytes\n",
+      "errores": ""
+    }
+  ]
+}

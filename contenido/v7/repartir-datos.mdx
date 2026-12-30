@@ -1,0 +1,523 @@
+La web de una tienda guarda las sesiones de quien ha entrado, con su nombre y su carrito, en la memoria de cuatro máquinas. Son cien mil sesiones y en una no caben. Para saber dónde está la de alguien se saca un número de su clave con una <T id="funcion-hash">función hash</T> y se divide entre cuatro. El resto dice en qué máquina está:
+
+<Codigo ejemplo="repartir-datos/anillo" archivo="resto.py" region="resto" />
+
+Llega diciembre, las cuatro van llenas y se enciende una quinta. Se cambia un 4 por un 5 y se vuelve a poner en marcha.
+
+<Predice id="la-quinta-maquina" pregunta="De cada cien sesiones, ¿cuántas hay que buscar ahora en otra máquina?" ejemplo="repartir-datos/anillo" paso="resto">
+  <Opcion>Unas veinte, las que le tocan a la nueva</Opcion>
+  <Opcion>Unas cincuenta</Opcion>
+  <Opcion salida="de   4 a   5     80">Unas ochenta</Opcion>
+  <Respuesta>
+  Ochenta. A la nueva solo le tocan veinte. Las otras sesenta se van a una máquina que ya estaba, y allí no hay nada suyo.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="repartir-datos/anillo" paso="resto" />
+
+A ochenta de cada cien personas se les ha vaciado el carrito el día que más se vende. Con cien máquinas es peor, porque al poner otra se mueven casi todas. La columna del anillo sale de <Hito id="ms-1997-karger-consistent-hashing-chord-swim">otra manera de repartir</Hito>, publicada en 1997, que mueve las que le tocan a la nueva y ninguna más.
+
+## Qué comparten las máquinas
+
+<Desarrolla tema="compartir-todo-disco-o-nada" />
+
+Un ordenador con varios procesadores lo comparte todo, la memoria y los discos, y dentro de él cualquier procesador llega a cualquier dato. Cuando los ordenadores son varios hay que decidir qué ponen en común <F id="16_gui_2024_cmu_15445_22_distributed" en="§2, pp. 1-2" />.
+
+Pueden no compartir nada. Cada uno tiene su memoria y su disco, y si quiere un dato de otro se lo pide por la red. Así están las cuatro máquinas de la tienda. Ampliar cuesta trabajo, porque la nueva llega vacía y hay que llevarle datos por la misma red y con los mismos discos con los que las demás siguen atendiendo a la gente.
+
+O pueden compartir el disco. Los datos están en un almacén al que llegan todos por la red, y cada ordenador tiene en su memoria copias de lo que está usando. Se puede añadir uno sin mover un solo dato, y si se apaga otro no se pierde nada. A cambio, cuando uno cambia un dato hay que avisar a los que lo tengan en memoria, o seguirán leyendo el viejo. Es lo corriente en las bases de datos que se alquilan en la nube. También se podría compartir la memoria, y casi ninguna base de datos lo hace.
+
+En los dos casos sale caro lo mismo, una operación que toca datos de dos máquinas. Tienen que ponerse de acuerdo en si se hace o no, con los datos bloqueados mientras lo hablan, y de cómo se hace trata <C id="transacciones-distribuidas" />. Lo que se busca al repartir es que cada operación se pueda hacer en una sola <F id="16_gui_2024_cmu_15445_22_distributed" en="§4, p. 3" />, y para eso los datos que se usan juntos tienen que ir juntos.
+
+### Por dónde se corta
+
+<Desarrolla tema="formas-de-particionar" />
+
+Lo más sencillo es poner cada tabla en una máquina, los clientes en una y los pedidos en otra. Dura hasta que una de las tablas no cabe, o hasta que la de los pedidos no da abasto y la otra no tiene nada que hacer. También se puede cortar en vertical, con unas columnas aquí y otras allí. Va bien si hay una muy grande que casi nunca se lee, y las dos mitades llevan la clave para poder juntarlas otra vez.
+
+Lo que se hace casi siempre es una <Define id="particion-horizontal">partición horizontal</Define>. Cada fila va entera a una máquina, y a cuál depende del valor de una columna, que se llama clave de partición <F id="16_gui_2024_cmu_15445_22_distributed" en="§4, pp. 3-4" />. Se puede mirar ese valor de tres maneras. Con el resto de un hash, como las sesiones. Por rangos, con los apellidos de la A a la F en la primera. O con una condición, los clientes de Portugal en una y los de México en otra.
+
+La clave se elige pensando en lo que se va a preguntar. Con los pedidos repartidos por cliente, «los pedidos de Ana» se contesta en una máquina, y para «cuántas lámparas se han vendido hoy» hay que preguntar a todas. Repartidos por artículo pasa al revés. Cambiar de clave más adelante obliga a mover la tabla entera, así que conviene acertar antes de que crezca.
+
+## Cuatro de cada veinte
+
+<Desarrolla tema="hash-modulo-n" />
+
+Volvamos a la quinta máquina. Una sesión se queda donde estaba si el resto de dividir su número entre 4 es el mismo que el de dividirlo entre 5. La pareja de restos se repite cada 20 números. En los cuatro primeros, del 0 al 3, los dos restos son iguales. En el 4, uno vuelve a empezar y el otro no, y ya no coinciden más hasta el 20. Se quedan cuatro de cada veinte y se mueven dieciséis, que es el 80 %.
+
+De N a N + 1 pasa lo mismo cada N(N + 1) números, y solo coinciden los N primeros. Se queda una clave de cada N + 1. Cuantas más máquinas hay peor sale, y también es más fácil que alguna se estropee o que haga falta otra.
+
+La última fila de la salida es distinta. Al pasar de cuatro a ocho se mueve la mitad, y ninguna va a una máquina que ya estuviera. Un número que deja resto 6 entre 8 deja resto 2 entre 4, así que las de la máquina 2 se quedan donde están o se van a la 6. Es lo que hacen las <C id="tablas-hash" /> cuando se llenan, doblar. Para una tabla está muy bien, y con máquinas hay que comprar cuatro, y la vez siguiente ocho.
+
+Mover no quiere decir perder. Si las sesiones se copian antes de cambiar el 4 por el 5, nadie nota nada, aunque habrá que pasar ochenta mil por la red en vez de veinte mil. Cuando lo repartido es una caché no se copia nada. Se busca, no está, y se le pregunta a la base de datos, así que a la pobre le llegan de golpe ochenta de cada cien preguntas que hasta entonces no veía, porque las contestaba la caché.
+
+## Un cometa contra Júpiter
+
+<Desarrolla tema="puntos-calientes" />
+
+El artículo de 1997 trataba de cachés. David Karger y otros cinco, del MIT, querían arreglar algo que pasaba mucho en la web de entonces. Una página sin visitas se ponía de moda, y el servidor se hundía. Pasó con la del laboratorio de la NASA que enseñaba el choque del cometa Shoemaker-Levy 9 con Júpiter, con la de la partida de Deep Blue contra Kaspárov y con las de una noche electoral. En algunas no se pudo entrar en horas, o en días <F id="16_pap_1997_karger_consistent_hashing_random_trees_stoc" en="§1, p. 1" />.
+
+Poniendo cachés entre la gente y el servidor se le quita casi todo el trabajo. Si es una sola se hunde ella, y si son muchas, cada página tiene que estar en una y quien la busca tiene que saber en cuál. Lo calcula con un hash, para no tener que preguntar. Y entonces entra o sale una caché, y casi todo lo que había guardado deja de servir, porque se busca en otra parte <F id="16_pap_1997_karger_consistent_hashing_random_trees_stoc" en="§4, pp. 5-6" />.
+
+En Internet había además otra complicación que en la tienda no tenemos. Cada cliente tiene su propia lista de cachés, y las listas no coinciden. Uno todavía no sabe que hay una nueva, y otro ha borrado una porque un día no le contestó. Con el resto de dividir, dos personas con listas de distinto tamaño buscan casi todas las páginas en sitios distintos, así que cada página acaba copiada en muchas cachés y cada caché le pide al servidor páginas que ya tienen las otras.
+
+## Un círculo con claves y máquinas
+
+<Desarrolla tema="el-anillo" />
+
+Se toma un círculo con todos los números que puede dar la función hash, y detrás del último va otra vez el primero. En él se pone cada máquina, en el hash de su nombre, y cada clave, en el suyo. Una clave es de la primera máquina que haya hacia delante. A repartir así se le llama <Define id="hashing-consistente">hashing consistente</Define>.
+
+<Codigo ejemplo="repartir-datos/anillo" archivo="anillo.py" region="anillo" />
+
+`circulo` es una lista ordenada y en ella se busca por mitades. El resto de la última línea cierra el círculo, porque las claves que caen detrás de la última máquina son de la primera. En `entra` cada máquina pone varios puntos, y de momento puedes pensar que es uno. El artículo daba cada clave a la máquina más cercana por cualquiera de los dos lados <F id="16_pap_1997_karger_consistent_hashing_random_trees_stoc" en="§4.2, p. 6" />. Mirar solo hacia delante funciona igual y es más fácil de programar.
+
+<Laboratorio id="lab11" escena="anillo/uno-mas-y-se-mudan-pocas" />
+
+Una máquina nueva parte en dos el tramo donde cae y se queda con las claves que hay justo detrás de ella. Las demás máquinas no se enteran. De cuatro a cinco se tendría que mover una de cada cinco claves, y en nuestra prueba se han movido 22 de cada cien porque los tramos no miden lo mismo.
+
+Los autores escribieron qué le pedían a un reparto así, y son cuatro cosas <F id="16_pap_1997_karger_consistent_hashing_random_trees_stoc" en="§4.1, p. 6" />. El equilibrio es que a cada máquina le toque más o menos lo mismo. La monotonía, que al añadir máquinas una clave solo se mueva a una de las nuevas, y nunca de una vieja a otra vieja. Las otras dos son para cuando cada uno tiene su lista. La dispersión es en cuántas máquinas distintas acaba una misma clave, entre lo que piensan unos y otros, y la carga, cuántas claves distintas le acaban pidiendo a una misma máquina. Las dos tienen que ser pequeñas, y en el círculo lo son. Si a mi lista le falta una máquina que está en la tuya, solo dejamos de coincidir en las claves de esa.
+
+### Una máquina en cien sitios
+
+<Desarrolla tema="nodos-virtuales" />
+
+Diez puntos al azar no cortan un círculo en diez trozos iguales.
+
+<Predice id="la-mas-cargada" pregunta="Hay diez máquinas y cada una pone un punto. ¿Cuánto le toca de media a la más cargada?" ejemplo="repartir-datos/anillo" paso="puntos">
+  <Opcion>Un poco más que a las otras</Opcion>
+  <Opcion salida="1           2.92">Casi el triple de lo que sería justo</Opcion>
+  <Opcion>Casi todo el círculo</Opcion>
+  <Respuesta>
+  Casi el triple. A la que menos le toca, una décima parte de lo justo.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="repartir-datos/anillo" paso="puntos" />
+
+Se arregla poniendo muchos puntos por máquina. A cada uno se le llama <Define id="nodo-virtual">nodo virtual</Define>, y en el programa salen de los hashes de `a/0`, `a/1`, `a/2` y así. Unos tramos salen anchos y otros estrechos, y al sumar cien se compensan. Karger ya ponía varios, y demostró que con unos cuantos más cada vez que se dobla el número de máquinas era bastante <F id="16_pap_1997_karger_consistent_hashing_random_trees_stoc" en="§4.2, pp. 6-7" />. Los autores de Chord lo midieron con diez mil nodos y un millón de claves. Con un punto, el 1 % más cargado pasaba de 4,8 veces la media, y con veinte, de 1,6 <F id="16_pap_2001_stoica_morris_karger_chord_sigcomm" en="§6.2, p. 9" />.
+
+La última columna de la salida también importa. Si se cae una máquina que tiene un solo punto, todas sus claves pasan a la siguiente, que se encuentra de pronto con el doble de trabajo, y si la primera se cayó porque no podía más, la segunda durará todavía menos y le dejará a la tercera lo de las dos. Con cien puntos, lo de la caída se lo reparten las otras nueve.
+
+Hay una ventaja más para quien no compra todas las máquinas a la vez. A la que tiene el doble de disco se le ponen el doble de puntos <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§4.2, p. 6" />, que es para lo que está `veces` en `entra`.
+
+<Laboratorio id="lab11" escena="anillo/cien-puntos-por-servidor" />
+
+Los puntos tampoco salen gratis. Cada máquina tiene que conocer los de todas, y mil máquinas con mil puntos son un millón de entradas que hay que mantener al día.
+
+Y queda sin resolver lo del cometa. El círculo reparte claves, y una página muy visitada es una sola clave, que está en una sola máquina por muchos puntos que haya. La otra mitad del artículo es para eso. Con las cachés monta un árbol distinto para cada página, y una caché no se guarda una hasta que se la han pedido unas cuantas veces <F id="16_pap_1997_karger_consistent_hashing_random_trees_stoc" en="§3, pp. 3-4" />. Las que nadie mira no ocupan sitio, y las que se ponen de moda se van copiando en más y más cachés según las piden.
+
+## Buscar sin tener la lista
+
+<Desarrolla tema="chord" />
+
+En la tienda todas las máquinas conocen a todas. Hacia 2001 la gente compartía archivos entre ordenadores de casa, que se encienden y se apagan cuando quiere su dueño. Si son un millón nadie tiene la lista entera, y cuando la tuviera ya no valdría.
+
+Chord es de ese año y sabe hacer una sola cosa. Se le da una clave y dice en qué nodo está <F id="16_pap_2001_stoica_morris_karger_chord_sigcomm" en="§1, p. 1" />. No guarda datos. Quien quiera un almacén lo hace encima, preguntando a qué nodo va cada cosa y llevándola allí.
+
+El círculo es como el de Karger. El dueño de una clave es su sucesor, el primer nodo que hay desde ella hacia delante, contando su mismo sitio <F id="16_pap_2001_stoica_morris_karger_chord_sigcomm" en="§4.2, p. 3" />. Cada nodo sabe cuál es el que va detrás de él, y con eso ya se puede encontrar cualquier clave. Se pregunta al siguiente, y al siguiente, hasta pasar por encima de ella. Con un millón de nodos son medio millón de preguntas, así que hace falta algo más.
+
+### Dedos cada vez más largos
+
+<Desarrolla tema="tabla-de-dedos" />
+
+Además del siguiente, cada nodo apunta quién hay a distancia 2, a distancia 4, a distancia 8 y así, doblando, hasta medio círculo. Esa lista es su <Define id="tabla-de-dedos">tabla de dedos</Define> <F id="16_pap_2001_stoica_morris_karger_chord_sigcomm" en="§4.3, p. 4" />. En un círculo de dieciséis posiciones tiene cuatro filas:
+
+<Lamina id="lam-tabla-de-dedos" />
+
+Para buscar se salta al dedo más largo que no se pase de la clave, y ese nodo hace lo mismo con sus dedos:
+
+<Codigo ejemplo="repartir-datos/chord" archivo="chord.py" region="busca" />
+
+<Salida ejemplo="repartir-datos/chord" paso="chord" />
+
+Lo que hay que alcanzar es el nodo que va justo delante de la clave, porque su sucesor es el dueño. Con cada salto queda menos de la mitad de lo que faltaba para llegar a él. Si está a 12, el dedo de 8 da a un nodo que estará entre 8 y 12, y quedan 4 como mucho. A fuerza de partir por la mitad se llega a un trozo de círculo tan pequeño que en él ya no hay nadie más, y para eso hacen falta más o menos tantos saltos como veces se pueda partir por dos el número de nodos <F id="16_pap_2001_stoica_morris_karger_chord_sigcomm" en="§4.3, teorema 2, p. 5" />.
+
+<Predice id="saltos-en-chord" pregunta="En un anillo de 4096 nodos, ¿a cuántos se llega de media antes de dar con el dueño, contándolo a él?" ejemplo="repartir-datos/chord" paso="saltos">
+  <Opcion salida="4096        6.9">A unos siete</Opcion>
+  <Opcion>A doce, porque 4096 se puede partir por dos doce veces</Opcion>
+  <Opcion>A unos dos mil</Opcion>
+  <Respuesta>
+  A unos siete. Doce sería usando todos los dedos. La distancia hasta la clave, escrita en binario, tiene de media la mitad de unos, y solo se salta por los unos.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="repartir-datos/chord" paso="saltos" />
+
+Los autores midieron lo mismo y dan la misma explicación <F id="16_pap_2001_stoica_morris_karger_chord_sigcomm" en="§6.3, p. 9" />. La tabla tiene 32 filas, una por cada bit de los números de este círculo, y casi todas las primeras apuntan al mismo nodo, el siguiente. Distintos hay unos doce. Con doce direcciones de 4096 se llega a cualquiera.
+
+### Cincuenta que entran a la vez
+
+<Desarrolla tema="entrar-y-salir-del-anillo" />
+
+Para entrar hay que conocer a uno cualquiera de los que están. Se le pide que busque el número del nuevo, y lo que contesta es su sucesor. Falta que se entere el nodo que va delante, y en Chord nadie se encarga de avisarle. Cada nodo le pregunta cada poco a su sucesor quién tiene delante:
+
+<Codigo ejemplo="repartir-datos/chord" archivo="entrar.py" region="estabiliza" />
+
+Si el sucesor nombra a alguien que está en medio, ese es el sucesor de ahora en adelante. Después el nodo se presenta, por si el otro no lo conocía. No hace falta nada más para que el círculo se cierre bien, aunque entren muchos a la vez <F id="16_pap_2001_stoica_morris_karger_chord_sigcomm" en="§5.1, p. 7" />. Aquí entran cincuenta en un anillo de cincuenta:
+
+<Salida ejemplo="repartir-datos/chord" paso="entrar" />
+
+Al principio la mitad de las búsquedas acaban en un nodo que no es el dueño, porque los nuevos no están en el camino de nadie. A la quinta ronda no falla ninguna. Los dedos se ponen al día aparte, uno cada vez, y mientras solo entren nodos, con dedos viejos se tarda un poco más y ya está, porque llevan a uno que también está en el círculo y desde ahí se sigue. Lo que tiene que estar bien es el sucesor.
+
+Por eso lo peor es que se apague justo ese. Cada nodo apunta a varios de los que van detrás, y si el primero no contesta usa el segundo. Hemos apagado de golpe la mitad de un anillo de mil para ver cuántos hacen falta:
+
+<Salida ejemplo="repartir-datos/chord" paso="caidas" />
+
+Con uno se queda sin salida la mitad de los que siguen vivos, y cada uno más que se apunta deja la cifra a la mitad. Con diez es uno de cada mil. Mil también se puede partir por dos unas diez veces, y esa es la longitud que proponen los autores, porque con ella las búsquedas aguantan que se apague medio anillo <F id="16_pap_2001_stoica_morris_karger_chord_sigcomm" en="§5.2, teorema 7, p. 8" />.
+
+## Lo que se pierde al mezclar
+
+<Desarrolla tema="rango-o-hash" />
+
+Un hash deja las claves en cualquier orden, y a veces el orden hacía falta. La tienda guarda también las visitas, con la fecha al principio de la clave. Las de cien días se pueden repartir entre cuatro máquinas por rango o por hash:
+
+<Codigo ejemplo="repartir-datos/anillo" archivo="rango.py" region="rango" />
+
+<Predice id="las-visitas-de-hoy" pregunta="Por rango, cada máquina guarda veinticinco días. ¿Adónde van las mil visitas de hoy, que se están escribiendo ahora?" ejemplo="repartir-datos/anillo" paso="rango">
+  <Opcion>Unas 250 a cada una</Opcion>
+  <Opcion salida="0    0    0 1000">Todas a la misma</Opcion>
+  <Respuesta>
+  A la última. Las otras tres no escriben nada, y mañana será igual.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="repartir-datos/anillo" paso="rango" />
+
+Por hash se reparten las escrituras de hoy, y a cambio listar un día obliga a preguntar a las cuatro y ordenar lo que contesten. Con cien máquinas habría que preguntar a las cien, y se tardaría lo que tarde la más lenta. Por rango, el día entero está seguido en una.
+
+A menudo se puede tener un poco de cada. Si la clave empieza por el cliente y sigue con la fecha, y se reparte por el hash del cliente, las visitas de Ana están juntas y en orden, y las de hoy van a donde vaya cada persona. Bigtable reparte por rangos, y cuando uno crece lo corta en dos y se lleva una mitad a otra máquina <F id="16_pap_2006_chang_dean_ghemawat_bigtable_osdi" en="§2, p. 2, y §5, p. 4" />. Se cuenta en <C id="gfs-mapreduce-y-bigtable" />. Con las fechas eso no quita el problema, porque la mitad que recibe todas las escrituras sigue siendo una.
+
+## Tres copias de cada carrito
+
+<Desarrolla tema="replicas-en-el-anillo" />
+
+En 2007 Amazon contó cómo guardaba los carritos. Querían que un cliente pudiera meter algo en el suyo aunque estuvieran fallando los discos, fuera y viniera la red o un tornado se llevara un centro de datos <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§1, p. 1" />. Con una sola copia de cada cosa no se puede prometer eso.
+
+El almacén se llama Dynamo y está hecho sobre el círculo. De cada clave hay N copias. La primera está en la máquina que le toca, y las otras, en las que van detrás. Esa lista de máquinas es la <Define id="lista-de-preferencia">lista de preferencia</Define> de la clave, y cualquiera la puede calcular <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§4.3, p. 6" />:
+
+<Codigo ejemplo="repartir-datos/anillo" archivo="anillo.py" region="preferencia" />
+
+El `if` del bucle hace falta por los nodos virtuales. Con cien puntos por máquina, es fácil que dos puntos seguidos sean de la misma, y entonces dos de las tres copias estarían en el mismo disco.
+
+<Laboratorio id="lab11" escena="anillo/dos-copias-una-maquina" />
+
+La lista se hace un poco más larga que N, para tener a quién acudir cuando alguna no contesta. Dynamo procura también que en ella haya máquinas de varios centros de datos <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§4.6, p. 8" />.
+
+### Cuántas tienen que contestar
+
+<Desarrolla tema="quorums" />
+
+Llega una escritura y hay tres copias. Si se espera a que contesten las tres, en cuanto se apague una no se podrá guardar nada. Si se espera a una y esa se rompe, lo que se acaba de guardar se pierde.
+
+Lo que se fija es un número. Una escritura está hecha cuando la han confirmado W máquinas, y una lectura vale cuando han contestado R. Cada uno de esos dos números es un <Define id="quorum">quórum</Define>. Si R + W es mayor que N, el grupo que escribió y el que lee tienen por lo menos una máquina en común, y esa tiene lo último <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§5.2, p. 53" />. Se puede comprobar con todas las parejas de grupos que hay:
+
+<Codigo ejemplo="repartir-datos/copias" archivo="quorum.py" region="cuenta" />
+
+<Salida ejemplo="repartir-datos/copias" paso="quorum" />
+
+Las tres filas del centro suman más de tres y ven siempre lo último, pero no dan lo mismo. Con W = 3 y R = 1 se lee muy deprisa y no se puede escribir si falta una. Con W = 1 y R = 3 lo rápido es escribir, y con una caída no se puede leer. Con dos y dos se puede escribir y leer con una caída, y es lo que más se usaba en Dynamo <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§6, p. 11" />. Si cada máquina falta una de cada cien veces, y cada una por su lado, a las tres copias les faltan dos o más tres veces de cada diez mil <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§5.2, p. 52" />.
+
+Las preguntas se mandan a las tres y se espera a las dos primeras que contesten, así que una máquina lenta no retrasa a nadie <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§4.5, p. 7" />.
+
+Entre las respuestas hay que saber cuál es la nueva. Quien escribe pone al lado una marca que siempre crece, y quien lee se queda con la más alta. La marca puede ser la hora, y entonces, si dos escriben casi a la vez, gana la del reloj que vaya adelantado y la otra se pierde sin avisar. Dynamo usa <T id="reloj-vectorial">relojes vectoriales</T>, que saben decir que ninguna de las dos es posterior. En ese caso devuelve las dos versiones y el programa las junta. Los carritos se juntan sumando lo que haya en ambos, y por eso alguna vez vuelve a aparecer algo que ya se había quitado <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§4.4, p. 6" />.
+
+### Bea lee después y ve menos
+
+<Desarrolla tema="reparar-al-leer" />
+
+Con R + W mayor que N parece que el almacén se comporta como si hubiera una sola copia.
+
+<Predice id="bea-lee-despues" pregunta="Hay tres copias, con W = 2 y R = 2. Mientras una escritura va llegando lee Ana, y cuando Ana ha terminado lee Bea. ¿Puede Bea ver algo más viejo que lo que ha visto Ana?" ejemplo="repartir-datos/copias" paso="marcas">
+  <Opcion>No, porque los dos grupos comparten una máquina</Opcion>
+  <Opcion salida="en 12 Bea ve algo más viejo que Ana">Sí, si la escritura no ha terminado</Opcion>
+  <Respuesta>
+  Sí. La escritura ha llegado a una sola copia. Ana pregunta a esa y a otra, y ve lo nuevo. Bea pregunta a las dos que no lo tienen.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="repartir-datos/copias" paso="marcas" />
+
+La cuenta de los grupos vale para escrituras que ya tienen sus W confirmaciones. Mientras tanto no promete nada, y el almacén no es <C id="limites-de-lo-distribuido">linealizable</C>. Lo sería si quien ve algo nuevo no contestara hasta haberlo dejado en un quórum:
+
+<Codigo ejemplo="repartir-datos/copias" archivo="marcas.py" region="lee" />
+
+Es la mitad de un algoritmo que se llama ABD, por sus autores <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§7.2, pp. 72-73" />. Con `repara`, Ana ha dejado el carrito nuevo en las dos copias a las que preguntó, y a Bea le contesta por lo menos una de ellas. Cada lectura que encuentra diferencias cuesta entonces otro viaje.
+
+Dynamo hace algo parecido y no espera. Contesta con lo que tiene, sigue escuchando un rato por si llegan más respuestas, y si alguna copia estaba atrasada le manda lo nuevo <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§5, p. 10" />. Se llama reparar al leer. Las copias se van igualando sin que nadie se ocupe, y a Bea le puede seguir pasando lo de antes. Tampoco sirve para lo que no se lee. El carrito de alguien que no ha vuelto en un año sigue mal en la copia donde estaba mal.
+
+### Dejárselo al vecino
+
+<Desarrolla tema="quorum-relajado" />
+
+Con dos de las tres máquinas apagadas no hay quórum, y habría que decirle al cliente que no se puede guardar su carrito mientras en el círculo hay otras veinte sin nada que hacer. Dynamo cuenta entonces con las primeras que estén vivas, aunque no sean las que tocan. Cada una de las prestadas guarda el dato aparte, con una nota que dice de quién es, y mira cada cierto tiempo si ha vuelto <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§4.6, p. 8" />. El conjunto es un <Define id="quorum-relajado">quórum relajado</Define>:
+
+<Codigo ejemplo="repartir-datos/copias" archivo="relajado.py" region="relajado" />
+
+<Salida ejemplo="repartir-datos/copias" paso="relajado" />
+
+En la tercera línea se ha escrito en dos o más, se ha leído de dos, y ha salido lo viejo. R + W sigue siendo mayor que N, y los que leyeron no son los que escribieron. A la D también se le pregunta, y tiene el carrito nuevo, pero lo guarda para otra y en nuestro programa no lo enseña. Con un quórum relajado no está asegurado leer lo último ni con la escritura terminada. Lo que se gana es que, con W = 1, se puede escribir mientras quede una sola máquina en pie en todo el sistema.
+
+<Instrumento id="ins-quorum-de-dynamo" />
+
+Y si la prestada se rompe antes de devolver el dato, por este camino ya no llegará a su sitio.
+
+### Cien mil carritos y un número
+
+<Desarrolla tema="arboles-de-merkle" />
+
+Para lo que no arreglan ni las lecturas ni las notas, de vez en cuando dos copias se comparan enteras. Mandarse los cien mil carritos sería un disparate si se diferencian en tres.
+
+Se puede empezar mandando un resumen de todo, el hash de los cien mil juntos. Si coincide, han terminado con un mensaje de dieciséis bytes. Si no, solo saben que algo falla. Para poder afinar, los datos se dividen en cajones y se saca el resumen de cada uno, después el de cada pareja de resúmenes, y así hasta que queda uno. Es un <Define id="arbol-de-merkle">árbol de Merkle</Define>.
+
+<Codigo ejemplo="repartir-datos/merkle" archivo="merkle.py" region="compara" />
+
+<Predice id="un-carrito-distinto" pregunta="Hay 4096 cajones, y las dos copias se diferencian en un carrito. ¿Cuántos resúmenes tiene que mandar una para que la otra encuentre el cajón?" ejemplo="repartir-datos/merkle" paso="merkle">
+  <Opcion salida="1              25         1">25</Opcion>
+  <Opcion>4096</Opcion>
+  <Opcion>8191, el árbol entero</Opcion>
+  <Respuesta>
+  La raíz y los dos hijos de cada nodo que no coincide. De la raíz a los cajones hay doce pisos, y son 1 + 2 · 12.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="repartir-datos/merkle" paso="merkle" />
+
+Son 400 bytes, y después se mandan los 25 carritos de ese cajón. La ventaja se acaba cuando las diferencias son muchas y están esparcidas. Con diez mil distintos casi todos los cajones tienen alguno, y se manda el 93 % de los datos.
+
+En Dynamo cada máquina guarda un árbol por cada tramo del círculo que le toca, y dos máquinas comparan los de los tramos que comparten <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§4.7, p. 8" />. Cuando entra otra, un punto nuevo parte un tramo en dos y hay que volver a sacar los resúmenes de los que quedan.
+
+## Trozos que no cambian
+
+<Desarrolla tema="carga-en-dynamo" />
+
+Con puntos al azar, cada máquina nueva cambia los tramos de otras. Las que le tenían que pasar datos recorrían los suyos enteros para separar los que ya no les tocaban, y como lo hacían despacio para no estorbar a los clientes, en la temporada de más ventas poner en marcha una máquina llegó a tardar casi un día <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§6.2, p. 12" />. Amazon probó tres maneras:
+
+<Comparativa titulo="Las tres maneras de repartir que probó Dynamo">
+
+| | Los tramos | De quién es cada uno | Cómo salió |
+|---|---|---|---|
+| La primera <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§6.2, p. 12" /> | entre cada dos puntos al azar | de la máquina del punto | altas lentas y árboles que rehacer |
+| La segunda <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§6.2, pp. 12-13" /> | todos iguales y fijos | de las primeras que se encuentren desde el final del tramo | la que peor reparte |
+| La tercera <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§6.2, p. 13" /> | todos iguales y fijos | de quien se lo haya quedado, y todas tienen los mismos | la que mejor reparte |
+
+</Comparativa>
+
+La tercera es casi lo contrario de la idea de 1997. El círculo se corta una vez, en trozos iguales y en muchos más que máquinas, y ya no se vuelve a cortar. Una clave está siempre en el mismo trozo, y lo que cambia de manos son los trozos:
+
+<Codigo ejemplo="repartir-datos/anillo" archivo="particiones.py" region="entra" />
+
+<Salida ejemplo="repartir-datos/anillo" paso="particiones" />
+
+Como los trozos caen donde caen, dos seguidos pueden ser de la misma máquina. Al sacar la lista de preferencia se saltan las repetidas, igual que se hacía con los puntos.
+
+Se mueve lo mismo que con el anillo, lo justo para la nueva. Como cada trozo es un archivo, se copia de una vez sin mirar qué hay dentro, y su árbol de Merkle sigue valiendo. La lista de quién tiene qué es de 64 nombres, y no de miles de puntos. En la prueba de Amazon, con treinta máquinas y tres copias, ocupaba mil veces menos <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§6.2, p. 13" />.
+
+A cambio, entrar o salir hay que coordinarlo, porque dos máquinas nuevas no pueden quedarse con el mismo trozo. Y el número de trozos se elige el primer día. Con 64 no se puede pasar de 64 máquinas.
+
+## Una noticia que corre
+
+<Desarrolla tema="pertenencia-por-rumores" />
+
+Todo esto cuenta con que las máquinas saben cómo está el círculo. Podría decirlo un servidor que lo tuviera apuntado, y el día que se apagara no se podría añadir ni quitar a nadie. En Dynamo, una persona da de alta la máquina nueva en cualquiera de las otras, y desde ahí la noticia corre sola. Cada segundo, cada máquina elige a otra al azar y las dos se cuentan lo que saben <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§4.8.1, p. 8" />. Es un <Define id="protocolo-de-rumores">protocolo de rumores</Define>. Los hay más sencillos, en los que llama la que tiene algo nuevo y las que no saben nada esperan a que las llamen. Este programa cuenta los segundos que tarda una noticia de las dos maneras:
+
+<Codigo ejemplo="repartir-datos/swim" archivo="rumores.py" region="rondas" />
+
+<Predice id="la-ultima-en-enterarse" pregunta="Son mil máquinas. Si solo llaman las que ya lo saben, la última se entera a los dieciocho segundos, más o menos. ¿Y si llaman todas, y en cada llamada las dos se cuentan lo que saben?" ejemplo="repartir-datos/swim" paso="rumores">
+  <Opcion>Lo mismo, porque la que no sabe nada no tiene nada que contar</Opcion>
+  <Opcion salida="1000              18.1                  9.1">La mitad, unos nueve</Opcion>
+  <Opcion>Unos dos segundos</Opcion>
+  <Respuesta>
+  La mitad. La que no sabe nada no tiene nada que contar, pero puede tocarle una que sí, y entonces se entera. Al principio pasa pocas veces. Cuando ya lo saben casi todas, da igual a quién llame.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="repartir-datos/swim" paso="rumores" />
+
+Cuando solo hablan las que lo saben, lo que más cuesta es el final. Casi todas las llamadas van a quien ya lo sabía, y a una de las que faltan no la llama nadie en ese segundo con una probabilidad de más o menos 0,37, así que cada vez quedan algo más de un tercio de las que quedaban. Si llaman todas, para que una siga sin saberlo tiene que haber llamado además a otra que tampoco lo sabe, y cuando faltan diez de mil eso ocurre muy pocas veces. Con diez veces más máquinas se tardan unos seis segundos más de la primera manera, y dos o tres de la segunda.
+
+Nadie sabe cuándo se ha enterado la última. Durante esos segundos unas calculan con un círculo y otras con el de antes, y una clave puede tener dos listas de preferencia. Y si se dan de alta dos máquinas a la vez, cada una por su lado, pueden tardar en saber la una de la otra. Para que el círculo no se quede partido hay unas pocas, las semillas, que todas conocen desde el principio y con las que todas acaban hablando <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§4.8.2, p. 9" />.
+
+### El anillo de Riak
+
+<Desarrolla tema="el-anillo-de-riak" />
+
+Dynamo no se podía descargar. Riak es una base de datos libre que hizo lo mismo a partir del artículo, y en ella se ven juntas las dos piezas. El círculo está cortado en un número fijo de trozos, igual en todas las máquinas, y cada una guarda la lista entera, una pareja de tramo y dueña por cada trozo. La primera se los queda todos. La que llega le pide la lista a una de las que están, se queda con los que le tocan, que son los trozos divididos entre las máquinas, y le cuenta el cambio a otra elegida al azar <F id="16_lib_2011_aosa_v1_riak" en="§ 15.6. Replication and Communication in Riak" />.
+
+Quien quiera un dato puede preguntar a cualquiera. Tiene la lista y sabe a quién pasarle la petición.
+
+Está escrita en Erlang, y cada trozo es un proceso, un <T id="actor">actor</T> con su memoria y su buzón. Una máquina con dieciséis trozos tiene dieciséis, y si uno se muere por un error lo vuelve a arrancar otro proceso que lo vigila, sin que los otros quince se enteren <F id="16_lib_2011_aosa_v1_riak" en="§ 15.5.1. Supervisor Callback Functions" />. De esos vigilantes trata <C id="logica-flujos-y-actores" />.
+
+## Preguntar a uno cada vez
+
+<Desarrolla tema="swim-detectar" />
+
+Una máquina que se rompe no avisa. Tienen que darse cuenta las otras, y ya sabemos que un <T id="detector-de-fallos">detector de fallos</T> se equivoca a veces, porque estar apagada y tardar mucho se ven igual.
+
+Dynamo se conforma con lo que cada una note por su cuenta. Si B no le contesta a A, A deja de contar con B y le vuelve a preguntar de vez en cuando, aunque a C le esté contestando <F id="16_pap_2007_decandia_dynamo_amazon_sosp" en="§4.8.3, p. 9" />. Para un almacén en el que siempre hay tráfico es bastante. Si hace falta que el grupo entero lo sepa, lo primero que se ocurre es que cada máquina mande un latido a todas las demás cada segundo. Con mil máquinas son 999 000 mensajes por segundo.
+
+SWIM, de 2002, gasta dos por máquina, sean las que sean. En cada periodo, cada máquina elige a otra al azar y le pregunta si está. Si no contesta, puede que lo roto sea el camino entre las dos, y antes de darla por caída se le pide a otras que le pregunten ellas. Es el <Define id="sondeo-indirecto">sondeo indirecto</Define> <F id="16_pap_2002_das_gupta_motivala_swim_group_membership_dsn" en="§3.1, p. 4" />.
+
+<Secuencia id="sec-sondeo-indirecto" />
+
+<Codigo ejemplo="repartir-datos/swim" archivo="sondeo.py" region="sondea" />
+
+<Salida ejemplo="repartir-datos/swim" paso="sondeo" />
+
+La segunda parte de la salida es lo que tarda en notarse una caída. Sale 1,57 periodos con cien máquinas, y con diez mil saldría lo mismo. Hay más a quien vigilar y hay más vigilando, en la misma proporción.
+
+<Ecuacion id="ec-tarda-en-notarse" />
+
+La tercera parte es lo que se equivoca. Si se pierde uno de cada diez paquetes, casi veinte de cada cien veces una máquina que está bien parece caída, porque se puede perder la pregunta y también la respuesta. Con la ayuda de otras tres son ocho de cada mil. Parece poco, pero si hay mil máquinas y cada una pregunta una vez por periodo, son ocho máquinas buenas que se dan por muertas en cada periodo.
+
+### Sospechar antes de enterrar
+
+<Desarrolla tema="swim-difundir-y-sospechar" />
+
+Con un fallo así de caro, SWIM no echa a nadie a la primera. Quien no contesta queda como sospechosa. Se sigue contando con ella y se le sigue preguntando, y tiene un plazo para desmentirlo <F id="16_pap_2002_das_gupta_motivala_swim_group_membership_dsn" en="§4.2, pp. 6-7" />.
+
+Para eso tiene que enterarse de que sospechan de ella, y las noticias viajan sin mandar un mensaje de más. Van pegadas a las preguntas y a las respuestas, que se iban a mandar de todas maneras, y corren como los rumores. Cada una se pega un número de veces que crece con el logaritmo del grupo, y si no caben todas pasan delante las que menos han viajado <F id="16_pap_2002_das_gupta_motivala_swim_group_membership_dsn" en="§4.1, pp. 5-6" />. En nuestra versión caben seis:
+
+<RayosX id="rx-sondeo-de-swim" />
+
+A una máquina le pueden llegar noticias contrarias en cualquier orden, «está viva», «es sospechosa» y «está viva» otra vez. ¿Cuál vale? Cada máquina lleva un número, que es el campo `vida` y que solo puede subir ella. Cuando se entera de que sospechan, lo sube y manda que está viva. La noticia con el número más alto gana, y con el mismo gana la sospecha. Darla por caída le gana a todo, y a partir de ahí hay que volver a entrar como si fuera nueva. En `manda` son cuatro líneas.
+
+Falta un detalle. Eligiendo al azar, una máquina concreta puede tardar muchísimo en preguntar a otra. En la salida de antes hay una que tardó 739 periodos, con cien en la lista. SWIM recorre la lista entera en un orden cualquiera, la baraja y vuelve a empezar. Así, entre dos preguntas de una máquina a otra pasan menos de dos vueltas, y con cien en la lista nunca más de 199 periodos <F id="16_pap_2002_das_gupta_motivala_swim_group_membership_dsn" en="§4.3, p. 7" />.
+
+Los autores lo probaron tirando uno de cada diez paquetes mientras diecisiete procesos iban entrando en un grupo. Sin sospechas, el grupo acabó con dos o con cuatro según cómo viajaran las noticias, porque se echaban unos a otros. Con sospechas se quedó en doce <F id="16_pap_2002_das_gupta_motivala_swim_group_membership_dsn" en="§5.3, p. 9" />. Doce tampoco son diecisiete. Con una red tan mala el plazo se acaba a veces antes de que llegue el desmentido.
+
+Hay un caso en el que nada de esto acierta. Si un corte de la red deja la mitad de las máquinas a cada lado, las de cada lado preguntan a las del otro, piden ayuda, sospechan y las dan por caídas. Cada mitad se queda con un círculo sin la otra. Con quórums relajados, las dos aceptan cambios en el carrito de Ana, y cuando vuelve la línea hay dos carritos y ninguno es posterior al otro. De cómo juntarlos sin preguntar a nadie trata <C id="crdt" />.
+
+## Ejercicios
+
+<Ejercicio id="de-seis-a-nueve" titulo="De seis a nueve" tipo="lapiz">
+
+Hay seis máquinas y se ponen tres más, todas a la vez. ¿Qué parte de las claves cambia de máquina si se reparten con el resto de dividir? ¿Y con el anillo, si los trozos salieran iguales?
+
+<Pista>
+
+Escribe en dos filas los restos de los números del 0 en adelante, entre 6 y entre 9, hasta que la pareja se repita. No hace falta llegar a 54.
+
+</Pista>
+
+<Solucion>
+
+La pareja se repite cada 18 números, que es el primero que se puede dividir entre los dos. Coinciden del 0 al 5. Del 6 al 8 un resto ha vuelto a empezar y el otro no. En el 9 empieza de nuevo el segundo cuando el primero va por el 3, y ya no coinciden hasta el 18.
+
+Se quedan 6 de cada 18, una tercera parte, y se mueven dos terceras partes. Es menos de lo que sale al añadir una sola máquina, 6 de cada 7. Que 6 y 9 tengan un divisor común ayuda, y si se pasara a doce se movería solo la mitad.
+
+Con el anillo se mueven las que les tocan a las tres nuevas, tres de cada nueve. Es una tercera parte, justo la mitad que con el resto.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="buscar-la-clave-cero" titulo="Buscar la clave cero" tipo="lapiz">
+
+En un anillo de Chord de dieciséis posiciones están los nodos 1, 4, 6, 9, 12 y 15. Escribe la tabla de dedos del 4 y la del 12. Después sigue la búsqueda de la clave 0 empezando en el 4.
+
+Luego entra el nodo 13. ¿Qué claves cambian de dueño, y qué nodos tienen que cambiar algún dedo?
+
+<Pista>
+
+Los dedos del nodo n apuntan al primero que haya desde n + 1, n + 2, n + 4 y n + 8, y después del 15 viene el 0. Para la segunda parte, mira al revés, a qué distancia tiene que estar un nodo para que uno de sus dedos caiga en el 13.
+
+</Pista>
+
+<Solucion>
+
+El 4 mira desde el 5, el 6, el 8 y el 12, y sus dedos son 6, 6, 9 y 12. El 12 mira desde el 13, el 14, el 0 y el 4, y son 15, 15, 1 y 4.
+
+La clave 0 es del nodo 1. El 4 salta a su dedo más largo que no se pasa, el 12. El 12 descarta el 4 y el 1, porque los dos están más allá del 0, y salta al 15. El sucesor del 15 es el 1, y el 0 cae entre los dos. El camino es 4, 12, 15 y 1.
+
+Cuando entra el 13 solo cambia de dueño la clave 13, que era del 15. La 14 y la 15 siguen siendo suyas.
+
+El 13 está a distancia 1 del 12 y a distancia 4 del 9, así que cambian el primer dedo del 12 y el tercero del 9, que apuntaban al 15. A distancia 2 y a distancia 8 están el 11 y el 5, y ahí no hay nadie. Solo dos nodos de seis tienen algo que arreglar.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="a-distancias-iguales" titulo="Puntos a distancias iguales" tipo="codigo">
+
+Alguien dice que lo de los nodos virtuales es complicarse la vida. Propone un solo punto por máquina, y ponerlos todos a la misma distancia. Con cinco máquinas, un punto cada quinta parte del círculo, y cuando entra otra se vuelven a colocar los seis.
+
+Escribe una prueba que invente círculos y compruebe que al entrar una máquina las claves solo se mueven hacia ella. Pásasela a `Anillo` y a la propuesta.
+
+<Pista>
+
+Apunta de quién es cada clave antes, mete la máquina y vuelve a mirar. Cada clave tiene que seguir siendo de la misma o ser de la nueva. Las pruebas que inventan sus propios casos se cuentan en <C id="pruebas-que-buscan" />.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="repartir-datos/anillo" archivo="propiedades.py" region="propiedad" />
+
+<Codigo ejemplo="repartir-datos/anillo" archivo="propiedades.py" region="a-distancias-iguales" />
+
+<Codigo ejemplo="repartir-datos/anillo" archivo="propiedades.py" region="prueba" />
+
+<Salida ejemplo="repartir-datos/anillo" paso="propiedades" />
+
+La propuesta falla a la primera. El reparto queda perfecto, y para conseguirlo se han movido los puntos de las que ya estaban, así que cada tramo se corre un poco y muchas claves pasan de una vieja a otra vieja. Tiene equilibrio y no tiene monotonía.
+
+En el anillo la propiedad se cumple porque `entra` solo añade puntos y nunca cambia los que hay. Una clave que ahora encuentra otro punto antes del suyo solo ha podido encontrar uno de los nuevos.
+
+Que los quinientos círculos pasen no lo demuestra. Este argumento sí, y la prueba sirve para que siga siendo verdad cuando alguien toque el código.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-lectura-que-no-lo-ve" titulo="Una lectura que no lo ve" tipo="instrumento">
+
+Con tres copias, W = 2 y R = 2, consigue que una lectura no vea una escritura que ya había terminado. Hazlo apagando y encendiendo máquinas. Después inténtalo sin quórum relajado.
+
+<Instrumento id="ins-quorum-de-dynamo" />
+
+<Pista>
+
+Para que nadie de los que contestan a la lectura tenga lo nuevo, la escritura tiene que haber terminado en máquinas que no son las suyas.
+
+</Pista>
+
+<Solucion>
+
+Se apagan dos de las tres, y se escribe. Con el quórum relajado la escritura termina, en la que queda y en dos prestadas. Se encienden las dos y, antes de que les devuelvan nada, se apaga la tercera. Ahora la lectura pregunta a las dos que han vuelto, que no tienen nada nuevo, y con sus dos respuestas ya le basta.
+
+Sin relajar no se puede. Con dos apagadas la escritura no termina, y si termina es porque la tienen dos de las tres. Cualquier pareja que conteste incluye a una de esas.
+
+Con W = 3 pasa lo mismo que antes si el quórum es relajado, porque las tres que confirman pueden ser una suya y dos prestadas. Lo que lo impide es que solo cuenten las de la lista.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="como-lo-repartirias" titulo="Cómo lo repartirías" tipo="diseno">
+
+Di en cada caso con qué clave repartirías, si por rango o por hash, y qué N, W y R pondrías:
+
+1. Las sesiones de la tienda, que se pueden volver a crear pidiendo la contraseña.
+2. Los mensajes de un programa de chat. Se leen los últimos de una conversación.
+3. Los asientos de un teatro.
+4. Las medidas de diez mil termómetros, una por minuto. Se piden las de un termómetro en un mes, y a veces las de todos en una hora.
+
+<Pista>
+
+En cada uno, piensa qué se lee junto, qué se escribe ahora mismo y qué pasa si dos personas ven cosas distintas.
+
+</Pista>
+
+<Solucion>
+
+**Las sesiones.** Por el hash de la sesión, y con una copia bastaría si no importa que la gente tenga que volver a entrar cuando se apaga una máquina. Con dos copias, W = 1 y R = 1 se pierden muy pocas, y alguna vez se verá un carrito de hace un segundo.
+
+**El chat.** Por el hash de la conversación, y dentro de cada máquina en orden de fecha. Una conversación entera está junta y las más activas van a sitios distintos. Tres copias con dos y dos. Si un grupo tiene cien mil personas escribiendo, esa clave estará caliente y habrá que cortarla, por ejemplo por días.
+
+**El teatro.** Los asientos de una función van juntos, porque comprar cuatro seguidos es una operación. Aquí no valen los quórums, porque con dos escrituras a la vez las dos pueden terminar y se vende el asiento dos veces. Hace falta que alguien ponga orden, con un registro como el de <C id="raft" /> por cada función o con una base de datos de una sola máquina, que para un teatro sobra.
+
+**Los termómetros.** Por el hash del termómetro y, dentro, por fecha. Un mes de uno se lee seguido en una máquina, y las escrituras de ahora se reparten entre todas. Pedir una hora de todos obliga a preguntar a todas las máquinas, y si solo se hace a veces se puede aguantar. Con la fecha delante sería al revés, y las diez mil escrituras de cada minuto irían a la misma. Con W = 1 basta, porque una medida perdida entre tantas no cambia nada.
+
+</Solucion>
+
+</Ejercicio>

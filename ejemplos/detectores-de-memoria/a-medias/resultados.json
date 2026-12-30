@@ -1,0 +1,55 @@
+{
+  "id": "detectores-de-memoria/a-medias",
+  "huella": "e64f86a8cf5285beff8a078b55da92b1461ff24d62bf552ba8b828ddfa0bccfc",
+  "huellas": {
+    "manifiesto": "c0a5b15f40d4e32040d262fa55bf16a011ee1738df9aa05885cadac5430ce137",
+    "archivos": [
+      {
+        "nombre": "caja.c",
+        "huella": "26bf5289e07eac42ce2475d75175b52b28b5a8b27614ad30314a17500d372074"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:27:28.417Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "valgrind": "valgrind-3.26.0"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -g -fsanitize=address caja.c -o caja && ./caja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "escritos los bytes 6 a 9 de una caja de 8\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -g -fsanitize=address caja.c -o caja && ./caja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "escritos los bytes 6 a 9 de una caja de 8\n",
+      "errores": ""
+    },
+    {
+      "id": "con-ubsan",
+      "orden": "gcc -std=c23 -g -fsanitize=undefined caja.c -o caja && ./caja 2>&1 | grep 'runtime error' >&2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "caja.c:7:12: runtime error: store to misaligned address ‹A› for type 'int', which requires 4 byte alignment\n"
+    },
+    {
+      "id": "con-memcheck",
+      "orden": "gcc -std=c23 -g caja.c -o caja && valgrind ./caja 2>&1 | grep -E 'Invalid|caja.c|Address|SUMMARY' >&2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "==‹pid›== Invalid write of size 4\n==‹pid›==    at ‹A›: main (caja.c:7)\n==‹pid›==  Address ‹B› is 6 bytes inside a block of size 8 alloc'd\n==‹pid›==    by ‹A-0x15›: main (caja.c:5)\n==‹pid›== HEAP SUMMARY:\n==‹pid›== ERROR SUMMARY: 1 errors from 1 contexts (suppressed: 0 from 0)\n"
+    }
+  ]
+}

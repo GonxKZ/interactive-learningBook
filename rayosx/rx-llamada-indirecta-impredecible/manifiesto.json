@@ -24,8 +24,14 @@
     {
       "capa": "ir-o2",
       "de": "total += v[i]->ops->area(v[i]);",
-      "contiene": "load ptr",
-      "texto": "Las lecturas de más, que la llamada directa no hace: una saca de la figura la dirección de su tabla y otra saca de la tabla la dirección de la función."
+      "contiene": "load ptr, ptr %0",
+      "texto": "La primera lectura que la llamada directa no hace. Saca de la figura la dirección de su tabla."
+    },
+    {
+      "capa": "ir-o2",
+      "de": "total += v[i]->ops->area(v[i]);",
+      "contiene": "load ptr, ptr %area",
+      "texto": "La segunda. Saca de la tabla la dirección de la función, y hasta que no llega no se sabe adónde hay que ir."
     },
     {
       "capa": "bytes-o2",

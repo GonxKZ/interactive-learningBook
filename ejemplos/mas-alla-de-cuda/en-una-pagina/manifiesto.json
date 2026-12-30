@@ -1,0 +1,26 @@
+{
+  "id": "mas-alla-de-cuda/en-una-pagina",
+  "titulo": "La misma suma en tres procesadores, desde una página web",
+  "archivos": [
+    "suma.wgsl",
+    "pedidos.wgsl",
+    "lanzar.js",
+    "pagina.html",
+    "capturar.mjs",
+    "captura.txt"
+  ],
+  "pasos": [
+    {
+      "id": "tres",
+      "titulo": "Sumar 65 536 unos con Chrome",
+      "orden": "cat captura.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "con_32 +65536 +32768 +65536"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

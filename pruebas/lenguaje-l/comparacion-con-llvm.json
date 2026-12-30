@@ -1,0 +1,8 @@
+{
+  "compilador": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "fecha": "2026-12-22",
+  "fijos": 14,
+  "alAzar": 1000,
+  "semilla": 3,
+  "huella": "0601e8293587cd2837854e3774addcc3d8561dafd27c67eee059753e49f0aa53"
+}

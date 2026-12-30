@@ -1,0 +1,34 @@
+{
+  "id": "paradigmas/quien-cuenta",
+  "titulo": "Contar llamadas con estado y sin él",
+  "archivos": [
+    "antes.py",
+    "sin_estado.py",
+    "con_estado.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Las tres versiones",
+      "orden": "python3 antes.py; python3 sin_estado.py; python3 con_estado.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[25, 25, 4] 4"
+        }
+      }
+    },
+    {
+      "id": "cambios",
+      "titulo": "Cuántas líneas ha habido que escribir",
+      "orden": "for f in sin_estado con_estado; do echo \"$f.py: $(diff antes.py $f.py | grep -c \"^> *[^ ]\") líneas nuevas o cambiadas\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con_estado.py: 4 líneas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

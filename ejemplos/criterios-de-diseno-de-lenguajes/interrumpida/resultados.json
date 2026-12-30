@@ -1,0 +1,50 @@
+{
+  "id": "criterios-de-diseno-de-lenguajes/interrumpida",
+  "huella": "bf807c97f4f546118e38cb26b66610cbcbd4fc41c77fee607e4305f39da539a5",
+  "huellas": {
+    "manifiesto": "9a6c554962b40dc8d11a38c234fe2a2873cfac294c4df72d8a7e18962d71c3e4",
+    "archivos": [
+      {
+        "nombre": "lee.c",
+        "huella": "d084af98b6de6b9cbf7a8751667abeb69596e71358b6996c5e5760a8fbae7e17"
+      },
+      {
+        "nombre": "lee.py",
+        "huella": "2cf35900d13980d8c511fa99a64a352f04ca88f5cbb86f7881c745c3c60f478f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:12:14.942Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "falla",
+      "orden": "gcc -Wall -Wextra lee.c -o lee && ./lee",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "read ha fallado: Interrupted system call\n",
+      "errores": ""
+    },
+    {
+      "id": "sigue",
+      "orden": "./lee repite",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "read ha leído «hola»\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 lee.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ha llegado la señal\nread ha leído b'hola'\n",
+      "errores": ""
+    }
+  ]
+}

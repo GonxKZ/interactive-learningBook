@@ -1,0 +1,36 @@
+{
+  "id": "concurrencia-y-paralelismo/grupo",
+  "huella": "e2f8fbd33c742347f85999844b88bc8246c6233cc6170e6e678709950b201f84",
+  "huellas": {
+    "manifiesto": "43f86872873b2a0814709ad2b212887b016e4ad9dfcf092a1c472d0a798f68f0",
+    "archivos": [
+      {
+        "nombre": "grupo.cpp",
+        "huella": "76310c070f952a45ad14e998e63fb3d25b290709797b2d0faa081069c903bb7e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:19:04.548Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 35.57
+  },
+  "pasos": [
+    {
+      "id": "repartir",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra grupo.cpp -o grupo && ./grupo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con fetch_add      : una vez 10000, ninguna 0, repetidas 0\ncon load y store   : una vez 9963, ninguna 0, repetidas 37\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "mover-lo-vivo/conservador",
+  "titulo": "Un recolector para C",
+  "archivos": [
+    "conservador.c"
+  ],
+  "pasos": [
+    {
+      "id": "conservador",
+      "titulo": "Una dirección, un número y sus bits al revés",
+      "orden": "gcc -std=c23 -O1 conservador.c -l:libgc.so.1 -o conservador && ./conservador",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se va el segundo"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

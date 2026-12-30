@@ -1,0 +1,22 @@
+{
+  "id": "ocurre-antes/mensajes",
+  "titulo": "Sucesos de tres personas que se escriben",
+  "archivos": [
+    "antes.py",
+    "tres.txt"
+  ],
+  "pasos": [
+    {
+      "id": "ordenar",
+      "titulo": "Las parejas de sucesos que no están ordenadas",
+      "orden": "python3 antes.py tres.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^7 sucesos, 21 parejas, 7 sin relación:$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

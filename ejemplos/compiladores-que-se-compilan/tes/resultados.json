@@ -1,0 +1,57 @@
+{
+  "id": "compiladores-que-se-compilan/tes",
+  "huella": "97a8e6fb5149ad3d4a879afe694002cc9b098ae6a695886a6cd0d62a260c30c9",
+  "huellas": {
+    "manifiesto": "a191b22cd776cb5e0762c32dde93ef5b9706a966e22b271e03856e1d7314f1c6",
+    "archivos": [
+      {
+        "nombre": "tes.py",
+        "huella": "2489d6fcbe18884447aa952f926430d8e962399ebce16160b05311acb71aad1e"
+      },
+      {
+        "nombre": "mudanza.py",
+        "huella": "61ad837e8573fc27cdf67140306c6490377ae61c9fc5a7d4c3620f11119e3f1b"
+      },
+      {
+        "nombre": "atajo.py",
+        "huella": "50eeae1c1355218c6528c6887460cbd9b44e21b8fc44fe0affd9e958456f39a0"
+      },
+      {
+        "nombre": "tropiezos.py",
+        "huella": "db1554a0c3c875a6013657b98d3434dea0082e4b7bcd515ab0150e9b9eac2a1a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T10:41:31.313Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "mudanza",
+      "orden": "python3 mudanza.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "T(de='BCPL', a='B', en='A')\nT(de='BCPL', a='B', en='B')\n",
+      "errores": ""
+    },
+    {
+      "id": "atajo",
+      "orden": "python3 atajo.py",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "en B no se puede ejecutar algo escrito en BCPL\n"
+    },
+    {
+      "id": "tropiezos",
+      "orden": "python3 tropiezos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "copiar el cruzado a B: en B no se puede ejecutar algo escrito en A\ncon un compilador de C: no encajan, uno está en BCPL y el otro lee C\nun año después, en B: T(de='BCPL', a='B', en='B')\ncon uno que escribe ARM: T(de='C', a='x86', en='ARM')\n",
+      "errores": ""
+    }
+  ]
+}

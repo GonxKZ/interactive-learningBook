@@ -1,0 +1,21 @@
+{
+  "id": "exclusion-mutua/record",
+  "titulo": "La puntuación más alta",
+  "archivos": [
+    "record.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "apuntar",
+      "titulo": "Diez millones de partidas de cuatro jugadores",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra record.cpp -o record && ./record",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^en dos pasos: [1-9]\\d* récords equivocados\\ncomparando:   0 récords equivocados$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

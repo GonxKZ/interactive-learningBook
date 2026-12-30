@@ -1,0 +1,32 @@
+{
+  "id": "punteros-inteligentes/dos-punteros",
+  "titulo": "Dos funciones que devuelven un puntero",
+  "archivos": [
+    "particulas.hpp",
+    "olvidar.cpp",
+    "de-mas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "olvidar",
+      "titulo": "Usar los dos y no liberar ninguno",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address olvidar.cpp -o olvidar && ./olvidar 2> aviso.txt || { grep -vE '^ +#|^$|==ABORTING' aviso.txt >&2; exit 1; }",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "leak",
+        "aviso": "16 byte(s) leaked"
+      }
+    },
+    {
+      "id": "de-mas",
+      "titulo": "Liberar los dos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address de-mas.cpp -o de-mas && ./de-mas 2> aviso.txt || { grep -E 'ERROR|SUMMARY|bytes inside' aviso.txt >&2; exit 1; }",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "attempting free on address which was not malloc()-ed"
+      }
+    }
+  ],
+  "determinista": true
+}

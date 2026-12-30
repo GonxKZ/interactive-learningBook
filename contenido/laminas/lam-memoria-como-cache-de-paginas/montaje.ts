@@ -10,6 +10,8 @@
  *
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es un centímetro de papel.
  */
+import { pasosDe, suNumero, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import lamina from './lamina.ts';
 
@@ -24,11 +26,10 @@ export const REPOSO: Estado = { recorrido: 'falta-un-marco', paso: null };
 export const RECORRIDOS: readonly Estado['recorrido'][] = ['falta-un-marco', 'no-queda-nada'];
 
 /** Cada paso de los recorridos de la lámina, contado desde 0. */
-export function estadoDelPaso(recorrido: string, paso: number): Estado {
-  const conocido = RECORRIDOS.find((uno) => uno === recorrido);
-  if (conocido === undefined) throw new RangeError(`El montaje no conoce el recorrido «${recorrido}»`);
-  return { recorrido: conocido, paso };
-}
+export const estadoDelPaso = ((recorrido, paso) => ({
+  recorrido: suRecorrido(RECORRIDOS, recorrido),
+  paso: suNumero(pasosDe(lamina, recorrido), paso),
+})) satisfies EstadoDelPaso<Estado>;
 
 type Lista = 'activas' | 'inactivas' | 'libres';
 type Pagina = 'archivo' | 'anonima';
@@ -111,6 +112,9 @@ const ROTULOS: Readonly<Record<Lista, string>> = {
   libres: 'vacíos',
 };
 
+const ROTULO_DE: Readonly<Record<Pagina, string>> = { archivo: 'archivo', anonima: 'anónima' };
+const TONO_DE: Readonly<Record<Pagina, number>> = { archivo: 0.3, anonima: -0.8 };
+
 /** El lugar 0 queda a la derecha, junto a `kswapd` y a los sitios a los que va lo que se echa. */
 const sitioDe = ({ lista, lugar }: Pick<Marco, 'lista' | 'lugar'>): V3 => [
   11.6 - lugar * PASO_ENTRE_MARCOS,
@@ -164,22 +168,37 @@ const QUIETOS: readonly Solido[] = [
     id: 'placa',
     pieza: 'ram',
     forma: 'caja',
-    en: [0, 0, 0.5],
-    mide: [31, SUELO, 13],
+    en: [-1.5, 0, 0.5],
+    mide: [34, SUELO, 13],
     material: 'silicio',
     turno: 0,
-    impresos: [{ texto: 'memoria física', en: [-9.8, 5.75], cuerpo: 1.3, tinta: 'claro' }],
+    impresos: [
+      { texto: 'memoria física', en: [-10.7, 5.7], cuerpo: 1.4, tinta: 'claro' },
+      { texto: ROTULO_DE.archivo, en: [2.6, 5.7], cuerpo: 1.4, tinta: 'claro' },
+      { texto: ROTULO_DE.anonima, en: [11.4, 5.7], cuerpo: 1.4, tinta: 'claro' },
+    ],
   },
+  // De qué es cada hoja se dice una vez, con una de muestra. En todas no cabría de un tamaño que se leyera.
+  // No son de ninguna pieza: al elegir la placa cogerían su verde, y solo se distinguen por el color.
+  ...(['archivo', 'anonima'] as const).map((guarda, i): Solido => ({
+    id: `muestra-de-${guarda}`,
+    forma: 'caja',
+    en: [-2.6 + i * 8.7, SUELO, 6.2],
+    mide: [1.3, 0.14, 1.3],
+    material: 'papel',
+    tono: TONO_DE[guarda],
+    turno: 0,
+  })),
   ...LISTAS.map((lista, orden): Solido => ({
     id: `carril-${lista}`,
     pieza: `ram/${lista}`,
     forma: 'caja',
-    en: [0, SUELO, Z_DE[lista]],
-    mide: [30, CARRIL, 3.2],
+    en: [-1.5, SUELO, Z_DE[lista]],
+    mide: [33, CARRIL, 3.2],
     material: 'carton',
     tono: -0.3,
     turno: 0.1 + orden * 0.1,
-    impresos: [{ texto: ROTULOS[lista], en: [-12.9, 1.1], cuerpo: 0.7 }],
+    impresos: [{ texto: ROTULOS[lista], en: [-12.8, 0.9], cuerpo: 1.28 }],
   })),
   tarjeta('tarjeta-de-kswapd', 'kswapd', KSWAPD, 'kswapd', 0.45),
   hilo(
@@ -253,7 +272,10 @@ const QUIETOS: readonly Solido[] = [
   hilo('hilo-del-asesino', 'asesino', [17.7, 0.2, 6.5], alExtremo('libres', 'viejo', 0.9), 1.2, 0.95),
 ];
 
-/** La de archivo es blanca y la anónima, gris. Las del proceso que va a morir se ponen negras. */
+/**
+ * La de archivo es blanca y la anónima, gris. Las del proceso que va a morir se ponen negras. Solo llevan escrito qué son
+ * las pocas de las que se habla de cerca: las más viejas y la que acaba en el disco.
+ */
 const hoja = (numero: number, guarda: Pagina, pieza: string, en: V3, condenada: boolean): Solido => ({
   id: `hoja-${String(numero)}`,
   pieza,
@@ -261,17 +283,13 @@ const hoja = (numero: number, guarda: Pagina, pieza: string, en: V3, condenada: 
   en,
   mide: [2.3, 0.14, 2.3],
   material: condenada ? 'resina' : 'papel',
-  tono: condenada ? 0 : guarda === 'archivo' ? 0.3 : -0.8,
+  tono: condenada ? 0 : TONO_DE[guarda],
   aparte: [0, 1.6, 0],
   turno: 0.35,
-  impresos: [
-    {
-      texto: guarda === 'archivo' ? 'archivo' : 'anónima',
-      en: [0, 0],
-      cuerpo: 0.52,
-      ...(condenada ? { tinta: 'claro' as const } : {}),
-    },
-  ],
+  impresos:
+    pieza.startsWith('ram/') && pieza !== 'ram/inactivas/mas-viejas'
+      ? []
+      : [{ texto: ROTULO_DE[guarda], en: [0, 0], cuerpo: 0.52 }],
 });
 
 function solidosDe(estado: Estado): readonly Solido[] {
@@ -330,7 +348,7 @@ export function montaje(estado: Estado): Montaje {
   };
   return {
     metros: 0.01,
-    pose: { mira: [5, 1, -4], distancia: 79, grados: -14, altura: 46 },
+    pose: { mira: [3.7, 1, -4], distancia: 82, grados: -14, altura: 46 },
     solidos: [...QUIETOS, ...solidosDe(estado)].map(conLuz),
   };
 }

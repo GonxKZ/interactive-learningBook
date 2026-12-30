@@ -1,0 +1,21 @@
+{
+  "id": "nombres-en-python/bytecode",
+  "titulo": "Qué instrucciones ponen un nombre, en CPython",
+  "archivos": [
+    "ver.py"
+  ],
+  "pasos": [
+    {
+      "id": "ver",
+      "titulo": "Ver las instrucciones",
+      "orden": "python3 ver.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "STORE_NAME b"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

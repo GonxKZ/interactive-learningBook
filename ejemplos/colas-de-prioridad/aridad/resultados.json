@@ -1,0 +1,65 @@
+{
+  "id": "colas-de-prioridad/aridad",
+  "huella": "4508bd679cf0772e017fc9f0413c07f8269f39afc3bd561efab4850c8ee47565",
+  "huellas": {
+    "manifiesto": "916e2ec051b9ea394f2034841ee39454803d06a09a101d51b196754a8867986e",
+    "archivos": [
+      {
+        "nombre": "d-ario.hpp",
+        "huella": "0be85acadd21a6efed75463be35eee8bb09016a2d3f33b794c52147c09e35531"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "1b57d6f14927f08aec0d876981d3b07015e6e8d7dd743789d0008d3e7b2b9c11"
+      },
+      {
+        "nombre": "medir.cpp",
+        "huella": "e1978f05acfe6d4296765c74f6e623e9c830e215f4da9b22378b33b324deb75b"
+      },
+      {
+        "nombre": "resumen.awk",
+        "huella": "13730e6e70981078e99311053b50f2662c3f417bd637526b6d49c81ad8018400"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:25:12.980Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 30.28
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -mavx512f medir.cpp -o medir && ./medir | tee medidas.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1024 std::priority_queue 152.1\n1024 2-hijos-sin-saltos 105.1\n1024 2-hijos-con-saltos 200.0\n1024 4-hijos-sin-saltos 153.1\n1024 4-hijos-con-saltos 221.2\n1024 8-hijos-sin-saltos 172.4\n1024 8-hijos-con-saltos 281.1\n1024 16-hijos-de-golpe 194.2\n65536 std::priority_queue 292.2\n65536 2-hijos-sin-saltos 181.7\n65536 2-hijos-con-saltos 343.0\n65536 4-hijos-sin-saltos 234.8\n65536 4-hijos-con-saltos 387.5\n65536 8-hijos-sin-saltos 319.7\n65536 8-hijos-con-saltos 449.9\n65536 16-hijos-de-golpe 136.4\n1048576 std::priority_queue 953.0\n1048576 2-hijos-sin-saltos 874.2\n1048576 2-hijos-con-saltos 614.4\n1048576 4-hijos-sin-saltos 677.7\n1048576 4-hijos-con-saltos 745.7\n1048576 8-hijos-sin-saltos 766.7\n1048576 8-hijos-con-saltos 876.7\n1048576 16-hijos-de-golpe 331.3\n8388608 std::priority_queue 2360.0\n8388608 2-hijos-sin-saltos 2174.3\n8388608 2-hijos-con-saltos 918.9\n8388608 4-hijos-sin-saltos 1330.1\n8388608 4-hijos-con-saltos 1102.8\n8388608 8-hijos-sin-saltos 1166.3\n8388608 8-hijos-con-saltos 1192.8\n8388608 16-hijos-de-golpe 567.9\n1024 std::priority_queue 139.8\n1024 2-hijos-sin-saltos 103.3\n1024 2-hijos-con-saltos 195.8\n1024 4-hijos-sin-saltos 136.1\n1024 4-hijos-con-saltos 210.1\n1024 8-hijos-sin-saltos 171.3\n1024 8-hijos-con-saltos 238.7\n1024 16-hijos-de-golpe 137.3\n65536 std::priority_queue 249.3\n65536 2-hijos-sin-saltos 191.6\n65536 2-hijos-con-saltos 357.5\n65536 4-hijos-sin-saltos 250.6\n65536 4-hijos-con-saltos 406.9\n65536 8-hijos-sin-saltos 339.4\n65536 8-hijos-con-saltos 440.0\n65536 16-hijos-de-golpe 158.9\n1048576 std::priority_queue 1080.8\n1048576 2-hijos-sin-saltos 909.0\n1048576 2-hijos-con-saltos 601.5\n1048576 4-hijos-sin-saltos 736.9\n1048576 4-hijos-con-saltos 815.5\n1048576 8-hijos-sin-saltos 870.9\n1048576 8-hijos-con-saltos 878.2\n1048576 16-hijos-de-golpe 305.2\n8388608 std::priority_queue 2260.5\n8388608 2-hijos-sin-saltos 2137.6\n8388608 2-hijos-con-saltos 948.1\n8388608 4-hijos-sin-saltos 1259.9\n8388608 4-hijos-con-saltos 1073.6\n8388608 8-hijos-sin-saltos 1161.5\n8388608 8-hijos-con-saltos 1382.9\n8388608 16-hijos-de-golpe 609.7\n1024 std::priority_queue 139.3\n1024 2-hijos-sin-saltos 104.2\n1024 2-hijos-con-saltos 193.6\n1024 4-hijos-sin-saltos 136.9\n1024 4-hijos-con-saltos 216.4\n1024 8-hijos-sin-saltos 182.1\n1024 8-hijos-con-saltos 235.9\n1024 16-hijos-de-golpe 138.7\n65536 std::priority_queue 243.8\n65536 2-hijos-sin-saltos 203.9\n65536 2-hijos-con-saltos 327.7\n65536 4-hijos-sin-saltos 237.0\n65536 4-hijos-con-saltos 380.9\n65536 8-hijos-sin-saltos 317.7\n65536 8-hijos-con-saltos 422.7\n65536 16-hijos-de-golpe 150.6\n1048576 std::priority_queue 986.2\n1048576 2-hijos-sin-saltos 874.4\n1048576 2-hijos-con-saltos 625.9\n1048576 4-hijos-sin-saltos 613.8\n1048576 4-hijos-con-saltos 723.5\n1048576 8-hijos-sin-saltos 706.5\n1048576 8-hijos-con-saltos 789.5\n1048576 16-hijos-de-golpe 307.0\n8388608 std::priority_queue 2361.3\n8388608 2-hijos-sin-saltos 2224.6\n8388608 2-hijos-con-saltos 929.7\n8388608 4-hijos-sin-saltos 1231.8\n8388608 4-hijos-con-saltos 1085.6\n8388608 8-hijos-sin-saltos 1095.6\n8388608 8-hijos-con-saltos 1230.0\n8388608 16-hijos-de-golpe 582.2\n1024 std::priority_queue 138.6\n1024 2-hijos-sin-saltos 105.1\n1024 2-hijos-con-saltos 213.2\n1024 4-hijos-sin-saltos 137.1\n1024 4-hijos-con-saltos 208.8\n1024 8-hijos-sin-saltos 169.5\n1024 8-hijos-con-saltos 233.6\n1024 16-hijos-de-golpe 136.5\n65536 std::priority_queue 243.7\n65536 2-hijos-sin-saltos 183.1\n65536 2-hijos-con-saltos 332.3\n65536 4-hijos-sin-saltos 234.4\n65536 4-hijos-con-saltos 366.7\n65536 8-hijos-sin-saltos 304.9\n65536 8-hijos-con-saltos 409.7\n65536 16-hijos-de-golpe 139.0\n1048576 std::priority_queue 945.5\n1048576 2-hijos-sin-saltos 880.9\n1048576 2-hijos-con-saltos 588.8\n1048576 4-hijos-sin-saltos 618.0\n1048576 4-hijos-con-saltos 698.6\n1048576 8-hijos-sin-saltos 674.9\n1048576 8-hijos-con-saltos 784.4\n1048576 16-hijos-de-golpe 284.8\n8388608 std::priority_queue 2360.3\n8388608 2-hijos-sin-saltos 2134.3\n8388608 2-hijos-con-saltos 991.9\n8388608 4-hijos-sin-saltos 1307.2\n8388608 4-hijos-con-saltos 1183.0\n8388608 8-hijos-sin-saltos 1213.5\n8388608 8-hijos-con-saltos 1338.5\n8388608 16-hijos-de-golpe 582.7\n1024 std::priority_queue 145.8\n1024 2-hijos-sin-saltos 103.9\n1024 2-hijos-con-saltos 196.3\n1024 4-hijos-sin-saltos 140.6\n1024 4-hijos-con-saltos 209.6\n1024 8-hijos-sin-saltos 182.9\n1024 8-hijos-con-saltos 239.2\n1024 16-hijos-de-golpe 143.0\n65536 std::priority_queue 256.4\n65536 2-hijos-sin-saltos 197.9\n65536 2-hijos-con-saltos 334.6\n65536 4-hijos-sin-saltos 235.6\n65536 4-hijos-con-saltos 385.9\n65536 8-hijos-sin-saltos 329.9\n65536 8-hijos-con-saltos 428.5\n65536 16-hijos-de-golpe 145.6\n1048576 std::priority_queue 1018.1\n1048576 2-hijos-sin-saltos 850.6\n1048576 2-hijos-con-saltos 630.5\n1048576 4-hijos-sin-saltos 686.9\n1048576 4-hijos-con-saltos 730.5\n1048576 8-hijos-sin-saltos 763.6\n1048576 8-hijos-con-saltos 801.6\n1048576 16-hijos-de-golpe 330.0\n8388608 std::priority_queue 2267.8\n8388608 2-hijos-sin-saltos 2190.5\n8388608 2-hijos-con-saltos 935.0\n8388608 4-hijos-sin-saltos 1262.9\n8388608 4-hijos-con-saltos 1120.5\n8388608 8-hijos-sin-saltos 1186.7\n8388608 8-hijos-con-saltos 1220.0\n8388608 16-hijos-de-golpe 606.3\n1024 std::priority_queue 144.4\n1024 2-hijos-sin-saltos 107.0\n1024 2-hijos-con-saltos 288.0\n1024 4-hijos-sin-saltos 133.4\n1024 4-hijos-con-saltos 207.3\n1024 8-hijos-sin-saltos 189.7\n1024 8-hijos-con-saltos 252.6\n1024 16-hijos-de-golpe 141.9\n65536 std::priority_queue 236.2\n65536 2-hijos-sin-saltos 185.4\n65536 2-hijos-con-saltos 337.9\n65536 4-hijos-sin-saltos 247.3\n65536 4-hijos-con-saltos 385.7\n65536 8-hijos-sin-saltos 323.1\n65536 8-hijos-con-saltos 440.4\n65536 16-hijos-de-golpe 140.2\n1048576 std::priority_queue 1143.2\n1048576 2-hijos-sin-saltos 1019.7\n1048576 2-hijos-con-saltos 620.1\n1048576 4-hijos-sin-saltos 674.9\n1048576 4-hijos-con-saltos 726.4\n1048576 8-hijos-sin-saltos 767.9\n1048576 8-hijos-con-saltos 782.6\n1048576 16-hijos-de-golpe 297.4\n8388608 std::priority_queue 2223.3\n8388608 2-hijos-sin-saltos 2213.5\n8388608 2-hijos-con-saltos 897.0\n8388608 4-hijos-sin-saltos 1257.3\n8388608 4-hijos-con-saltos 1092.8\n8388608 8-hijos-sin-saltos 1151.1\n8388608 8-hijos-con-saltos 1218.9\n8388608 16-hijos-de-golpe 602.3\n",
+      "errores": ""
+    },
+    {
+      "id": "resumen",
+      "orden": "LC_ALL=C awk -f resumen.awk medidas.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "números                  1024    65536  1048576  8388608\nstd::priority_queue       139      236      946     2223\n2-hijos-sin-saltos        103      182      851     2134\n2-hijos-con-saltos        194      328      589      897\n4-hijos-sin-saltos        133      234      614     1232\n4-hijos-con-saltos        207      367      699     1074\n8-hijos-sin-saltos        170      305      675     1096\n8-hijos-con-saltos        234      410      783     1193\n16-hijos-de-golpe         136      136      285      568\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 -mavx512f -DSOLO_LA_BIBLIOTECA medir.cpp -o medir && ./medir > medidas.txt && LC_ALL=C awk -f resumen.awk medidas.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "números                  1024    65536  1048576  8388608\nstd::priority_queue       202      308      544      920\n",
+      "errores": ""
+    }
+  ]
+}

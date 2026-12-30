@@ -1,0 +1,41 @@
+{
+  "id": "raii/disco-lleno",
+  "huella": "270dd41fd7a84175ba978c564c9afaf36972e19cf3805ae938ac900a00706c38",
+  "huellas": {
+    "manifiesto": "480dbccdec60ccb4c7603c2b9b9be581db37e05226739acf9b629be79c227239",
+    "archivos": [
+      {
+        "nombre": "lleno.cpp",
+        "huella": "eb49fe1437be7a00f8f089d480ff7b82c664106cb92fe2e16c7c34701a452f88"
+      },
+      {
+        "nombre": "registro.cpp",
+        "huella": "4e61f76985376d21bf2b0bf26310c0f7ef19ecde9b3ea321b8ef70bb7c0c232d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:12:05.762Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra lleno.cpp -o lleno && ./lleno",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "escrito en /dev/full\n/dev/full: No space left on device\n",
+      "errores": ""
+    },
+    {
+      "id": "registro",
+      "orden": "g++ -std=c++23 -Wall -Wextra registro.cpp -o registro && ./registro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "uno cerrado a tiempo, dos lo cierra su destructor\n",
+      "errores": ""
+    }
+  ]
+}

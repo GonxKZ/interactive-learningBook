@@ -1,0 +1,78 @@
+{
+  "id": "plantillas-de-clase/variant",
+  "huella": "0b251b6780340ca4d3153a624c5dd838f37061aca69c382ceadf80fcb616adac",
+  "huellas": {
+    "manifiesto": "f1c9c1f56d5b92bf40c8fd53971ee8315dda6c0057e5b18e1cd818257b8d8d32",
+    "archivos": [
+      {
+        "nombre": "variant.cpp",
+        "huella": "5793c6eace1b43a5e1043532313c56f017427f388309af017dbfeff4e829a8d1"
+      },
+      {
+        "nombre": "visitar.cpp",
+        "huella": "6ec0929f3ec57a5d3be47efd3bc545ccbb231f528a4c1be5dbb5eb0de72fc2c8"
+      },
+      {
+        "nombre": "silencio.cpp",
+        "huella": "8a036fcaa86fdf2332688d71765e624d2a7db4f5bac5515d19e907da32c6d604"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:22:34.036Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "variant",
+      "orden": "g++ -std=c++23 -Wall -Wextra variant.cpp -o variant && ./variant",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "07 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  index 0\n00 00 00 00 00 00 f8 3f  01 00 00 00 00 00 00 00  index 1\n09 00 00 00 00 00 f8 3f  00 00 00 00 00 00 00 00  index 0\n8 16 40\n",
+      "errores": ""
+    },
+    {
+      "id": "variant-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra variant.cpp -o variant && ./variant",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "07 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  index 0\n00 00 00 00 00 00 f8 3f  01 00 00 00 00 00 00 00  index 1\n09 00 00 00 00 00 f8 3f  00 00 00 00 00 00 00 00  index 0\n8 16 40\n",
+      "errores": ""
+    },
+    {
+      "id": "visitar",
+      "orden": "g++ -std=c++23 -Wall -Wextra visitar.cpp -o visitar && ./visitar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un número, 7\nun texto de 5 letras\nstd::get: wrong index for variant\n",
+      "errores": ""
+    },
+    {
+      "id": "visitar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra visitar.cpp -o visitar && ./visitar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un número, 7\nun texto de 5 letras\nstd::get: wrong index for variant\n",
+      "errores": ""
+    },
+    {
+      "id": "silencio",
+      "orden": "g++ -std=c++23 -Wall -Wextra silencio.cpp -o silencio && ./silencio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un entero, 2\n",
+      "errores": ""
+    },
+    {
+      "id": "silencio-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra silencio.cpp -o silencio && ./silencio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un entero, 2\n",
+      "errores": ""
+    }
+  ]
+}

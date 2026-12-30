@@ -1,0 +1,33 @@
+{
+  "id": "semantica-de-valor/contar-copias",
+  "huella": "7cf518bd33456016127ac5e4b830c6a2c91413b35a436468d9e4af152bdc93ad",
+  "huellas": {
+    "manifiesto": "63e9e3d72e39e5c836067c82039f05e3ea28152b2bcc116e2a2723c0575b363e",
+    "archivos": [
+      {
+        "nombre": "contar.hpp",
+        "huella": "97b36cabb93e818fcedc69be14e5bdb089a637984cdf69ef55d628a9317f0f43"
+      },
+      {
+        "nombre": "contar.cpp",
+        "huella": "67ed85fd5c3ba5fad68a1e368b83905acbcea245402cfb045a149095ac720149"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:55:19.034Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra contar.cpp -o contar && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "total         8 copias\nla_mas_alta   4 copias\nbajar         0 copias\n",
+      "errores": ""
+    }
+  ]
+}

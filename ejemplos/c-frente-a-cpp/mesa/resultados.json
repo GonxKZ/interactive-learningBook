@@ -1,0 +1,46 @@
+{
+  "id": "c-frente-a-cpp/mesa",
+  "huella": "3c8f12769c0bf67e736e17ea34de84258b16be6a22fb813d109853287d1441c6",
+  "huellas": {
+    "manifiesto": "625afb82a87eb46291ddefbe894db65dab90adfa7594a984213d80bb1570a208",
+    "archivos": [
+      {
+        "nombre": "mesa.c",
+        "huella": "3f61b8ba6d95bf7ebbcbd38a7d91d6efa4ede54f960fe530ea236ed11ac8c3c8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:45:21.208Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "c",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra mesa.c -o p && ./p; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "396\n396\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra -x c++ mesa.c -o p && ./p; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4\n4\n",
+      "errores": ""
+    },
+    {
+      "id": "uno-y-otro",
+      "orden": "gcc -std=c23 -Wall -Wextra -Wpedantic mesa.c -o c && g++ -std=c++23 -Wall -Wextra -Wpedantic -x c++ mesa.c -o cpp && ./c && ./cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "396\n4\n",
+      "errores": ""
+    }
+  ]
+}

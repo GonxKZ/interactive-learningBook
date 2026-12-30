@@ -1,0 +1,63 @@
+{
+  "id": "inicializacion/llamar",
+  "titulo": "Pasar y devolver también es dar un primer valor",
+  "archivos": [
+    "pasar.cpp",
+    "explicita.cpp",
+    "unica.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "pasar",
+      "titulo": "Un argumento y un resultado",
+      "orden": "g++ -std=c++23 -Wall -Wextra pasar.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nace con un 7\n--\nnace con un 5\n--\nnace como copia de un 5"
+        }
+      }
+    },
+    {
+      "id": "pasar-clang",
+      "titulo": "Un argumento y un resultado, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra pasar.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nace como copia de un 5"
+        }
+      }
+    },
+    {
+      "id": "explicita",
+      "titulo": "Con explicit",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c explicita.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no viable conversion from returned value of type 'int'"
+      }
+    },
+    {
+      "id": "explicita-gcc",
+      "titulo": "Con explicit, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c explicita.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "could not convert"
+      }
+    },
+    {
+      "id": "unica",
+      "titulo": "Devolver lo que no se copia, con C++14 y C++17",
+      "orden": "for e in 14 17; do g++ -std=c++$e -c unica.cpp 2>/dev/null && echo \"C++$e, sí\" || echo \"C++$e, no\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "C++14, no\nC++17, sí"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

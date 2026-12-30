@@ -1,0 +1,71 @@
+{
+  "id": "de-cpp20-a-cpp23/import-std",
+  "titulo": "La biblioteca entera, importada",
+  "archivos": [
+    "saludo.cpp",
+    "con-include.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc-sin-opcion",
+      "titulo": "Con GCC, sin más",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -c saludo.cpp 2>&1 | head -n 2; exit 1",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "-fmodules"
+      }
+    },
+    {
+      "id": "gcc-sin-preparar",
+      "titulo": "Con -fmodules, sin preparar nada",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -fmodules -c saludo.cpp 2>&1 | grep error; exit 1",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "failed to read compiled module"
+      }
+    },
+    {
+      "id": "gcc",
+      "titulo": "Preparada antes",
+      "orden": "g++ -std=c++23 -fmodules -fsearch-include-path -c bits/std.cc && g++ -std=c++23 -Wall -Wextra -fmodules saludo.cpp std.o -o saludo && ./saludo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola, Luis"
+        }
+      }
+    },
+    {
+      "id": "clang-sin-preparar",
+      "titulo": "Con Clang, sin preparar nada",
+      "orden": "clang++ -std=c++23 -fno-caret-diagnostics -c saludo.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "module 'std' not found"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang, preparada antes",
+      "orden": "clang++ -std=c++23 -Wno-reserved-module-identifier -x c++-module /usr/include/c++/15/bits/std.cc --precompile -o std.pcm && clang++ -std=c++23 -fprebuilt-module-path=. saludo.cpp std.pcm -o saludo && ./saludo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola, Luis"
+        }
+      }
+    },
+    {
+      "id": "texto",
+      "titulo": "Líneas que lee el compilador",
+      "orden": "g++ -std=c++23 -fmodules -fsearch-include-path -c bits/std.cc && for programa in con-include saludo; do printf \"%-14s\" $programa && g++ -std=c++23 -fmodules -E -P $programa.cpp | wc -l; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "saludo"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

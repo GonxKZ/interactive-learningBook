@@ -1,0 +1,50 @@
+{
+  "id": "cpp-en-la-gpu/cinco",
+  "titulo": "Cinco kernels",
+  "archivos": ["cinco.cu", "tabla.sh"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "tabla",
+      "titulo": "Lo que pasa con cada uno",
+      "orden": "sh tabla.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "std::sort           no compila    bien"
+        }
+      }
+    },
+    {
+      "id": "vector",
+      "titulo": "La primera queja del primero",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -DCUAL=1 -c cinco.cu 2>&1 | grep -m1 error: | sed 's/ (note:.*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "is not allowed"
+        }
+      }
+    },
+    {
+      "id": "throw",
+      "titulo": "La del segundo",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -DCUAL=2 -c cinco.cu",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "device code does not support exception handling"
+      }
+    },
+    {
+      "id": "typeid",
+      "titulo": "La del tercero",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -DCUAL=3 -c cinco.cu 2>&1 | grep -m1 -A2 error:",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "The operator 'typeid' is not allowed"
+        }
+      }
+    }
+  ]
+}

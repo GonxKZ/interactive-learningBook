@@ -1,0 +1,34 @@
+{
+  "id": "mover/antes",
+  "titulo": "Cómo se hacía sin `&&`",
+  "archivos": [
+    "auto.cpp",
+    "cambiar.cpp",
+    "pedir.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "cambiar",
+      "titulo": "Intercambiar en vez de copiar",
+      "orden": "g++ -std=c++98 -Wall -Wextra cambiar.cpp -o cambiar && ./cambiar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "crear().swap(w);  8000 bytes"
+        }
+      }
+    },
+    {
+      "id": "auto",
+      "titulo": "Copiar un auto_ptr",
+      "orden": "g++ -std=c++98 -w auto.cpp -o auto && ./auto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a ya no tiene nada"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

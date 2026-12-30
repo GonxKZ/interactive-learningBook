@@ -1,0 +1,33 @@
+{
+  "id": "herencia-y-despacho/ocultar",
+  "titulo": "Dos funciones con el mismo nombre",
+  "archivos": [
+    "ocultar.cpp",
+    "recuperar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ocultar",
+      "titulo": "La derivada declara otra",
+      "orden": "g++ -std=c++23 -Wall -Wextra ocultar.cpp -o ocultar && ./ocultar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a escala 3"
+        }
+      }
+    },
+    {
+      "id": "recuperar",
+      "titulo": "Con using",
+      "orden": "g++ -std=c++23 -Wall -Wextra recuperar.cpp -o recuperar && ./recuperar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 veces"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

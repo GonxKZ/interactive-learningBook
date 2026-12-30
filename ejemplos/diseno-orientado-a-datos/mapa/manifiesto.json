@@ -1,0 +1,37 @@
+{
+  "id": "diseno-orientado-a-datos/mapa",
+  "titulo": "Un bosque que arde, con objetos y con bytes",
+  "archivos": [
+    "mapa.cpp",
+    "contar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "igual",
+      "titulo": "Lo que se quema y lo que ocupa cada uno",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror mapa.cpp -o mapa && ./mapa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "distintas: 0"
+        }
+      }
+    },
+    {
+      "id": "contar",
+      "titulo": "Lo que cuesta un paso del fuego",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror mapa.cpp -o mapa && sh contar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bytes"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,25 @@
+{
+  "id": "sin-cerrojos/garantias",
+  "titulo": "Quién acaba",
+  "archivos": [
+    "garantias.py"
+  ],
+  "pasos": [
+    {
+      "id": "tabla",
+      "titulo": "Cuatro maneras de sumar uno",
+      "orden": "python3 -B garantias.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "con CAS +26 +sí +sí +no"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

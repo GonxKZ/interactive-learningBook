@@ -1,0 +1,69 @@
+{
+  "id": "teoria-de-tipos/matrices",
+  "titulo": "Un número en el tipo",
+  "determinista": true,
+  "archivos": [
+    "matriz.cpp",
+    "al-ejecutar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "matriz",
+      "titulo": "Filas por columnas, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra matriz.cpp -o matriz && ./matriz",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7 16"
+        }
+      }
+    },
+    {
+      "id": "matriz-clang",
+      "titulo": "Filas por columnas, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra matriz.cpp -o matriz && ./matriz",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7 16"
+        }
+      }
+    },
+    {
+      "id": "al-reves",
+      "titulo": "Al revés no encajan, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DAL_REVES matriz.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "deduced conflicting values"
+      }
+    },
+    {
+      "id": "al-reves-clang",
+      "titulo": "Al revés no encajan, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DAL_REVES matriz.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid operands"
+      }
+    },
+    {
+      "id": "al-ejecutar",
+      "titulo": "Un tamaño que se sabe al ejecutar, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c al-ejecutar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "not usable in a constant expression"
+      }
+    },
+    {
+      "id": "al-ejecutar-clang",
+      "titulo": "Un tamaño que se sabe al ejecutar, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c al-ejecutar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "not a constant expression"
+      }
+    }
+  ]
+}

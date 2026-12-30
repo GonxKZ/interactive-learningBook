@@ -130,6 +130,7 @@ const lamina: Lamina = {
       verbo: 'transforma',
       directa: 'pasa a',
       inversa: 'viene de',
+      detras: { directa: 'adonde se pasa desde aquí', inversa: 'desde donde se llega aquí' },
       queSignifica: 'La misma tarea cambia de estado, que en FreeRTOS es cambiarla de lista.',
     },
   ],

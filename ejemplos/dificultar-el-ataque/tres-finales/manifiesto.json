@@ -1,0 +1,37 @@
+{
+  "id": "dificultar-el-ataque/tres-finales",
+  "titulo": "El mismo desbordamiento, compilado de tres maneras",
+  "archivos": [
+    "copia.c"
+  ],
+  "pasos": [
+    {
+      "id": "sin",
+      "titulo": "Sin ninguna protección",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -fno-stack-protector -U_FORTIFY_SOURCE copia.c -o copia && exec ./copia",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "canario",
+      "titulo": "Con canario",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -fstack-protector-strong -U_FORTIFY_SOURCE copia.c -o copia && exec ./copia",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "fortify",
+      "titulo": "Con copias que saben el tamaño",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -fno-stack-protector -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3 copia.c -o copia && exec ./copia",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    }
+  ],
+  "determinista": false
+}

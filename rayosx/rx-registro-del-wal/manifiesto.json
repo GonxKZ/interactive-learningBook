@@ -1,0 +1,50 @@
+{
+  "id": "rx-registro-del-wal",
+  "titulo": "Un apunte de 48 bytes y la función que lo rehace",
+  "archivo": "registro.c",
+  "capas": [
+    {
+      "id": "sitios",
+      "genera": "disposicion",
+      "opciones": "-std=gnu23"
+    },
+    {
+      "id": "x86-64",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=gnu23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "sitios",
+      "contiene": " 0 |   uint32_t suma",
+      "texto": "Va lo primero, y se calcula con los 44 bytes que tiene detrás y con la suma del apunte anterior."
+    },
+    {
+      "capa": "sitios",
+      "contiene": "uint64_t anterior",
+      "texto": "Ocho bytes para un LSN. El registro no se queda sin números por mucho que crezca."
+    },
+    {
+      "capa": "sitios",
+      "contiene": "int64_t viejo",
+      "texto": "Con este y el siguiente se puede ir en las dos direcciones."
+    },
+    {
+      "capa": "sitios",
+      "contiene": "uint64_t lsn",
+      "texto": "El de la página. Es el del último cambio que lleva dentro."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "cmpq\t%rdx, (%rdi)",
+      "texto": "Compara el LSN de la página con el del apunte. Si es mayor o igual, el cambio ya está y salta al final."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "movq\t%rdx, (%rdi)",
+      "texto": "La página pasa a tener el LSN del apunte."
+    }
+  ]
+}

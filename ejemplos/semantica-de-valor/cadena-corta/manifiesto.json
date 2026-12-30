@@ -1,0 +1,21 @@
+{
+  "id": "semantica-de-valor/cadena-corta",
+  "titulo": "Copiar textos de cinco tamaños",
+  "archivos": [
+    "medir.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Contar los bytes que se piden",
+      "orden": "g++ -std=c++23 -Wall -Wextra medir.cpp -o medir && ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un std::string mide 32 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

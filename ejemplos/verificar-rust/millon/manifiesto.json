@@ -1,0 +1,54 @@
+{
+  "id": "verificar-rust/millon",
+  "titulo": "El valor absoluto, un millón de veces al azar",
+  "archivos": [
+    "millon.rs",
+    "minimo.rs",
+    "cuando.rs"
+  ],
+  "pasos": [
+    {
+      "id": "pruebas",
+      "titulo": "Un millón de números al azar",
+      "orden": "rustc --edition 2024 millon.rs -o m && ./m",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fallos: 0"
+        }
+      }
+    },
+    {
+      "id": "minimo",
+      "titulo": "Con el menor de todos",
+      "orden": "rustc --edition 2024 minimo.rs -o m && ./m",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 101
+      }
+    },
+    {
+      "id": "optimizado",
+      "titulo": "Con el menor de todos y optimizando",
+      "orden": "rustc --edition 2024 -O minimo.rs -o m && ./m",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-2147483648"
+        }
+      }
+    },
+    {
+      "id": "cuando",
+      "titulo": "Hasta que salga",
+      "orden": "rustc --edition 2024 -O cuando.rs -o c && ./c",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vuelta 2551637382"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

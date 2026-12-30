@@ -1,0 +1,26 @@
+rebotes(n)
+entrada:
+  v = copia 0
+  i.cuenta = copia 0
+  i.limite = copia n
+  salta para.1.mira
+para.1.mira:
+  %4 = menor_e i.cuenta, i.limite
+  si %4, para.1.vuelta, para.1.fin
+para.1.vuelta:
+  gasta
+  i = copia i.cuenta
+  %6 = mod_e i, 2
+  %7 = igual_e %6, 0
+  si %7, si.1.cierto, si.1.falso
+si.1.cierto:
+  v = suma_e v, 1
+  salta si.1.fin
+si.1.falso:
+  v = suma_e v, 2
+  salta si.1.fin
+si.1.fin:
+  i.cuenta = suma_e i.cuenta, 1
+  salta para.1.mira
+para.1.fin:
+  devuelve v

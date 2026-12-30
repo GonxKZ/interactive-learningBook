@@ -1,0 +1,39 @@
+{
+  "id": "swisstables/mascara",
+  "titulo": "Recorrer los unos de una máscara",
+  "archivos": [
+    "mascara.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Las casillas que hay que mirar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 mascara.cpp -o mascara && ./mascara",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^hay que mirar la casilla 12$"
+        }
+      }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "cpp",
+    "preparar": "g++ -std=c++23 -g -O0 mascara.cpp -o mascara",
+    "programa": "./mascara",
+    "funciones": [
+      "main"
+    ],
+    "comentarios": [
+      {
+        "en": "int casilla = std::countr_zero(mascara);",
+        "texto": "Los ceros que hay a la derecha del primer uno dicen su posición."
+      },
+      {
+        "en": "mascara &= mascara - 1;",
+        "texto": "Restar uno convierte ese 1 en 0 y los ceros de su derecha en unos. El AND se queda con lo que no ha cambiado, y el uno de más a la derecha ya no está."
+      }
+    ]
+  }
+}

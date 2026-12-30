@@ -1,0 +1,26 @@
+{
+  "id": "traits-y-sfinae/maquina",
+  "titulo": "Una suma hecha con tipos",
+  "determinista": true,
+  "archivos": [
+    "maquina.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "maquina",
+      "titulo": "Las tres comprobaciones, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra maquina.cpp -o maquina && ./maquina",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "maquina-clang",
+      "titulo": "Las tres comprobaciones, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra maquina.cpp -o maquina && ./maquina",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "semantica-de-valor/bloques",
+  "huella": "b63ae61bc5ac721116ecabbc4a81457d98860012a2be69bd843b7d901a8f548c",
+  "huellas": {
+    "manifiesto": "7ed2b8df37926f58435cc1ea400f3e6869a3788fabb1d7de0210ae484064ece4",
+    "archivos": [
+      {
+        "nombre": "bloques.hpp",
+        "huella": "d1470cb261617f2210d9b495bee6950e74c04364b4e3dca618611497266ec780"
+      },
+      {
+        "nombre": "generada.cpp",
+        "huella": "1db47fe87c10c01a41b4c98423f075029b04b4694b5c203c946833a11e6087b5"
+      },
+      {
+        "nombre": "cinco.cpp",
+        "huella": "d1e49554db88b30487e36b00b9e02d4b151c84498c5ef241c684da7b95eee431"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:55:07.760Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "generada",
+      "orden": "g++ -std=c++23 -Wall -Wextra generada.cpp -o generada && ./generada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nace a\n    se pide el bloque 1\nnace b\n    se pide el bloque 2\nb = a\na tiene el bloque 1 y b, el 1\nse acaba el programa\n    se suelta el bloque 1\n    se suelta el bloque 1, y ya estaba suelto\n    nadie ha soltado el bloque 2\n",
+      "errores": ""
+    },
+    {
+      "id": "cinco",
+      "orden": "g++ -std=c++23 -Wall -Wextra cinco.cpp -o cinco && ./cinco",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    se pide el bloque 1\nEstela b = a;\n    se pide el bloque 2\nb = a;\n    se pide el bloque 3\n    se suelta el bloque 2\na = a;\n    se pide el bloque 4\n    se suelta el bloque 1\nEstela c = std::move(a);\nb = std::move(c);\n    se suelta el bloque 3\na tiene el bloque 0, b el 4 y c el 0\nse acaba el programa\n    se suelta el bloque 4\n",
+      "errores": ""
+    }
+  ]
+}

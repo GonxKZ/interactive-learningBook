@@ -1,0 +1,46 @@
+{
+  "id": "asincronia/servidor",
+  "titulo": "El mismo servidor, atendiendo de tres maneras",
+  "archivos": [
+    "uno.py",
+    "hilos.py",
+    "avisos.py",
+    "prueba.py"
+  ],
+  "pasos": [
+    {
+      "id": "uno",
+      "titulo": "De uno en uno",
+      "orden": "python3 prueba.py uno",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nadie contesta"
+        }
+      }
+    },
+    {
+      "id": "hilos",
+      "titulo": "Con un hilo por conexión",
+      "orden": "python3 prueba.py hilos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hilos del servidor: 204"
+        }
+      }
+    },
+    {
+      "id": "avisos",
+      "titulo": "Con un hilo que pregunta al sistema",
+      "orden": "python3 prueba.py avisos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hilos del servidor: 1"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

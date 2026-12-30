@@ -1,0 +1,33 @@
+{
+  "id": "salir-del-proceso/sondeo",
+  "titulo": "Un hilo del núcleo que recoge las peticiones",
+  "archivos": [
+    "anillo.h",
+    "sondeo.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Diez mil escrituras",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 -Wno-unused-function sondeo.c -o sondeo && ./sondeo 2> /dev/null",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "iou-sqp"
+        }
+      }
+    },
+    {
+      "id": "contar",
+      "titulo": "Cuántas veces entra, en ocho intentos",
+      "orden": "for i in 1 2 3 4 5 6 7 8; do strace -o llamadas.txt ./sondeo > /dev/null 2> cuales.txt; echo \"io_uring_enter: $(grep -c '^io_uring_enter' llamadas.txt), al pedir:$(cat cuales.txt)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "io_uring_enter: \\d+, al pedir:"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

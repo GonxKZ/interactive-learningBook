@@ -1,0 +1,33 @@
+{
+  "id": "enlazador/ciclo",
+  "titulo": "Dos bibliotecas que se necesitan",
+  "archivos": [
+    "mueve.c",
+    "suelo.c",
+    "choca.c",
+    "principal.c"
+  ],
+  "pasos": [
+    {
+      "id": "una-vez",
+      "titulo": "Cada una una vez",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -c mueve.c suelo.c choca.c principal.c\nar rcs libmundo.a mueve.o suelo.o\nar rcs libchoques.a choca.o\ngcc principal.o libmundo.a libchoques.a -o programa",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "undefined reference to `altura_del_suelo'"
+      }
+    },
+    {
+      "id": "arreglos",
+      "titulo": "Tres maneras de arreglarlo",
+      "orden": "gcc principal.o libmundo.a libchoques.a libmundo.a -o programa && ./programa\ngcc principal.o -Wl,--start-group libmundo.a libchoques.a -Wl,--end-group \\\n  -o programa && ./programa\ngcc -fuse-ld=lld principal.o libmundo.a libchoques.a -o programa && ./programa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "y = 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

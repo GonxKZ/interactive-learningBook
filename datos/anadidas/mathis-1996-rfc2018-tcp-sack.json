@@ -1,0 +1,23 @@
+{
+  "id": "mathis-1996-rfc2018-tcp-sack",
+  "title": "TCP Selective Acknowledgment Options",
+  "authors": ["M. Mathis", "J. Mahdavi", "S. Floyd", "A. Romanow"],
+  "year": 1996,
+  "first_year": 1996,
+  "edition": "RFC 2018",
+  "opened": "2026-12-23",
+  "chapters": ["pila-de-red"],
+  "category": "especificacion",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": ["TCP", "confirmaciones"],
+  "level": "intermedio",
+  "language": "en",
+  "canonical_url": "https://www.rfc-editor.org/rfc/rfc2018.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "IETF Trust Legal Provisions",
+  "license_family": "Otra licencia abierta",
+  "related_ids": [],
+  "why_essential": "Define la opción con la que TCP dice qué trozos sueltos le han llegado.",
+  "web_ready_summary": "La opción que se manda en el SYN y el formato de las confirmaciones con huecos."
+}

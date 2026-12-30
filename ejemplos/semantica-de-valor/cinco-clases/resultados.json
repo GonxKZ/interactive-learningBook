@@ -1,0 +1,29 @@
+{
+  "id": "semantica-de-valor/cinco-clases",
+  "huella": "c855ac97a5ade2cea3293f8f6238693804fb7ee78e2bd4df06d509c9d080b05b",
+  "huellas": {
+    "manifiesto": "1349fce5d2003cae7f49ceb80163a47cdc5926fd2a714acf3557f496fcbb690b",
+    "archivos": [
+      {
+        "nombre": "clases.cpp",
+        "huella": "47a27d8c96f4d60c609dba0f436af1db822a91b1e0b3c9aa63d61e8da4069dc7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:01:50.440Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra clases.cpp -o clases && ./clases",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "clase       T b = a;    b = a;    T b = std::move(a);\nContacto    copia       -         mueve\nSesion      -           -         mueve\nAviso       copia       copia     copia\nPagina      -           copia     -\nCursor      -           -         mueve\n",
+      "errores": ""
+    }
+  ]
+}

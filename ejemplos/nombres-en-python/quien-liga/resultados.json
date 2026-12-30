@@ -1,0 +1,53 @@
+{
+  "id": "nombres-en-python/quien-liga",
+  "huella": "c721d54a81deff25dd51c3b83d69a323bebe534be3cf86631eb7883baaeda1f5",
+  "huellas": {
+    "manifiesto": "1f0d5722e00c12ee2f50cd090bc794bdf0c6cc7d09e87f65f855750f3f820fbd",
+    "archivos": [
+      {
+        "nombre": "ligan.py",
+        "huella": "9d3bb0c60b5dac9b5906437f9bfde7848e366486f0145b5c17d73d486bc6f747"
+      },
+      {
+        "nombre": "tabla.py",
+        "huella": "b04e9e5f0bee9028162d55c8db10fd2c04803abdf67f9ba1fdf43a5df26e80a5"
+      },
+      {
+        "nombre": "tipos.py",
+        "huella": "6ebb411a427c09aa901c97ac847481ad4f18dbbac0e03155fc92449f53849737"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:06:48.241Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ligan",
+      "orden": "python3 ligan.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "math -> <class 'module'>\navanzar -> <class 'function'>\nParticula -> <class 'type'>\ni -> <class 'int'>\narchivo -> <class '_io.TextIOWrapper'>\n",
+      "errores": ""
+    },
+    {
+      "id": "tabla",
+      "orden": "python3 tabla.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5\n6\n7\n",
+      "errores": ""
+    },
+    {
+      "id": "tipos",
+      "orden": "python3 tipos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<class 'int'>\n<class 'str'>\n",
+      "errores": ""
+    }
+  ]
+}

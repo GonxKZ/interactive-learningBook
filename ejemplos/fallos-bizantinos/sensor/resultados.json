@@ -1,0 +1,29 @@
+{
+  "id": "fallos-bizantinos/sensor",
+  "huella": "26d606f79495161c4a51ffb55c2544c6a4c4ed1b339999ba8c9a0ce2fdd4e87a",
+  "huellas": {
+    "manifiesto": "5e52adfeef3e2c22c0d4e72b7853bc7bebb9fbbb222c77f490de69d2c68aa62c",
+    "archivos": [
+      {
+        "nombre": "sensor.py",
+        "huella": "6b1c5fbf8a1564578eac5b9ce706661867397fbac9347c889aee653e81b44688"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:04:46.199Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "sensor",
+      "orden": "python3 sensor.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "falla              han leído      abren          sale\nnada               80 80 80       40 40 40       40 %\n  y se lo cuentan  80 80 80       40 40 40       40 %\nun ordenador       80 80 80       40 40 7        40 %\n  y se lo cuentan  80 80 80       40 40 7        40 %\nel termómetro      71 80 93       22 40 66       no hay dos iguales\n  y se lo cuentan  71 80 93       40 40 40       40 %\n",
+      "errores": ""
+    }
+  ]
+}

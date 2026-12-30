@@ -1,0 +1,65 @@
+{
+  "id": "lifetimes/para-todos",
+  "huella": "eff4c36ce9c9a01604f5916212776ff24f2e29c71ae81d6e79b579846ad18c0f",
+  "huellas": {
+    "manifiesto": "500a0c1abd49ad0db2b2f29522f7b6af710be136a25998f19398f1bae59ae164",
+    "archivos": [
+      {
+        "nombre": "fijo.rs",
+        "huella": "76c15f33d538c0cbb17bce81d42f80ea1e9e2d41f986f46c6c5d45d666293e5d"
+      },
+      {
+        "nombre": "todos.rs",
+        "huella": "f27f30bcf3d60095dd396d7e0a6a4ce894491e5861b76c0ef2bb95181cce189b"
+      },
+      {
+        "nombre": "corto.rs",
+        "huella": "b2054b999d2d94d8eca3bcc280d05327a00cbd26533867989d73800a5e4cacfe"
+      },
+      {
+        "nombre": "suelta.rs",
+        "huella": "49cbfb97a6919bb08f0d07fefa7c9b4584b3410d0135e8c238a7cd835279a758"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:54:21.065Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "fijo",
+      "orden": "rustc --edition 2024 fijo.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0597]: `local` does not live long enough\n --> fijo.rs:6:7\n  |\n1 | fn largo<'a, F>(f: F) -> usize\n  |          -- lifetime `'a` defined here\n...\n5 |     let local = String::from(\"hola a todos\");\n  |         ----- binding `local` declared here\n6 |     f(&local).len()\n  |     --^^^^^^-\n  |     | |\n  |     | borrowed value does not live long enough\n  |     argument requires that `local` is borrowed for `'a`\n7 | }\n  | - `local` dropped here while still borrowed\n  |\nnote: requirement that the value outlives `'a` introduced here\n --> /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/ops/function.rs:76:33\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0597`.\n"
+    },
+    {
+      "id": "todos",
+      "orden": "rustc --edition 2024 todos.rs && ./todos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4\n",
+      "errores": ""
+    },
+    {
+      "id": "corto",
+      "orden": "rustc --edition 2024 corto.rs && ./corto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4\n",
+      "errores": ""
+    },
+    {
+      "id": "suelta",
+      "orden": "rustc --edition 2024 suelta.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error: lifetime may not live long enough\n --> suelta.rs:2:32\n  |\n2 |     let cortar = |texto: &str| &texto[..4];\n  |                          -   - ^^^^^^^^^^^ returning this value requires that `'1` must outlive `'2`\n  |                          |   |\n  |                          |   return type of closure is &'2 str\n  |                          let's call the lifetime of this reference `'1`\n\nerror: aborting due to 1 previous error\n\n"
+    }
+  ]
+}

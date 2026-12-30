@@ -1,0 +1,31 @@
+{
+  "id": "futuros-y-pin/reserva",
+  "titulo": "Futuros dentro de futuros",
+  "archivos": [
+    "reserva.rs",
+    "recursiva.rs"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Lo que mide cada uno y la memoria que pide",
+      "orden": "rustc --edition 2024 reserva.rs && ./reserva",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "suma: 1004 bytes, y pide memoria 0 veces"
+        }
+      }
+    },
+    {
+      "id": "recursiva",
+      "titulo": "Una función async que se llama a sí misma",
+      "orden": "rustc --edition 2024 recursiva.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0733]"
+      }
+    }
+  ],
+  "determinista": true
+}

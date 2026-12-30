@@ -1,0 +1,30 @@
+{
+  "id": "contratos/desbordado",
+  "huella": "73f333d376fd93268704b8c4e1e54b129a0e63de9b90c9aa99d109203335955e",
+  "huellas": {
+    "manifiesto": "5101051b050f2990402ff5b244b8be8bb3e2b5d849ec9a19a1b03bfc4bee18fd",
+    "archivos": [
+      {
+        "nombre": "recargo.cpp",
+        "huella": "b96052f4b151dd03f328ba9e7ec484659cb594904507baaa20506a0f45ebb443"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:21:14.967Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "codigo",
+      "orden": "g++ -std=c++23 -fcontracts -O2 -fcf-protection=none -fno-stack-protector -c recargo.cpp && objdump -d -M intel --no-show-raw-insn -r -C recargo.o | sed -n '/<mitad(int)>:/,/^Dis/p' | grep -vE 'nop|^$|^Dis' | sed -E ':a; N; $!ba; s/jg +[^\\n]*\\n[^\\n]*PC32\\t[^\\n]*/jg     avisar/g'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000010 <mitad(int)>:\n  10:\tmov    eax,edi\n  12:\tshr    eax,0x1f\n  15:\tadd    eax,edi\n  17:\tsar    eax,1\n  19:\tret\n0000000000000020 <mitad_bien(int)>:\n  20:\tcmp    edi,0x7fffff9b\n  26:\tjg     avisar\n  2c:\tmov    eax,edi\n  2e:\tshr    eax,0x1f\n  31:\tadd    eax,edi\n  33:\tsar    eax,1\n  35:\tret\n",
+      "errores": ""
+    }
+  ]
+}

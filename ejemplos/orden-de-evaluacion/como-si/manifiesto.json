@@ -1,0 +1,29 @@
+{
+  "id": "orden-de-evaluacion/como-si",
+  "titulo": "Dos escrituras que se cruzan",
+  "archivos": [
+    "perder.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "En GCC, con -O2",
+      "orden": "g++ -std=c++23 -O2 -fcf-protection=none -fno-asynchronous-unwind-tables -masm=intel -S perder.cpp -o - | sed -n '/^_Z6perderv:/,/ret/p' | grep -v '^[.#]' | grep -v '\t\\.'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "\tmov\tDWORD PTR puntos[rip], 0\n\tadd\teax, 1\n\tmov\tDWORD PTR vidas[rip], eax"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "En Clang, con -O2",
+      "orden": "clang++ -std=c++23 -O2 -fno-asynchronous-unwind-tables -masm=intel -S perder.cpp -o - | sed -n '/^_Z6perderv:/,/ret/p' | grep -v '^[.#]' | sed 's/ *#.*//'",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ],
+  "determinista": true
+}

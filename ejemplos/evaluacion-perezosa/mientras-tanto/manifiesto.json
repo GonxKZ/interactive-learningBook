@@ -1,0 +1,21 @@
+{
+  "id": "evaluacion-perezosa/mientras-tanto",
+  "titulo": "Una lista que cambia antes de que la lean",
+  "archivos": [
+    "cambia.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Lo calculado y lo pendiente",
+      "orden": "python3 cambia.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "las rápidas son [3, 4, 5]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

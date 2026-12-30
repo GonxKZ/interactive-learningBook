@@ -1,0 +1,21 @@
+{
+  "id": "registros-de-gpu/la-pila",
+  "titulo": "Cuánta memoria aparta la GPU para la pila",
+  "archivos": [
+    "pila.cu"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "La memoria que queda libre con distinta pila por hilo y un solo bloque de 32 hilos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 pila.cu -o pila && ./pila",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con 16384, la GPU tiene"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

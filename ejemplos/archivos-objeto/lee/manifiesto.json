@@ -1,0 +1,36 @@
+{
+  "id": "archivos-objeto/lee",
+  "titulo": "Un `nm` de treinta líneas",
+  "archivos": [
+    "lee.c",
+    "faltan.c",
+    "fisica.c",
+    "principal.c",
+    "particulas.h"
+  ],
+  "pasos": [
+    {
+      "id": "leer",
+      "titulo": "Los símbolos de `fisica.o`",
+      "orden": "clang -std=c23 -O2 -c fisica.c principal.c\ngcc -std=c23 -Wall -Wextra lee.c -o lee && ./lee fisica.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hypotf"
+        }
+      }
+    },
+    {
+      "id": "faltan",
+      "titulo": "Los nombres que le faltan a cada objeto",
+      "orden": "gcc -std=c23 -Wall -Wextra faltan.c -o faltan\nfor o in fisica principal; do echo \"$o.o:\"; ./faltan $o.o; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pasos_dados"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

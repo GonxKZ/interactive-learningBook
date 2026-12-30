@@ -1,0 +1,35 @@
+{
+  "id": "ordenar/introsort",
+  "titulo": "Un introsort como el de la biblioteca",
+  "archivos": [
+    "introsort.hpp",
+    "entradas.hpp",
+    "comparar.cpp",
+    "cortes.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cortes",
+      "titulo": "Por dónde se parten dos mitades en orden",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 cortes.cpp -o cortes && ./cortes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "    18   524285           524288              4"
+        }
+      }
+    },
+    {
+      "id": "comparar",
+      "titulo": "Siete listas de un millón",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 comparar.cpp -o comparar && ./comparar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el nuestro ha hecho en las siete tantas comparaciones como std::sort"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

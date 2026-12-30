@@ -1,0 +1,39 @@
+{
+  "id": "errores-y-excepciones/codigos",
+  "titulo": "Un código del que nadie se acuerda",
+  "archivos": [
+    "olvido.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Sin mirar lo que devuelve",
+      "orden": "g++ -std=c++23 -Wall -Wextra olvido.cpp -o olvido && ./olvido",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "puerto 0"
+        }
+      }
+    },
+    {
+      "id": "marca",
+      "titulo": "Con nodiscard",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -DCON_MARCA -c olvido.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "nodiscard"
+      }
+    },
+    {
+      "id": "marca-clang",
+      "titulo": "Con nodiscard, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -fno-caret-diagnostics -DCON_MARCA -c olvido.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "nodiscard"
+      }
+    }
+  ],
+  "determinista": true
+}

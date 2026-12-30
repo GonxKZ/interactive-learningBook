@@ -1909,7 +1909,7 @@ const prediccionDeSaltos = planificar({
   id: 'prediccion-de-saltos',
   titulo: 'Adivinar el camino',
   pregunta:
-    '¿Por qué recorrer un array desordenado es diez veces más lento que recorrer los mismos datos ordenados?',
+    '¿Por qué filtrar un array desordenado tarda más de cuatro veces más que filtrar los mismos datos ordenados?',
   promesa:
     'Sabrás explicar por qué el procesador adivina cada salto, cómo lo hacen los predictores de uno y dos bits, los de historia global, TAGE y los perceptrones, qué guardan el BTB y la pila de direcciones de vuelta y cuánto cuesta un fallo.',
   bloques: ['F'],
@@ -1917,7 +1917,7 @@ const prediccionDeSaltos = planificar({
     {
       id: 'ordenado-o-desordenado',
       compromiso:
-        'Por qué un bucle con un `if` tarda 3,10 ns por elemento con los datos desordenados y 0,30 ns con los mismos datos ordenados en el anfitrión, y por qué la diferencia desaparece cuando el compilador usa un movimiento condicional (0,51 ns en los dos casos).',
+        'Por qué copiar los números grandes de un array cuesta unos 13 ciclos por número si están desordenados y menos de 3 si están ordenados en el anfitrión, y por qué en la suma, que es como se suele contar, la diferencia desaparece cuando el compilador quita el salto (entre dos y tres ciclos en los dos casos).',
     },
     {
       id: 'por-que-adivinar',
@@ -1941,7 +1941,7 @@ const prediccionDeSaltos = planificar({
     {
       id: 'historia-global',
       compromiso:
-        'Cómo los predictores de dos niveles usan el resultado de los últimos saltos como contexto y cómo gshare mezcla esa historia con la dirección del salto mediante un XOR.',
+        'Cómo los predictores de dos niveles usan el resultado de los últimos saltos como contexto y cómo gshare mezcla esa historia con la dirección del salto mediante un XOR, y por qué una tira corta de datos al azar se la aprenden de memoria.',
     },
     {
       id: 'predictores-hibridos',
@@ -1970,12 +1970,12 @@ const prediccionDeSaltos = planificar({
     {
       id: 'saltos-indirectos',
       compromiso:
-        'Por qué cuesta más predecir los saltos indirectos (un `switch` con tabla, una llamada virtual, un puntero a función).',
+        'Por qué cuesta más predecir los saltos indirectos (un `switch` con tabla, una llamada virtual, un puntero a función) y cómo el sitio en el que quedan las funciones puede hacer que un ciclo de cuatro no se aprenda.',
     },
     {
       id: 'coste-de-un-fallo',
       compromiso:
-        'Cuánto cuesta un fallo de predicción, que obliga a vaciar la cadena, y cómo se estima solo con tiempos y sin contadores del procesador: unos 5,6 ns por fallo en el anfitrión.',
+        'Cuánto cuesta un fallo de predicción, que obliga a vaciar la cadena, y cómo se estima solo con tiempos y sin contadores del procesador: entre 17 y 21 ciclos por fallo en el anfitrión, contando lo que el salto espera a su dato.',
     },
     {
       id: 'que-hacer-en-el-codigo',
@@ -2010,10 +2010,12 @@ const prediccionDeSaltos = planificar({
     'agner-fog-2026-microarchitecture',
     'amd-2023-sog-zen4-57647',
     'godbolt-2016-bpu-part1',
+    'godbolt-2016-bpu-part2',
+    'godbolt-2016-bpu-part3',
     'mutlu-eth-2022-lec18-branch-prediction',
     'cmu-15213-2015-06-machine-control',
   ],
-  lecturas: ['godbolt-2016-bpu-part2', 'godbolt-2016-bpu-part3', 'ref-smith-1981-branch-prediction'],
+  lecturas: ['ref-smith-1981-branch-prediction'],
 });
 
 const renombradoDeRegistros = planificar({
@@ -2261,7 +2263,7 @@ const especulacionYSpectre = planificar({
     {
       id: 'flush-y-reload',
       compromiso:
-        'Cómo se mide si una línea está en caché con `clflush` y `rdtscp`: en el anfitrión, unos 120 ciclos del contador de tiempo si está y unos 480 si no está.',
+        'Cómo se mide si una línea está en caché con `clflush` y `rdtscp`: en el anfitrión, a 1,4 GHz, unos 280 ciclos del contador de tiempo si está y algo más de mil si no está.',
     },
     {
       id: 'spectre-variante-1',
@@ -2456,7 +2458,7 @@ const jerarquiaDeCaches = planificar({
     {
       id: 'una-lista-desordenada',
       compromiso:
-        'Por qué en el anfitrión cada salto de una lista con los nodos desordenados cuesta unos 1,1 ns si la lista ocupa 16 KiB y unos 185 ns si ocupa 512 MiB, mientras que con los nodos en orden cuesta entre 1 y 2,3 ns sea cual sea el tamaño.',
+        'Por qué en el anfitrión cada salto de una lista con los nodos desordenados cuesta 4 ciclos si la lista ocupa 16 KiB y noventa veces más si ocupa 256 MiB, mientras que con los nodos en orden cuesta entre 4 y 6 ciclos sea cual sea el tamaño.',
     },
     {
       id: 'por-que-varios-niveles',
@@ -2879,7 +2881,7 @@ const moverDatos = planificar({
     {
       id: 'copiar-cuesta-mas-que-leer',
       compromiso:
-        'Por qué en el anfitrión copiar 1 GiB con `memcpy` va a unos 18,5 GB/s cuando leerlo va a unos 47: hay que leer el origen y escribir el destino, una escritura normal trae antes la línea a la caché y las escrituras no temporales se lo ahorran, según Drepper; la glibc 2.43 del anfitrión las usa por encima de 12 MiB.',
+        'Por qué en el anfitrión copiar 1 GiB con `memcpy` va a unos 18,5 GB/s cuando leerlo va a unos 33,7: hay que leer el origen y escribir el destino, una escritura normal trae antes la línea a la caché y las escrituras no temporales se lo ahorran, según Drepper; la glibc 2.43 del anfitrión las usa por encima de 12 MiB.',
     },
     {
       id: 'escrituras-no-temporales',

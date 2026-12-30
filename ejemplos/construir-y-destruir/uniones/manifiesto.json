@@ -1,0 +1,43 @@
+{
+  "id": "construir-y-destruir/uniones",
+  "titulo": "Un número o un texto en el mismo sitio",
+  "archivos": [
+    "union.cpp",
+    "inactivo.cpp",
+    "variante.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "union",
+      "titulo": "Cambiar de miembro a mano",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address,undefined union.cpp -o union && ./union",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "texto: setenta y siete mil millones"
+        }
+      }
+    },
+    {
+      "id": "inactivo",
+      "titulo": "Leer el miembro que no es",
+      "orden": "g++ -std=c++23 -c inactivo.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "in constant expression"
+      }
+    },
+    {
+      "id": "variante",
+      "titulo": "Lo mismo con std::variant",
+      "orden": "g++ -std=c++23 -Wall -Wextra variante.cpp -o variante && ./variante",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lanza"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

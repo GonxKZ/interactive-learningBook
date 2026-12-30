@@ -1,0 +1,50 @@
+{
+  "id": "dos-streams/bucle",
+  "huella": "06f5a9fad41849a2d4c285cd6bbc47fe071bdda4b5bb134419c29fe7421502da",
+  "huellas": {
+    "manifiesto": "34bb666210a4a3a9011a74a940b14de5847396ed2452bee6dbe0ff8afbd1aef2",
+    "archivos": [
+      {
+        "nombre": "Marcos.java",
+        "huella": "2ae4a2b978a8085ce2ac4300c50aeacaf6d5d5d91f1a27094219d9e6de3a0245"
+      },
+      {
+        "nombre": "AMano.java",
+        "huella": "264777e617d4027bd588b4cc1eeb920a08ebd4462b35f489869c06acf8ca2370"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:05:19.817Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "para-cada",
+      "orden": "javac Marcos.java && java Marcos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  Marcos.ensena\n  Marcos.lambda$main$2\n  ReferencePipeline$3$1.accept\n  ReferencePipeline$2$1.accept\n  ArrayList$ArrayListSpliterator.forEachRemaining\n  AbstractPipeline.copyInto\n  AbstractPipeline.wrapAndCopyInto\n  ForEachOps$ForEachOp.evaluateSequential\n  ForEachOps$ForEachOp$OfRef.evaluateSequential\n  AbstractPipeline.evaluate\n  ReferencePipeline.forEach\n  Marcos.main\n30\n",
+      "errores": ""
+    },
+    {
+      "id": "primero",
+      "orden": "java Marcos primero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  Marcos.ensena\n  Marcos.lambda$main$5\n  ReferencePipeline$3$1.accept\n  ReferencePipeline$2$1.accept\n  ArrayList$ArrayListSpliterator.tryAdvance\n  ReferencePipeline.forEachWithCancel\n  AbstractPipeline.copyIntoWithCancel\n  AbstractPipeline.copyInto\n  AbstractPipeline.wrapAndCopyInto\n  FindOps$FindOp.evaluateSequential\n  AbstractPipeline.evaluate\n  ReferencePipeline.findFirst\n  Marcos.main\n",
+      "errores": ""
+    },
+    {
+      "id": "a-mano",
+      "orden": "javac AMano.java && java AMano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "30\n",
+      "errores": ""
+    }
+  ]
+}

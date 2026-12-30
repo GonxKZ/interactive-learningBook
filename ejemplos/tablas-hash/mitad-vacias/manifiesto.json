@@ -1,0 +1,21 @@
+{
+  "id": "tablas-hash/mitad-vacias",
+  "titulo": "Un millón de claves en un millón de casillas",
+  "archivos": [
+    "cadenas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cuántas casillas tienen cada número de claves",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 cadenas.cpp -o cadenas && ./cadenas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +0 +367989$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

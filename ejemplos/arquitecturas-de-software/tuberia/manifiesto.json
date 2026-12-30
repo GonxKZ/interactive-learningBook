@@ -1,0 +1,29 @@
+{
+  "id": "arquitecturas-de-software/tuberia",
+  "titulo": "Tres filtros y tres funciones",
+  "archivos": [
+    "filtros.hpp",
+    "genera.cpp",
+    "gira.cpp",
+    "mide.cpp",
+    "junto.cpp",
+    "contar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Cien mil puntos, de las dos maneras",
+      "orden": "bash contar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "por las dos tuberías"
+        }
+      },
+      "limites": {
+        "segundos": 900
+      }
+    }
+  ],
+  "determinista": true
+}

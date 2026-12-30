@@ -1,0 +1,37 @@
+{
+  "id": "comunicacion-entre-hilos-de-gpu/cercano",
+  "huella": "b80ce4c23a899307ae041dfe3f3effa98314b80e669b41b5ce40fc8cd9353fa0",
+  "huellas": {
+    "manifiesto": "70d01e2d098cfab1ddee0ee6d692c07c3059a661d285c476afacd10db17b20e3",
+    "archivos": [
+      {
+        "nombre": "cercano.cu",
+        "huella": "ab46cb8a08b3e73a44dccda3897c84b8634248685ed31aff3dd36e794db54f53"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:17:16.614Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 50.92
+  },
+  "pasos": [
+    {
+      "id": "buscar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 cercano.cu -o cercano && ./cercano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "GPU: el punto 393581, a 0.001570\nCPU: el punto 393581, a 0.001570\n",
+      "errores": ""
+    }
+  ]
+}

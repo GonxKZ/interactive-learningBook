@@ -1,0 +1,38 @@
+{
+  "id": "evaluar-al-compilar/puente",
+  "huella": "38815cd89592d6030c488311efd95e2570a10063c22969978629791786984047",
+  "huellas": {
+    "manifiesto": "36293e3ee2ce402ac3aa8029be2e90080a85297563f4d4aa6dfa081655a1cc70",
+    "archivos": [
+      {
+        "nombre": "puente.cpp",
+        "huella": "1b5bef58885069d54efe35dbf79e3ff4f65bc51f131aba8c36a8704a8d64943a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:31:14.879Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c puente.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "puente.cpp:6:46: error: call to consteval function 'doble' is not a constant expression\n    6 |     if (std::is_constant_evaluated()) return doble(n);\n      |                                              ^\npuente.cpp:6:52: note: function parameter 'n' with unknown value cannot be used in a constant expression\n    6 |     if (std::is_constant_evaluated()) return doble(n);\n      |                                                    ^\npuente.cpp:5:34: note: declared here\n    5 | constexpr int con_la_funcion(int n) {\n      |                                  ^\n1 error generated.\n"
+    },
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c puente.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "puente.cpp: In function ‘constexpr int con_la_funcion(int)’:\npuente.cpp:6:51: error: call to consteval function ‘doble(n)’ is not a constant expression\n    6 |     if (std::is_constant_evaluated()) return doble(n);\n      |                                              ~~~~~^~~\npuente.cpp:6:52: error: ‘n’ is not a constant expression\n    6 |     if (std::is_constant_evaluated()) return doble(n);\n      |                                                    ^\n"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "evaluacion-perezosa/por-nombre",
+  "huella": "feb7ea37fc6519d7358cb2fdec196bdbdd7787067af1352492ab3d82327ef308",
+  "huellas": {
+    "manifiesto": "fbf7b28db6c814cfd3965266a084e8ed386b5c46de2cfe3189b88caaf6a2d920",
+    "archivos": [
+      {
+        "nombre": "suma.py",
+        "huella": "9579f73236065f1a7f9c6920a55288200c283c4a63b017f7db189541c6602561"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:03:11.144Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 suma.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma de v[i]:        6\nsuma de v[i] * v[i]: 26\nsuma de i:           5050\n",
+      "errores": ""
+    }
+  ]
+}

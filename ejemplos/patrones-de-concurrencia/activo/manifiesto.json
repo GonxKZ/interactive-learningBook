@@ -1,0 +1,9 @@
+{
+  "id": "patrones-de-concurrencia/activo",
+  "titulo": "Un analista con su propio hilo",
+  "archivos": ["analista.hpp", "fijo.hpp", "contar.cpp"],
+  "pasos": [
+    {"id": "contar", "titulo": "Peticiones de memoria por llamada", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 contar.cpp -o contar && ./contar", "espera": {"clase": "exito", "salida": {"contiene": "dicen lo mismo: true"}}, "limites": {"segundos": 900}}
+  ],
+  "determinista": true
+}

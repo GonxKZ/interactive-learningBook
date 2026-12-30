@@ -1,0 +1,26 @@
+{
+  "id": "datos-y-cache/adivinar",
+  "titulo": "Un adivino sencillo ante cuatro órdenes",
+  "archivos": [
+    "ordenes.c",
+    "contar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Las líneas que faltan con él y sin él",
+      "orden": "gcc -std=c23 -O1 -Wall -Wextra ordenes.c -o ordenes && sh contar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "azar"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

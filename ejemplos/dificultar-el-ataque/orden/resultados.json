@@ -1,0 +1,37 @@
+{
+  "id": "dificultar-el-ataque/orden",
+  "huella": "81bb15acc07f5f0086741aba6026fe3bd3dfa1433e6e24495b0c029326ddd998",
+  "huellas": {
+    "manifiesto": "446a1501a2a8018dfccf7656193993cfe6f93657a2a7350062c9249863c2eb3e",
+    "archivos": [
+      {
+        "nombre": "orden.c",
+        "huella": "7afed71ce5fa14469a6debf69f476980190ceb775cf0556be88408a9d858dd19"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:47:00.444Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin",
+      "orden": "gcc -std=c23 -O0 -Wall -Wextra -fno-stack-protector orden.c -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "administrador está a +36 bytes de apodo\n0\n",
+      "errores": ""
+    },
+    {
+      "id": "con",
+      "orden": "gcc -std=c23 -O0 -Wall -Wextra -fstack-protector-strong orden.c -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "administrador está a -12 bytes de apodo\n0\n",
+      "errores": ""
+    }
+  ]
+}

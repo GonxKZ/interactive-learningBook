@@ -19,6 +19,8 @@ export interface FirmaDeEstructura {
 export interface FirmaDeFuncion {
   /** Las regiones de la firma, desde la 1. Las que nadie nombra tienen `null`. */
   readonly regiones: readonly (string | null)[];
+  /** Las que se ha escrito que duran por lo menos lo que otra. */
+  readonly cotas: readonly { readonly mayor: Region; readonly menor: Region }[];
   readonly parametros: readonly Tipo[];
   readonly devuelve: Tipo;
 }
@@ -38,6 +40,7 @@ export interface Regiones {
   readonly callada: () => Region;
 }
 
+const TROZO = 'str';
 const SENCILLOS = { i32: 'i32', usize: 'usize', bool: 'bool', String: 'string' } as const;
 const esSencillo = (nombre: string): nombre is keyof typeof SENCILLOS => Object.hasOwn(SENCILLOS, nombre);
 
@@ -56,13 +59,23 @@ export function traducirTipo(
     case 'vec':
       return { clase: 'vec', de: traducir(escrito.de) };
     case 'box':
+      if (escrito.de.tipo === 'nombre' && escrito.de.nombre === TROZO)
+        throw new FueraDeLaMesa(linea, 'la mesa no entiende `Box<str>`');
       return { clase: 'box', de: traducir(escrito.de) };
     case 'referencia': {
       const { region, exclusiva, a } = escrito;
+      if (a.tipo === 'nombre' && a.nombre === TROZO && a.regiones.length === 0)
+        return { clase: 'referencia', exclusiva, region: deRegion(region), a: { clase: 'str' } };
       return { clase: 'referencia', exclusiva, region: deRegion(region), a: traducir(a) };
     }
     case 'nombre': {
       const { nombre, regiones: escritas } = escrito;
+      if (nombre === TROZO)
+        throw new FueraDeLaMesa(
+          linea,
+          'un `str` no tiene un tamaño fijo, y tiene que ir detrás de un `&`',
+          true,
+        );
       if (esSencillo(nombre)) {
         if (escritas.length > 0)
           throw new FueraDeLaMesa(linea, `\`${nombre}\` no lleva tiempos de vida`, true);
@@ -92,6 +105,7 @@ export function sustituir(tipo: Tipo, regiones: readonly Region[]): Tipo {
     case 'bool':
     case 'nada':
     case 'string':
+    case 'str':
       return tipo;
     case 'vec':
     case 'box':
@@ -104,7 +118,7 @@ export function sustituir(tipo: Tipo, regiones: readonly Region[]): Tipo {
 }
 
 /** Nombres que Rust ya trae y de los que la mesa se fía. El programa podría darlos otra vez, y querrían decir otra cosa. */
-const DE_RUST: ReadonlySet<string> = new Set([...Object.keys(SENCILLOS), 'Vec', 'Box', 'drop']);
+const DE_RUST: ReadonlySet<string> = new Set([...Object.keys(SENCILLOS), TROZO, 'Vec', 'Box', 'drop']);
 
 const repetido = (nombres: readonly string[]): string | undefined =>
   nombres.find((nombre, lugar) => nombres.indexOf(nombre) !== lugar);
@@ -239,7 +253,7 @@ export function declarar(programa: Programa): Declaraciones {
 
   const funcionesMalas = new Set<string>();
   const deFunciones = new Map(
-    funciones.map(({ nombre, regiones: escritas, parametros, devuelve, linea }) => {
+    funciones.map(({ nombre, regiones: escritas, cotas = [], parametros, devuelve, linea }) => {
       const regiones: (string | null)[] = [...escritas];
       const deNombre = conNombre(escritas, linea);
       const [firma, mal] = conErrores((): FirmaDeFuncion => {
@@ -268,7 +282,11 @@ export function declarar(programa: Programa): Declaraciones {
           callada: () => (unica !== undefined && otras.length === 0 ? unica : sinNombre(linea)()),
         };
         const resultado = traducirTipo(devuelve, aridades, salida, linea);
-        return { regiones, parametros: tipos, devuelve: resultado };
+        const numeradas = cotas.map(({ mayor, menor }) => ({
+          mayor: deNombre(mayor),
+          menor: deNombre(menor),
+        }));
+        return { regiones, cotas: numeradas, parametros: tipos, devuelve: resultado };
       });
       if (mal) funcionesMalas.add(nombre);
       return [nombre, firma] as const;

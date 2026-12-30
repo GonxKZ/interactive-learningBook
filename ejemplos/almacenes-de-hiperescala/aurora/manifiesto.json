@@ -1,0 +1,57 @@
+{
+  "id": "almacenes-de-hiperescala/aurora",
+  "titulo": "Seis copias y un diario",
+  "archivos": [
+    "viaja.py",
+    "copias.py",
+    "avanza.py"
+  ],
+  "pasos": [
+    {
+      "id": "viaja",
+      "titulo": "Lo que sale por la red",
+      "orden": "python3 viaja.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "filas sueltas"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "copias",
+      "titulo": "Lo que se puede perder",
+      "orden": "python3 copias.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "solo lee"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "avanza",
+      "titulo": "El diario se va completando",
+      "orden": "python3 avanza.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Carla"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

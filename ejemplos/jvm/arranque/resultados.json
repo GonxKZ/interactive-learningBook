@@ -1,0 +1,75 @@
+{
+  "id": "jvm/arranque",
+  "huella": "6354318eb747474eb78361fe0452c044969836d7af8f823b17fe52e689ce8892",
+  "huellas": {
+    "manifiesto": "e83fa4cddceed2127ae7b56d02f27a258661517493e4ffc080f0e96fa76813b0",
+    "archivos": [
+      {
+        "nombre": "Hola.java",
+        "huella": "2ca26823462354001118bb1b81c3cf808e5fb849811dfcfb87c779299c2c4857"
+      },
+      {
+        "nombre": "cuenta.py",
+        "huella": "c0d291ac964cce827ff98121d639c63a00bb04bfb3a576446208ee3024e11097"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:38:51.328Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "clases",
+      "orden": "javac Hola.java && python3 cuenta.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 440 del archivo compartido\n   3 de los módulos del JDK\n   1 de esta carpeta\n 444 en total, y la primera es java.lang.Object\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-archivo",
+      "orden": "python3 cuenta.py -Xshare:off",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 478 de los módulos del JDK\n   1 de esta carpeta\n 479 en total, y la primera es java.lang.Object\n",
+      "errores": ""
+    },
+    {
+      "id": "etapas",
+      "orden": "java -Xlog:startuptime Hola | grep -v 'compiler stubs' | sed -E 's/^\\[.*\\] //; s/, [0-9.,]+ secs//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "StubRoutines generation initial stubs\nGenesis\nStubRoutines generation continuation stubs\nInterpreter generation\nStubRoutines generation final stubs\nMethodHandles adapters generation\nStart VMThread\nInitialize java.lang classes\nInitialize java.lang.invoke classes\nInitialize module system\nCreate VM\nhola\n",
+      "errores": ""
+    },
+    {
+      "id": "interprete",
+      "orden": "java -XX:+UnlockDiagnosticVMOptions -XX:+PrintInterpreter Hola 2>/dev/null | grep -E 'code size|codelets'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "code size        =     99K bytes\n# of codelets    =    276\n",
+      "errores": ""
+    },
+    {
+      "id": "propio",
+      "orden": "jar cf hola.jar Hola.class && java -XX:ArchiveClassesAtExit=hola.jsa -cp hola.jar Hola 2>/dev/null && java -XX:SharedArchiveFile=hola.jsa -Xlog:class+load -cp hola.jar Hola | grep -o \" Hola source.*\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola\n Hola source: shared objects file (top)\n",
+      "errores": ""
+    },
+    {
+      "id": "otra",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java Hola && /usr/lib/jvm/java-25-openjdk-amd64/bin/java -Xlog:class+load Hola | grep -c source:",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola\n414\n",
+      "errores": ""
+    }
+  ]
+}

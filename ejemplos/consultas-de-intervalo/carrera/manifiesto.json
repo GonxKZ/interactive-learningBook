@@ -1,0 +1,25 @@
+{
+  "id": "consultas-de-intervalo/carrera",
+  "titulo": "Contar adelantamientos",
+  "archivos": [
+    "carrera.py"
+  ],
+  "pasos": [
+    {
+      "id": "carrera",
+      "titulo": "Con un árbol y mirando cada pareja",
+      "orden": "python3 carrera.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "500 de 500 carreras"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

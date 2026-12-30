@@ -1,0 +1,74 @@
+{
+  "id": "corutinas-en-cpp/cadena",
+  "huella": "f4dcce6de8f26df9902f7ba4a31e10ca0ffce8d848d091472237b9e83348406a",
+  "huellas": {
+    "manifiesto": "80b308907cb5ea029fa0410cc6edb9080df2c8560da2b653a867f83ce1591c51",
+    "archivos": [
+      {
+        "nombre": "tarea.hpp",
+        "huella": "c9cfc611412fd4782d10dd883cdae8ef0f7f6e3117251d1c2379aa2096cc0cfc"
+      },
+      {
+        "nombre": "cadena.cpp",
+        "huella": "f26d27f62b2f95a50581672ee02fab1a03cee2b5b66c73ce218d286bf567f434"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:59:01.783Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "mil",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -DCON_RESUME cadena.cpp -o cadena && ./cadena 1000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000\n",
+      "errores": ""
+    },
+    {
+      "id": "millon",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -DCON_RESUME cadena.cpp -o cadena && ./cadena 1000000",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "simetrica",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 cadena.cpp -o cadena && ./cadena 1000000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000000\n",
+      "errores": ""
+    },
+    {
+      "id": "con-o1",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O1 cadena.cpp -o cadena && ./cadena 1000000",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "vigilada",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -g -fsanitize=address cadena.cpp -o cadena && ./cadena 1000000 2> aviso.txt || { grep -E 'ERROR|SUMMARY' aviso.txt >&2; exit 1; }",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "==‹pid›==ERROR: AddressSanitizer: stack-overflow on address ‹A› (pc ‹B› bp ‹C› sp ‹C-0x850› T0)\nSUMMARY: AddressSanitizer: stack-overflow cadena.cpp:6 in uno\n"
+    },
+    {
+      "id": "clang-sin-optimizar",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O0 cadena.cpp -o cadena && ./cadena 1000000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000000\n",
+      "errores": ""
+    }
+  ]
+}

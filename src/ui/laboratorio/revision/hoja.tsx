@@ -19,6 +19,7 @@ import { enElPaso } from '../Lienzos.tsx';
 import type { VistaRegistrada } from '../vista.ts';
 import { cargarVista } from '../vistas.ts';
 import { momentosDe } from './momentos.ts';
+import { enTrozos } from './trozos.ts';
 
 /** Estados que se miran en cada historia para elegir entre ellos. */
 const ESTADOS = 60;
@@ -41,15 +42,15 @@ interface MomentoDibujado {
   readonly comparada: boolean;
   readonly paso: number;
   readonly lugar: string;
-  readonly pantalla: string;
-  readonly papel: string;
+  /** Se pinta cuando se pide. Es lo que más tarda, y de una mesa grande casi siempre se quieren unos pocos. */
+  readonly pintar: (medio: Medio) => string;
 }
 
 const sinHacerNada = (): void => undefined;
 
-/** Los momentos en los que alguna pieza está de otra manera, cada uno con sus dos dibujos. */
+/** Los momentos en los que alguna pieza está de otra manera. */
 function dibujar({ usar }: VistaRegistrada): readonly MomentoDibujado[] {
-  return usar(({ motor, escenarios }, { Vista, acciones }) => {
+  return usar(({ motor, escenarios }, { Vista, acciones, guardadaEn }) => {
     const examinador = crearExaminador(motor);
     const distintos = new Map<string, MomentoDibujado>();
     for (const escena of escenarios) {
@@ -61,12 +62,16 @@ function dibujar({ usar }: VistaRegistrada): readonly MomentoDibujado[] {
         ESTADOS,
       )) {
         const { configuracion, estado, anterior, sucesos, paso, pasos } = instante;
-        const piezas = examinador.todas(estado).map(({ explicacion: _, relaciones, ...pieza }) => ({
-          ...pieza,
-          relaciones: relaciones.map(({ tipo, hacia, enLamina, matiz }) => [tipo, hacia, enLamina, matiz]),
-        }));
+        const piezas = examinador
+          .todas(estado)
+          .filter(({ id }) => (guardadaEn?.(id, estado) ?? null) === null)
+          .map(({ explicacion: _, relaciones, ...pieza }) => ({
+            ...pieza,
+            relaciones: relaciones.map(({ tipo, hacia, enLamina, matiz }) => [tipo, hacia, enLamina, matiz]),
+          }));
         const comoEsta = JSON.stringify([comparada, piezas]);
         if (distintos.has(comoEsta)) continue;
+        const cual = distintos.size;
         const pintar = (medio: Medio): string => {
           const manda = medio === 'pantalla' ? sinHacerNada : null;
           const propiedades = {
@@ -74,17 +79,10 @@ function dibujar({ usar }: VistaRegistrada): readonly MomentoDibujado[] {
             ...repartir(examinador, instante, SIN_ATENCION, medio),
             ...{ actuar: manda, irA: manda },
           };
-          const identifierPrefix = `${medio}-${distintos.size}-`;
+          const identifierPrefix = `${medio}-${cual}-`;
           return renderToStaticMarkup(createElement(Vista, propiedades), { identifierPrefix });
         };
-        distintos.set(comoEsta, {
-          historia,
-          comparada,
-          paso,
-          lugar,
-          pantalla: pintar('pantalla'),
-          papel: pintar('papel'),
-        });
+        distintos.set(comoEsta, { historia, comparada, paso, lugar, pintar });
       }
     }
     return [...distintos.values()];
@@ -139,12 +137,12 @@ function Hoja({
               <div className="banco" data-dos={momento.comparada ? '' : undefined}>
                 <div className="banco__hoja">
                   <span className="mide-el-alto" />
-                  <EnSuSitio momento={momento} dibujo={momento.pantalla} />
+                  <EnSuSitio momento={momento} dibujo={momento.pintar('pantalla')} />
                 </div>
               </div>
             </div>
             <div className="banco-marco" data-medio="papel">
-              <EnSuSitio momento={momento} dibujo={momento.papel} />
+              <EnSuSitio momento={momento} dibujo={momento.pintar('papel')} />
             </div>
           </div>
         </section>
@@ -160,15 +158,45 @@ export async function escenasDe(id: IdMotor): Promise<readonly string[]> {
   return registrada.usar(({ escenarios }) => escenarios.map((escena) => escena.id));
 }
 
-/**
- * La página, lista para guardarla, con todos los momentos o solo con los que se piden por el lugar que ocupan entre
- * todos. Las letras se piden a `/fuentes/`.
- */
-export async function hojaDeMomentos(id: IdMotor, cuales?: ReadonlySet<number>): Promise<string> {
+/** Momentos por página, si caben sin partir una historia. Con más, Chrome tarda minutos y le falta memoria. */
+const POR_PAGINA = 200;
+
+/** Lo que hay que mirar de una mesa. */
+export interface PorMirar {
+  readonly momentos: number;
+  /** Todos los momentos, repartidos por el lugar que ocupan. */
+  readonly trozos: readonly (readonly number[])[];
+  /** Una página lista para guardarla, con los momentos que se pidan. Las letras se piden a `/fuentes/`. */
+  readonly pagina: (cuales: readonly number[]) => string;
+}
+
+/** La última mesa. De una misma se piden varias páginas seguidas, y averiguar sus momentos tarda. */
+let ultima: { readonly id: IdMotor; readonly suya: Promise<PorMirar> } | null = null;
+
+async function preparar(id: IdMotor): Promise<PorMirar> {
   const registrada = await cargarVista(id);
   if (registrada === null) throw new Error(`«${id}» no tiene dibujo`);
-  const momentos = dibujar(registrada).filter((_, lugar) => cuales?.has(lugar) ?? true);
+  const momentos = dibujar(registrada);
   const estilos = [tokens, letra, huecos, lineas, prosa, papel, banco, (await hojaDe(id)) ?? '', DE_LA_HOJA];
-  const cuerpo = renderToStaticMarkup(<Hoja titulo={registrada.ficha.titulo} momentos={momentos} />);
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${id}</title><style>${estilos.join('\n')}</style></head><body>${cuerpo}</body></html>`;
+  return {
+    momentos: momentos.length,
+    trozos: enTrozos(momentos, POR_PAGINA),
+    pagina: (cuales) => {
+      const suyos = cuales.flatMap((lugar) => momentos[lugar] ?? []);
+      const cuerpo = renderToStaticMarkup(<Hoja titulo={registrada.ficha.titulo} momentos={suyos} />);
+      return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${id}</title><style>${estilos.join('\n')}</style></head><body>${cuerpo}</body></html>`;
+    },
+  };
+}
+
+export function porMirar(id: IdMotor): Promise<PorMirar> {
+  if (ultima?.id !== id) ultima = { id, suya: preparar(id) };
+  return ultima.suya;
+}
+
+/** Una sola página con todos los momentos, o con los que se piden por el lugar que ocupan entre todos. */
+export async function hojaDeMomentos(id: IdMotor, cuales?: ReadonlySet<number>): Promise<string> {
+  const { momentos, pagina } = await porMirar(id);
+  const todos = Array.from({ length: momentos }, (_, lugar) => lugar);
+  return pagina(cuales === undefined ? todos : todos.filter((lugar) => cuales.has(lugar)));
 }

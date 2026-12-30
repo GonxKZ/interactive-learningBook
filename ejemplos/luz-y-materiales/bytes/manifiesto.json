@@ -1,0 +1,33 @@
+{
+  "id": "luz-y-materiales/bytes",
+  "titulo": "Lo que ocupa cada muestra",
+  "archivos": [
+    "normal.c",
+    "ancho.py"
+  ],
+  "pasos": [
+    {
+      "id": "normal",
+      "titulo": "Una dirección en dos, tres y cuatro bytes",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -Werror normal.c -lm -o normal && ./normal",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "octaedro, 2 de 12 bits"
+        }
+      }
+    },
+    {
+      "id": "ancho",
+      "titulo": "La memoria y el tráfico",
+      "orden": "python3 ancho.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "46 GB/s"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

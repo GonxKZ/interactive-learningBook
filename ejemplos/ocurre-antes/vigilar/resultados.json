@@ -1,0 +1,61 @@
+{
+  "id": "ocurre-antes/vigilar",
+  "huella": "04d3d87a96712088e3e9948c3ac3f4341ab0501b13d95886b648303baeef9e19",
+  "huellas": {
+    "manifiesto": "521922f49e859747b9cf640272c6cee22a21825886601ef401aaf91b9448c03f",
+    "archivos": [
+      {
+        "nombre": "mensaje.cpp",
+        "huella": "5c1db91064a9b14728b95062239e7146ec0bc351b9d57ab0fc055ba919fe0689"
+      },
+      {
+        "nombre": "escapa.cpp",
+        "huella": "9c7ec3cd546abe315a91a3755441220595d3c6439ba046496eeea1adf1e8fb6b"
+      },
+      {
+        "nombre": "cien.sh",
+        "huella": "b6aff3f1dc52f907889d4a69438107ee3de7b30080dd6a16fcfc7f671c6934ad"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:06:41.170Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 38.68
+  },
+  "pasos": [
+    {
+      "id": "relajado",
+      "orden": "set -o pipefail; g++ -std=c++23 -O1 -g -fsanitize=thread -DRELAJADO mensaje.cpp -o mensaje && ./mensaje 2>&1 >/dev/null | grep -E 'WARNING|of size|mensaje.cpp:' | sed 's/ (mensaje.*//; s/<lambda().*const/{lambda}/' >&2",
+      "codigoDeSalida": 66,
+      "senal": null,
+      "salida": "",
+      "errores": "WARNING: ThreadSanitizer: data race (pid=‹pid›)\n  Read of size 4 at ‹A› by main thread:\n    #7 main mensaje.cpp:21\n  Previous write of size 4 at ‹A› by thread T1:\n    #0 operator() mensaje.cpp:17\n  Location is global 'dato' of size 4 at ‹A›\nSUMMARY: ThreadSanitizer: data race mensaje.cpp:21 in main\n"
+    },
+    {
+      "id": "ordenado",
+      "orden": "g++ -std=c++23 -O1 -g -fsanitize=thread mensaje.cpp -o mensaje && ./mensaje 2>&1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "42\n",
+      "errores": ""
+    },
+    {
+      "id": "cien",
+      "orden": "g++ -std=c++23 -O1 -g -fsanitize=thread escapa.cpp -o escapa && bash cien.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "avisa en 1 de 100\n",
+      "errores": ""
+    }
+  ]
+}

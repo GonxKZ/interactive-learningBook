@@ -1,0 +1,70 @@
+{
+  "id": "instanciacion/ejercicios",
+  "huella": "0d53360dd6e62563d469afee9ea136c2e6ed278f81b6cd9eb1f7b773339bc747",
+  "huellas": {
+    "manifiesto": "b1be0a42cf278a69d54c9cf391de7b7e532ad80c8bf40e33522ff48ddb76cc31",
+    "archivos": [
+      {
+        "nombre": "solo-clang.cpp",
+        "huella": "67690c65e18af2e4ac5c1ab763bde4b2d2a44ef2ce91168c60fb7a7911db38e6"
+      },
+      {
+        "nombre": "sin-fin.cpp",
+        "huella": "1056bc602618a2f8354b66d02eb018c94b976a0f4da59667291f9c9e1cb0344f"
+      },
+      {
+        "nombre": "con-fin.cpp",
+        "huella": "b056cc4b49cee983dca081c4b685aee43b0eb074c050c8ad1988521ae474e830"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:26:02.371Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "solo-clang-gcc",
+      "orden": "g++ -std=c++23 -c solo-clang.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "solo-clang",
+      "orden": "clang++ -std=c++23 -c solo-clang.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "solo-clang.cpp:12:16: error: 'euros_' is a private member of 'Hucha'\n   12 |     return mia.euros_;\n      |                ^\nsolo-clang.cpp:6:9: note: declared private here\n    6 |     int euros_;\n      |         ^\n1 error generated.\n"
+    },
+    {
+      "id": "sin-fin",
+      "orden": "g++ -std=c++23 -c sin-fin.cpp 2>&1 | grep -A2 fatal",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin-fin.cpp:4:10: fatal error: template instantiation depth exceeds maximum of 900 (use ‘-ftemplate-depth=’ to increase the maximum)\n    4 |     bajar(mas);\n      |     ~~~~~^~~~~\n",
+      "errores": ""
+    },
+    {
+      "id": "con-fin",
+      "orden": "g++ -std=c++23 -Wall -Wextra con-fin.cpp -o con-fin && ./con-fin",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nivel 0\nnivel 1\nnivel 2\nnivel 3\n",
+      "errores": ""
+    },
+    {
+      "id": "con-fin-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra con-fin.cpp -o con-fin && ./con-fin",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nivel 0\nnivel 1\nnivel 2\nnivel 3\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "reduccion/constante",
+  "huella": "9b1c73557c0b34d14f7b85d6b4cf1addf16a546af1ab27be3fa1d9696c0bd81c",
+  "huellas": {
+    "manifiesto": "84680ae677addd0b226d2a70d83819292ea8dac617f9e51a68de4d1c70e56644",
+    "archivos": [
+      {
+        "nombre": "constante.cu",
+        "huella": "e30757a92de8c896d7edcd58a29136af8a088116a1a594a2933ebeca6de679d6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:26:03.428Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "mascaras",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin constante.cu -o v.cubin && cuobjdump -sass v.cubin | sed -nE 's|^ +/\\*[0-9a-f]+\\*/ +(.*;).*|\\1|p' | grep -E 'MUFU|LOP3|BAR'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "LOP3.LUT R0, R7, 0x1, RZ, 0xc0, !PT ;\nBAR.SYNC.DEFER_BLOCKING 0x0 ;\nLOP3.LUT P0, RZ, R7, 0x3, RZ, 0xc0, !PT ;\nBAR.SYNC.DEFER_BLOCKING 0x0 ;\nLOP3.LUT P1, RZ, R7, 0x7, RZ, 0xc0, !PT ;\nBAR.SYNC.DEFER_BLOCKING 0x0 ;\nLOP3.LUT P0, RZ, R7, 0xf, RZ, 0xc0, !PT ;\nBAR.SYNC.DEFER_BLOCKING 0x0 ;\nLOP3.LUT P1, RZ, R7, 0x1f, RZ, 0xc0, !PT ;\nBAR.SYNC.DEFER_BLOCKING 0x0 ;\nLOP3.LUT P0, RZ, R7, 0x3f, RZ, 0xc0, !PT ;\nBAR.SYNC.DEFER_BLOCKING 0x0 ;\nLOP3.LUT P1, RZ, R7, 0x7f, RZ, 0xc0, !PT ;\nBAR.SYNC.DEFER_BLOCKING 0x0 ;\nBAR.SYNC.DEFER_BLOCKING 0x0 ;\n",
+      "errores": ""
+    }
+  ]
+}

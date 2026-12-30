@@ -1,0 +1,126 @@
+Empezar la función `@g.A.calcula`
+  Empieza la función `@g.A.calcula`.
+Traducir `sea A = 3;`
+  Se pone con `sea A = 3;`.
+Usar `3` tal cual
+  Para `3` no hay que escribir ninguna instrucción. Donde se use se pondrá `3`.
+Escribir `store i64 3, ptr @g.A`
+  Escribe `store i64 3, ptr @g.A`. Lo guarda en la variable global.
+Terminar con `sea A = 3;`
+  Ya está traducido `sea A = 3;`.
+Escribir `ret void`
+  Escribe `ret void`. Vuelve al anfitrión.
+Cerrar la función `@g.A.calcula`
+  La función `@g.A.calcula` ya está entera.
+Empezar la función `@f.mitad`
+  Empieza la función `@f.mitad`.
+Escribir `%n = alloca i64`
+  Escribe `%n = alloca i64`. Un hueco en la pila para `n`.
+Escribir `store i64 %n.arg, ptr %n`
+  Escribe `store i64 %n.arg, ptr %n`. `n` empieza valiendo eso.
+Traducir `si n > A o falso { devuelve n / 2; }`
+  Se pone con `si n > A o falso { devuelve n / 2; }`.
+Traducir `n > A o falso`
+  Se pone con `n > A o falso`.
+Traducir `n > A`
+  Se pone con `n > A`.
+Traducir `n`
+  Se pone con `n`.
+Escribir `%1 = load i64, ptr %n`
+  Escribe `%1 = load i64, ptr %n`. Lo que vale `n`.
+Terminar con `n`
+  Lo que vale `n` está en `%1`.
+Traducir `A`
+  Se pone con `A`.
+Escribir `%2 = load i64, ptr @g.A`
+  Escribe `%2 = load i64, ptr @g.A`. Lo que vale `A`.
+Terminar con `A`
+  Lo que vale `A` está en `%2`.
+Escribir `%3 = icmp sgt i64 %1, %2`
+  Escribe `%3 = icmp sgt i64 %1, %2`. Compara los dos con su signo.
+Terminar con `n > A`
+  Lo que vale `n > A` está en `%3`.
+Escribir `br i1 %3, label %o.1.fin, label %o.1.derecha`
+  Escribe `br i1 %3, label %o.1.fin, label %o.1.derecha`. Con la izquierda `cierto` ya se sabe el resultado y la derecha no se calcula.
+Empezar el bloque `o.1.derecha`
+  Empieza el bloque `o.1.derecha`.
+Usar `falso` tal cual
+  Para `falso` no hay que escribir ninguna instrucción. Donde se use se pondrá `false`.
+Escribir `br label %o.1.fin`
+  Escribe `br label %o.1.fin`. Ahora decide la derecha.
+Empezar el bloque `o.1.fin`
+  Empieza el bloque `o.1.fin`.
+Escribir `%4 = phi i1 [ true, %0 ], [ false, %o.1.derecha ]`
+  Escribe `%4 = phi i1 [ true, %0 ], [ false, %o.1.derecha ]`. El valor depende del bloque del que se venga.
+Terminar con `n > A o falso`
+  Lo que vale `n > A o falso` está en `%4`.
+Escribir `br i1 %4, label %si.1.cierto, label %si.1.fin`
+  Escribe `br i1 %4, label %si.1.cierto, label %si.1.fin`. Elige por dónde seguir.
+Empezar el bloque `si.1.cierto`
+  Empieza el bloque `si.1.cierto`.
+Traducir `devuelve n / 2;`
+  Se pone con `devuelve n / 2;`.
+Traducir `n / 2`
+  Se pone con `n / 2`.
+Traducir `n`
+  Se pone con `n`.
+Escribir `%5 = load i64, ptr %n`
+  Escribe `%5 = load i64, ptr %n`. Lo que vale `n`.
+Terminar con `n`
+  Lo que vale `n` está en `%5`.
+Usar `2` tal cual
+  Para `2` no hay que escribir ninguna instrucción. Donde se use se pondrá `2`.
+Escribir `%6 = icmp eq i64 2, 0`
+  Escribe `%6 = icmp eq i64 2, 0`. Mira si el divisor es cero.
+Escribir `br i1 %6, label %div.1.por_cero, label %div.1.no_cero`
+  Escribe `br i1 %6, label %div.1.por_cero, label %div.1.no_cero`. Entre cero no se divide.
+Empezar el bloque `div.1.no_cero`
+  Empieza el bloque `div.1.no_cero`.
+Escribir `%7 = icmp eq i64 2, -1`
+  Escribe `%7 = icmp eq i64 2, -1`. Mira si el divisor es -1.
+Escribir `%8 = icmp eq i64 %5, -9223372036854775808`
+  Escribe `%8 = icmp eq i64 %5, -9223372036854775808`. Mira si el dividendo es el menor `Ent`.
+Escribir `%9 = and i1 %8, %7`
+  Escribe `%9 = and i1 %8, %7`. Solo esa división se sale de los 64 bits.
+Escribir `br i1 %9, label %div.1.no_cabe, label %div.1.cabe`
+  Escribe `br i1 %9, label %div.1.no_cabe, label %div.1.cabe`. Si es ella, el programa se para.
+Empezar el bloque `div.1.cabe`
+  Empieza el bloque `div.1.cabe`.
+Escribir `%10 = sdiv i64 %5, 2`
+  Escribe `%10 = sdiv i64 %5, 2`. Divide y quita los decimales.
+Terminar con `n / 2`
+  Lo que vale `n / 2` está en `%10`.
+Escribir `ret i64 %10`
+  Escribe `ret i64 %10`. Vuelve a quien ha llamado con ese valor.
+Terminar con `devuelve n / 2;`
+  Ya está traducido `devuelve n / 2;`.
+Empezar el bloque `si.1.fin`
+  Empieza el bloque `si.1.fin`.
+Terminar con `si n > A o falso { devuelve n / 2; }`
+  Ya está traducido `si n > A o falso { devuelve n / 2; }`.
+Traducir `devuelve n;`
+  Se pone con `devuelve n;`.
+Traducir `n`
+  Se pone con `n`.
+Escribir `%11 = load i64, ptr %n`
+  Escribe `%11 = load i64, ptr %n`. Lo que vale `n`.
+Terminar con `n`
+  Lo que vale `n` está en `%11`.
+Escribir `ret i64 %11`
+  Escribe `ret i64 %11`. Vuelve a quien ha llamado con ese valor.
+Terminar con `devuelve n;`
+  Ya está traducido `devuelve n;`.
+Empezar el bloque `div.1.por_cero`
+  Empieza el bloque `div.1.por_cero`.
+Escribir `call void @l_error(i32 2, i32 3, i32 33)`
+  Escribe `call void @l_error(i32 2, i32 3, i32 33)`. Avisa al anfitrión de un fallo de `division-por-cero` en la línea 3, columna 33.
+Escribir `unreachable`
+  Escribe `unreachable`. De `l_error` no se vuelve, y aquí se le dice a LLVM.
+Empezar el bloque `div.1.no_cabe`
+  Empieza el bloque `div.1.no_cabe`.
+Escribir `call void @l_error(i32 1, i32 3, i32 33)`
+  Escribe `call void @l_error(i32 1, i32 3, i32 33)`. Avisa al anfitrión de un fallo de `desbordamiento` en la línea 3, columna 33.
+Escribir `unreachable`
+  Escribe `unreachable`. De `l_error` no se vuelve, y aquí se le dice a LLVM.
+Cerrar la función `@f.mitad`
+  La función `@f.mitad` ya está entera.

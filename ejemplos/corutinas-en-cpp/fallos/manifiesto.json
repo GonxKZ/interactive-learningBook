@@ -1,0 +1,35 @@
+{
+  "id": "corutinas-en-cpp/fallos",
+  "titulo": "Una excepción en una corutina",
+  "archivos": [
+    "tarea.hpp",
+    "generador.hpp",
+    "entrega.cpp",
+    "generador-roto.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "entrega",
+      "titulo": "La recibe quien espera",
+      "orden": "g++ -std=c++23 -Wall -Wextra entrega.cpp -o entrega && ./entrega",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "puerto 8080"
+        }
+      }
+    },
+    {
+      "id": "generador",
+      "titulo": "La recibe quien pide el siguiente",
+      "orden": "g++ -std=c++23 -Wall -Wextra generador-roto.cpp -o generador-roto && ./generador-roto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3: no se puede"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

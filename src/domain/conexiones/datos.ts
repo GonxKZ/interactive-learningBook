@@ -65,6 +65,14 @@ function citas(desde: Elemento, fuentes: readonly Cita[]): readonly Conexion[] {
   );
 }
 
+/** Lo que se lee de un término. En su código, `[[nodiscard]]` es un atributo de C++ y no un enlace. */
+function prosaDe(termino: Termino): unknown {
+  const lenguajes = Object.values(termino.lenguajes ?? {}).map((en) =>
+    'como' in en ? en.como : en.noExiste,
+  );
+  return { ...termino, lenguajes };
+}
+
 export function aportaTermino(termino: Termino): Aportacion {
   const aqui: Elemento = `termino:${termino.id}`;
   return aportacion(
@@ -76,7 +84,7 @@ export function aportaTermino(termino: Termino): Aportacion {
         motivo: vinculo === 'presupone' ? 'requiere' : 'menciona',
       })),
       ...citas(aqui, termino.citas),
-      ...mencionesEn(aqui, termino),
+      ...mencionesEn(aqui, prosaDe(termino)),
     ],
   );
 }
@@ -140,7 +148,9 @@ export function aportaLamina(lamina: Lamina): Aportacion {
 }
 
 export function aportaDiseccion(diseccion: Diseccion): Aportacion {
-  return aportaAnatomia(`diseccion:${diseccion.id}`, diseccion, diseccion.fuentes);
+  // El texto que desmonta es código. El de los pasos de un recorrido es prosa y sí lleva enlaces.
+  const sinCodigo = { ...diseccion, texto: '' };
+  return aportaAnatomia(`diseccion:${diseccion.id}`, sinCodigo, diseccion.fuentes);
 }
 
 export function aportaEcuacion(ecuacion: Ecuacion): Aportacion {

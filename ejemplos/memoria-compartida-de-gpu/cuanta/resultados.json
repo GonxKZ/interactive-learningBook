@@ -1,0 +1,30 @@
+{
+  "id": "memoria-compartida-de-gpu/cuanta",
+  "huella": "6b8e699708bfc97474436d79e674389b0ea6fa2f2f543601c700a253c15a89a7",
+  "huellas": {
+    "manifiesto": "6068db4c9fd718dea28585fca22df91975e6afafdcf1239e4939fd53dbd5abad",
+    "archivos": [
+      {
+        "nombre": "cuanta.cu",
+        "huella": "71ce06814e0b52b9046bc75ff8cb2e6a786d9e87c845147e450b9bbe7f08d42d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:01:51.881Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 cuanta.cu -o cuanta && ./cuanta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en cada SM                102400 bytes\npara un bloque, de serie   49152 bytes\npara un bloque, pidiendo  101376 bytes\n\n64 KiB sin mas:   invalid argument\npidiendo permiso: no error\n\nKiB por bloque   bloques de 256 hilos que caben en un SM\n             1         6\n             8         6\n            15         6\n            16         5\n            24         4\n            32         3\n            40         2\n            49         2\n            99         1\n",
+      "errores": ""
+    }
+  ]
+}

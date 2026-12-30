@@ -1,0 +1,29 @@
+{
+  "id": "contenedores/filtro-estricto",
+  "huella": "a5741ed1eb7ca265a137433d86ef613b8f542b76e1885b154b784b2f6d1644fb",
+  "huellas": {
+    "manifiesto": "e69b4cd8edd4a9b9c172642c1a7b26a73282d3c3fc29f99aa2175a3d81d9a78b",
+    "archivos": [
+      {
+        "nombre": "estricto.c",
+        "huella": "57cc55f1aec81b5d6846692048333cba29e1c7d2eb8838bd096e99a76b7424ee"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:21:03.800Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wno-unused-result -O2 estricto.c -o estricto && ./estricto; echo \"ha acabado con el código $?\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "todavía escribo\nha acabado con el código 137\n",
+      "errores": "bash: line 1: ‹pid› Killed ./estricto\n"
+    }
+  ]
+}

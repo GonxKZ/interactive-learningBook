@@ -1,0 +1,221 @@
+/* Llevar datos a la tarjeta: la memoria, el cable y la tarjeta, de arriba abajo, y el tiempo debajo. */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .transf {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .transf small {
+    color: inherit;
+    font-size: var(--letra-chica);
+  }
+
+  .transf-titulo {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    column-gap: var(--e2);
+    font-size: 0.8125rem;
+  }
+
+  .transf-titulo > b {
+    font-weight: 600;
+  }
+
+  .transf-titulo > span {
+    color: var(--tinta-secundaria);
+  }
+
+  .transf-memoria {
+    display: grid;
+    row-gap: 2px;
+  }
+
+  /* — Los datos ————————————————————————————————————————————————————————————————— */
+
+  .transf-tira {
+    display: flex;
+    min-inline-size: 0;
+  }
+
+  .transf-tira > i {
+    display: grid;
+    flex: var(--bytes) 1 0;
+    place-items: center;
+    min-inline-size: 0;
+    block-size: 1.625rem;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+  }
+
+  .transf-tira > i + i {
+    margin-inline-start: calc(-1 * var(--trazo));
+  }
+
+  .transf-tira b {
+    font-weight: inherit;
+  }
+
+  /* — El cable, que va de una caja a la otra ———————————————————————————————————— */
+
+  .transf-cable {
+    display: grid;
+    grid-template-columns: 5.75rem minmax(0, 1fr);
+    column-gap: var(--e2);
+    align-items: center;
+  }
+
+  /* Es lo que se compara: si sobra sitio en la página, es para él. */
+  .transf-hilos {
+    position: relative;
+    display: grid;
+    place-items: center;
+    block-size: clamp(3rem, var(--alto-de-dibujo, 25rem) - 20rem, 7rem);
+  }
+
+  .transf-hilos > [data-generacion] {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: space-evenly;
+  }
+
+  .transf-hilos > [data-generacion] > i {
+    inline-size: 2px;
+    background: var(--linea-firme);
+  }
+
+  .transf-hilos > [data-generacion='4'] > i {
+    inline-size: 4px;
+  }
+
+  .transf-cable[data-lleva] .transf-hilos > [data-generacion] > i {
+    background: var(--acento);
+  }
+
+  .transf-lote,
+  .transf-parado {
+    position: relative;
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: var(--e1);
+    align-items: center;
+    min-block-size: var(--dedo);
+    padding-inline: var(--e2);
+    font-size: 0.75rem;
+    text-align: center;
+  }
+
+  .transf-parado {
+    background: var(--papel-elevado);
+    color: var(--tinta-secundaria);
+  }
+
+  /* Baja con el tiempo que lleva de viaje: en la mitad del cable está a mitad de camino. */
+  .transf-lote {
+    position: absolute;
+    inset-block-start: calc(var(--va) * 100%);
+    translate: 0 calc(var(--va) * -100%);
+  }
+
+  /* — La tarjeta ———————————————————————————————————————————————————————————————— */
+
+  .transf-tarjeta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--e1);
+    padding: var(--e1) var(--e2) var(--e2);
+    border: var(--trazo-firme) solid var(--linea-firme);
+    border-radius: 2px;
+  }
+
+  .transf-dentro {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 3.5rem), 1fr));
+    gap: var(--e1) var(--e2);
+  }
+
+  .transf-caja {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    padding: 2px var(--e1);
+    font-size: 0.75rem;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .transf-caja > :last-child {
+    display: grid;
+    align-items: center;
+    min-block-size: var(--dedo);
+  }
+
+  .transf-caja b {
+    font-weight: 600;
+  }
+
+  .transf-calculo {
+    border-radius: var(--e2);
+  }
+
+  .transf-acabados {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: var(--e2);
+    align-items: center;
+  }
+
+  /* En media página o en un teléfono, cada trozo de la tira tiene que medir lo que un dedo. */
+  @container vista (max-width: 18rem) {
+    .transf-acabados {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Con la letra al doble, el nombre del cable y el lote no caben a la vez, y en un renglón no hay dedo para ocho. */
+  @container vista (max-width: 12rem) {
+    .transf-cable {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .transf-tira[data-se-tocan] {
+      flex-wrap: wrap;
+    }
+
+    .transf-tira[data-se-tocan] > i {
+      flex: 1 0 22%;
+    }
+  }
+
+  /* — El tiempo ————————————————————————————————————————————————————————————————— */
+
+  /* Preparar un envío no lleva datos. Va rayado, y se cuenta de un vistazo cuánto se pierde en ello. */
+  .formas .transf-tiempo .formas-caja[data-marca='apagada'] {
+    border-color: var(--linea-firme);
+    background: repeating-linear-gradient(-45deg, var(--linea-firme) 0 1px, var(--papel-elevado) 1px 4px);
+  }
+
+  .transf-clave {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--e3);
+    color: var(--tinta-secundaria);
+    font-size: var(--letra-chica);
+  }
+
+  .transf-clave > span {
+    display: inline-flex;
+    gap: var(--e1);
+    align-items: center;
+  }
+
+  .transf-clave i {
+    inline-size: 0.875rem;
+    block-size: 0.625rem;
+  }
+}

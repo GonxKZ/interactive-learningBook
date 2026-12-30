@@ -2,13 +2,15 @@
 /**
  * Lo que escribió un paso: cabecera con la orden, cómo terminó y las versiones; cada salida en su marco;
  * los errores largos plegados por partes; y, al pulsar un lugar de nuestro código, sus líneas encima.
+ * Una tabla que no cabe se queda doblada, y al tocar el doblez se abre en una hoja suelta.
  */
 import hojaDeEvidencia from '../evidencia.css?inline';
 import { reclamarHoja } from '../pagina.ts';
 import { Marcado } from '#ui/texto/Marcado.tsx';
 import { enumeracionHtml, lineaHtml, ordenHtml } from '../codigo/html.ts';
-import type { Diagnostico, LineaDeDiagnostico } from './diagnosticos.ts';
-import { lineaDeSalidaHtml } from './html.ts';
+import type { Diagnostico } from './diagnosticos.ts';
+import { tablaDeSalida, vistaDe } from './html.ts';
+import { LINEAS_A_LA_VISTA } from './preparar.ts';
 import type { SalidaPreparada } from './preparar.ts';
 
 interface Props {
@@ -25,13 +27,10 @@ const { salida, ancla, base, ventanas, enLaPagina } = Astro.props;
 const conHoja = reclamarHoja(Astro.locals);
 const { paso } = salida;
 
-/** Una salida larga sin errores enseña esto y pliega el resto. */
-const LINEAS_A_LA_VISTA = 24;
-
 const destino = (archivo: string, linea: number): string | null =>
   ventanas.get(`${archivo}:${linea}`) ?? null;
-const pintar = (lineas: readonly LineaDeDiagnostico[]): string =>
-  lineas.map((linea) => lineaDeSalidaHtml(linea, destino)).join('');
+/** Una tabla así de estrecha cabe en cualquier teléfono, y no necesita hoja aparte. */
+const CABE_SIEMPRE = 40;
 const nombreDelFlujo = { salida: 'Salida estándar', errores: 'Salida de errores' } as const;
 const nombreDeArchivo = (ruta: string): string => ruta.slice(ruta.lastIndexOf('/') + 1);
 
@@ -80,16 +79,27 @@ const primerDiagnostico = salida.flujos
     const lineas = flujo.bloques.flatMap((bloque) => bloque.lineas);
     const porBloques = salida.plegar && flujo.bloques.length > 1;
     const recortar = salida.plegar && !porBloques;
-    const vista = recortar ? lineas.slice(0, LINEAS_A_LA_VISTA) : lineas;
-    const resto = recortar ? lineas.slice(LINEAS_A_LA_VISTA) : [];
+    const cuantas = recortar ? LINEAS_A_LA_VISTA : lineas.length;
+    const tabla = tablaDeSalida(lineas);
+    const hoja = tabla !== null && tabla.letras > CABE_SIEMPRE ? `${base}-${flujo.nombre}-entera` : undefined;
+    const vista = vistaDe(lineas, tabla, destino, { hasta: cuantas, hoja });
+    const resto = vistaDe(lineas, tabla, destino, { desde: cuantas, hoja });
+    const entera = vistaDe(lineas, tabla, destino);
+    let puestas = 0;
+    const deBloque = (bloque: Diagnostico) => {
+      const desde = puestas;
+      puestas += bloque.lineas.length;
+      return vistaDe(lineas, tabla, destino, { desde, hasta: puestas, hoja });
+    };
     return (
       <section class="salida-flujo" data-flujo={flujo.nombre} aria-label={nombre}>
         {salida.flujos.length > 1 && <p class="salida-flujo-nombre">{nombre}</p>}
         {porBloques ? (
-          flujo.bloques.map((bloque) =>
-            bloque.clase === 'resumen' ? (
+          flujo.bloques.map((bloque) => {
+            const suya = deBloque(bloque);
+            return bloque.clase === 'resumen' ? (
               <div class="salida-marco" tabindex="0" role="group" aria-label={nombre}>
-                <pre class="salida-texto" set:html={pintar(bloque.lineas)} />
+                <pre class="salida-texto" style={suya.estilo} set:html={suya.html} />
               </div>
             ) : (
               <details class="salida-bloque" open={bloque === primerDiagnostico}>
@@ -119,23 +129,51 @@ const primerDiagnostico = salida.flujos
                   role="group"
                   aria-label={`${nombre}, ${bloque.mensaje ?? 'texto'}`}
                 >
-                  <pre class="salida-texto" set:html={pintar(bloque.lineas)} />
+                  <pre class="salida-texto" style={suya.estilo} set:html={suya.html} />
                 </div>
               </details>
-            ),
-          )
+            );
+          })
         ) : (
           <div class="salida-marco" tabindex="0" role="group" aria-label={nombre}>
-            <pre class="salida-texto" set:html={pintar(vista)} />
+            <pre class="salida-texto" style={vista.estilo} set:html={vista.html} />
           </div>
         )}
-        {resto.length > 0 && (
+        {cuantas < lineas.length && (
           <details class="salida-resto">
-            <summary>Ver las {resto.length} líneas que faltan</summary>
+            <summary>Ver las {lineas.length - cuantas} líneas que faltan</summary>
             <div class="salida-marco" tabindex="0" role="group" aria-label={`${nombre}, el resto`}>
-              <pre class="salida-texto" set:html={pintar(resto)} />
+              <pre class="salida-texto" style={resto.estilo} set:html={resto.html} />
             </div>
           </details>
+        )}
+        {hoja !== undefined && (
+          <div
+            popover
+            id={hoja}
+            class="hoja-suelta"
+            role="dialog"
+            aria-label={`${nombre}, entera`}
+            style={entera.estilo}
+          >
+            <div class="hoja-suelta-cabecera">
+              <span class="hoja-suelta-titulo">
+                <Marcado texto={paso.titulo} />
+              </span>
+              <button
+                type="button"
+                class="lugar-cerrar"
+                popovertarget={hoja}
+                popovertargetaction="hide"
+                autofocus
+              >
+                Doblar
+              </button>
+            </div>
+            <div class="hoja-suelta-marco" tabindex="0" role="group" aria-label={nombre}>
+              <pre class="hoja-suelta-texto" set:html={entera.html} />
+            </div>
+          </div>
         )}
       </section>
     );
@@ -188,4 +226,5 @@ const primerDiagnostico = salida.flujos
 
 <script>
   import '../mejoras.ts';
+  import './desplegar.ts';
 </script>

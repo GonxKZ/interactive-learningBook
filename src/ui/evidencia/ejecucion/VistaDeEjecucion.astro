@@ -1,0 +1,192 @@
+---
+/**
+ * Un programa funcionando, impreso: el listado entero y una lámina con el código en curso, la memoria en su primer
+ * instante, lo que acaba de pasar y el hilo de los pasos. La lámina va en un bloque que cabe en una página: se toca
+ * una línea y se ve ahí mismo lo que hace. Sin JavaScript, cada paso se lee en una lista.
+ */
+import hojaDeEvidencia from '../evidencia.css?inline';
+import { lineaHtml } from '../codigo/html.ts';
+import { reclamarHoja } from '../pagina.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
+import { Historia } from './cambios.ts';
+import { compartir } from './compartir.ts';
+import hojaDeEjecucion from './ejecucion.css?inline';
+import { Pelicula } from './movimiento.ts';
+import { hiloHtml, hojaHtml, letreroHtml, sueloHtml } from './pintar.ts';
+import { mesasDe, renglonesDeFrase } from './mesas.ts';
+import type { EjecucionPreparada } from './preparar.ts';
+
+interface Props {
+  ejecucion: EjecucionPreparada;
+  nombre: string;
+  ancla?: string | undefined;
+  /** La primera de la página lleva la hoja de estilos. */
+  conHoja: boolean;
+}
+const { ejecucion, nombre, ancla, conHoja } = Astro.props;
+const { instantes, fuentes, listados, pasos, letrasDeFrase } = ejecucion;
+const conEvidencia = reclamarHoja(Astro.locals);
+const historia = new Historia(instantes, fuentes);
+const memoria = historia.memoria(0);
+const mesas = mesasDe(historia, letrasDeFrase).map(({ cabe, enFila, tope, disposicion }) => {
+  const escena = disposicion.escena(0);
+  const { hilos } = new Pelicula(historia, disposicion).fotograma(0);
+  return {
+    cabe,
+    enFila,
+    tope,
+    alto: disposicion.alto,
+    medidas: `--ancho:${disposicion.ancho};--alto:${disposicion.alto}`,
+    marco: `0 0 ${disposicion.ancho} ${disposicion.alto}`,
+    html: [
+      sueloHtml(escena.letreros, disposicion.alto),
+      ...escena.letreros.map(letreroHtml),
+      ...[...escena.hojas.values()].map((hoja) => hojaHtml(memoria, hoja)),
+    ].join(''),
+    hilos: hilos.map(hiloHtml).join(''),
+  };
+});
+/** Lo que mide el dibujo en cada página: lo que sobra es para el código en curso. */
+const medidasDeLamina = [
+  ...mesas.flatMap(({ cabe, alto }) => cabe.map((cual) => `--${cual}:${alto}`)),
+  `--frase-en-fila:${renglonesDeFrase(letrasDeFrase, 'fila')}`,
+  `--frase-en-columna:${renglonesDeFrase(letrasDeFrase, 'columna')}`,
+].join(';');
+const escribe = instantes.some(({ salida }) => salida !== '');
+/** Lo que acaba escribiendo: su sitio se guarda desde el principio, y lo de debajo no se mueve. */
+const escrito = pasos.map((_, paso) => historia.cambios(paso).impresion?.texto ?? '').join('');
+const renglonesDeSalida = escrito.trimEnd().split('\n').length;
+/** Los blancos de delante: los renglones que siguen se meten un poco más que ellos. */
+const sangriaDe = (archivo: string, numero: number): number =>
+  /^ */u.exec(historia.textoDeLinea(archivo, numero))?.[0].length ?? 0;
+const [inicial] = instantes;
+const primera = inicial?.hilos[0].linea ?? null;
+const archivoInicial = inicial?.hilos[0].archivo ?? '';
+const varios = listados.length > 1;
+const esLaPrimera = (archivo: string, numero: number): boolean =>
+  archivo === archivoInicial && numero === primera;
+/** A qué altura empieza la tira del código, antes de que nadie la mueva: con la línea en curso en el centro. */
+const corridoAlEmpezar = (lineas: readonly { readonly numero: number }[]): number =>
+  Math.max(0, lineas.findIndex(({ numero }) => numero === primera) - 1);
+const ultimo = instantes.length - 1;
+const lineasDePasos = pasos.map(({ linea, archivo }) => ({ linea, archivo }));
+const datos = JSON.stringify(
+  compartir({ instantes, fuentes: Object.fromEntries(fuentes), pasos: lineasDePasos }),
+).replaceAll('<', '\\u003c');
+---
+
+{conEvidencia && <style is:inline set:html={hojaDeEvidencia} />}
+{conHoja && <style is:inline set:html={hojaDeEjecucion} />}
+<es-ejecucion>
+  <figure
+    class="ejecucion"
+    id={ancla}
+    data-elemento={`ejemplo:${nombre}`}
+    aria-label={`${nombre.split('/').at(-1) ?? nombre}, paso a paso`}
+  >
+    <div class="ej-plana">
+      <div class="ej-programa">
+        {listados.map(({ archivo, digitos, lineas }) => (
+          <div class="ej-listado" data-archivo={archivo} data-digitos={digitos}>
+            <p class="ej-archivo">{archivo}</p>
+            <pre class="ej-codigo"><code>{lineas.map((linea) => (
+              <span class="ej-linea" style={`--sangria:${sangriaDe(archivo, linea.numero)}`} data-linea={linea.numero} data-actual={esLaPrimera(archivo, linea.numero) ? '' : undefined} aria-current={esLaPrimera(archivo, linea.numero) ? 'step' : undefined} set:html={lineaHtml(linea)} />
+            ))}</code></pre>
+          </div>
+        ))}
+        <div class="ej-salida" style={`--renglones:${renglonesDeSalida}`} hidden={!escribe}>
+          <p class="ej-salida-rotulo" data-rotulo-de-salida>
+            Todavía no ha escrito nada
+          </p>
+          <pre class="ej-salida-texto" data-salida></pre>
+        </div>
+      </div>
+      <div
+        class="ej-lamina"
+        id={ancla === undefined ? undefined : `${ancla}-en-marcha`}
+        style={medidasDeLamina}
+      >
+        <div class="ej-tira" aria-hidden="true">
+          {listados.map(({ archivo, lineas }) => (
+            <div class="ej-rollo" data-archivo={archivo} hidden={archivo !== archivoInicial}>
+              {varios && <p class="ej-archivo">{archivo}</p>}
+              <pre
+                class="ej-codigo"
+                style={`--corrido:${corridoAlEmpezar(lineas)}`}
+              ><code>{lineas.map((linea) => (
+                <span class="ej-linea" style={`--sangria:${sangriaDe(archivo, linea.numero)}`} data-linea={linea.numero} data-actual={esLaPrimera(archivo, linea.numero) ? '' : undefined} set:html={lineaHtml(linea)} />
+              ))}</code></pre>
+            </div>
+          ))}
+        </div>
+        {mesas.map(({ cabe, enFila, tope, medidas, marco, html, hilos }) => (
+          <div
+            class="ej-mesa"
+            data-cabe={cabe.join(' ')}
+            data-en-fila={enFila ? '' : undefined}
+            data-tope={tope}
+            style={medidas}
+          >
+            <div class="ej-plano">
+              <Fragment set:html={html} />
+            </div>
+            <svg class="ej-hilos" viewBox={marco} preserveAspectRatio="none" aria-hidden="true">
+              <Fragment set:html={hilos} />
+            </svg>
+          </div>
+        ))}
+        <p class="ej-frase" data-frase aria-live="polite">
+          {primera === null
+            ? 'El programa está a punto de empezar.'
+            : `El programa está parado en la línea ${primera}, sin haberla ejecutado todavía.`}
+        </p>
+        <div class="ej-mandos">
+          <button type="button" class="ej-cita" data-atras hidden>
+            <span class="ej-largo">vuelve atrás</span>
+            <span class="ej-corto">atrás</span>
+          </button>
+          <div class="ej-hilo-de-pasos" style={`--pasos:${ultimo}`}>
+            <input
+              type="range"
+              class="ej-tirador"
+              min="0"
+              max={ultimo}
+              step="1"
+              value="0"
+              aria-label="Paso del programa"
+              aria-valuetext={`Antes de empezar, de ${ultimo} pasos`}
+              data-tirador
+              disabled
+            />
+          </div>
+          <button type="button" class="ej-cita" data-adelante hidden>
+            <span class="ej-largo" data-adelante-largo>
+              ejecuta la línea {primera}
+            </span>
+            <span class="ej-corto">sigue</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <details class="ej-pasos">
+      <summary>Los {ultimo} pasos, uno a uno</summary>
+      <ol>
+        {pasos.map(({ linea, archivo, frase }) => (
+          <li>
+            {linea !== null && (
+              <span class="ej-paso-linea">{`línea ${linea}${varios ? ` de ${archivo}` : ''}`}</span>
+            )}
+            <span class="ej-paso-frase">
+              <Marcado texto={frase} />
+            </span>
+          </li>
+        ))}
+      </ol>
+    </details>
+  </figure>
+  <script type="application/json" data-ejecucion is:inline set:html={datos} />
+</es-ejecucion>
+
+<script>
+  import './cliente.ts';
+</script>

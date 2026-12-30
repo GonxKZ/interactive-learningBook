@@ -1,0 +1,81 @@
+{
+  "id": "rx-una-instruccion-para-tres-nodos",
+  "titulo": "Tres cuentas y las instrucciones que las cubren",
+  "archivo": "seleccion.c",
+  "capas": [
+    {
+      "id": "ir",
+      "genera": "llvm-ir",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O2"
+    },
+    {
+      "id": "skylake",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O2 -march=skylake"
+    },
+    {
+      "id": "znver4",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O2 -march=znver4"
+    },
+    {
+      "id": "gcc",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2 -fcf-protection=none"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "ir",
+      "de": "v[i + 2]",
+      "contiene": "getelementptr i64",
+      "texto": "Avanza `i` elementos de ocho bytes desde `v`."
+    },
+    {
+      "capa": "ir",
+      "de": "v[i + 2]",
+      "contiene": "getelementptr i8",
+      "texto": "Otros 16 bytes, que son los dos elementos del `+ 2`."
+    },
+    {
+      "capa": "ir",
+      "de": "a * 8",
+      "contiene": "shl",
+      "texto": "Multiplicar por 8 es desplazar tres bits. El optimizador lo cambió antes de que se eligieran las instrucciones."
+    },
+    {
+      "capa": "skylake",
+      "de": "v[i + 2]",
+      "contiene": "movq",
+      "texto": "Las tres instrucciones de la representación intermedia, en una."
+    },
+    {
+      "capa": "skylake",
+      "de": "a * 9",
+      "contiene": "leaq",
+      "texto": "`a` más ocho veces `a`."
+    },
+    {
+      "capa": "skylake",
+      "de": "a * 8 + b + 16",
+      "contiene": "addq",
+      "texto": "El 16 se suma aparte para no usar una `lea` de tres sumandos."
+    },
+    {
+      "capa": "znver4",
+      "de": "a * 8 + b + 16",
+      "contiene": "leaq",
+      "texto": "En este procesador la `lea` larga tarda lo mismo que las otras dos juntas."
+    },
+    {
+      "capa": "gcc",
+      "de": "a * 8 + b + 16",
+      "contiene": "leaq",
+      "texto": "No se le ha dicho para qué procesador es, y elige la larga."
+    }
+  ]
+}

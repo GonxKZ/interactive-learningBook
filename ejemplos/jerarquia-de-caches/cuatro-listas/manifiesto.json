@@ -1,0 +1,15 @@
+{
+  "id": "jerarquia-de-caches/cuatro-listas",
+  "titulo": "Cuatro listas barajadas, por turnos o de una en una",
+  "archivos": ["cuatro.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Sumarlas de las dos maneras",
+      "orden": "gcc -Wall -Wextra -O2 cuatro.c -o cuatro && ./cuatro",
+      "espera": { "clase": "exito", "salida": { "patron": "^las cuatro a la vez +suma 8796090925056, +[\\d.]+ ns por nodo$" } },
+      "limites": { "segundos": 300, "memoriaMiB": 2048 }
+    }
+  ],
+  "determinista": false
+}

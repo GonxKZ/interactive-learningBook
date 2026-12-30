@@ -1,0 +1,37 @@
+{
+  "id": "categorias-de-valor/direccion",
+  "huella": "908f46ed2e57559813d3b631d22336e0a03f03c74bbf0da116fb7a6e228d4d8e",
+  "huellas": {
+    "manifiesto": "becb32a9723a15cc1bae0e5092365e1d67aba8a57a1e5ab5c827af8c66279716",
+    "archivos": [
+      {
+        "nombre": "direccion.cpp",
+        "huella": "da6cbddcdd1f7d3f0d9d5dd4743cb00178de29320620cfe6df9106eb3c2b6079"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:27:12.586Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "xvalue",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -DXVALUE -c direccion.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "direccion.cpp: In function ‘int main()’:\ndireccion.cpp:9:24: error: taking address of rvalue [-fpermissive]\n"
+    },
+    {
+      "id": "prvalue",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -DPRVALUE -c direccion.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "direccion.cpp: In function ‘int main()’:\ndireccion.cpp:12:15: error: lvalue required as unary ‘&’ operand\n"
+    }
+  ]
+}

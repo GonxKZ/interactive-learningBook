@@ -1,0 +1,82 @@
+{
+  "id": "simd-a-mano/probar",
+  "titulo": "Tres versiones y tres pruebas",
+  "archivos": [
+    "contar.cpp",
+    "pruebas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "primera",
+      "titulo": "La primera",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v4 contar.cpp pruebas.cpp -o con-gcc && ./con-gcc primera",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "segunda",
+      "titulo": "La segunda, con GCC",
+      "orden": "./con-gcc segunda",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "página  bien"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "segunda-clang",
+      "titulo": "La segunda, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v4 contar.cpp pruebas.cpp -o con-clang && ./con-clang segunda",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "tercera",
+      "titulo": "La tercera, con los dos",
+      "orden": "./con-gcc tercera && ./con-clang tercera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "página  bien"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "por-que",
+      "titulo": "La lectura de la segunda en GCC",
+      "orden": "objdump -d --no-show-raw-insn --no-addresses -M intel con-gcc | c++filt | sed -n '/^<segunda/,/^$/p' | grep vpcmpeqb",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "{k1}"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    }
+  ],
+  "determinista": true
+}

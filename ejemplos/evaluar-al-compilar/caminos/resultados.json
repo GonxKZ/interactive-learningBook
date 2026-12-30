@@ -1,0 +1,37 @@
+{
+  "id": "evaluar-al-compilar/caminos",
+  "huella": "ce2019c38728fa88bb67356a4281250d7431e44f7626f01a7397c3f0f0bb2ec7",
+  "huellas": {
+    "manifiesto": "bd95eeb0fb5391803dd1d16cc561cb2281202193ec66dd150d083fc61f36ad46",
+    "archivos": [
+      {
+        "nombre": "media.cpp",
+        "huella": "685c027b6de0518e8b1212ccc1b9d17667bb2bb7bf260144e55e3255c3e3e007"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:12:38.324Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "bien",
+      "orden": "g++ -std=c++23 -Wall -Wextra media.cpp -o p && ./p uno dos tres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n",
+      "errores": ""
+    },
+    {
+      "id": "cero",
+      "orden": "g++ -std=c++23 -Wall -Wextra media.cpp -o p && ./p",
+      "codigoDeSalida": null,
+      "senal": "SIGFPE",
+      "salida": "",
+      "errores": ""
+    }
+  ]
+}

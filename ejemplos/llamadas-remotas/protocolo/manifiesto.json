@@ -1,0 +1,220 @@
+{
+  "id": "llamadas-remotas/protocolo",
+  "titulo": "El protocolo de Birrell y Nelson, con una red que pierde lo que le digas",
+  "archivos": [
+    "interfaz.py",
+    "taquilla.py",
+    "cabos.py",
+    "paquetes.py",
+    "cliente.py",
+    "servidor.py",
+    "red.py",
+    "ver.py",
+    "todas.py",
+    "contar.py",
+    "sondeos.py",
+    "charla.py",
+    "de_verdad.py"
+  ],
+  "pasos": [
+    {
+      "id": "cabos",
+      "titulo": "Los cabos que se escriben solos",
+      "orden": "python3 cabos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "class TaquillaLejos"
+        }
+      }
+    },
+    {
+      "id": "seguidas",
+      "titulo": "Tres compras seguidas",
+      "orden": "python3 ver.py seguidas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8 paquetes"
+        }
+      }
+    },
+    {
+      "id": "despacio",
+      "titulo": "Dos compras con un segundo en medio",
+      "orden": "python3 ver.py despacio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8 paquetes"
+        }
+      }
+    },
+    {
+      "id": "larga",
+      "titulo": "Una compra que tarda",
+      "orden": "python3 ver.py larga",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vendidas: ana"
+        }
+      }
+    },
+    {
+      "id": "se-pierde-la-llamada",
+      "titulo": "Se pierde una llamada",
+      "orden": "python3 ver.py se-pierde-la-llamada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ana bea caro"
+        }
+      }
+    },
+    {
+      "id": "se-pierde-el-resultado",
+      "titulo": "Se pierde un resultado",
+      "orden": "python3 ver.py se-pierde-el-resultado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ana bea caro"
+        }
+      }
+    },
+    {
+      "id": "sin-tabla",
+      "titulo": "Lo mismo, sin la tabla del servidor",
+      "orden": "python3 ver.py sin-tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bea bea"
+        }
+      }
+    },
+    {
+      "id": "cae-el-servidor",
+      "titulo": "El servidor se apaga a mitad",
+      "orden": "python3 ver.py cae-el-servidor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no sabe si tiene entrada"
+        }
+      }
+    },
+    {
+      "id": "sin-identificador",
+      "titulo": "Lo mismo, sin comprobar el identificador",
+      "orden": "python3 ver.py sin-identificador",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bea bea"
+        }
+      }
+    },
+    {
+      "id": "cae-el-cliente",
+      "titulo": "El cliente se apaga y vuelve",
+      "orden": "python3 ver.py cae-el-cliente",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dani"
+        }
+      }
+    },
+    {
+      "id": "sin-conversacion",
+      "titulo": "Lo mismo, sin cambiar de conversación",
+      "orden": "python3 ver.py sin-conversacion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dani no sabe"
+        }
+      }
+    },
+    {
+      "id": "butaca-ajena",
+      "titulo": "El cliente se apaga después de una sola compra",
+      "orden": "python3 ver.py butaca-ajena",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dani tiene la butaca 1"
+        }
+      }
+    },
+    {
+      "id": "todas",
+      "titulo": "Todo lo que se puede perder y repetir",
+      "orden": "python3 todas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "26244 llamadas"
+        }
+      }
+    },
+    {
+      "id": "sondeos",
+      "titulo": "Los sondeos de una llamada de media hora",
+      "orden": "python3 sondeos.py 30",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "llega el resultado"
+        }
+      }
+    },
+    {
+      "id": "sondeos-apagado",
+      "titulo": "Lo mismo, y el servidor se apaga en el minuto 12",
+      "orden": "python3 sondeos.py 30 12",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no contesta"
+        }
+      }
+    },
+    {
+      "id": "charla",
+      "titulo": "Una cartelera pedida de dos maneras",
+      "orden": "python3 charla.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "61 llamadas"
+        }
+      }
+    },
+    {
+      "id": "de-verdad",
+      "titulo": "Los dos paquetes de una llamada por UDP",
+      "orden": "python3 de_verdad.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "butaca 1"
+        }
+      }
+    },
+    {
+      "id": "contar",
+      "titulo": "Las cuentas del ejercicio",
+      "orden": "python3 contar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "14 paquetes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,29 @@
+{
+  "id": "paradigmas/quien-toca-total",
+  "huella": "b658a879432264fd090a122e86543940d357e5bb1f337fbbf1755b497835de90",
+  "huellas": {
+    "manifiesto": "e8b7f6bec08d85eb7366d658b4c73b3ed91ba8268caa73e0257390ebf1ecac15",
+    "archivos": [
+      {
+        "nombre": "total.c",
+        "huella": "415109893d7044ee4b5c82807435c5698f6856a8a231dbe452fd79317c0517e0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:36:25.616Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra total.c -o total && ./total",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a la derecha:   54\na la izquierda: 173\n",
+      "errores": ""
+    }
+  ]
+}

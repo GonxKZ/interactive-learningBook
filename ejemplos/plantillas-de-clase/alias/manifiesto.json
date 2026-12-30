@@ -1,0 +1,74 @@
+{
+  "id": "plantillas-de-clase/alias",
+  "titulo": "Un nombre corto para una familia",
+  "determinista": true,
+  "archivos": [
+    "alias.cpp",
+    "especializar.cpp",
+    "por-clase.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "alias",
+      "titulo": "Dos mapas con el mismo alias, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra alias.cpp -o alias && ./alias",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "31 [7, 9]"
+        }
+      }
+    },
+    {
+      "id": "alias-clang",
+      "titulo": "Dos mapas con el mismo alias, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra alias.cpp -o alias && ./alias",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "31 [7, 9]"
+        }
+      }
+    },
+    {
+      "id": "especializar",
+      "titulo": "Un alias que quiere ser otro para `bool`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c especializar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "expected unqualified-id before ‘using’"
+      }
+    },
+    {
+      "id": "especializar-clang",
+      "titulo": "Un alias que quiere ser otro para `bool`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c especializar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "explicit specialization of alias templates is not permitted"
+      }
+    },
+    {
+      "id": "por-clase",
+      "titulo": "El rodeo, con una clase en medio, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra por-clase.cpp -o por-clase && ./por-clase",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 true"
+        }
+      }
+    },
+    {
+      "id": "por-clase-clang",
+      "titulo": "El rodeo, con una clase en medio, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra por-clase.cpp -o por-clase && ./por-clase",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 true"
+        }
+      }
+    }
+  ]
+}

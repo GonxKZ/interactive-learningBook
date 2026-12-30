@@ -1,0 +1,46 @@
+{
+  "id": "prediccion-de-saltos/vecinas",
+  "titulo": "El `if` de las partículas, con salto y sin él",
+  "archivos": [
+    "fuerzas.c",
+    "medir.c",
+    "ciclos.h",
+    "esperar.c"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Compilar con dos compiladores y medir",
+      "orden": "for c in gcc clang; do echo $c; $c -std=c23 -O2 -ffp-contract=off fuerzas.c medir.c -o fuerzas && ./fuerzas; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^gcc\\ncerca: 35\\.\\d % de las parejas\\ncon salto: [12]\\d\\.\\d ciclos por pareja, mismos bits\\nsin salto: [12]\\d\\.\\d ciclos por pareja, mismos bits\\ncon máximo: [4-6]\\.\\d ciclos por pareja, mismos bits\\nclang\\n"
+        }
+      }
+    },
+    {
+      "id": "preguntas",
+      "titulo": "Con qué instrucción pregunta cada uno si está cerca",
+      "orden": "gcc -std=c23 -O2 -ffp-contract=off -c fuerzas.c -o gcc.o; clang -std=c23 -O2 -ffp-contract=off -c fuerzas.c -o clang.o; for o in gcc.o clang.o; do for f in con_salto sin_salto con_maximo; do echo \"$o $f: $(objdump -d -M intel --no-show-raw-insn --no-addresses --disassemble=$f $o | grep -Eo '\\b(u?comiss|cmpltss|maxss)\\b' | sort -u | tr '\\n' ' ')\"; done; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "gcc\\.o con_salto: comiss \\ngcc\\.o sin_salto: comiss \\ngcc\\.o con_maximo: cmpltss \\nclang\\.o con_salto: ucomiss \\nclang\\.o sin_salto: cmpltss \\nclang\\.o con_maximo: maxss"
+        }
+      }
+    },
+    {
+      "id": "esperar",
+      "titulo": "Lo que cuesta la espera, y lo que cuesta el orden",
+      "orden": "gcc -std=c23 -O2 -ffp-contract=off fuerzas.c esperar.c -o esperar && ./esperar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "r2 en el bucle +2\\d\\.\\d +[4-9]\\.\\d\\nr2 ya calculada +1\\d\\.\\d +[3-9]\\.\\d"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

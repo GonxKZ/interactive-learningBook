@@ -1,0 +1,33 @@
+{
+  "id": "teoria-de-tipos/progreso",
+  "titulo": "Todos los programas de un lenguaje pequeño",
+  "determinista": true,
+  "archivos": [
+    "lenguaje.hpp",
+    "todos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "todos",
+      "titulo": "Los 115203 programas, con GCC",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra todos.cpp -o todos && ./todos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con tipo 1542: se atascan 0, cambian de tipo 0"
+        }
+      }
+    },
+    {
+      "id": "todos-clang",
+      "titulo": "Los 115203 programas, con Clang",
+      "orden": "clang++ -std=c++23 -O2 -Wall -Wextra todos.cpp -o todos && ./todos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con tipo 1542: se atascan 0, cambian de tipo 0"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "perfilar/recursos",
+  "huella": "9dfa47d19e5da9a0d72059a0bcf12e8c2d586efba196dd3049f0e4b1f7158d86",
+  "huellas": {
+    "manifiesto": "4fa22d4215df9fac1281793c73b0bcb4e39a8b0ffa5d8224375e9ff061d4eb97",
+    "archivos": [
+      {
+        "nombre": "recursos.py",
+        "huella": "2fc756ffa8213263d9a921cda0fba2ee6ae1a1f9fbf714fd13de58065ef24224"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:51:58.093Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 55.59
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 recursos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "               uso   espera  errores\nprocesador    100%      58%         \nmemoria        34%       7%      306\ndisco          54%      10%        0\n",
+      "errores": ""
+    }
+  ]
+}

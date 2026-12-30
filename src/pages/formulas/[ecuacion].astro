@@ -1,0 +1,49 @@
+---
+/** Una fórmula a solas: la misma lámina que en su capítulo, y los apartados en los que se explica. */
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import { aTextoPlano } from '#dominio/texto/marcado.ts';
+import Documento from '#ui/armazon/Documento.astro';
+import Libro from '#ui/armazon/Libro.astro';
+import { abrirLibro } from '#ui/composicion/libro.ts';
+import DondeSale from '#ui/editorial/DondeSale.astro';
+import Ecuacion from '#ui/editorial/Ecuacion.astro';
+import Editorial from '#ui/editorial/Editorial.astro';
+
+export async function getStaticPaths() {
+  const { ecuaciones } = (await abrirLibro()).contenido;
+  return [...ecuaciones.values()].map(({ id }) => ({ params: { ecuacion: id } }));
+}
+
+const { ecuacion: id } = Astro.params;
+const libro = await abrirLibro();
+const todas = [...libro.contenido.ecuaciones.values()].sort((una, otra) =>
+  una.titulo.localeCompare(otra.titulo, 'es'),
+);
+const lugar = todas.findIndex((una) => una.id === id);
+const ecuacion = todas[lugar];
+if (ecuacion === undefined) throw new Error(`No hay ninguna fórmula «${id}».`);
+const plano = (texto: string): string =>
+  aTextoPlano(texto, (termino) => libro.contenido.terminos.get(termino)?.nombre ?? termino);
+const titulo = plano(ecuacion.titulo);
+const raiz = import.meta.env.BASE_URL;
+/** Se pasa la hoja y se llega a la siguiente fórmula, en el orden de la lista. */
+const vecina = (paso: 1 | -1): string | null => {
+  const otra = todas[lugar + paso];
+  return otra === undefined ? null : direccionDe(`ecuacion:${otra.id}`, raiz);
+};
+---
+
+<Documento titulo={titulo} descripcion={plano(ecuacion.seLee)}>
+  <Libro
+    leido={1}
+    cabeceras={['Fórmulas', titulo]}
+    anterior={vecina(-1) ?? `${raiz}formulas/`}
+    siguiente={vecina(1)}
+  >
+    <h1 class="solo-lectores">{titulo}</h1>
+    <Editorial libro={libro}>
+      <Ecuacion id={ecuacion.id} />
+      <DondeSale elemento={`ecuacion:${ecuacion.id}`} />
+    </Editorial>
+  </Libro>
+</Documento>

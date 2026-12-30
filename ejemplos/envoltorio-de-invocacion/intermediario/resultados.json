@@ -1,0 +1,38 @@
+{
+  "id": "envoltorio-de-invocacion/intermediario",
+  "huella": "02447860b5d1c5d2aad62b916c0eb0a461d8fb59208d58dc510aedd1d60c5ab8",
+  "huellas": {
+    "manifiesto": "253cfad3028daf1697a1ad2162228b4534c6b16baad7fab177906326844a7942",
+    "archivos": [
+      {
+        "nombre": "llamar.cpp",
+        "huella": "6509d375c664bd99d50587f2db49f0eee658b7f57928446a3657e2cb2b679ac1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:53:49.097Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "llamar",
+      "orden": "g++ -std=c++23 -Wall -Wextra llamar.cpp -o llamar && ./llamar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8\n",
+      "errores": ""
+    },
+    {
+      "id": "llamar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra llamar.cpp -o llamar && ./llamar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8\n",
+      "errores": ""
+    }
+  ]
+}

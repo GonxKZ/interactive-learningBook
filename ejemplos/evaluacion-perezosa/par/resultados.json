@@ -1,0 +1,41 @@
+{
+  "id": "evaluacion-perezosa/par",
+  "huella": "e988a40d7e6e5ccadbd5f3185b1bf0f83362d2e78100e7759b9a34687d06107a",
+  "huellas": {
+    "manifiesto": "5586e33c6d5fd5b73388348742265f4a4bde001e836cb975d82b89eea66f462b",
+    "archivos": [
+      {
+        "nombre": "cuanto.py",
+        "huella": "163e60c04120620823c5ece0f046a11b7258b85fae05524603d9340d343cbb0e"
+      },
+      {
+        "nombre": "media.py",
+        "huella": "5b7aa3aa51b5ea0e647c96c1af3c58cbcc565c1496e0877734ab6035f6b5d1c7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:16:53.927Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "cuanto",
+      "orden": "python3 cuanto.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  se crea el nodo del 1\npedir la lista da un nodo: Lista\n  se crea el nodo del 2\npedir el segundo elemento da 4\n",
+      "errores": ""
+    },
+    {
+      "id": "media",
+      "orden": "python3 media.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "forzando_el_par tiene ocupados 89.6 millones de bytes\n  y al pedir la suma, RecursionError\nforzando_las_partes tiene ocupados 0.0 millones de bytes\n  y la media es 49999.5\n",
+      "errores": ""
+    }
+  ]
+}

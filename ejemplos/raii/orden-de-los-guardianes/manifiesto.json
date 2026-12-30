@@ -1,0 +1,21 @@
+{
+  "id": "raii/orden-de-los-guardianes",
+  "titulo": "En qué orden se suelta cada cosa",
+  "archivos": [
+    "orden.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Tres avisos en un bloque",
+      "orden": "g++ -std=c++23 -Wall -Wextra orden.cpp -o orden && ./orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "abre el cerrojo"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

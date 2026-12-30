@@ -1,0 +1,34 @@
+{
+  "id": "relojes-logicos/difusion",
+  "titulo": "Los mismos mensajes, entregados con cuatro garantías",
+  "archivos": [
+    "con_marcas.py",
+    "difusion.py",
+    "llegan.py"
+  ],
+  "pasos": [
+    {
+      "id": "llegan",
+      "titulo": "Todos los órdenes de llegada",
+      "orden": "python3 llegan.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Causal"
+        }
+      }
+    },
+    {
+      "id": "marcas",
+      "titulo": "Orden total con marcas de Lamport",
+      "orden": "python3 con_marcas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "entrega errata"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

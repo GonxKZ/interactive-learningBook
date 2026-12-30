@@ -1,0 +1,32 @@
+{
+  "id": "declaradores/alias",
+  "titulo": "Con un alias, el asterisco alcanza a los dos",
+  "determinista": true,
+  "archivos": [
+    "alias.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "alias",
+      "titulo": "El tipo de los dos nombres, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra alias.cpp -o alias && ./alias",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true\ntrue"
+        }
+      }
+    },
+    {
+      "id": "alias-clang",
+      "titulo": "El tipo de los dos nombres, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra alias.cpp -o alias && ./alias",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true\ntrue"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "fiabilidad/cola",
+  "titulo": "Muchos servidores, y uno lento",
+  "archivos": [
+    "abanico.py",
+    "cubiertas.py",
+    "atadas.py"
+  ],
+  "pasos": [
+    {
+      "id": "abanico",
+      "titulo": "De cada cien peticiones, las que dan con uno lento",
+      "orden": "python3 abanico.py cuenta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "63.4 % (63.4)"
+        }
+      }
+    },
+    {
+      "id": "limpieza",
+      "titulo": "Cien servidores que tienen que limpiar",
+      "orden": "python3 abanico.py limpieza",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "todos a la vez:          el 1 %"
+        }
+      }
+    },
+    {
+      "id": "cubiertas",
+      "titulo": "Preguntar a otra copia cuando la primera tarda",
+      "orden": "python3 cubiertas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "otra copia a los 10 ms            14      18     733      3.2 %"
+        }
+      }
+    },
+    {
+      "id": "atadas",
+      "titulo": "La misma lectura en la cola de dos discos",
+      "orden": "python3 atadas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "atada a dos             10     28     51      73      62 %"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

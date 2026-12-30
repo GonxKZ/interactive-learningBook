@@ -1,0 +1,670 @@
+El 23 de diciembre de 1997, John Carmack publicó el código de DOOM y dejó deberes para quien quisiera tocarlo. Uno era dibujarlo con una de las tarjetas 3D que se vendían entonces. Con un poco de trabajo, escribió, debería ir clavado a 60 imágenes por segundo, «bueno, hay algún problema con la base de tiempo de 35 Hz de DOOM» <F id="15_esp_1997_id_software_doom_source_readme" en="«Some project ideas»" />.
+
+El problema es una línea de `doomdef.h`, `#define TICRATE 35` <F id="id-software-1997-linuxdoom-1-10" en="doomdef.h, línea 122" />. El mundo de DOOM cambia 35 veces por segundo. En cada cambio, que en el código se llama *tic*, las bolas de fuego avanzan un trozo, las puertas suben un poco y a los monstruos les toca decidir qué hacen. Entre un tic y el siguiente no pasa nada. Este programa dice en qué tic está el mundo en cada una de las 60 imágenes de un segundo.
+
+<Codigo ejemplo="bucle-del-juego/treinta-y-cinco" archivo="pasos.cpp" />
+
+<Salida ejemplo="bucle-del-juego/treinta-y-cinco" paso="ejecutar" />
+
+Hay 25 imágenes que repiten la anterior, y no caen a intervalos iguales. Una bola de fuego que cruza la sala se queda quieta dos imágenes, avanza, se queda otras dos y luego solo una. En pantalla parece que tropieza.
+
+Una solución que se le ocurre a cualquiera es cambiar el 35 por un 60 y que el mundo dé un paso en cada imagen. El personaje de aquí debajo funciona así. Es el mismo programa en dos pantallas distintas.
+
+<Laboratorio id="lab10" escena="bucle/un-paso-por-fotograma" />
+
+En DOOM habría pasado lo mismo. La función que mueve las bolas de fuego suma la velocidad a la posición tal cual, sin multiplicarla por ningún tiempo <F id="id-software-1997-linuxdoom-1-10" en="p_mobj.c, P_XYMovement" />, así que las velocidades del juego están escritas en distancia por tic. Con 60 tics por segundo todo iría 1,7 veces más deprisa, y en un monitor de 144 Hz, cuatro.
+
+Lo que buscamos es que el mundo avance igual en cualquier ordenador, que la pantalla enseñe todas las imágenes que pueda y que el movimiento se vea seguido. Conseguir una estropeando otra es fácil, y es lo que hacen las primeras soluciones que se le ocurren a uno.
+
+## El juego sigue aunque no toques nada
+
+<Desarrolla tema="anatomia-del-bucle" />
+
+Un editor de texto se pasa casi todo el tiempo dormido. Le pide al sistema el siguiente suceso, el sistema lo deja bloqueado hasta que hay uno, y cuando llega una tecla, la atiende y vuelve a pedir. Un juego no puede hacer eso. Si nadie toca el mando, la bola de fuego tiene que seguir volando.
+
+Así que un juego pregunta sin esperar. En Windows, `GetMessage` se queda bloqueada hasta que hay un mensaje, y `PeekMessage` vuelve enseguida, haya o no <F id="15_lib_2014_nystrom_gpp_game_loop" en="«You may need to coordinate with the platform’s event loop»" />. Con una función de la segunda clase se puede escribir esto:
+
+```cpp
+while (jugando) {
+    leer_entrada();  // lo que haya, sin esperar
+    actualizar();    // el mundo avanza un poco
+    dibujar();       // se enseña cómo ha quedado
+}
+```
+
+Eso es un <Define id="bucle-de-juego">bucle de juego</Define>. A cada vuelta y a la imagen que sale de ella se las llama fotograma. El de DOOM, que se llama `D_DoomLoop`, tiene las mismas tres partes, y además el sonido <F id="id-software-1997-linuxdoom-1-10" en="d_main.c, D_DoomLoop" />.
+
+`dibujar` hace algo más que pintar. Un monitor cambia de imagen a su propio ritmo, muchos 60 veces por segundo, y si se le entrega una nueva cuando va por la mitad, arriba se ve la vieja y abajo la nueva. Para que no pase, lo normal es que el programa se quede parado en `dibujar` hasta que el monitor termine la que está enseñando <F id="15_lib_2014_nystrom_gpp_game_loop" en="«How do you control gameplay speed?»" />. Por eso el `while` da 60 vueltas por segundo y no mil. También por eso llegar tarde por muy poco sale caro. Si la imagen está lista una décima de milisegundo después de que el monitor empiece otra, le toca esperar a la siguiente, y ese fotograma dura el doble.
+
+De las tres partes, `actualizar` es la que da más problemas, porque hay que decidir cuánto es «un poco».
+
+### A veces el bucle es de otro
+
+En un navegador no puedes escribir ese `while`. La página tiene su propio bucle, que atiende el ratón, coloca los párrafos y pinta, y mientras tu función no vuelva no hace nada de eso. Lo que haces es pedirle con `requestAnimationFrame` que te llame antes de la siguiente imagen, y volver a pedírselo en cada llamada <F id="15_lib_2014_nystrom_gpp_game_loop" en="«Do you own the game loop, or does the platform?»" />.
+
+En un teléfono pasa algo parecido. En la versión de Wolfenstein 3D para iPhone, de 2009, no hay ningún `while` que lo mueva todo. En su lugar, un temporizador del sistema llama a `drawView` cada 0,032 segundos, y lo que tocan los dedos llega por otras funciones a las que también llama el sistema <F id="15_gui_2009_sanglard_wolfenstein3d_code_review" en="«Overall design»" />. Son 31,25 vueltas por segundo.
+
+Cambia quién manda, y con eso, dónde se guardan las cosas. Las variables locales de un `while` duran toda la partida. Las de una función que vuelve en cada fotograma, no, y todo lo que haga falta en el siguiente tiene que estar en otro sitio. El problema de cuánto avanza el mundo es el mismo en los dos casos.
+
+## Un paso tan largo como el fotograma da resultados distintos en cada ordenador
+
+<Desarrolla tema="paso-variable" />
+
+La siguiente idea es medir. Miras el reloj en cada vuelta, restas la hora de la vuelta anterior y le dices al mundo cuánto tiempo ha pasado. Quake lo hacía así. Su función principal lee el reloj, resta y llama a `Host_Frame` con la diferencia <F id="15_gui_2011_sanglard_quake_source_overview" en="«Quake Client»" />.
+
+Con algo que se mueve a velocidad constante sale bien. A 3 metros por segundo, sesenta pasos de un sesentavo de segundo y treinta de un treintavo suman los mismos 3 metros, salvo por el redondeo. Lo malo empieza cuando la velocidad cambia.
+
+<Laboratorio id="lab10" escena="bucle/paso-variable" />
+
+El salto sale del suelo a 8 metros por segundo y la gravedad le quita 20 metros por segundo en cada segundo. En un paso de duración $\Delta t$, el programa cambia primero la velocidad y después mueve al personaje con esa velocidad, como si la hubiera llevado durante todo el paso. La velocidad de verdad iba bajando y solo llega a ese valor al final. En cada paso el personaje sube un poco menos de la cuenta.
+
+Se puede saber cuánto. Después de $n$ pasos, la altura es la suma de $n$ trozos, y en el trozo $k$ la velocidad ya ha perdido $k$ veces $g\,\Delta t$:
+
+$$
+y = \sum_{k=1}^{n} (v_0 - k\,g\,\Delta t)\,\Delta t = v_0\,t - \frac{g\,t^2}{2} - \frac{g\,t\,\Delta t}{2}, \qquad t = n\,\Delta t
+$$
+
+Los dos primeros términos son los del salto exacto, que sube 1,6 metros. El tercero es lo que falta, y crece con lo que dura el paso. A los 0,4 segundos, cuando está más alto, faltan 7 centímetros con pasos de un sesentavo y 13 con pasos de un treintavo. La cornisa está a 1,5 metros, y solo se llega con los primeros.
+
+### El muelle que se va de la pantalla
+
+En el salto el error se queda pequeño. Hay cosas en las que cada error alimenta el siguiente. Esta bola está sujeta por un muelle, y sale a un metro del centro:
+
+<Codigo ejemplo="bucle-del-juego/muelle" archivo="muelle.cpp" region="paso" />
+
+La cuenta es la de las <C id="particulas-en-cpu">partículas</C>, primero la velocidad y después la posición. La bola tendría que ir y venir entre un metro a un lado y un metro al otro, para siempre. Este programa la mueve durante dos segundos y apunta lo más lejos que ha llegado.
+
+<Codigo ejemplo="bucle-del-juego/muelle" archivo="muelle.cpp" region="dos-segundos" />
+
+<Salida ejemplo="bucle-del-juego/muelle" paso="de-120-a-30" />
+
+A 30 imágenes por segundo se pasa en 18 centímetros. Falta probar en un ordenador al que le cueste más.
+
+<Predice
+  id="muelle-a-quince"
+  pregunta="A 15 imágenes por segundo, ¿hasta dónde llega la bola en dos segundos?"
+  ejemplo="bucle-del-juego/muelle"
+  paso="a-15"
+>
+  <Opcion salida="1.41 m">A algo menos de metro y medio</Opcion>
+  <Opcion salida="3.44 m">A tres metros y medio, y ahí se queda</Opcion>
+  <Opcion salida="0.00 m">A ningún sitio, porque con pasos tan largos el muelle se para</Opcion>
+  <Opcion salida="709395866 m">A más distancia que la Luna</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="bucle-del-juego/muelle" paso="a-15" />
+
+Son 709 000 kilómetros, casi el doble de lo que hay hasta la Luna.
+
+  </Respuesta>
+</Predice>
+
+Basta con hacer el primer paso a mano. A un metro del centro, el muelle acelera la bola 1000 metros por segundo en cada segundo. El paso dura 0,0667 segundos, así que la velocidad pasa de 0 a −66,7 metros por segundo, y la bola se mueve −4,44 metros. Estaba en 1 y acaba en −3,44. En la realidad habría cruzado el centro mucho antes y el muelle habría empezado a frenarla, pero el programa no mira hasta el final del paso. Ahora está más de tres veces más lejos que al salir, el muelle tira con más del triple de fuerza y el siguiente paso la lanza más lejos todavía. Son treinta pasos.
+
+Con este muelle, el paso más largo que aguanta es de 63 milésimas. En <C id="fisica-de-cuerpos-rigidos">el capítulo siguiente</C> se ve de dónde sale. Un fotograma a 15 imágenes por segundo dura 67.
+
+No hace falta un ordenador lento para pasarse. Aquí hay dos bolas en un juego que va a 60, y a los cinco segundos un fotograma tarda 0,2, porque el sistema estaba con otra cosa. La primera columna es la energía de una bola que da un paso por fotograma, dure lo que dure. La segunda bola da siempre pasos de un ciento veinteavo, los que quepan.
+
+<Salida ejemplo="bucle-del-juego/muelle" paso="tiron" />
+
+Un solo fotograma ha multiplicado por casi mil cuatrocientos la energía de la primera, y después nadie se la quita. En un juego, lo que cuelgue de ese muelle sale volando y no vuelve, y quien tenga que arreglarlo no va a conseguir que ocurra otra vez, porque en su ordenador ese fotograma no se atasca.
+
+El mismo fotograma largo tiene otro efecto en un personaje que corre hacia un muro. Fiedler lo pone entre los fallos del paso variable, junto a los muelles que explotan <F id="15_gui_2004_fiedler_fix_your_timestep" en="«Variable delta time»" />.
+
+<Laboratorio id="lab10" escena="bucle/el-tiron" />
+
+### Recortar los fotogramas largos no basta
+
+Quake se defendía poniendo límites. Si un fotograma dura más de una décima de segundo, se cuenta como una décima, y si dura menos de una milésima, como una milésima <F id="id-software-1997-quake" en="WinQuake/host.c, Host_FilterTime" />. QuakeWorld, la versión para jugar por internet, parte por la mitad los movimientos de más de 50 milésimas, y vuelve a partirlos si hace falta <F id="id-software-1997-quake" en="QW/client/cl_pred.c, CL_PredictUsercmd" />.
+
+Se puede ir más lejos y partir cada fotograma en trozos de 10 milésimas, más un último trozo con lo que sobre. Con eso ya nada explota. Fíjate en cuánto dura el último trozo en cada pantalla.
+
+<Laboratorio id="lab10" escena="bucle/el-ultimo-trozo" />
+
+Para enseñarle el juego a una persona, unos milímetros no importan. Para que dos ordenadores jueguen la misma partida, o para repetir mañana la de hoy, sí. Hace falta que todos los pasos duren lo mismo.
+
+## El tiempo que sobra se guarda para el fotograma siguiente
+
+<Desarrolla tema="paso-fijo-con-acumulador" />
+
+<Hito id="ms-2006-game-loop-physics-bvh">Glenn Fiedler</Hito> le dio la vuelta al problema en 2004, en un artículo que se llama «Fix Your Timestep!». Quien produce tiempo es la pantalla, y la simulación lo gasta en trozos de un tamaño fijo <F id="15_gui_2004_fiedler_fix_your_timestep" en="«Free the physics»" />. El tiempo que ha durado el fotograma se echa en una hucha. Mientras en la hucha haya bastante para pagar un paso, se paga y se da. Lo que queda no llega para otro, y se guarda para el fotograma siguiente.
+
+Esa hucha es una variable y se llama acumulador. A esta manera de avanzar se la llama <Define id="paso-de-tiempo-fijo">paso de tiempo fijo</Define>.
+
+<Laboratorio id="lab10" escena="bucle/paso-fijo" />
+
+Volvamos a DOOM, con 35 pasos y 60 imágenes por segundo. Ni un paso son varias imágenes justas ni al revés, pero los dos se pueden medir en trozos de 1/2100 de segundo. Una imagen son 35 trozos y un paso son 60, y así las cuentas salen con enteros:
+
+<Codigo ejemplo="bucle-del-juego/acumulador" archivo="acumulador.cpp" />
+
+<Salida ejemplo="bucle-del-juego/acumulador" paso="ejecutar" />
+
+Doce imágenes gastan exactamente siete pasos y la cuenta vuelve a empezar. Lo que queda nunca llega a 60, porque si llegase se habría dado otro paso. La última columna dice qué parte de un paso hay guardada, y la vamos a necesitar dentro de poco.
+
+Este es el bucle entero, con el reloj de verdad. Tócalo por partes.
+
+<Diseccion id="dis-bucle-con-acumulador" />
+
+El programa del que sale mueve la bola del muelle durante 60 imágenes, y una de cada diez se atasca una décima de segundo. A esos fotogramas les tocan doce o trece pasos cortos, y la bola se queda en su metro:
+
+<Salida ejemplo="bucle-del-juego/bucle-entero" paso="ejecutar" />
+
+### DOOM no llevaba acumulador
+
+DOOM hace lo mismo con otra cuenta. Lee la hora, multiplica por 35 y se queda con la parte entera, y eso es el número de tics que tendría que haber dado desde que empezó <F id="id-software-1997-linuxdoom-1-10" en="i_system.c, I_GetTime" />. En cada vuelta da los que falten hasta ese número. Lo que en el otro bucle queda en el acumulador, aquí son los decimales que se tiran, y vuelven a aparecer en la lectura siguiente.
+
+Las dos cuentas dan los mismos pasos. La de DOOM no puede ir perdiendo un poco en cada suma, porque no suma. Con un acumulador en `double` ese error existe y es tan pequeño que tardaría siglos en llegar a un paso. Con un `float` en el que se fuera sumando el tiempo total de juego sí se notaría, por lo que se cuenta en <C id="error-numerico">el error numérico</C>.
+
+## Cuando calcular un paso cuesta más de lo que dura
+
+<Desarrolla tema="espiral-de-la-muerte" />
+
+El bucle de los pasos tiene una trampa. Dar pasos cuesta tiempo, y ese tiempo también hay que simularlo.
+
+<Laboratorio id="lab10" escena="bucle/no-da-tiempo" />
+
+Si un paso avanza 10 ms y calcularlo cuesta 12, un fotograma que tiene que simular 50 ms tarda 60, así que el siguiente tiene que simular 60 y tarda 72. A eso Fiedler lo llama la <Define id="espiral-de-la-muerte">espiral de la muerte</Define> <F id="15_gui_2004_fiedler_fix_your_timestep" en="«Semi-fixed timestep»" />. El juego no se recupera, porque cada fotograma le deja al siguiente más trabajo del que él tenía. Se ve como un juego que va cada vez más a tirones hasta que se queda parado.
+
+Antes de llegar a eso ya se nota. Estos son los milisegundos que duran los doce primeros fotogramas con pasos de 10 ms, 4 ms de dibujo y cuatro maneras de tardar en calcular un paso:
+
+<Salida ejemplo="bucle-del-juego/espiral" paso="sin-tope" />
+
+Ese programa no espera al monitor, y por eso le salen fotogramas de 9 ms. La última fila es la espiral. Las otras tres se estabilizan, y lo hacen en sitios que quizá no esperabas. Con 5 ms por paso, el fotograma ronda los 8. Con 8, que todavía deja un 20 % libre, se va a 20 ms, y de 60 imágenes por segundo no hay ni que hablar.
+
+Se puede calcular dónde para. Si un fotograma dura $T$, el siguiente tiene que dar $T/\Delta t$ pasos, y cada uno cuesta $C$. A eso se le suma $D$, lo que se tarda en dibujar. Cuando la cosa se estabiliza, el fotograma siguiente dura otra vez $T$, así que $T = D + (T/\Delta t)\,C$. Se despeja $T$:
+
+<Ecuacion id="ec-fotograma-con-pasos" />
+
+Sube el coste poco a poco y mira el resultado. Con 9 ms por paso la fórmula da 40, y en la tabla la fila de 9 va por 31 y todavía no ha terminado de subir. Cerca de 10 se dispara.
+
+La fórmula da la media, y hay que fiarse poco de ella, porque no cuenta con la espera. Según ella, dibujando en 4 ms se llega a 60 imágenes por segundo mientras un paso no cueste más de 7,6. Delante de un monitor de 60 Hz pasa esto:
+
+<Laboratorio id="lab10" escena="bucle/una-decima-de-mas" />
+
+Un juego se queda sin tiempo en su peor fotograma. Con pasos de 10 ms y 60 imágenes por segundo casi siempre tocan dos, y es con dos con los que hay que echar la cuenta.
+
+### Poner un tope es perder tiempo a propósito
+
+Lo que se hace es no dejar que en el acumulador entre más de una cantidad por fotograma. En la disección es el `0.25`. Con un tope de 50 ms, la fila de 12 deja de crecer:
+
+<Salida ejemplo="bucle-del-juego/espiral" paso="con-tope" />
+
+Cada fotograma de 64 ms avanza el mundo 50. Los otros 14 no los vive nadie, y el juego va a cámara lenta, a un 78 % de su velocidad.
+
+Cada programa ha elegido dónde cortar:
+
+| Programa | Lo más que avanza en un fotograma | Dónde está |
+|---|---|---|
+| El de Fiedler | 250 ms | «The final touch» <F id="15_gui_2004_fiedler_fix_your_timestep" en="«The final touch»" /> |
+| Quake | 100 ms | `Host_FilterTime` <F id="id-software-1997-quake" en="WinQuake/host.c, Host_FilterTime" /> |
+| QuakeWorld | 200 ms | `Host_Frame` <F id="id-software-1997-quake" en="QW/client/cl_main.c, Host_Frame" /> |
+| DOOM | 5 tics, 143 ms | `NetUpdate` <F id="id-software-1997-linuxdoom-1-10" en="d_net.c, NetUpdate" /> |
+
+El de DOOM no está escrito como un tope. Cada tic necesita saber qué teclas había, y el programa no guarda más de cinco tics de teclas por gastar. Los demás se pierden.
+
+El tope evita que el juego se cuelgue. No hace que vaya bien. Para eso hay que conseguir que un paso cueste mucho menos de lo que dura, o dar pasos más largos, y ya has visto qué pasa con los muelles cuando se alargan.
+
+## Se dibuja un momento que está entre dos pasos
+
+<Desarrolla tema="interpolar-entre-estados" />
+
+El mundo ya avanza bien. La pantalla sigue tropezando, porque con 35 pasos y 60 imágenes hay imágenes que no estrenan paso.
+
+<Laboratorio id="lab10" escena="bucle/entre-dos-pasos" />
+
+La historia de la derecha usa la última columna de la tabla de antes. Si en el acumulador queda un tercio de paso, el momento que toca enseñar está un tercio de paso después del último. Ese tercio se puede poner entre los dos últimos estados que sí conocemos:
+
+$$
+x = x_{\text{previo}} + (x_{\text{actual}} - x_{\text{previo}}) \cdot \frac{\text{acumulado}}{\Delta t}
+$$
+
+Se llama <Define id="interpolacion-de-estado">interpolación de estado</Define>. Las bolas de fuego de los diablillos de DOOM avanzan 10 unidades por tic <F id="id-software-1997-linuxdoom-1-10" en="info.c, MT_TROOPSHOT" />. En una pantalla de 60 Hz, con interpolación y sin ella, una haría esto:
+
+<Codigo ejemplo="bucle-del-juego/lo-que-se-dibuja" archivo="bola.cpp" />
+
+<Salida ejemplo="bucle-del-juego/lo-que-se-dibuja" paso="ejecutar" />
+
+La segunda columna es la que tropieza. En la tercera, en cuanto hay dos tics entre los que mezclar, la bola avanza 5,83 en cada imagen, que es lo que le toca a un sesentavo de segundo. Los tics siguen siendo 35, y los números que calcula el juego no han cambiado en un solo bit. Se ha arreglado en lo que se enseña. Las seis primeras imágenes, una a una:
+
+<Lamina id="lam-linea-de-tiempo-del-bucle" recorrido="imagen-sin-tic" />
+
+Lo que se paga es que todo se ve un paso tarde. Para mezclar dos estados hacen falta los dos, así que cuando se enseña el momento de en medio el mundo ya ha llegado al segundo. En DOOM serían 28,6 ms desde que se calcula hasta que se ve. Con pasos de 10 ms son 10.
+
+<Comparativa titulo="Qué se puede dibujar cuando sobra un trozo de paso">
+
+| Qué se dibuja | Se ve seguido | Cuánto tarde | Qué puede salir mal |
+|---|---|---|---|
+| El último paso | No | Entre nada y un paso | Tropieza cuando los ritmos no casan |
+| Entre los dos últimos | Sí | Un paso | Hay que guardar dos estados |
+| El último, adelantado con su velocidad | Sí | Nada | Enseña sitios donde el objeto no ha estado, como el otro lado de una pared |
+
+</Comparativa>
+
+La tercera fila es la que usa Robert Nystrom en *Game Programming Patterns*. Reconoce que es adivinar, y que a veces el objeto ha chocado y lo dibujado era falso, y le parece que se nota menos que el tropiezo <F id="15_lib_2014_nystrom_gpp_game_loop" en="«Stuck in the middle»" />.
+
+Hay cosas que no se pueden mezclar así. Si un personaje se teletransporta, con la interpolación se le ve cruzar el mapa entero durante unas imágenes. QuakeWorld mira si entre los dos estados hay más de 128 unidades en algún eje, y si las hay enseña el segundo sin mezclar. El comentario que lo acompaña dice `teleported, so don't lerp` <F id="id-software-1997-quake" en="QW/client/cl_pred.c, CL_PredictMove" />. Tampoco sirve mezclar los nueve números de una matriz de giro por separado, y eso lo resuelven los cuaterniones de <C id="fisica-de-cuerpos-rigidos">el capítulo siguiente</C>.
+
+### De dónde sale el 35
+
+<Desarrolla tema="bases-de-tiempo-historicas" />
+
+En el código de DOOM no hay ninguna línea que explique el 35. Hay dos pistas en el mismo archivo. El comentario que está encima de `I_GetTime` dice que devuelve el tiempo en setentavos de segundo, que no es lo que hace la función. Y la que espera a que el monitor termine de pintar, `I_WaitVBL`, duerme setentavos de segundo <F id="id-software-1997-linuxdoom-1-10" en="i_system.c, I_GetTime e I_WaitVBL" />. Las pantallas VGA para las que se hizo el juego se repintaban 70 veces por segundo en ese modo, como viste en <C id="maquinas-de-8-y-16-bits">las máquinas de 16 bits</C>, y 35 es la mitad.
+
+Con 70 Hz, cada tic dura dos barridos justos del monitor. Ninguna imagen tropieza y no hace falta mezclar nada. A cambio quedan 28,6 ms para calcular y pintar cada una, el doble que a 70. Que fuera esa la razón es una deducción, porque el código no lo dice.
+
+El bucle original ni siquiera intenta ir más rápido. Después de dibujar llama a `TryRunTics`, que no vuelve hasta haber dado un tic por lo menos <F id="id-software-1997-linuxdoom-1-10" en="d_net.c, TryRunTics" />. En una máquina veinte veces más potente sigue enseñando 35 imágenes. Quien quisiera llegar a las 60 de Carmack tenía que quitar esa espera y, además, guardar el tic anterior de todo lo que se mueve para poder mezclarlo. El mundo estaba escrito para tener un solo estado.
+
+## El juego lleva su propio reloj
+
+<Desarrolla tema="tiempo-de-juego" />
+
+Hay dos tiempos corriendo a la vez. Uno es el real, que sale del reloj del ordenador y solo se usa para llenar el acumulador. El otro es el del juego, que son los pasos dados por lo que dura uno. Todo lo que ocurre dentro del mundo se mide con el segundo.
+
+Tenerlos separados hace fáciles varias cosas:
+
+- Para pausar, no se echa nada en el acumulador. El bucle sigue girando, los menús se mueven y el mundo está quieto. En DOOM, la función que mueve el mundo mira si hay pausa y vuelve sin hacer nada <F id="id-software-1997-linuxdoom-1-10" en="p_tick.c, P_Ticker" />.
+- Para la cámara lenta, se multiplica por 0,25 lo que entra en el acumulador. Los pasos siguen durando lo mismo, y hay menos por segundo. Si lo que se multiplicara fuese $\Delta t$, el salto a cámara lenta llegaría a otra altura.
+- Lo que dura un efecto se escribe en pasos. La invulnerabilidad de DOOM dura `30*TICRATE` <F id="id-software-1997-linuxdoom-1-10" en="doomdef.h, INVULNTICS" />, 30 segundos de juego. Mientras tienes el menú abierto no se gasta.
+
+Con la cámara lenta la interpolación hace más falta que nunca. A un cuarto de velocidad, el mundo de DOOM da menos de 9 pasos por segundo.
+
+### Un reloj que nadie pueda poner en hora
+
+El reloj con el que se mide el tiempo real no puede ser el que dice la hora. A ese lo corrige la red, y lo cambia quien viaja. Si durante un fotograma lo adelantan una hora, en el acumulador entra una hora. Si lo atrasan, entra un número negativo.
+
+En C++ el que sirve es `std::chrono::steady_clock`, y la palabra que lo distingue es *steady*. <Epi c="norma">La norma promete que nunca retrocede, que avanza a ritmo constante y que no se puede ajustar</Epi> <F id="07-spec-2023-wg21-cpp23-n4950" en="§29.7.7 [time.clock.steady]" />. <Epi c="implementacion">En la biblioteca de GCC para Linux acaba llamando a `clock_gettime` con `CLOCK_MONOTONIC`</Epi>, que es el reloj con el que venimos midiendo.
+
+El DOOM para Linux usaba `gettimeofday`, que sí da la hora. Aguantaba los cambios de hora por otro motivo. Solo mira la diferencia con la lectura anterior, no da ningún paso si es negativa, y si es enorme pierde lo que pase de cinco tics.
+
+## A cada objeto le toca un turno
+
+<Desarrolla tema="actualizar-muchos-objetos" />
+
+`actualizar` da un paso de todo el mundo, y el mundo son cientos de cosas que se comportan cada una a su manera. Lo corriente es tener una lista y que cada objeto sepa dar su propio paso. Se recorre la lista y se llama a la función de cada uno. Nystrom lo llama *update method* <F id="15_lib_2014_nystrom_gpp_update_method" en="«The Pattern»" />.
+
+En DOOM los objetos de esa lista se llaman *thinkers*, y son los monstruos, los proyectiles, las puertas que se están abriendo y las luces que parpadean. Cada uno lleva un puntero a la función que lo mueve, y `P_RunThinkers` los recorre y las va llamando <F id="id-software-1997-linuxdoom-1-10" en="p_tick.c, P_RunThinkers" />.
+
+Durante el recorrido hay cosas que mueren. Aquí hay cinco enemigos envenenados que pierden un punto de vida en cada turno. Al segundo solo le queda uno.
+
+<Codigo ejemplo="bucle-del-juego/pasada" archivo="pasada.cpp" />
+
+<Predice
+  id="a-quien-no-le-toca"
+  pregunta="¿Quién se queda sin turno?"
+  ejemplo="bucle-del-juego/pasada"
+  paso="ejecutar"
+>
+  <Opcion>Nadie. Les toca a los cinco</Opcion>
+  <Opcion>El 2, que se borra al empezar</Opcion>
+  <Opcion correcta>El 3</Opcion>
+  <Opcion>El 5, porque ahora hay uno menos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="bucle-del-juego/pasada" paso="ejecutar" />
+
+Al borrar el 2, los de detrás se corren un sitio hacia delante. El 3 pasa a ocupar el sitio del 2, y el bucle ya va por el siguiente.
+
+  </Respuesta>
+</Predice>
+
+El 3 ha perdido un turno y nadie se entera. En un juego así, el veneno mata un poco más despacio cuando mueren otros. Se arregla no tocando la lista hasta que todos han pasado:
+
+<Codigo ejemplo="bucle-del-juego/pasada" archivo="al-final.cpp" region="turno" />
+
+<Salida ejemplo="bucle-del-juego/pasada" paso="al-final" />
+
+DOOM hace una mezcla. Matar a un objeto es ponerle un −1 donde estaba el puntero a su función, y sigue en la lista. Cuando le llega el turno, el recorrido ve el −1, lo saca y libera su memoria <F id="id-software-1997-linuxdoom-1-10" en="p_tick.c, P_RemoveThinker y P_RunThinkers" />.
+
+<Nota titulo="La línea que usa lo que acaba de liberar">
+
+En `P_RunThinkers`, después de `Z_Free (currentthinker)` se lee `currentthinker->next`. Es usar memoria liberada. Funciona porque `Z_Free` es una función del propio juego y no toca lo que hay dentro del bloque <F id="id-software-1997-linuxdoom-1-10" en="z_zone.c, Z_Free" />, así que el puntero sigue ahí hasta que alguien pida memoria. Con `free` sería comportamiento indefinido.
+
+</Nota>
+
+También nacen cosas durante el recorrido. Un monstruo dispara y aparece una bola de fuego. Si se añade al final de la lista que se está recorriendo, le llegará el turno en este mismo paso, y habrá avanzado antes de que nadie la vea salir. DOOM las pone al final y acepta eso. Quien no lo quiera apunta cuántos había al empezar y recorre solo esos <F id="15_lib_2014_nystrom_gpp_update_method" en="«Be careful modifying the object list while updating»" />. Con un `std::vector` hay que tener cuidado además con las referencias, porque al añadir puede mudarse entero a otro sitio de la memoria.
+
+### No se mueven a la vez
+
+Desde fuera, todos los objetos actúan a la vez. Dentro van en fila, y el que va antes cambia el mundo que ve el siguiente. Dos pistoleros se disparan en el mismo paso, y los dos aciertan:
+
+<Codigo ejemplo="bucle-del-juego/duelo" archivo="duelo.cpp" />
+
+<Salida ejemplo="bucle-del-juego/duelo" paso="ejecutar" />
+
+Gana quien esté antes en el array. Si los dos leen de una copia del estado anterior y escriben en el nuevo, mueren los dos, que es lo que significaba disparar a la vez. Es el <T id="doble-bufer">doble búfer</T> de la pantalla usado con el mundo, y cuesta otra copia de todo lo que se lee.
+
+La mayoría de los juegos van en fila. Es más barato, y tiene la ventaja de que después de cada turno el mundo está en un estado que se entiende. Lo que no se puede hacer es olvidarse de que hay un orden. Si depende de en qué dirección de memoria cayó cada objeto, el duelo lo gana uno distinto cada día.
+
+## Lo que dura varios pasos hay que apuntarlo
+
+<Desarrolla tema="estado-entre-fotogramas" />
+
+Un guardia camina tres metros, da la vuelta y regresa. Con todo el programa para él se escribiría con dos bucles, uno para ir y otro para volver. En un juego no puede ser, porque mientras el guardia pasea nadie dibuja. Tiene que dar un paso y soltar el control, y para seguir en el siguiente necesita saber dónde estaba y hacia dónde iba.
+
+Hay dos maneras de guardarlo. Una es sacarlo a una `struct` y escribir qué se hace en cada situación:
+
+<Codigo ejemplo="bucle-del-juego/patrulla" archivo="patrulla.cpp" region="por-pasos" />
+
+La otra es dejar los dos bucles como estaban y que la función se pare en medio. Es una <T id="corutina">corutina</T>, y `std::generator` es la que viene hecha en C++23:
+
+<Codigo ejemplo="bucle-del-juego/patrulla" archivo="patrulla.cpp" region="de-un-tiron" />
+
+Las dos hacen el mismo paseo. El programa cuenta además los bytes que ocupa cada una:
+
+<Salida ejemplo="bucle-del-juego/patrulla" paso="ejecutar" />
+
+En la primera, `vuelve` es algo que hemos tenido que inventar. En los dos bucles esa información existía sin escribirla, porque era en cuál de los dos estaba el programa. La <T id="maquina-de-estados">máquina de estados</T> cabe en 8 bytes que puedes poner en un array, al lado de los demás guardias. <Epi c="observacion">El marco de la corutina, que es donde guarda sus variables mientras está parada, ocupa 128 bytes del montón con GCC 15.2 y `-O2`.</Epi> Ahí dentro hay direcciones de funciones, el número del punto en que se paró y el sitio para lo que ha dado.
+
+Con un guardia da igual. Con diez mil, los 80 kB de las `struct` caben en la L2 de este ordenador, que tiene 1 MiB, y los 1,3 MB de las corutinas no. Además, una `struct` se puede copiar, guardar en un archivo o comparar byte a byte con otra, y C++ no da ninguna manera de hacer eso con el marco de una corutina. Para lo que viene ahora eso pesa más que el tamaño.
+
+## Si nada depende del reloj, la partida se puede repetir
+
+<Desarrolla tema="simulacion-determinista" />
+
+Con pasos iguales, el mundo de dentro de un minuto depende de dos cosas, de cómo está ahora y de qué teclas se pulsan en cada paso. Lo que tarde el ordenador no entra. Una simulación en la que las mismas entradas dan siempre el mismo estado, hasta el último bit, es una <Define id="simulacion-determinista">simulación determinista</Define>.
+
+Los pasos iguales son la mitad del camino. Las sumas con decimales tienen que hacerse siempre en el mismo orden, porque `(a + b) + c` y `a + (b + c)` no dan siempre los mismos bits. Los objetos tienen que recorrerse en el mismo orden, por lo del duelo. Los números al azar tienen que salir de una semilla que se guarda con la partida. Y el programa tiene que ser el mismo, o estar compilado de manera que haga las mismas cuentas. Si una de las cuatro falla, las dos partidas empiezan igual y se van separando sin que salte ningún error.
+
+### Una partida cabe en las teclas
+
+<Desarrolla tema="grabar-y-reproducir" />
+
+DOOM lo aprovechaba para grabar partidas. Un archivo de grabación no tiene ni una posición ni una imagen. Lleva una cabecera con la versión del programa, la dificultad y el mapa, y después cuatro bytes por tic y jugador, que son cuánto anda, cuánto se mueve de lado, cuánto gira y qué botones tiene pulsados <F id="id-software-1997-linuxdoom-1-10" en="g_game.c, G_WriteDemoTiccmd y G_DoPlayDemo" />. Son 140 bytes por segundo. En los 128 KiB que reserva para grabar cabe un cuarto de hora. Al reproducir, el juego se juega solo leyendo de ahí en vez del teclado.
+
+Vamos a hacer lo mismo con un juego diminuto, una nave que esquiva meteoritos.
+
+<Codigo ejemplo="bucle-del-juego/repeticion" archivo="partida.cpp" region="partida" />
+
+`std::minstd_rand` es un generador de números al azar de la biblioteca de C++. Con la misma semilla da la misma serie en cualquier ordenador. Cada imagen pone además una chispa en un sitio al azar, de adorno:
+
+<Codigo ejemplo="bucle-del-juego/repeticion" archivo="partida.cpp" region="dibujar" />
+
+`jugar` juega 600 pasos y apunta lo que ha pulsado en cada uno. `repetir` vuelve a dar los mismos pasos con lo apuntado.
+
+<Codigo ejemplo="bucle-del-juego/repeticion" archivo="partida.cpp" region="jugar" />
+
+<Predice
+  id="repetir-a-la-mitad"
+  pregunta="La partida se repite en un ordenador más lento, que dibuja una imagen cada dos pasos. Los pasos y las teclas son los mismos. ¿Recibe los mismos golpes?"
+  ejemplo="bucle-del-juego/repeticion"
+  paso="ejecutar"
+>
+  <Opcion>Sí. Las reglas, la semilla y las teclas no han cambiado</Opcion>
+  <Opcion>Sí, pero las chispas salen en otros sitios</Opcion>
+  <Opcion correcta>No</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="bucle-del-juego/repeticion" paso="ejecutar" />
+
+La chispa saca su número de la misma serie que los meteoritos. Con la mitad de imágenes se gastan menos números, y el tercer meteorito que se sortea ya cae en otra columna.
+
+  </Respuesta>
+</Predice>
+
+Dibujar no tendría que cambiar nada, y aquí cambia la partida. DOOM tiene por eso dos funciones para el azar, `P_Random` para lo que decide el juego y `M_Random` para lo demás. Las dos leen la misma tabla de 256 números, cada una con su índice. Encima, en el código que se publicó, alguien dejó un comentario: `Which one is deterministic?` <F id="id-software-1997-linuxdoom-1-10" en="m_random.c" />. En nuestro juego basta con darle a los adornos su propio generador:
+
+<Salida ejemplo="bucle-del-juego/repeticion" paso="dos-azares" />
+
+Por ese agujero entra el dibujo en la partida. Hay otros parecidos, como leer la hora dentro de un paso, recorrer objetos en un orden que depende de sus direcciones o usar una variable sin inicializar que en tu máquina resulta que vale 0.
+
+Cuando están todos tapados, los fallos se buscan de otra manera. Quien prueba el juego y ve algo raro a los diez minutos te manda la grabación, que en DOOM serían 84 kB, y el fallo ocurre delante de ti, en el mismo paso, tantas veces como quieras. Puedes repetir hasta el paso anterior y poner ahí el depurador.
+
+### Los mismos bits después de diez mil pasos
+
+<Desarrolla tema="particulas-con-paso-fijo" />
+
+El modelo de <C id="particulas-en-cpu">las partículas</C> es un bucle de paso fijo desde el principio. Cada paso dura 1/128 de segundo, y no hay reloj ni azar después de colocarlas.
+
+<CajaDeParticulas titulo="Sesenta y cuatro partículas, y cada paso dura 1/128 de segundo" memoria={false} seguida={37} />
+
+En la caja del programa que viene ahora hay 256, y le damos 10 000 pasos, 78 segundos de su tiempo. En cada paso se suman miles de empujones con redondeo. Al final escribimos los bits de todas, por orden de identificador, y calculamos el SHA-256 de ese texto. Si dos ejecuciones difieren en un bit de una partícula, las huellas no se parecen en nada.
+
+<Salida ejemplo="bucle-del-juego/diez-mil-pasos" paso="dos-veces" />
+
+Es la misma dos veces seguidas. También lo es sin optimizar y con otro compilador, si a los dos se les pide que no junten operaciones con `-ffp-contract=off`:
+
+<Salida ejemplo="bucle-del-juego/diez-mil-pasos" paso="sin-optimizar" />
+
+<Salida ejemplo="bucle-del-juego/diez-mil-pasos" paso="con-clang" />
+
+Ahora lo compilamos sin ese cuidado de dos maneras. La primera es con `-ffast-math`, que le da permiso al compilador para reordenar sumas y tratar los `float` como si fueran números reales. La segunda no lleva ninguna opción rara. Es `gcc -O2 -march=znver4`, que dice para qué procesador se compila.
+
+<Predice
+  id="quien-cambia-la-huella"
+  pregunta="¿Cuál de los dos programas da otra huella?"
+>
+  <Opcion>El de `-ffast-math`</Opcion>
+  <Opcion correcta>El de `-march=znver4`</Opcion>
+  <Opcion>Los dos</Opcion>
+  <Opcion>Ninguno</Opcion>
+  <Respuesta>
+
+Con `-ffast-math`:
+
+<Salida ejemplo="bucle-del-juego/diez-mil-pasos" paso="fast-math" />
+
+Con `-march=znver4`:
+
+<Salida ejemplo="bucle-del-juego/diez-mil-pasos" paso="a-medida" />
+
+  </Respuesta>
+</Predice>
+
+`-ffast-math` es una licencia para cambiar los resultados. Que esta vez no la haya usado no quiere decir nada de la siguiente versión del compilador, ni del mismo programa con una línea más.
+
+Lo otro sorprende. Ese procesador tiene una instrucción que multiplica y suma redondeando una sola vez. <Epi c="implementacion">GCC la usa por su cuenta donde el código pone `a * b + c`, salvo que se le pida C estricto, como hace `-std=c23`</Epi> <F id="04-especificacion-2025-gcc-optimize-strict-aliasing" en="-ffp-contract=style" />. Redondea mejor, y da otros bits. Estas son las distancias entre la partida de un programa y la del otro:
+
+<Salida ejemplo="bucle-del-juego/diez-mil-pasos" paso="cuanto-se-separan" />
+
+Después del primer paso hay una partícula cambiada, y en menos de una millonésima. A los 100 pasos lo están todas y seguiría sin verse. A los 300, que son algo más de dos segundos, alguna está a más de dos metros de donde tendría que estar, en una caja de ocho de lado. Los empujones dependen de la distancia, un error pequeño cambia un poco un choque, y ese choque cambia los siguientes.
+
+En una simulación así, dos partidas casi iguales lo son durante un par de segundos. Por eso se pide que coincidan todos los bits. Mandar las mismas teclas a dos programas compilados con opciones distintas no da la misma partida, y DOOM se niega a reproducir una grabación hecha con otra versión del juego <F id="id-software-1997-linuxdoom-1-10" en="g_game.c, G_DoPlayDemo" />.
+
+## Jugar cuatro mandándose solo las teclas
+
+<Desarrolla tema="lockstep" />
+
+Si con las teclas se puede repetir la partida mañana, también se puede repetir ahora mismo en otro ordenador. Cuatro máquinas empiezan con el mismo mapa y la misma semilla. Cada una manda a las demás lo que ha pulsado su jugador en cada paso, y las cuatro calculan el mundo entero por su cuenta. A esto se le llama <Define id="lockstep">lockstep</Define>, que en inglés es marchar al mismo paso.
+
+Lo que manda DOOM en cada tic es esta `struct`:
+
+<Diseccion id="dis-ticcmd-de-doom" />
+
+Da igual que en el mapa haya diez monstruos o mil, porque de los monstruos no se manda nada. Con cuatro jugadores son 280 bytes por segundo de cada uno hacia cada uno de los otros tres, más las cabeceras de los paquetes y las órdenes que se repiten por si alguno se pierde.
+
+La regla que lo mantiene todo junto está en un comentario de `d_net.c`. Un tic no se puede calcular hasta tener las teclas de ese tic de todos los jugadores <F id="id-software-1997-linuxdoom-1-10" en="d_net.c, «NETWORKING»" />. Mira qué pasa cuando las teclas de alguien tardan.
+
+<Secuencia id="sec-lockstep-entre-dos" />
+
+Nadie puede adelantarse, así que todos van con el retraso del que tiene peor conexión. En una red local los paquetes llegan enseguida y no se nota. Con un módem, un documento de la época que recoge Fiedler dice que se quedaba entre lo injugable, a 14,4 kbit/s, y lo justo para jugar, a 28,8 <F id="15_gui_2009_fiedler_what_every_programmer_needs_to_know_game_networking" en="«Client/Server»" />. Aprietas para girar y no giras hasta que han llegado las teclas de tres personas más.
+
+Hay otro problema, y es que nadie se entera de una diferencia. Si en una de las cuatro máquinas un monstruo ha girado a la izquierda en lugar de a la derecha, los mensajes siguen llegando y cada uno ve una partida distinta. Para eso está el campo `consistancy` de cada orden, que lleva los decimales de la coordenada $x$ que tenía ese jugador doce tics antes. Quien la recibe la compara con la que ha calculado él, y si no coincide para la partida con un «consistency failure» <F id="id-software-1997-linuxdoom-1-10" en="g_game.c, G_BuildTiccmd y G_Ticker" />.
+
+Aquí hay dos máquinas y una red que puedes hacer más lenta. En una de las escenas, una de las dos suma en otro orden.
+
+<Instrumento id="ins-lockstep-y-prediccion" />
+
+Los juegos de estrategia siguen usando lockstep con miles de unidades, porque mandar las teclas de ocho personas cuesta lo mismo haya las que haya, y mandar la posición de miles de soldados varias veces por segundo no cabía por la línea <F id="15_gui_2009_fiedler_what_every_programmer_needs_to_know_game_networking" en="«Peer-to-Peer Lockstep»" />. El retraso lo tapan haciendo que el soldado conteste «a la orden» en cuanto haces clic, aunque no eche a andar hasta un poco después.
+
+## Un servidor que decide y un cliente que se adelanta
+
+<Desarrolla tema="cliente-servidor-y-prediccion" />
+
+Quake, en 1996, cambió de modelo. Hay una máquina, el servidor, en la que está el mundo de verdad. Las demás, los clientes, le mandan las teclas, y él les contesta con el estado de lo que tienen cerca. Los clientes no simulan nada, solo dibujan lo que les cuentan. Ya no hace falta que todos calculen los mismos bits, y quien va lento solo se perjudica a sí mismo.
+
+Sigue habiendo un viaje de ida y vuelta entre que aprietas y te mueves. Carmack había contado con conexiones de menos de 200 ms, y se encontró con que casi todo el mundo entraba por un módem con más de 300. «Ok, I made a bad call», escribió, y explicó que en su casa tenía una conexión digital, una línea T1, y no sabía cómo se vivía con un módem <F id="15_gui_2009_fiedler_what_every_programmer_needs_to_know_game_networking" en="«Client/Server», citando a John Carmack" />.
+
+Lo que hizo después está en QuakeWorld. El cliente lleva otra vez dentro las reglas del movimiento, y las usa para adelantarse. A Carmack le dio pena perder la sencillez del modelo anterior y lo dijo <F id="15_gui_2009_fiedler_what_every_programmer_needs_to_know_game_networking" en="«Client-Side Prediction», citando a John Carmack" />. Cuando aprietas, te mueve enseguida, sin esperar permiso, y le manda la tecla al servidor. Se llama <Define id="prediccion-en-el-cliente">predicción en el cliente</Define>.
+
+Lo difícil viene cuando llega la respuesta, porque habla del pasado. Dice dónde estabas cuando el servidor atendió una orden de hace un rato, y desde entonces has mandado varias más. Si el cliente te pusiera ahí, darías un salto hacia atrás en cada mensaje. Lo que hace es partir del estado que le ha llegado y volver a aplicar encima todas las órdenes que el servidor aún no había visto:
+
+<Codigo ejemplo="bucle-del-juego/prediccion" archivo="prediccion.cpp" region="cliente" />
+
+Funciona porque `orden` es la misma función en los dos sitios y da el mismo resultado. Para esto también hace falta la simulación determinista, aunque solo sea la de tu personaje.
+
+En este programa, un mensaje tarda tres pasos en cruzar la red y el personaje anda siempre hacia la derecha, un metro por paso. En el metro 5 hay una puerta, y en el paso 7 otra persona la cierra.
+
+<Salida ejemplo="bucle-del-juego/prediccion" paso="ejecutar" />
+
+La columna de en medio es Quake sin predicción. El personaje no se mueve hasta el paso 7, y desde ahí va seis metros por detrás de las teclas. La última es QuakeWorld. Se mueve desde el primer paso, y va por delante del servidor porque enseña lo que este dirá dentro de tres.
+
+En el paso 10 pasa del 9 al 5. El cliente siguió andando a través de una puerta que para él estaba abierta, porque la noticia venía de camino. Cuando llega, la aplica, repite las seis órdenes pendientes con la puerta cerrada y se queda en el 5. Quien juega ve que algo lo ha arrastrado hacia atrás.
+
+<Secuencia id="sec-prediccion-y-correccion" />
+
+En `CL_PredictMove`, el bucle que repite las órdenes pendientes acaba mezclando los dos últimos estados con la fracción de tiempo que sobra, como hacíamos con la pantalla <F id="id-software-1997-quake" en="QW/client/cl_pred.c, CL_PredictMove" />. El cliente guarda las 64 últimas órdenes. Si el servidor lleva más tiempo que eso sin contestar, deja de adivinar.
+
+Cuando algo te cierra el paso, lo que se corrige es, como mucho, lo que te da tiempo a andar mientras un mensaje va y otro vuelve. A 5 metros por segundo y con 200 ms de viaje, un metro. Si te lanza una explosión puede ser más. Y solo se corrige cuando alguien te ha cambiado los planes.
+
+Con los demás jugadores el cliente está peor. De ti tiene las teclas que acabas de pulsar. De ellos, solo la última orden que vio el servidor, que es de hace un rato. QuakeWorld prolonga esa orden, como si siguieran haciendo lo mismo, y la prolonga solo la mitad del tiempo que haría falta, para no pasarse <F id="id-software-1997-quake" en="QW/client/cl_ents.c, CL_LinkPlayers" />. Si el otro ha girado mientras tanto, lo estás viendo donde no está. Le disparas, la orden llega al servidor, y el servidor tiene a tu rival medio metro más allá. Si da el disparo por malo, falla quien apuntó bien a lo que veía. Si lo da por bueno, muere alguien que en su pantalla ya estaba a cubierto.
+
+<Ejercicio id="cincuenta-y-sesenta" titulo="Cincuenta pasos y sesenta imágenes" tipo="lapiz">
+
+Una simulación da 50 pasos por segundo y la pantalla enseña 60 imágenes. El acumulador empieza vacío y no hay atascos.
+
+1. ¿Cuántos pasos se dan en cada una de las seis primeras imágenes, y qué parte de un paso sobra en cada una?
+2. ¿Cuántas imágenes de cada segundo no estrenan ningún paso?
+3. Un objeto va a 3 metros por segundo y salió del metro 0. ¿Dónde se dibuja en la cuarta imagen, interpolando? ¿Dónde estaría de verdad?
+
+<Pista>
+
+Busca un trozo de tiempo que quepa un número entero de veces en 1/50 y en 1/60 de segundo.
+
+</Pista>
+
+<Pista>
+
+En 1/300 de segundo, una imagen trae 5 y un paso gasta 6.
+
+</Pista>
+
+<Solucion>
+
+1. El acumulador recibe 5 en cada imagen y se le quitan 6 cuando los tiene.
+
+   | Imagen | Hay | Pasos | Sobra | Parte |
+   |---|---|---|---|---|
+   | 1 | 5 | 0 | 5 | 0,833 |
+   | 2 | 10 | 1 | 4 | 0,667 |
+   | 3 | 9 | 1 | 3 | 0,5 |
+   | 4 | 8 | 1 | 2 | 0,333 |
+   | 5 | 7 | 1 | 1 | 0,167 |
+   | 6 | 6 | 1 | 0 | 0 |
+
+2. Diez. De cada seis imágenes, una se queda sin paso.
+3. En la cuarta imagen han pasado 66,7 ms y se han dado tres pasos, así que los dos últimos estados son los de 40 y 60 ms. Una tercera parte del camino entre ellos es el momento 46,7 ms, y ahí el objeto está en 0,14 metros. De verdad estaría en 0,2. Los 6 centímetros de diferencia son los que recorre en un paso, 20 ms.
+
+Si en la primera imagen te ha salido un paso, has contado el estado inicial como uno. Al empezar no hay nada en el acumulador, y con 16,7 ms no se paga un paso de 20.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="provocar-la-espiral" titulo="Provoca la espiral y sal de ella" tipo="instrumento">
+
+En el laboratorio puedes cambiar lo que dura un paso, lo que cuesta calcularlo, lo que cuesta dibujar, el monitor y el tope.
+
+1. Con pasos de 10 ms y 4 ms de dibujo, busca el coste por paso con el que empieza la espiral.
+2. Con ese coste, sal de ella de dos maneras que no sean abaratar el paso. ¿Qué pierdes con cada una?
+3. En un monitor de 60 Hz, el paso puede costar hasta 6,3 ms sin que se pierda ninguna imagen. ¿Hasta cuánto en uno de 144? ¿Y en uno de 30?
+
+<Laboratorio id="lab10" escena="bucle/libre" />
+
+<Pista>
+
+Para la primera, compara lo que cuesta un paso con lo que avanza. Los 4 ms de dibujo no intervienen.
+
+</Pista>
+
+<Pista>
+
+Para la tercera, piensa en el fotograma al que más pasos le tocan. En 6,9 ms cabe un paso de 10 como mucho, y a veces ninguno. ¿Cuántos tocan en 33,3?
+
+</Pista>
+
+<Solucion>
+
+1. Con 10 ms. Justo ahí, cada fotograma arrastra todo lo del anterior y le suma el dibujo y la espera, así que no deja de crecer. Por encima crece cada vez más deprisa.
+2. Una manera es alargar el paso. Con pasos de 20 ms que cuestan 10, la fórmula da 4 / (1 − 10/20) = 8 ms por fotograma, y a cada imagen le toca un paso como mucho. Pierdes exactitud, y si hay muelles rígidos pueden explotar. La otra es poner un tope. El fotograma deja de crecer y el juego va a cámara lenta.
+3. Con 144 Hz, hasta 2,9 ms. Una imagen dura 6,9, y el paso y los 4 del dibujo tienen que caber en ella. Con 30 Hz, hasta 7,3. Hay fotogramas de cuatro pasos, y 4 × 7,3 + 4 son los 33,2 ms que caben en uno de 33,3.
+
+Si te han salido 4,2 y 8,8, has usado la fórmula de la media. Un monitor más rápido le deja al paso menos tiempo, y uno lento le perdona más, porque los 4 ms del dibujo se reparten entre más pasos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="particulas-en-directo" titulo="Las partículas, en un bucle de verdad" tipo="codigo">
+
+La clase `Caja` de las <C id="particulas-en-cpu">partículas</C> tiene dos funciones que te sirven. `avanzar(1)` da un paso, y `moviles()` devuelve un `std::vector<Movil>` con el identificador, la posición y la velocidad de cada una. Un paso dura `DT`, 1/128 de segundo.
+
+Escribe un bucle con acumulador que las mueva y que, en cada imagen, calcule dónde hay que dibujar cada partícula mezclando los dos últimos estados. Para poder probarlo, haz que reciba una lista con lo que dura cada fotograma en lugar de leer el reloj. Después comprueba, con 288 imágenes de 1/144 de segundo, cuál es el mayor salto que da una partícula entre dos imágenes seguidas.
+
+<Pista>
+
+En un paso de 1/128 de segundo ninguna de estas partículas recorre más que unos centímetros. Si te sale un salto de metros, el error está en la mezcla.
+
+</Pista>
+
+<Pista>
+
+`avanzar` reparte las partículas por celdas en cada paso. ¿Está la partícula 7 en el mismo sitio del array que antes?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="bucle-del-juego/particulas-en-directo" archivo="en-directo.cpp" region="bucle" />
+
+El bucle es el del capítulo. `foto` es la función que copia el estado, y se pasa desde fuera para poder comparar dos. La primera devuelve `moviles()` tal cual. La segunda las ordena por identificador antes de mezclarlas:
+
+<Codigo ejemplo="bucle-del-juego/particulas-en-directo" archivo="en-directo.cpp" region="mezclar" />
+
+<Salida ejemplo="bucle-del-juego/particulas-en-directo" paso="ejecutar" />
+
+Con la primera, en cuanto una partícula cambia de celda, el sitio 7 del estado anterior tiene una y el sitio 7 del último, otra. La mezcla da un punto entre las dos, en el que no hay ninguna, y en pantalla se ve un chispazo que cruza la caja. La simulación está bien, y la huella no lo descubriría nunca, porque lo que falla es solo el dibujo.
+
+Con pasos de 1/128 y una pantalla de 144 Hz, hay 16 imágenes por segundo que no estrenan paso. Sin mezclar se vería un temblor leve, difícil de atribuir.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="mil-unidades-en-red" titulo="Mil unidades y ocho jugadores" tipo="diseno">
+
+Haces un juego de estrategia con 1000 unidades en el mapa y ocho jugadores en red. Tiene que funcionar en ordenadores y en teléfonos, y se pide que alguien pueda entrar a mitad de una partida.
+
+Elige entre lockstep y un servidor que decide. Calcula cuántos bytes por segundo viajan en cada caso, con las suposiciones que hagan falta, y di qué parte de lo que se pide te complica cada opción.
+
+<Pista>
+
+En lockstep viaja una orden por jugador y turno. Un turno puede durar 100 ms, que son varios pasos. Cada paquete lleva además 28 bytes de cabeceras, 20 de IPv4 y 8 de UDP.
+
+</Pista>
+
+<Pista>
+
+Con servidor, piensa qué hace falta para dibujar una unidad, cuántas ha cambiado cada una desde el mensaje anterior y cuántas ve cada jugador.
+
+</Pista>
+
+<Solucion>
+
+Con lockstep, supón 10 turnos por segundo y 12 bytes por orden. Cada jugador manda (12 + 28) · 10 = 400 bytes por segundo a cada uno de los otros siete, 2,8 kB en total. Da igual que haya 1000 unidades o 10 000.
+
+Con servidor, para dibujar una unidad hacen falta su posición, hacia dónde mira, su vida y qué está haciendo, unos 12 bytes. Las 1000, 10 veces por segundo, son 120 kB por segundo hacia cada jugador, 960 kB entre todos. Mandando solo las que se han movido y están a la vista puede quedarse en la décima parte.
+
+Lockstep gana de largo en bytes, y es lo que hacían los juegos de estrategia de los noventa. Lo que se pide aquí le hace daño por dos sitios:
+
+- El teléfono y el ordenador llevan procesadores y compiladores distintos. Hay que asegurar que dan los mismos bits, con `-ffp-contract=off` y las mismas funciones matemáticas en todos, o haciendo la simulación entera en <T id="coma-fija">coma fija</T>.
+- Quien entra a mitad necesita el mundo entero, porque no puede reconstruirlo sin las órdenes desde el principio. Hay que saber guardarlo en un archivo y mandárselo mientras los demás esperan.
+
+Con servidor, las dos cosas salen casi solas. El que entra recibe el estado como todos, y los teléfonos solo dibujan. El precio son los bytes y una máquina encendida.
+
+Hay algo que no estaba en el enunciado y que inclina a muchos. En lockstep cada máquina tiene el mapa entero en la memoria, también lo que su jugador no debería ver. Un programa que lo lea enseña dónde está todo el mundo, y desde fuera no se nota. Un servidor manda solo lo que cada uno ve.
+
+Si el juego es entre amigos y no hay teléfonos, elegiría lockstep. Con lo que se pide, un servidor. Las dos se pueden defender. Lo que no vale es elegir lockstep y no decir cómo vas a conseguir los mismos bits en un teléfono.
+
+</Solucion>
+
+</Ejercicio>

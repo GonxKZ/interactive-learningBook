@@ -1,0 +1,49 @@
+{
+  "id": "operadores/rejilla",
+  "huella": "9a5cdcb2fca4811503ecda073cebaef215e5a07c951ea780cdb85def0f7af1e7",
+  "huellas": {
+    "manifiesto": "9ef8167bed97132560c474be86a8c00d02fabb75f39fea5190401e21bb4b7932",
+    "archivos": [
+      {
+        "nombre": "rejilla.cpp",
+        "huella": "558c7cc45e9e3cdd59f189c7b4ff677e4807f4f26cb935cb7a5ac42e6e9271df"
+      },
+      {
+        "nombre": "coma.cpp",
+        "huella": "edde32e49b762b161a5c60a955de4b768762712e0d28adb799f9e6eee13426be"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:31:36.331Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra rejilla.cpp -o rejilla && ./rejilla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "37.5 0\n",
+      "errores": ""
+    },
+    {
+      "id": "coma",
+      "orden": "g++ -std=c++17 -w coma.cpp -o coma && ./coma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "50\n",
+      "errores": ""
+    },
+    {
+      "id": "coma-aviso",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -c coma.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "coma.cpp: In function ‘int main()’:\ncoma.cpp:6:22: warning: top-level comma expression in array subscript changed meaning in C++23 [-Wcomma-subscript]\n"
+    }
+  ]
+}

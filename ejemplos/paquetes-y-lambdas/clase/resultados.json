@@ -1,0 +1,78 @@
+{
+  "id": "paquetes-y-lambdas/clase",
+  "huella": "368405d2acb4ceede1a15832d782250349137ee1bdcb6ee86638f03392d0995f",
+  "huellas": {
+    "manifiesto": "0ba23c8f772bbdda883980592a77241db3e38c8f1e83f9b758c258d70eb7ccac",
+    "archivos": [
+      {
+        "nombre": "clase.cpp",
+        "huella": "3e85a4714b5f2779ddfa0136e63d63492aba4378e3e225f10e872164ae06f7d5"
+      },
+      {
+        "nombre": "distintas.cpp",
+        "huella": "8809548bc4833c236b98245aea87d65ce88b9a172602fef795d759b416d425e0"
+      },
+      {
+        "nombre": "asignar.cpp",
+        "huella": "68cfe6dcce385263438deeb1781538755eac3febcdc16e7aa7d13fa6851224ea"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:59:34.409Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "clase",
+      "orden": "g++ -std=c++23 -Wall -Wextra clase.cpp -o clase && ./clase",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "15 15\n4 4 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "clase-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra clase.cpp -o clase && ./clase",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "15 15\n4 4 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "distintas",
+      "orden": "g++ -std=c++23 -Wall -Wextra distintas.cpp -o distintas && ./distintas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false\n",
+      "errores": ""
+    },
+    {
+      "id": "distintas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra distintas.cpp -o distintas && ./distintas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false\n",
+      "errores": ""
+    },
+    {
+      "id": "asignar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c asignar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "asignar.cpp: In function ‘int main()’:\nasignar.cpp:3:35: error: no match for ‘operator=’ (operand types are ‘main()::<lambda(int)>’ and ‘main()::<lambda(int)>’)\n    3 |     a = [](int n) { return n + 1; };\n      |                                   ^\nasignar.cpp:3:35: note: there is 1 candidate\nasignar.cpp:2:15: note: candidate 1: ‘constexpr main()::<lambda(int)>& main()::<lambda(int)>::operator=(const main()::<lambda(int)>&)’\n    2 |     auto a = [](int n) { return n + 1; };\n      |               ^\nasignar.cpp:2:15: note: no known conversion for argument 1 from ‘main()::<lambda(int)>’ to ‘const main()::<lambda(int)>&’\n"
+    },
+    {
+      "id": "asignar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c asignar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "asignar.cpp:3:7: error: no viable overloaded '='\n    3 |     a = [](int n) { return n + 1; };\n      |     ~ ^ ~~~~~~~~~~~~~~~~~~~~~~~~~~~\nasignar.cpp:2:14: note: candidate function (the implicit copy assignment operator) not viable: no known conversion from '(lambda at asignar.cpp:3:9)' to 'const (lambda at asignar.cpp:2:14)' for 1st argument\n    2 |     auto a = [](int n) { return n + 1; };\n      |              ^\nasignar.cpp:2:14: note: candidate function (the implicit move assignment operator) not viable: no known conversion from '(lambda at asignar.cpp:3:9)' to '(lambda at asignar.cpp:2:14)' for 1st argument\n    2 |     auto a = [](int n) { return n + 1; };\n      |              ^\n1 error generated.\n"
+    }
+  ]
+}

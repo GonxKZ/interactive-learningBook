@@ -1,0 +1,29 @@
+{
+  "id": "tablas-hash/robin-hood",
+  "huella": "3eff6a93c2fdff02f9af0012cc7dba0805489e89120780518b5e5a7e973c4dd0",
+  "huellas": {
+    "manifiesto": "e8e3614a44f153d5cc4c267e2b75ee6d6b3e34305609495e514ab3c5f0a05f24",
+    "archivos": [
+      {
+        "nombre": "robin.cpp",
+        "huella": "cb28c14b6e99850b016a8ffc72493bbca51b4ddfacaba4984a4d58feac6e9174"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:03:06.099Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 robin.cpp -o robin && ./robin",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                 casillas miradas si está            si no está\ncarga               media   desviación     peor          media\n0.50 lineal          1.50         1.28       34           2.50\n0.50 Robin Hood      1.50         0.83       11           1.75\n0.75 lineal          2.49         4.06      141           8.42\n0.75 Robin Hood      2.49         1.82       23           2.86\n0.90 lineal          5.47        17.31      975          50.40\n0.90 Robin Hood      5.47         4.77       52           5.93\n",
+      "errores": ""
+    }
+  ]
+}

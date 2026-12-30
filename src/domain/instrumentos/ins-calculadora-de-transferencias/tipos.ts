@@ -43,6 +43,9 @@ export interface Estado {
   /** Cuántos lotes han llegado ya a la tarjeta. */
   readonly copiados: number;
   readonly calculados: number;
+  /** Todo lo que se ha puesto en marcha hasta ahora, en orden. El último puede estar a medias. */
+  readonly envios: readonly Copia[];
+  readonly calculos: readonly Tarea[];
   /** En qué se ha ido el tiempo del cable y el de la tarjeta, sin contar lo que está a medias. */
   readonly ocupado: { readonly arranque: number; readonly viaje: number; readonly calculo: number };
 }

@@ -1,0 +1,50 @@
+{
+  "id": "orden-de-evaluacion/frase",
+  "huella": "24d0845b12dae6ab24eabc351cb2a462ec60d219ef2709637bd47af94667c6d9",
+  "huellas": {
+    "manifiesto": "4582a1119a128a7ef977d84581fe55efb15ee700083aa8466cd1d06c394c9145",
+    "archivos": [
+      {
+        "nombre": "frase.cpp",
+        "huella": "5c0d1a205d0aab78f302e36dd7ad5e9fce7b9b384f4244f0f84f23b9801b6fa5"
+      },
+      {
+        "nombre": "pasos.cpp",
+        "huella": "1b8eb5e1fa7b2c61b8555686164dda97494eb4fd1db6f01de5ee39336004d5ee"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:49:16.032Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra frase.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "I have heard it works only if you believe in it\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra frase.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "I have heard it works only if you believe in it\n",
+      "errores": ""
+    },
+    {
+      "id": "pasos",
+      "orden": "g++ -std=c++23 -Wall -Wextra pasos.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "I have heard it works evenonlyyou donieve in it\n",
+      "errores": ""
+    }
+  ]
+}

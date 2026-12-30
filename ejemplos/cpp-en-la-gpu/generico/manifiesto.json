@@ -1,0 +1,30 @@
+{
+  "id": "cpp-en-la-gpu/generico",
+  "titulo": "Un kernel para varios tipos",
+  "archivos": ["suma.cu"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "sass",
+      "titulo": "La suma, en cada uno",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -cubin suma.cu -o suma.cubin\ncuobjdump -sass suma.cubin | sed -nE 's@^.*Function : (.*)@\\1@p; s@^ +/\\*[0-9a-f]{4}\\*/ +(LDG|IADD3|DADD|STG)(.*;) .*@  \\1\\2@p' | c++filt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "DADD"
+        }
+      }
+    },
+    {
+      "id": "puntos",
+      "titulo": "Con un tipo que no es un número",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -DCON_PUNTOS -c suma.cu 2>&1 | sed -n '1,/not satisfied/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "not satisfied"
+        }
+      }
+    }
+  ]
+}

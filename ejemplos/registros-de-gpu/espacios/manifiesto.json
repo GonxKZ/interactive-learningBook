@@ -1,0 +1,32 @@
+{
+  "id": "registros-de-gpu/espacios",
+  "titulo": "Un kernel con una variable de cada clase",
+  "archivos": [
+    "espacios.cu"
+  ],
+  "pasos": [
+    {
+      "id": "ptx",
+      "titulo": "Las declaraciones y los accesos en PTX",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -ptx espacios.cu -o - | grep -E '^\\.(const|global)|\\.(param|local|shared)|\\.reg \\.f32|(ld|st)\\.'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ld.local.f32"
+        }
+      }
+    },
+    {
+      "id": "sass",
+      "titulo": "Los accesos en SASS",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin espacios.cu -o espacios.cubin && cuobjdump -sass espacios.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep -E 'c\\[0x[03]\\]\\[0x(16|0|4|8|c)|LDG|STG|LDS|STS|LDL|STL'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "STS"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

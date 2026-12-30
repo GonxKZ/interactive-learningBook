@@ -1,0 +1,30 @@
+{
+  "id": "evaluar-al-compilar/siempre",
+  "titulo": "Una pregunta que se contesta sola",
+  "archivos": [
+    "siempre.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Lo que avisa GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra siempre.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "always evaluates to true"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Lo que escribe el de Clang, sin avisos",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -Werror siempre.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "compilador"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,29 @@
+{
+  "id": "inmutabilidad/a-medias",
+  "huella": "d7510e77e1a8c560f21124527493797a6f73ff544e7344d5e3e7e67053492528",
+  "huellas": {
+    "manifiesto": "fd43566d65b2c0f4b47197f47a6ff6f26ca989c715689ce264717350f9bdc7b8",
+    "archivos": [
+      {
+        "nombre": "copia.py",
+        "huella": "ecda446709ac0dfcf407d92598dd6fd81c0e460e26b093994de6b16d9cc2a446"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:28:06.462Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 copia.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "TypeError: cannot pickle 'generator' object\ny la partida sigue: 3\n",
+      "errores": ""
+    }
+  ]
+}

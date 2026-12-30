@@ -1,0 +1,550 @@
+Ocho hilos acaban un cálculo y cada uno tiene unos cuantos resultados. El primero trae 5, el segundo 2, el tercero ninguno, y los demás 9, 4, 4, 1 y 6. Quieren dejarlos todos en un mismo vector, seguidos y sin huecos. ¿Dónde empieza a escribir cada uno?
+
+El primero, en el sitio 0. El segundo, en el 5. El tercero no escribe nada, y el cuarto empieza en el 7. Para saberlo, cada hilo tiene que sumar lo que traen todos los que van antes que él. Un bucle lo hace sin pensar, arrastrando la suma de un hilo al siguiente, y justo eso es lo que no se puede repartir. El último hilo no sabe dónde escribir hasta que han sumado los otros siete.
+
+En el capítulo anterior juntamos un vector entero en un número. Ahora hace falta un número distinto para cada hilo. Parece mucho más difícil, y al final del capítulo veremos que con 64 millones de enteros cuesta lo mismo que copiar el vector.
+
+## Cuánto llevan los de delante
+
+<Desarrolla tema="que-es-una-suma-de-prefijos" />
+
+Lo que hemos hecho con los ocho hilos tiene nombre. Una <Define id="suma-de-prefijos-paralela">suma de prefijos</Define> coge una lista y devuelve otra con los mismos sitios, y en cada uno pone lo que suman los elementos anteriores.
+
+```text
+traen        5   2   0   9   4   4   1   6
+empiezan en  0   5   7   7  16  20  24  25
+```
+
+Esta es la exclusiva, porque a cada uno le deja fuera lo suyo. Si lo cuenta, se llama inclusiva y da 5, 7, 7, 16, 20, 24, 25 y 31. Se pasa de una a otra corriendo la lista un sitio.
+
+No hace falta que sea una suma. Vale cualquier operación asociativa, igual que en la <T id="reduccion-paralela">reducción</T>, y con algunas salen cosas que no se esperaban. Ponte en lo alto de una torre y apunta el ángulo con el que ves cada punto del terreno, del más cercano al más lejano. Los prefijos con el máximo te dan, para cada punto, el ángulo mayor de los que tiene delante. Si es más grande que el suyo, algo lo tapa. El ejemplo es de Guy Blelloch <F id="17-1990-blelloch-prefix-sums" en="p. 44 y 45 (PDF 10 y 11)" />, que en 1990 juntó en un capítulo <Hito id="ms-1990-blelloch-parallel-scan">trece usos de esta operación</Hito>, desde ordenar hasta sumar números enormes, y propuso tratarla como una pieza básica de las máquinas paralelas.
+
+En un hilo es un bucle con un acumulador. Con *n* números hace *n* − 1 sumas, y ninguna puede empezar hasta que acaba la anterior. Blelloch la eligió por eso, como ejemplo de un cálculo que parece secuencial y no lo es <F id="17-1990-blelloch-prefix-sums" en="p. 36 (PDF 2)" />.
+
+## Recoger cada vez de más lejos
+
+<Desarrolla tema="hillis-y-steele" />
+
+Ponemos un hilo en cada sitio, con la lista ya corrida. En el primer paso, cada hilo le suma a lo suyo lo que tiene el de su izquierda. Ahora todos llevan la suma de dos. En el siguiente paso recogen lo que hay dos sitios antes, que también es una suma de dos, y pasan a llevar cuatro. Después, lo que hay cuatro sitios antes.
+
+<Salida ejemplo="prefijos/arboles" paso="hillis" />
+
+Con ocho números bastan tres pasos, y con mil millones, treinta. El método se conoce por los nombres de Danny Hillis y Guy Steele. Este es el kernel que lo hace con 1024 números, uno por hilo:
+
+<Codigo ejemplo="prefijos/versiones" archivo="hillis.cu" region="kernel" />
+
+Usa dos vectores, y en cada vuelta lee de uno y escribe en el otro. `cara` dice en cuál está lo último. Parece un gasto. Cada hilo escribe solo en su sitio, así que podríamos probar con un vector nada más:
+
+<Codigo ejemplo="prefijos/en-su-sitio" archivo="en-su-sitio.cu" region="kernels" />
+
+Los dos kernels suman unos. En cada sitio tiene que quedar el número del hilo más uno.
+
+<Predice id="con-un-solo-vector" pregunta="¿Cuándo da mal el que usa un solo vector?">
+  <Opcion>Con 32 hilos y con 1024</Opcion>
+  <Opcion>Con 32 sí, con 1024 no</Opcion>
+  <Opcion correcta>Con 1024 sí, con 32 no</Opcion>
+  <Opcion>Con ninguno, porque cada hilo escribe solo en su sitio</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="prefijos/en-su-sitio" paso="ejecutar" />
+
+Con 32 hilos hay un solo warp. Leen los 32, suman los 32 y escriben los 32, y nadie pisa un número que otro necesitaba. Con 1024 hay 32 warps y cada uno va a su paso, así que cuando un warp va a recoger lo de la izquierda, el de al lado puede haber escrito ya la suma de esta vuelta, que lleva dentro el doble.
+
+  </Respuesta>
+</Predice>
+
+Que salga bien con 32 es la misma suerte del capítulo anterior, la de los programas que dan por hecho que un warp va siempre a la par. El detector de carreras no se deja engañar:
+
+<Salida ejemplo="prefijos/en-su-sitio" paso="sanitizador" />
+
+Con dos vectores no hay nada que pisar, y los tres autores que explicaron cómo hacer esto en CUDA lo contaban ya en 2007 con el mismo ejemplo <F id="17-2007-harris-sengupta-owens-scan" en="§39.2.1" />.
+
+## Menos pasos y más sumas
+
+<Desarrolla tema="pasos-y-trabajo" />
+
+Contamos ahora las sumas. En cada paso casi todos los hilos hacen una, aunque la mayoría de los sitios de la izquierda ya estén acabados.
+
+En esta tabla, la columna de en medio es la de Hillis y Steele, y la última, la del método que viene en el apartado siguiente:
+
+<Salida ejemplo="prefijos/arboles" paso="cuentas" />
+
+Con 1024 números, el bucle de siempre hace 1023 sumas, y Hillis y Steele, 9217. Cuantos más números, peor es la proporción. Con un millón son diecinueve veces más.
+
+Un algoritmo paralelo se mide con las dos cuentas, <T id="trabajo-y-profundidad">trabajo y profundidad</T>. El trabajo es el total de operaciones. La profundidad, los pasos que hay que dar aunque sobren procesadores. Con procesadores de sobra manda la profundidad, y diez pasos ganan a 1023. Con pocos manda el trabajo. Como en un SM hay 64 carriles que saben sumar enteros, los 1024 hilos de un bloque no suman a la vez, y un paso con mil sumas son dieciséis ciclos como poco.
+
+Cuando el trabajo crece igual que el del mejor algoritmo secuencial, se dice que hay <Define id="eficiencia-en-trabajo">eficiencia en trabajo</Define>. Hillis y Steele no la tiene. Hace del orden de *n* · log₂ *n* sumas para algo que se puede hacer con *n*.
+
+## Subir por el árbol y volver a bajar
+
+<Desarrolla tema="subir-y-bajar-por-el-arbol" />
+
+El árbol de la reducción suma por parejas y deja por el camino las sumas de trozos de dos, de cuatro, de ocho. En el capítulo anterior las tirábamos. Blelloch las aprovecha.
+
+<Salida ejemplo="prefijos/arboles" paso="blelloch" />
+
+Las cuatro primeras líneas son la reducción, con el total en el último sitio. Después se borra el total y se pone un cero, y el árbol se recorre al revés. La regla de bajada es siempre la misma. Cada nodo tiene lo que suman todos los números que hay antes de él. A su hijo izquierdo le pasa eso mismo, porque antes del hijo hay lo mismo que antes del padre. Al derecho le pasa eso más lo que sumaba el izquierdo, que se quedó apuntado al subir <F id="17-1990-blelloch-prefix-sums" en="p. 41 (PDF 7)" />. El cero del principio es lo que hay antes del vector entero.
+
+Sigue la última línea por la izquierda. El 0 de arriba baja intacto hasta el primer sitio. El 16 de la segunda mitad es la suma de los cuatro primeros números, 5 + 2 + 0 + 9.
+
+En el kernel, cada hilo se ocupa de dos números, y con 1024 bastan 512 hilos:
+
+<Codigo ejemplo="prefijos/versiones" archivo="blelloch.cu" region="subir" />
+
+<Codigo ejemplo="prefijos/versiones" archivo="blelloch.cu" region="bajar" />
+
+Son 1023 sumas para subir y 1023 para bajar, 2046 en total. El doble que el bucle, y ese doble no crece con los datos. A cambio hay veinte pasos en vez de diez.
+
+La función `sitio` está por los <T id="banco-de-memoria-compartida">bancos</T>. Las distancias son potencias de dos, y varios carriles acaban pidiendo palabras del mismo banco. Con un hueco cada 32 números, los que iban al mismo banco van a bancos distintos <F id="15_lib_2007_nvidia_gpugems3_ch39_parallel_prefix_sum_scan_cuda" en="§39.2.3" />. `CADA` dice cada cuántos números va el hueco:
+
+<Codigo ejemplo="prefijos/versiones" archivo="blelloch.cu" region="sitio" />
+
+El truco es el de esta mesa, en la que una columna de relleno arregla una matriz. Aquí gasta 32 palabras de cada 1056.
+
+<Laboratorio id="lab12" escena="bancos/una-columna-de-mas" />
+
+<Lamina id="lam-dos-arboles-de-prefijos" />
+
+## Un warp hace los suyos sin memoria
+
+<Desarrolla tema="prefijos-dentro-de-un-warp" />
+
+Dentro de un warp, las sumas de más de Hillis y Steele no cuestan nada. Los 32 carriles reciben la misma instrucción aunque solo trabaje la mitad, así que da igual que sumen o que miren, y lo que cuenta son los pasos, que son cinco. Y con un <T id="shuffle-de-warp">barajado</T> no hay que tocar la memoria compartida:
+
+<Codigo ejemplo="prefijos/versiones" archivo="bloque.h" region="warp" />
+
+`__shfl_up_sync(máscara, x, d)` trae la `x` del carril que está *d* sitios antes. Los primeros *d* carriles no tienen a nadie ahí y reciben la suya <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="p. 659" />, y por eso el `if` los deja fuera. Tampoco hacen falta dos vectores, porque el barajado lee los 32 registros antes de que cambie ninguno. Esta vez no es suerte. Lo promete la función.
+
+De un warp a un bloque se pasa con la misma idea de siempre, un nivel más:
+
+<Codigo ejemplo="prefijos/versiones" archivo="bloque.h" region="bloque" />
+
+Cada warp hace sus prefijos. El último carril, que tiene la suma de los 32, la apunta en la memoria compartida, y el primer warp calcula los prefijos de esas sumas. Entonces cada hilo sabe lo que hay en los warps de delante y se lo añade a lo suyo. Para pasar de inclusivos a exclusivos se resta el propio número. Con una suma se puede. Con un máximo no, y habría que correrlos un sitio con otro barajado.
+
+Es una mezcla de los dos métodos. Dentro del warp se gasta trabajo sin mirar, y entre warps se gasta poco. En las clases de programación paralela de Stanford lo enseñan así <F id="17-2025-stanford-cs149-dataparallel" en="diap. 20 a 23" />.
+
+## El vector entero en tres lanzamientos
+
+<Desarrolla tema="reducir-y-recorrer" />
+
+Un bloque resuelve su trozo y cree que empieza en cero. Le falta lo que suman todos los trozos de delante, que son otra vez prefijos, ahora con un número por trozo. Blelloch lo resolvía así en 1990 para cuando hay menos procesadores que datos <F id="17-1990-blelloch-prefix-sums" en="p. 44 (PDF 10)" />, y en una GPU son tres kernels:
+
+1. Cada bloque suma su trozo y apunta el total.
+2. Un solo bloque calcula los prefijos de esos totales.
+3. Cada bloque vuelve a su trozo, calcula sus prefijos y les añade el que le toca.
+
+<Codigo ejemplo="prefijos/versiones" archivo="tres-lanzamientos.cu" region="kernels" />
+
+Los trozos son de 4096 números, 16 por hilo. `leer` los trae de cuatro en cuatro, con cargas de 16 bytes, y `recorrer` es el bucle de siempre, que cada hilo hace con los suyos empezando en la suma que le dan. Con 2²⁶ números hay 16 384 trozos, y sus totales caben en un bloque de 1024 hilos que se ocupan de 16 cada uno.
+
+Este código solo vale si la longitud es múltiplo de 4096. Con 5000 números lanzaría un bloque y los 904 últimos se quedarían sin prefijo. Para admitir cualquier longitud hay que lanzar un trozo más, y que en ese último cada hilo mire hasta dónde puede leer y escribir y ponga ceros en lo que falta.
+
+El primer kernel lee el vector entero para sacar los totales, y el tercero lo vuelve a leer y escribe la salida. El segundo mueve tan poco que no se nota. Son tres recorridos de la memoria, donde copiar el vector son dos.
+
+<Ecuacion id="ec-tiempo-de-mover-un-vector" />
+
+## Preguntar a los de delante
+
+<Desarrolla tema="mirar-atras-sin-esperar" />
+
+Para leer el vector una sola vez, cada bloque tendría que quedarse con su trozo en los registros mientras averigua lo que hay delante. Lo más simple es una cadena. El bloque espera a que el anterior publique su prefijo, le añade su suma y publica el suyo. Como los avisos van de uno en uno, y cada uno son cientos de ciclos, con 16 384 trozos la cadena sería lo único que se nota.
+
+Duane Merrill y Michael Garland, de NVIDIA, se dieron cuenta de que un bloque puede decir algo útil mucho antes de saber su prefijo. En cuanto ha leído su trozo sabe cuánto suma, y eso no depende de nadie. Lo publica. El de detrás puede coger esa suma, saltarse a su vecino y mirar al anterior, y al anterior, hasta que encuentre a uno que ya tenga el prefijo entero <F id="17-2016-merrill-garland-decoupled-lookback-scan" en="§4.1, p. 5" />. Lo llamaron *decoupled look-back*, algo así como <Define id="mirar-atras-desacoplado">mirar atrás sin esperar</Define>.
+
+<Codigo ejemplo="prefijos/versiones" archivo="un-paso.cu" region="mirar-atras" />
+
+Cada trozo tiene una ficha en la memoria global. Empieza vacía, pasa a llevar la suma del trozo y acaba con el prefijo. Quien mira atrás va sumando fichas y se para en la primera que tenga un prefijo, porque esa ya incluye todo lo de delante, de modo que solo esperan los que encuentran una ficha vacía.
+
+El kernel entero hace un solo viaje:
+
+<Codigo ejemplo="prefijos/versiones" archivo="un-paso.cu" region="kernel" />
+
+La primera línea, la del `turno`, la explicamos en el apartado siguiente.
+
+<Lamina id="lam-mirar-atras" />
+
+<Predice id="lo-que-tarda-en-un-paso" pregunta="Hemos medido cuánto tarda la GPU en copiar 256 MiB de un sitio a otro de su memoria. ¿Cuánto tardan los prefijos de esos mismos 256 MiB, con el kernel de un solo paso?">
+  <Opcion correcta>Más o menos lo mismo</Opcion>
+  <Opcion>Una vez y media lo que la copia</Opcion>
+  <Opcion>El doble</Opcion>
+  <Opcion>Unas diez veces más</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="prefijos/versiones" paso="medir" />
+
+Las cinco filas de las teselas calculan prefijos sueltos, que vuelven a empezar en cero cada 1024 números. Las otras cuatro son del vector entero.
+
+  </Respuesta>
+</Predice>
+
+Mira primero la columna de los 256 MiB. <Epi c="observacion">El de un solo paso tarda como copiar, y el de tres lanzamientos, una vez y media.</Epi> Es la proporción entre dos y tres recorridos de la memoria. Las cuentas que hace cada uno por el camino no se ven. Merrill y Garland decían lo mismo de sus GPU de 2016, que con vectores grandes igualaban a la copia y no se podía mejorar mucho más <F id="17-2016-merrill-garland-decoupled-lookback-scan" en="p. 8" />. CUB usa este método, y Thrust llama a CUB.
+
+En la otra columna los datos caben en la L2, y ahí sí se ven las cuentas. <Epi c="observacion">El árbol de Blelloch, con cuatro veces menos sumas, tarda casi lo mismo que Hillis y Steele hasta que se le ponen los huecos. Con ellos baja a poco más de la mitad.</Epi>
+
+Parece mérito de los bancos, y solo lo es en parte. La fila de en medio deja un hueco cada 1024 números, así que en una tesela de 1024 no hay ninguno. Los accesos son los mismos que sin huecos, uno por uno, y ya tarda menos. Lo que ha cambiado es el código:
+
+<Salida ejemplo="prefijos/versiones" paso="saltos" />
+
+Cuando el sitio es `i`, el compilador ve tan poco trabajo dentro del `if` que no pone un salto, sino predicados. En los últimos pasos de la subida trabaja un puñado de hilos, y los demás warps del bloque lanzan igualmente todas esas instrucciones con los carriles apagados. En cuanto hay que hacer una cuenta, pone un salto en cada paso, y el warp que no tiene nada que hacer se va directo a la barrera. Lo de los bancos es la diferencia entre las dos últimas filas del árbol. En el capítulo anterior no se notaba porque lo tapaba la espera de la memoria.
+
+También se ve que a nuestra versión de un paso le queda sitio para mejorar. CUB tarda la mitad que ella. Una de las cosas que hace mejor es mirar atrás con los 32 hilos de un warp a la vez, cada uno con su ficha.
+
+## Esperar a quien todavía no ha entrado
+
+<Desarrolla tema="banderas-vallas-y-progreso" />
+
+Una ficha lleva dos cosas, la bandera que dice qué hay y el número. Si se escriben por separado, otro bloque puede ver la bandera nueva y leer el número viejo, porque ni el compilador ni la GPU prometen que se vean en el orden del programa. Con dos palabras, hay que poner una valla entre ellas. El artículo la pone en las dos publicaciones <F id="17-2016-merrill-garland-decoupled-lookback-scan" en="§4.1, p. 5" />, y las reglas son las de <C id="modelo-de-memoria-de-gpu">Qué ve un hilo de lo que escribe otro</C>.
+
+Nosotros hemos metido las dos en una palabra de 64 bits, que se escribe y se lee de una vez. Quien ve la bandera ve también su número:
+
+<Codigo ejemplo="prefijos/versiones" archivo="un-paso.cu" region="ficha" />
+
+`memory_order_relaxed` dice que el acceso es atómico y que no ordena nada más. Basta, porque no hay nada más que ordenar. Los propios autores proponen este atajo para los números de 32 bits <F id="17-2016-merrill-garland-decoupled-lookback-scan" en="§4.4, p. 6 y 7" />.
+
+El otro peligro es peor. `esperar` da vueltas hasta que la ficha deje de estar vacía. ¿Y si el bloque que tiene que escribirla no ha entrado todavía en la GPU? En cada SM cabe un número limitado de bloques, y el siguiente no entra hasta que alguno acaba, así que si los que están dentro esperan a uno de fuera, no acaba nadie.
+
+<Epi c="norma">CUDA promete que un hilo que ya ha empezado seguirá avanzando. De los que no han empezado no promete nada</Epi> <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.9, p. 763 del PDF" />, y tampoco dice en qué orden entran los bloques <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§1.2.2.1, p. 25 del PDF" />. Así que un bloque no puede esperar a otro solo porque tenga un número menor.
+
+Para verlo sin colgar la máquina, este programa mira atrás con una paciencia limitada. Después de veinte mil intentos, el bloque se cansa, lo apunta y sigue con un cero inventado:
+
+<Codigo ejemplo="prefijos/orden-de-llegada" archivo="orden.cu" region="con-paciencia" />
+
+<Codigo ejemplo="prefijos/orden-de-llegada" archivo="orden.cu" region="repartos" />
+
+Lanzamos 4096 bloques de tres maneras. En la primera, a cada bloque le toca el trozo de su número. En la segunda se reparten al revés, y el bloque 0 se lleva el último trozo. En la tercera, el trozo sale de un contador que cada bloque incrementa al entrar.
+
+<Predice id="cuantos-se-cansan" pregunta="¿En cuáles se cansa de esperar algún bloque?">
+  <Opcion>En las tres</Opcion>
+  <Opcion>En la primera y en la segunda</Opcion>
+  <Opcion correcta>Solo en la segunda</Opcion>
+  <Opcion>En ninguna</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="prefijos/orden-de-llegada" paso="ejecutar" />
+
+Al repartirlos al revés, los primeros en entrar se llevan los últimos trozos y esperan a otros que están en la cola. Cuando se rinden dejan el sitio, entran los siguientes y les pasa lo mismo. Solo aciertan los del final, que entran cuando ya están dentro todos los trozos que necesitan. Sin el límite de paciencia, el kernel no habría terminado nunca.
+
+  </Respuesta>
+</Predice>
+
+La primera manera ha funcionado porque <Epi c="observacion">esta GPU mete los bloques más o menos en el orden de su número</Epi>, y eso no está escrito en ningún sitio. La tercera no depende de la suerte. Si un bloque ha recibido el 7, los siete anteriores ya han pasado por el contador, así que ya han empezado y CUDA promete que avanzarán. Es la solución del artículo <F id="17-2016-merrill-garland-decoupled-lookback-scan" en="§4.4, p. 6" />, y la que usa nuestro kernel.
+
+Es curioso lo que hace CUB. <Epi c="implementacion">En la versión que trae CUDA 13.4, su ordenación reparte los trozos con un `atomicAdd`, y sus prefijos, con el número del bloque.</Epi> La escribe la misma empresa que hace la GPU, y puede contar con cosas que a los demás no nos promete.
+
+## Quitar los que sobran sin dejar huecos
+
+<Desarrolla tema="compactar" />
+
+Volvemos al problema del principio, en su versión más corriente. De un vector solo queremos algunos elementos, los que cumplan una condición. Se llama <Define id="compactacion-de-flujo">compactación</Define>, y son tres pasos:
+
+<Codigo ejemplo="prefijos/compactar" archivo="compactar.cu" region="los-tres-pasos" />
+
+<Codigo ejemplo="prefijos/compactar" archivo="compactar.cu" region="kernels" />
+
+Cada elemento que se queda pone un 1 y los demás un 0. El prefijo de esas marcas dice cuántos elegidos hay delante, y ese es su sitio en la salida. Aquí nos quedamos con los mayores que 3:
+
+<Salida ejemplo="prefijos/compactar" paso="ejecutar" />
+
+Aunque los sitios se repiten, no hay ningún choque, porque de los que comparten sitio solo escribe uno. El tamaño de la salida es el último sitio más la última marca.
+
+El orden se conserva, porque quien va delante en la entrada tiene un prefijo menor. También se podría hacer con un contador, en el que cada elegido hiciera un `atomicAdd` para pedir sitio. Quedarían juntos, y en el orden en que llegara cada hilo, que cambia cada vez.
+
+CUB lo hace en un solo paso con `cub::DeviceSelect::If`, y hasta puede escribir la salida encima de la entrada, porque cuando a un bloque le llega su prefijo ya sabe que los de delante han leído lo suyo. Con tres lanzamientos eso no se puede hacer <F id="17-2016-merrill-garland-decoupled-lookback-scan" en="p. 7" />.
+
+## Muchas listas de una pasada
+
+<Desarrolla tema="suma-segmentada" />
+
+Ahora hay muchas listas, puestas una detrás de otra en el mismo vector, y se quieren los prefijos de cada una por separado. Pasa con las aristas de cada nodo de un grafo, con las filas de una matriz que tiene casi todo ceros o con las palabras de cada documento. Los tamaños van de cero a miles. Con un hilo por lista, el warp entero esperaría a la más larga.
+
+La salida es no repartir por listas. Se calculan los prefijos del vector completo, con una operación que se acuerda de dónde empieza cada una. Cada elemento lleva su valor y una bandera, que vale 1 si es el primero de su lista:
+
+<Codigo ejemplo="prefijos/segmentada" archivo="segmentada.cu" region="operacion" />
+
+Para juntar dos partes se mira si en la de la derecha empieza alguna lista. Si empieza, lo de la izquierda es de otra lista y se olvida. Si no, se suman. La operación es asociativa, y con eso valen los métodos anteriores si se vigilan dos cosas. No se puede restar para quitar el número propio, como hace `prefijos_del_bloque`, y lo de la izquierda tiene que quedarse a la izquierda. En `mirar_atras`, que recorre las fichas hacia atrás, habría que poner delante lo que se acaba de leer. A CUB le basta con que le des la operación:
+
+<Codigo ejemplo="prefijos/segmentada" archivo="segmentada.cu" region="llamada" />
+
+<Salida ejemplo="prefijos/segmentada" paso="ejecutar" />
+
+Son tres listas, de tres, dos y tres números, y la cuenta vuelve a empezar en cada bandera. Es una <Define id="suma-de-prefijos-segmentada">suma de prefijos segmentada</Define>. Cuesta como la normal, haya tres listas o tres millones, y a todos los hilos les toca lo mismo.
+
+## Contar cuántos hay de cada
+
+<Desarrolla tema="histograma-con-atomicos" />
+
+Para ordenar hará falta contar. Tenemos 2²⁶ bytes y queremos saber cuántas veces sale cada uno de los 256 valores. Cada hilo lee un byte y suma uno en su casilla, y como dos hilos pueden ir a la misma, la suma es atómica:
+
+<Codigo ejemplo="prefijos/histograma" archivo="histograma.cu" region="global" />
+
+Lo lanzamos con dos vectores. En uno los valores son al azar. En el otro son todos iguales.
+
+<Predice id="iguales-o-al-azar" pregunta="¿Con cuál de los dos tarda más?">
+  <Opcion>Con los valores al azar, porque los atómicos van a sitios distintos</Opcion>
+  <Opcion>Tarda lo mismo, porque hay un atómico por cada byte en los dos</Opcion>
+  <Opcion correcta>Con todos iguales, porque todos los atómicos van a la misma casilla</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="prefijos/histograma" paso="medir" />
+
+La primera fila es la de este kernel. Las otras tres se explican en el apartado siguiente.
+
+  </Respuesta>
+</Predice>
+
+Con los datos en la memoria de la GPU, leer 64 MiB no llega a tres décimas de milisegundo. Este kernel tarda decenas de veces más, y casi todo se le va en los atómicos. Cada uno viaja hasta la L2, y allí se hacen de uno en uno los que van al mismo sitio. Con los valores al azar se reparten entre 256 casillas, y todas ellas caben en ocho líneas de 128 bytes. Con todos iguales hacen cola los 67 millones delante de una sola.
+
+### Una hoja de cuentas para cada bloque
+
+<Desarrolla tema="histograma-privatizado" />
+
+El arreglo es la <T id="privatizacion">privatización</T>. Cada bloque cuenta en su propia copia de las casillas, en la memoria compartida, y al final la suma a la buena:
+
+<Codigo ejemplo="prefijos/histograma" archivo="histograma.cu" region="privado" />
+
+Con 216 bloques, a la memoria global van 216 · 256 = 55 296 atómicos en lugar de 67 millones. Es la segunda fila de la tabla. <Epi c="observacion">Tarda más de treinta veces menos, y ya no le importa que los valores sean todos iguales.</Epi>
+
+Lo segundo es raro. Dentro del bloque sigue habiendo atómicos, y con todos los valores iguales los 32 carriles de un warp van a la misma casilla. Tendrían que hacer cola. Mira con qué instrucción cuenta cada kernel:
+
+<Salida ejemplo="prefijos/histograma" paso="sass" />
+
+El compilador ha visto que se suma un 1 y ha puesto `ATOMS.POPC.INC`. *Popcount* es contar cuántos bits hay a uno, y el nombre hace pensar que la instrucción cuenta cuántos carriles van a la misma casilla y los suma de golpe. NVIDIA solo dice que `ATOMS` es una operación atómica en la memoria compartida, así que lo hemos comprobado. El kernel `de_dos_en_dos` es igual, pero suma 2 cada vez y al final divide entre dos. Con un 2 el compilador ya no puede usar esa instrucción y pone `ATOMS.ADD`. <Epi c="observacion">Con valores al azar tarda como el otro. Con todos iguales, el doble.</Epi> Ahí está la cola que `POPC.INC` se ahorra.
+
+CUB va un poco más rápido todavía, y cerca de lo que se tarda en leer los datos.
+
+<RayosX id="rx-histograma-en-sass" />
+
+<Instrumento id="ins-histograma-y-contencion" />
+
+## Ordenar separando por un dígito
+
+<Desarrolla tema="ordenar-por-radix" />
+
+Con prefijos y con un histograma ya se puede ordenar, y sin comparar ninguna clave con otra. Se separan las que tienen un 0 en el último bit de las que tienen un 1, los ceros delante. Después se separa lo que ha salido por el segundo bit, y luego por el tercero. Estas son ocho claves de tres bits:
+
+<Salida ejemplo="prefijos/radix" paso="pasadas" />
+
+Cada separación es una compactación doble. El prefijo de las marcas da el sitio de cada cero. A los unos les toca detrás de todos los ceros, y como `i - ceros_antes[i]` es el número de unos que hay delante, no hace falta calcular más:
+
+<Codigo ejemplo="prefijos/radix" archivo="separar.cu" region="kernels" />
+
+Funciona porque el reparto es <T id="ordenacion-estable">estable</T>. Al separar por el bit de arriba, las claves que empatan tienen que seguir en el orden que les dejaron los bits de abajo.
+
+<Predice
+  id="la-ultima-al-reves"
+  pregunta="En la última pasada, los ceros siguen yendo delante de los unos, pero dentro de cada grupo se escriben en orden contrario. ¿Qué sale?"
+  ejemplo="prefijos/radix"
+  paso="al-reves"
+>
+  <Opcion>0 1 2 4 4 5 6 7, porque los bits de arriba son los que mandan</Opcion>
+  <Opcion>7 6 5 4 4 2 1 0</Opcion>
+  <Opcion salida="2 1 0 7 6 5 4 4">2 1 0 7 6 5 4 4</Opcion>
+  <Opcion>5 2 0 7 4 4 1 6, las claves como estaban</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="prefijos/radix" paso="al-reves" />
+
+El bit de arriba está bien separado, los que empiezan por 0 y los que empiezan por 1. Dentro de cada grupo venían ordenados por los otros dos bits, y la última pasada les ha dado la vuelta.
+
+  </Respuesta>
+</Predice>
+
+Con claves de 32 bits serían 32 pasadas, y en cada una se lee y se escribe todo varias veces. Se va más deprisa separando por varios bits a la vez. Con 8 hay 256 grupos y cuatro pasadas. En cada una, un histograma cuenta cuántas claves hay de cada grupo, la suma de prefijos de esas cuentas dice dónde empieza cada uno, y las claves se reparten. <Epi c="implementacion">CUB hace los cuatro histogramas de una sola lectura al principio, y en cada pasada mira atrás como en los prefijos, con una ficha por trozo y por grupo.</Epi>
+
+El reparto no se puede hacer encima de la entrada, y la GPU necesita otro vector:
+
+<Salida ejemplo="prefijos/radix" paso="memoria" />
+
+La última columna es lo que pide si le das dos vectores y le dejas usar los dos. La anterior, si quieres que respete la entrada. Entonces hay que sumar las claves, la salida y otra copia. Con 2²⁸ claves son 3 GiB largos, en una GPU de 8.
+
+### Aquí el viaje sí compensa
+
+<Desarrolla tema="ordenar-en-la-cpu-y-en-la-gpu" />
+
+Estos son los tiempos con 2²⁴ claves al azar, que son 64 MiB:
+
+<Salida ejemplo="prefijos/radix" paso="medir" />
+
+El de la CPU hay que tomarlo con cuidado. Es un solo hilo, y mientras se medía la máquina estaba haciendo muchas otras cosas. Por eso se cuenta el tiempo que ha estado usando un núcleo, sin las esperas. El procesador iba además en modo de ahorro, a 1,4 GHz, así que con la máquina libre tardaría bastante menos. La conclusión no cambia. <Epi c="observacion">Entre la GPU y `std::sort` hay cientos de veces de diferencia.</Epi>
+
+Al sumar un vector no compensaba llevarlo a la GPU. Con 64 MiB, el bus a 13 GB/s tarda unos 5 milisegundos en llevar las claves y otros 5 en traerlas. Es bastante más de lo que tarda CUB en ordenarlas. Aun así, el viaje entero queda muy por debajo de lo que tarda la CPU, y seguiría quedando por debajo si los dieciséis hilos se repartieran el trabajo sin perder nada.
+
+Lo que ha cambiado es cuánto se hace con cada byte. Una suma pasa una vez por los datos. `std::sort` compara cada clave unas 24 veces, que es el logaritmo de 2²⁴, y en muchas de esas comparaciones el <C id="prediccion-de-saltos">predictor de saltos</C> no tiene manera de acertar. Cuanto más trabajo hay que hacer con lo que se lleva, menos pesa llevarlo. Contra un radix bien hecho en la CPU la diferencia sería menor, y para saber cuánto habría que medirlo.
+
+## Llamar en vez de escribir
+
+<Desarrolla tema="cub-y-thrust-para-prefijos" />
+
+En un programa de verdad, todo esto son llamadas. En CUB están `cub::DeviceScan`, `cub::DeviceSelect`, `cub::DeviceHistogram` y `cub::DeviceRadixSort`, y las cuatro se usan igual, primero para preguntar cuánta memoria necesitan y después para hacer el trabajo:
+
+<Codigo ejemplo="prefijos/radix" archivo="memoria.cu" region="pedir" />
+
+No la piden ellas porque pedir memoria en la GPU es lento, y estas funciones suelen acabar en medio de un bucle. Si la reservas una vez, con el tamaño mayor, la aprovechan todas. `DoubleBuffer` es la manera de prestarle los dos vectores. Al terminar, te dice en cuál de los dos ha dejado el resultado.
+
+Con Thrust son `thrust::exclusive_scan`, `thrust::copy_if` y `thrust::sort`. <Epi c="implementacion">Pide su memoria en cada llamada y no vuelve hasta que la GPU ha terminado. Para que no espere hay que darle `thrust::cuda::par_nosync` en lugar de `thrust::device`.</Epi> Si vas a ordenar una vez, es lo que conviene.
+
+Una advertencia si los números son `float`. En el capítulo anterior, la reducción de CUB prometía repetir el resultado en la misma GPU. <Epi c="implementacion">Para los prefijos, su documentación avisa de lo contrario, de que pueden cambiar de una ejecución a otra.</Epi> Ahora sabes por qué. Hasta dónde mira atrás un bloque depende de quién haya llegado antes, y según dónde se pare quedan unos paréntesis u otros.
+
+Estas piezas vuelven al final del libro. Para saber qué partículas están cerca de cuáles, <C id="particulas-en-gpu">en la GPU</C> se reparten en una rejilla, y repartirlas es contar, sumar prefijos y mover.
+
+## Ejercicios
+
+<Ejercicio id="sumas-con-dieciseis" titulo="Contar sumas" tipo="lapiz">
+
+Cuenta las sumas y los pasos de los dos métodos con 16 números. Después busca una fórmula para cada uno con *n* números, si *n* es una potencia de dos, y compruébala con la fila de 1024 de la tabla.
+
+<Pista>
+
+En el paso de distancia *d*, en Hillis y Steele no suman los *d* primeros sitios. Las distancias son 1, 2, 4 y 8.
+
+</Pista>
+
+<Solucion>
+
+En Hillis y Steele suman 15, 14, 12 y 8 sitios, 49 en total y en cuatro pasos. En general, en cada uno de los log₂ *n* pasos suman *n* menos la distancia, y las distancias suman *n* − 1. Quedan *n* · log₂ *n* − (*n* − 1). Con 1024 son 10 240 − 1023 = 9217.
+
+El árbol hace 8 + 4 + 2 + 1 = 15 al subir y otras tantas al bajar, 30 en ocho pasos. En general, 2 · (*n* − 1) sumas en 2 · log₂ *n* pasos. Con 1024 son 2046 en 20.
+
+Es fácil olvidarse de los que no suman y contar *n* · log₂ *n*, que con 16 da 64. En el kernel esos hilos también ejecutan la instrucción y suman un cero, así que para la GPU la cuenta redonda no va tan desencaminada.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tres-veces-o-dos" titulo="Lo que tarda si solo frena la memoria" tipo="lapiz">
+
+Con 2²⁸ enteros y una memoria que da 240 GB/s, ¿cuánto tardan como poco los prefijos en un paso y en tres lanzamientos? ¿Y si en el primero de los tres se guardaran los prefijos de cada trozo, para no tener que calcularlos otra vez en el tercero?
+
+<Pista>
+
+Apunta para cada kernel qué lee y qué escribe. Lo de los totales de cada trozo no llega a una milésima parte.
+
+</Pista>
+
+<Solucion>
+
+Son 1,07 GB. En un paso se leen y se escriben, 2,15 GB, y tardan 8,9 milisegundos. En tres lanzamientos se leen dos veces y se escriben una, 3,22 GB, que son 13,4.
+
+Si el primer kernel guarda sus prefijos, los escribe. El tercero los lee, les suma lo de delante y los vuelve a escribir. Son dos lecturas y dos escrituras, 4,29 GB y 17,9 milisegundos. Sale peor. Volver a calcular es más barato que guardar, porque las sumas no cuestan casi nada y el viaje sí. Las versiones de Thrust de 2016 lo hacían de esa manera <F id="17-2016-merrill-garland-decoupled-lookback-scan" en="p. 4" />.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-vector-en-la-mesa" titulo="El vector pisado, hilo a hilo" tipo="instrumento">
+
+En la mesa libre, escribe este kernel y lánzalo con un bloque de 64 hilos:
+
+```cpp
+__global__ void prefijos(int *a, int *total) {
+  __shared__ int m[64];
+  int i = threadIdx.x;
+  m[i] = 1;
+  __syncthreads();
+  for (int s = 1; s < 64; s *= 2) {
+    if (i >= s) {
+      m[i] += m[i - s];
+    }
+    __syncthreads();
+  }
+  total[i] = m[i];
+}
+```
+
+En `total` tendrían que salir los números del 1 al 64. ¿Cuál es el primero que está mal, y cuánto vale? Explica de dónde sale ese número y arregla el kernel sin cambiar el algoritmo.
+
+<Laboratorio id="lab12" escena="simt/libre" />
+
+<Pista>
+
+En la mesa, el primer warp ejecuta la línea de la suma antes que el segundo. Sigue al hilo 32 vuelta a vuelta. En la primera recoge lo del 31.
+
+</Pista>
+
+<Solucion>
+
+Los 32 primeros están bien. El hilo 32 tiene un 49 donde tendría que haber un 33.
+
+En la primera vuelta recoge lo del hilo 31, que ya ha sumado y tiene un 2 en vez de un 1. Se queda con 3. En la siguiente recoge un 4 y tiene 7, y luego 15 y 31. En todas recoge el doble de lo que tocaba. En la vuelta de 16 lee el sitio 16, que ya vale 17, y llega a 48. En la última recoge el 1 del sitio 0, que no cambia nunca, y se queda en 49.
+
+El arreglo es leer de una copia. Con otro vector `n`, la vuelta empieza por `n[i] = m[i];` y una barrera, y la suma pasa a ser `m[i] += n[i - s];`. Son dos barreras por vuelta. El kernel del capítulo se ahorra una alternando los dos vectores.
+
+En la mesa el fallo es siempre el mismo, porque los warps van por turnos. En la GPU depende de cuál llegue antes.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="desplegar" titulo="Cada hilo escribe los que quiera" tipo="codigo">
+
+Tienes parejas de un valor y las veces que se repite, (7, 3), (2, 1), (9, 0) y (5, 4), y quieres la lista desplegada, 7 7 7 2 5 5 5 5. Escribe un kernel en el que cada hilo se ocupe de una pareja. ¿De dónde sacas el tamaño del vector de salida antes de reservarlo?
+
+<Pista>
+
+Es el problema con el que empieza el capítulo.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="prefijos/desplegar" archivo="desplegar.cu" region="kernel" />
+
+<Codigo ejemplo="prefijos/desplegar" archivo="desplegar.cu" region="lanzar" />
+
+<Salida ejemplo="prefijos/desplegar" paso="ejecutar" />
+
+El prefijo de las veces dice dónde empieza cada uno, y el último prefijo más la última cuenta es el total. Olvidarse de sumar la última cuenta es el error habitual, y con una salida demasiado corta el último hilo escribe fuera.
+
+La pareja del 9 no escribe nada y no molesta a nadie. Lo que sí molesta es una que se repita un millón de veces, porque su warp entero la espera. Para eso se le da la vuelta al reparto. Se lanza un hilo por cada sitio de la salida, y cada uno busca de qué pareja es con una búsqueda binaria en los prefijos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-operacion-de-los-segmentos" titulo="¿Es asociativa?" tipo="lapiz">
+
+La suma segmentada junta dos partes, (*e*₁, *s*₁) y (*e*₂, *s*₂), y da *e*₁ o *e*₂ como bandera. Como suma da *s*₂ si *e*₂ vale 1, y *s*₁ + *s*₂ si no. Demuestra que es asociativa. ¿Es conmutativa?
+
+<Pista>
+
+Con tres partes, mira solo las banderas de la segunda y de la tercera. La de la primera no decide nada en la suma.
+
+</Pista>
+
+<Solucion>
+
+Las banderas se juntan con un *o*, que es asociativo. Para la suma hay tres casos.
+
+Si *e*₃ vale 1, el resultado es *s*₃ con cualquiera de los dos paréntesis, porque lo de la izquierda se olvida. Si *e*₃ vale 0 y *e*₂ vale 1, juntando primero las dos de la izquierda queda *s*₂, y con la tercera, *s*₂ + *s*₃. Juntando primero las de la derecha queda *s*₂ + *s*₃ con la bandera a 1, y al llegar la primera se olvida. Es lo mismo. Si las dos valen 0, se suman las tres.
+
+El caso delicado es el segundo. Funciona porque la bandera de una parte se conserva al juntarla. Si solo se guardara la suma, la primera lista se mezclaría con la segunda.
+
+Conmutativa no es. (0, 5) con (1, 2) da 2, y al revés da 7. Por eso necesita un método que no cambie de sitio los operandos, y los de este capítulo no lo hacen.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="fichas-por-celdas" titulo="Un millón de puntos en una rejilla" tipo="diseno">
+
+Hay un millón de puntos en un plano y una rejilla de 256 × 256 celdas. Quieres un vector con los puntos ordenados por celda, y otro que diga dónde empieza cada una, para poder recorrer los puntos de una celda sin mirar los demás. Diseña los kernels. ¿Cuántas veces se leen los puntos? ¿Vale el histograma con una copia por bloque?
+
+<Pista>
+
+Ordenar por celda es una sola pasada de radix, con 65 536 grupos en vez de 256.
+
+</Pista>
+
+<Solucion>
+
+Bastan tres pasos. Un histograma cuenta cuántos puntos hay en cada celda. La suma de prefijos exclusiva de las cuentas es el segundo vector que se pide, el de los principios. Y un reparto lleva cada punto a su sitio, que es el principio de su celda más los puntos de esa celda que tiene delante.
+
+Ese último número es la dificultad. Lo más corto es un `atomicAdd` en un contador por celda, que da a cada punto un sitio distinto. Quedan bien agrupados, y el orden dentro de la celda cambia en cada ejecución. Si después se suman fuerzas en `float`, el resultado también cambia. Para que sea siempre igual hace falta un reparto estable, y lo más cómodo es ordenar parejas de celda y número de punto con `cub::DeviceRadixSort`, diciéndole que solo mire los 16 bits de la celda. Son dos pasadas de 8 bits.
+
+La copia por bloque no vale. Serían 65 536 casillas de 4 bytes, 256 KiB, y un bloque tiene 48 como mucho. Tampoco hace tanta falta, porque con un millón de puntos y tantas celdas es raro que dos hilos vayan a la misma a la vez. Los atómicos en la memoria global se reparten solos, salvo que los puntos estén amontonados.
+
+Con el contador, los puntos se leen dos veces, una para contar y otra para repartir. Con la ordenación, unas cuantas más.
+
+</Solucion>
+
+</Ejercicio>

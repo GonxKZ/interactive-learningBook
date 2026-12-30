@@ -1,0 +1,4 @@
+Parallel: java -XX:+UseParallelGC -Xmx256m Cache 300000
+G1: java -XX:+UseG1GC -Xmx256m Cache 300000
+Shenandoah: java -XX:+UseShenandoahGC -Xmx256m Cache 300000
+ZGC: java -XX:+UseZGC -XX:+ZGenerational -Xmx256m Cache 300000

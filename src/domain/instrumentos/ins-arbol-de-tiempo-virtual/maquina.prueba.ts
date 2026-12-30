@@ -4,13 +4,13 @@ import { enOrden } from './arbol.ts';
 import {
   avanzar,
   aVirtual,
-  enArbol,
   iniciar,
   lePertenece,
   leToca,
   listas,
   medio,
   pesoDe,
+  porOrden,
   puedeElegirse,
   siguiente,
 } from './maquina.ts';
@@ -197,7 +197,68 @@ describe('dormir y despertar', () => {
   });
 });
 
+/** Tareas cualesquiera, y muchas que duermen a ratos. */
+const CUALESQUIERA = fc
+  .array(
+    fc.record({
+      nice: fc.integer({ min: -20, max: 19 }),
+      porcion: fc.integer({ min: 1, max: 60 }).map((decimas) => decimas / 10),
+      ritmo: fc.option(
+        fc.record({
+          corre: fc.integer({ min: 1, max: 50 }).map((decimas) => decimas / 10),
+          duerme: fc.integer({ min: 1, max: 100 }).map((decimas) => decimas / 10),
+        }),
+        { nil: undefined },
+      ),
+    }),
+    { minLength: 1, maxLength: 6 },
+  )
+  .map((todas) =>
+    todas.map(({ ritmo, ...suya }, lugar) =>
+      tarea('ABCDEF'.charAt(lugar), { ...suya, ...(ritmo && { ritmo }) }),
+    ),
+  );
+
+describe('ningún reloj vuelve atrás', () => {
+  test.prop([fc.constantFrom(cfs, eevdf), CUALESQUIERA], { numRuns: 200 })(
+    'ni al despertar, y su barra acaba donde marca',
+    (regla, tareas) => {
+      let estado = iniciar(regla(...tareas));
+      for (let paso = 0; paso < 60; paso += 1) {
+        const antes = estado.tareas.map(({ virtual }) => virtual);
+        ({ estado } = avanzar(estado, { tipo: 'sigue' }));
+        for (const [lugar, { virtual, reloj }] of estado.tareas.entries()) {
+          expect(virtual).toBeGreaterThanOrEqual(antes[lugar] ?? 0);
+          expect(reloj.at(-1)?.hasta ?? 0).toBe(virtual);
+        }
+      }
+    },
+  );
+
+  it('el que más lejos volvía', () => {
+    const estado = correr(
+      eevdf(
+        tarea('A', { nice: 7, porcion: 3.2, ritmo: { corre: 3.9, duerme: 9.1 } }),
+        tarea('B', { nice: 10, porcion: 2.1, ritmo: { corre: 3.4, duerme: 0.4 } }),
+        tarea('C', { nice: -5, porcion: 4.8, ritmo: { corre: 2.3, duerme: 1.5 } }),
+        tarea('D', { nice: -3, porcion: 1.7, ritmo: { corre: 0.9, duerme: 1.6 } }),
+      ),
+      42,
+    );
+    expect(Math.min(...estado.tareas.map(({ virtual }) => virtual))).toBeGreaterThan(0);
+  });
+});
+
 describe('cambiar el nice', () => {
+  it('ponerle el que ya tenía no cambia nada', () => {
+    const estado = correr(eevdf(tarea('A', { nice: 3 }), tarea('B', { nice: -4 }), tarea('C')), 7);
+    for (const { nombre, nice } of estado.tareas) {
+      const { estado: despues, sucesos } = avanzar(estado, { tipo: 'nice', quien: nombre, valor: nice });
+      expect({ ...despues, retoques: estado.retoques }).toEqual(estado);
+      expect(sucesos).toMatchObject([{ tipo: 'nice', quien: nombre, valor: nice }]);
+    }
+  });
+
   it('cambia el peso, y el plazo se ajusta a lo que le quedaba', () => {
     const { estado, sucesos } = avanzar(iniciar(eevdf(tarea('A'), tarea('B'))), {
       tipo: 'nice',
@@ -217,7 +278,7 @@ describe('cambiar el nice', () => {
 
   it('no hace nada si es el mismo o si no existe esa tarea', () => {
     const estado = iniciar(cfs(tarea('A')));
-    expect(avanzar(estado, { tipo: 'nice', quien: 'A', valor: 0 }).estado).toBe(estado);
+    expect(avanzar(estado, { tipo: 'nice', quien: 'A', valor: 0 }).estado).toEqual(estado);
     expect(avanzar(estado, { tipo: 'nice', quien: 'Z', valor: 3 })).toEqual({
       estado,
       sucesos: [{ tipo: 'no-existe', quien: 'Z' }],
@@ -227,12 +288,98 @@ describe('cambiar el nice', () => {
 
 describe('el árbol', () => {
   const claves = (estado: Estado) =>
-    enOrden(enArbol(estado)).map(({ clave, valor }) => `${valor.nombre}${String(clave)}`);
+    enOrden(estado.arbol).map(({ clave, valor }) => `${valor}${String(clave)}`);
+  const retoques = (estado: Estado) => estado.retoques.map(({ que, quien }) => `${que} ${quien}`);
 
   it('se ordena por tiempo virtual en CFS y por plazo en EEVDF, y solo tiene a las despiertas', () => {
     const tareas = [tarea('A'), tarea('B', { porcion: 1 }), tarea('C', { despierta: 90 })];
     expect(claves(correr(cfs(...tareas), 1))).toEqual(['B0', 'A24000']);
     expect(claves(correr(eevdf(...tareas), 1))).toEqual(['B2000', 'A3000']);
+  });
+
+  it('la que corre sale y vuelve a entrar, y se apunta cada retoque', () => {
+    const inicial = iniciar(cfs(...['A', 'B', 'C', 'D', 'E', 'F'].map((nombre) => tarea(nombre))));
+    expect(retoques(inicial)).toEqual([]);
+    const { estado } = avanzar(inicial, { tipo: 'sigue' });
+    expect(retoques(estado)).toEqual(['sale A', 'gira B', 'pinta C', 'entra A', 'gira E']);
+    expect(estado.retoques.at(-1)?.arbol).toEqual(estado.arbol);
+    // Los de un paso no se juntan con los del siguiente.
+    expect(retoques(avanzar(estado, { tipo: 'sigue' }).estado)[0]).toBe('sale B');
+  });
+
+  it('la que se duerme sale y no vuelve, y la que despierta entra', () => {
+    const configuracion = cfs(tarea('A', { ritmo: { corre: 2, duerme: 30 } }), tarea('B'));
+    expect(retoques(correr(configuracion, 1))).toEqual(['sale A']);
+    expect(retoques(correr(configuracion, 2))).toEqual(
+      ['sale B', 'entra B', 'entra A', 'gira B'].slice(0, 3),
+    );
+  });
+
+  it('con otro nice se mueve si cambia lo que la ordena', () => {
+    const cambiar = (configuracion: Configuracion, quien = 'A') =>
+      avanzar(iniciar(configuracion), { tipo: 'nice', quien, valor: 5 }).estado;
+    expect(retoques(cambiar(cfs(tarea('A'), tarea('B'))))).toEqual([]);
+    const conPlazo = cambiar(eevdf(tarea('A'), tarea('B')));
+    expect(retoques(conPlazo)).toEqual(['sale A', 'entra A']);
+    expect(claves(conPlazo)).toEqual(['B3000', 'A9170']);
+    // La que duerme no está en el árbol, y no hay nada que mover.
+    expect(retoques(cambiar(eevdf(tarea('A', { despierta: 9 }), tarea('B'))))).toEqual([]);
+  });
+
+  it('si dos empatan, corre la de más a la izquierda, que llegó antes', () => {
+    const estado = correr(cfs(tarea('A', { despierta: 24 }), tarea('B')), 1);
+    expect(porOrden(estado).map(({ nombre }) => nombre)).toEqual(['A', 'B']);
+    expect(leToca(iniciar(cfs(tarea('B'), tarea('A'))))?.nombre).toBe('B');
+  });
+});
+
+describe('el reloj de cada una', () => {
+  const reloj = (estado: Estado, nombre: string) =>
+    cual(estado, nombre).reloj.map(({ desde, hasta, peso }) => [desde, hasta, peso]);
+
+  it('crece con lo que corre, de un tirón si no cambia el peso', () => {
+    let estado = correr(cfs(tarea('A')), 2);
+    expect(reloj(estado, 'A')).toEqual([[0, 96_000, 1024]]);
+    ({ estado } = avanzar(estado, { tipo: 'nice', quien: 'A', valor: 5 }));
+    ({ estado } = avanzar(estado, { tipo: 'sigue' }));
+    expect(reloj(estado, 'A')).toEqual([
+      [0, 96_000, 1024],
+      [96_000, 96_000 + aVirtual(48_000, 335), 335],
+    ]);
+  });
+
+  it('lo que se le adelanta al despertar no lo ha corrido', () => {
+    const estado = correr(cfs(tarea('A'), tarea('B', { despierta: 96 })), 2);
+    expect(reloj(estado, 'B')).toEqual([[0, 72_000, null]]);
+    const suyo = correr({ ...cfs(tarea('A'), tarea('B', { despierta: 96 })), alDespertar: 'el-suyo' }, 2);
+    expect(reloj(suyo, 'B')).toEqual([]);
+  });
+});
+
+describe('lo que se miró para elegir', () => {
+  it('se guarda con el rato, tal como estaba', () => {
+    const { ratos } = correr(eevdf(tarea('A'), tarea('B', { porcion: 1 })), 2);
+    expect(ratos.map(({ quien, avanza }) => [quien, avanza])).toEqual([
+      ['B', 1000],
+      ['A', 3000],
+    ]);
+    expect(ratos[1]?.elecciones).toEqual([
+      {
+        cuando: 1000,
+        media: 500,
+        candidatas: [
+          { nombre: 'B', virtual: 1000, plazo: 2000, puede: false },
+          { nombre: 'A', virtual: 0, plazo: 3000, puede: true },
+        ],
+      },
+    ]);
+  });
+
+  it('si sigue la misma, solo cuando pudo haber sido otra', () => {
+    const sola = correr(cfs(tarea('A'), tarea('B', { despierta: 100 })), 3).ratos;
+    expect(sola).toHaveLength(1);
+    expect(sola[0]?.elecciones).toHaveLength(1);
+    expect(sola[0]?.avanza).toBe(100_000);
   });
 });
 

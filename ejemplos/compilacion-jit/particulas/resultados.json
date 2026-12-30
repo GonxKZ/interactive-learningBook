@@ -1,0 +1,38 @@
+{
+  "id": "compilacion-jit/particulas",
+  "huella": "c82b341a8e7e6fcf4211c46027b191ad90d15fe88d56f5e94b17792776c4672c",
+  "huellas": {
+    "manifiesto": "c9a9e118ede490fcf15c823e056725ee29f07751f94bb5a11bf4e569555532ba",
+    "archivos": [
+      {
+        "nombre": "Particulas.java",
+        "huella": "4aef05c54e091b8db7393a631d97f202476ad16b958d11c05c9676a0b16f5b65"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:10:47.494Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "avanza",
+      "orden": "javac Particulas.java && java -Xbatch Particulas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 1: 128 bytes por partícula, y 0 con los números sueltos\npaso 200: 64 bytes por partícula, y 0 con los números sueltos\nVec2[x=9.999999999999957, y=5.989999999999999]  9.999999999999957 5.989999999999999\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-analisis",
+      "orden": "java -Xbatch -XX:-DoEscapeAnalysis Particulas | grep 'paso 200'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 200: 128 bytes por partícula, y 0 con los números sueltos\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "jvm/cargadores",
+  "titulo": "Quién trae cada clase",
+  "archivos": [
+    "Quien.java",
+    "Propio.java",
+    "Punto.java",
+    "Dos.java",
+    "Plano.java",
+    "Cliente.java",
+    "Mezcla.java"
+  ],
+  "pasos": [
+    {
+      "id": "quien",
+      "titulo": "Los tres cargadores de serie",
+      "orden": "javac *.java && java Quien",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el de arranque"
+        }
+      }
+    },
+    {
+      "id": "dos",
+      "titulo": "La misma clase, cargada dos veces",
+      "orden": "java Dos",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1,
+        "salida": {
+          "contiene": "son la misma:    false"
+        }
+      }
+    },
+    {
+      "id": "mezcla",
+      "titulo": "Dos clases que no hablan del mismo Punto",
+      "orden": "java Mezcla 2>&1 | sed 's/ @[0-9a-f]*//g'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "loader constraint violation"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

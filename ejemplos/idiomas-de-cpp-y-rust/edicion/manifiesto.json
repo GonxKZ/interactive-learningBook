@@ -1,0 +1,12 @@
+{
+  "id": "idiomas-de-cpp-y-rust/edicion",
+  "titulo": "Una caja que se pone al día sola",
+  "archivos": ["escena.rs", "usa.rs"],
+  "pasos": [
+    {"id": "usa", "titulo": "Editar y soltar", "orden": "rustc --edition 2024 -D warnings --check-cfg 'cfg(dentro, escapa, sin_drop)' usa.rs && ./usa", "espera": {"clase": "exito", "salida": {"contiene": "8 bytes"}}, "limites": {"segundos": 300}},
+    {"id": "dentro", "titulo": "Mirar la caja a media edición", "orden": "rustc --edition 2024 -D warnings --cfg dentro usa.rs", "espera": {"clase": "no-compila", "diagnostico": "error[E0502]"}, "limites": {"segundos": 300}},
+    {"id": "sin-drop", "titulo": "Lo mismo, si al soltar no pasa nada", "orden": "rustc --edition 2024 -D warnings --check-cfg 'cfg(dentro, escapa, sin_drop)' --cfg dentro --cfg sin_drop usa.rs && ./usa", "espera": {"clase": "exito", "salida": {"contiene": "(0.0, 0.0)"}}, "limites": {"segundos": 300}},
+    {"id": "escapa", "titulo": "Quedarse con las chispas", "orden": "rustc --edition 2024 -D warnings --cfg escapa usa.rs", "espera": {"clase": "no-compila", "diagnostico": "error[E0505]"}, "limites": {"segundos": 300}}
+  ],
+  "determinista": true
+}

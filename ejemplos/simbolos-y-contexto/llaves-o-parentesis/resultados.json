@@ -1,0 +1,58 @@
+{
+  "id": "simbolos-y-contexto/llaves-o-parentesis",
+  "huella": "c021a591f7648b4d1026522550e3b4f3adca5e86825adbde107a6cb0860717ac",
+  "huellas": {
+    "manifiesto": "5524d94d59c5f01b00328b287899e6abe3fe6abbb3372a5cbd3588b700bb65b4",
+    "archivos": [
+      {
+        "nombre": "vectores.cpp",
+        "huella": "60effc9ca08f2632ea13ebd14476b7b62c8a224bb08a960ac5f104172fe9789e"
+      },
+      {
+        "nombre": "estrecha.cpp",
+        "huella": "a0aac5cbb658a1068f52d7556ba5a5e61caafd30f63b284ce4c951484ab1c47c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:42:26.004Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "vectores",
+      "orden": "g++ -std=c++23 -Wall -Wextra vectores.cpp -o vectores && ./vectores",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[1, 1, 1] [3, 1]\n",
+      "errores": ""
+    },
+    {
+      "id": "vectores-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra vectores.cpp -o vectores && ./vectores",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[1, 1, 1] [3, 1]\n",
+      "errores": ""
+    },
+    {
+      "id": "estrecha",
+      "orden": "clang++ -std=c++23 -c estrecha.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "estrecha.cpp:4:11: error: type 'double' cannot be narrowed to 'int' in initializer list [-Wc++11-narrowing]\n    4 |     int b{precio};\n      |           ^~~~~~\nestrecha.cpp:4:11: note: insert an explicit cast to silence this issue\n    4 |     int b{precio};\n      |           ^~~~~~\n      |           static_cast<int>( )\n1 error generated.\n"
+    },
+    {
+      "id": "estrecha-gcc",
+      "orden": "g++ -std=c++23 -c estrecha.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "estrecha.cpp: In function ‘int main()’:\nestrecha.cpp:4:11: warning: narrowing conversion of ‘precio’ from ‘double’ to ‘int’ [-Wnarrowing]\n    4 |     int b{precio};\n      |           ^~~~~~\n"
+    }
+  ]
+}

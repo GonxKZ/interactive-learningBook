@@ -1,0 +1,119 @@
+{
+  "id": "patrones-paralelos/estrellas",
+  "titulo": "Buscar estrellas en las fotos de una noche",
+  "archivos": [
+    "foto.hpp",
+    "fases.hpp",
+    "en-serie.hpp",
+    "serie.cpp",
+    "cielo.cpp",
+    "trozos.cpp",
+    "suma.cpp",
+    "equipo.hpp",
+    "a-la-vez.hpp",
+    "sin-una.hpp",
+    "comprobar.cpp",
+    "perfil.sh"
+  ],
+  "pasos": [
+    {
+      "id": "noche",
+      "titulo": "Las estrellas de ocho fotos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 serie.cpp -o serie && ./serie",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "foto 3  801"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "cielo",
+      "titulo": "Un trozo de cielo, antes y después de suavizarlo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 cielo.cpp -o cielo && ./cielo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "|"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "perfil",
+      "titulo": "En qué se van las instrucciones",
+      "orden": "bash perfil.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "suavizar"
+        }
+      },
+      "limites": {
+        "segundos": 900
+      }
+    },
+    {
+      "id": "trozos",
+      "titulo": "Dos maneras de partir mal la foto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 trozos.cpp -o trozos && ./trozos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "801 estrellas"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "suma",
+      "titulo": "La misma suma con más o menos hilos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 suma.cpp -o suma && ./suma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con double"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "comprobar",
+      "titulo": "Con hilos y sin ellos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 comprobar.cpp -o comprobar && ./comprobar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con 16 hilos, 8 fotos de 8"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "vigilado",
+      "titulo": "Lo mismo, con ThreadSanitizer mirando",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O1 -g -fsanitize=thread comprobar.cpp -o comprobar && setarch -R ./comprobar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con 16 hilos, 8 fotos de 8"
+        }
+      },
+      "limites": {
+        "segundos": 900
+      }
+    }
+  ],
+  "determinista": true
+}

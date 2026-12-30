@@ -1,0 +1,21 @@
+{
+  "id": "punteros-inteligentes/base-vacia",
+  "titulo": "Un miembro que no ocupa sitio",
+  "archivos": [
+    "base.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Tres maneras de guardarlo",
+      "orden": "g++ -std=c++23 -Wall -Wextra base.cpp -o base && ./base",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Heredada      8"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

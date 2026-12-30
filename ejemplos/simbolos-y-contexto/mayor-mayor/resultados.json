@@ -1,0 +1,74 @@
+{
+  "id": "simbolos-y-contexto/mayor-mayor",
+  "huella": "15971aa3ff1687a7b1693d8f0ade9f42ddb09809c9fd5541793b08129fc99ad6",
+  "huellas": {
+    "manifiesto": "3e8e0190a2f9c65f54387b9aa04b68b0837cb43e575b90b1602024842ae6f9e2",
+    "archivos": [
+      {
+        "nombre": "tablero.cpp",
+        "huella": "bb40c738cc75dd97a78dcd39eda85b4ac3569b671c11721dc3e8bee105b49106"
+      },
+      {
+        "nombre": "desplazar.cpp",
+        "huella": "4998b630a8bd507145e55f480bb39d2258ab7f4f7a14e72e3b8eb1e1978d6266"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:42:41.506Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tablero-98",
+      "orden": "g++ -std=c++98 -c tablero.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "tablero.cpp: In function ‘int main()’:\ntablero.cpp:5:32: error: ‘>>’ should be ‘> >’ within a nested template argument list\n    5 |     std::vector<std::vector<int>> tablero(8);\n      |                                ^~\n      |                                > >\n"
+    },
+    {
+      "id": "tablero-98-clang",
+      "orden": "clang++ -std=c++98 -c tablero.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "tablero.cpp:5:32: error: a space is required between consecutive right angle brackets (use '> >')\n    5 |     std::vector<std::vector<int>> tablero(8);\n      |                                ^~\n      |                                > >\n1 error generated.\n"
+    },
+    {
+      "id": "tablero-11",
+      "orden": "g++ -std=c++11 tablero.cpp -o tablero && ./tablero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8\n",
+      "errores": ""
+    },
+    {
+      "id": "desplazar-98",
+      "orden": "g++ -std=c++98 desplazar.cpp -o desplazar && ./desplazar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10\n",
+      "errores": ""
+    },
+    {
+      "id": "desplazar-11",
+      "orden": "g++ -std=c++11 -c desplazar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "desplazar.cpp: In function ‘int main()’:\ndesplazar.cpp:9:26: error: expected primary-expression before ‘>’ token\n    9 |     std::cout << Caja<40 >> 2>::cuantas << '\\n';\n      |                          ^~\ndesplazar.cpp:9:33: error: ‘::cuantas’ has not been declared\n    9 |     std::cout << Caja<40 >> 2>::cuantas << '\\n';\n      |                                 ^~~~~~~\n"
+    },
+    {
+      "id": "desplazar-11-clang",
+      "orden": "clang++ -std=c++11 -c desplazar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "desplazar.cpp:9:27: error: expected '(' for function-style cast or type construction\n    9 |     std::cout << Caja<40 >> 2>::cuantas << '\\n';\n      |                  ~~~~~~~~~^\ndesplazar.cpp:9:33: error: no member named 'cuantas' in the global namespace\n    9 |     std::cout << Caja<40 >> 2>::cuantas << '\\n';\n      |                                 ^~~~~~~\n2 errors generated.\n"
+    }
+  ]
+}

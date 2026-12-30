@@ -1,0 +1,33 @@
+{
+  "id": "operadores/quien-responde",
+  "titulo": "A quién llama cada comparación",
+  "archivos": [
+    "contar.cpp",
+    "otras.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "otras",
+      "titulo": "Otras cuatro",
+      "orden": "g++ -std=c++23 -Wall -Wextra otras.cpp -o otras && ./otras",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10 <=> 3"
+        }
+      }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Preguntar cuatro cosas",
+      "orden": "g++ -std=c++23 -Wall -Wextra contar.cpp -o contar && ./contar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "20 <=> 15"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

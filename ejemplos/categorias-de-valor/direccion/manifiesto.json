@@ -1,0 +1,28 @@
+{
+  "id": "categorias-de-valor/direccion",
+  "titulo": "Pedir la dirección",
+  "archivos": [
+    "direccion.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "xvalue",
+      "titulo": "La de un xvalue",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -DXVALUE -c direccion.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "taking address of rvalue"
+      }
+    },
+    {
+      "id": "prvalue",
+      "titulo": "La de un prvalue",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -DPRVALUE -c direccion.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "lvalue required as unary"
+      }
+    }
+  ],
+  "determinista": true
+}

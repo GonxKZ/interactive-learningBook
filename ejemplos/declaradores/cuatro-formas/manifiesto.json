@@ -1,0 +1,32 @@
+{
+  "id": "declaradores/cuatro-formas",
+  "titulo": "Cuatro maneras de escribir el mismo tipo",
+  "determinista": true,
+  "archivos": [
+    "cuatro.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cuatro",
+      "titulo": "Las cuatro declaran la misma función, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuatro.cpp -o cuatro && ./cuatro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "aviso 10"
+        }
+      }
+    },
+    {
+      "id": "cuatro-clang",
+      "titulo": "Las cuatro declaran la misma función, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cuatro.cpp -o cuatro && ./cuatro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "aviso 10"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "id": "deduccion-con-auto/acta",
+  "huella": "1cad81df5bc8e3ef293c00f0667b4155d07d53c16a7f176bd3ccc4847e4e2b93",
+  "huellas": {
+    "manifiesto": "298de30ce34748acfaac338f9591d87b77b0b979613306546ee43df394bda095",
+    "archivos": [
+      {
+        "nombre": "acta.cpp",
+        "huella": "44869ee5a027a114de8a1026de2ab39f7dd1bf78fd66d05b393398c772bb1005"
+      },
+      {
+        "nombre": "con-referencia.cpp",
+        "huella": "f117a70bf069e960ef8300dd03e11f28e7c1d4ce14d98c42853137e93efb76b0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:38:24.319Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "copia",
+      "orden": "g++ -std=c++23 -Wall -Wextra acta.cpp -o acta && ./acta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4\n",
+      "errores": ""
+    },
+    {
+      "id": "copia-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra acta.cpp -o acta && ./acta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4\n",
+      "errores": ""
+    },
+    {
+      "id": "con-referencia",
+      "orden": "g++ -std=c++23 -Wall -Wextra con-referencia.cpp -o con-referencia && ./con-referencia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10\n",
+      "errores": ""
+    },
+    {
+      "id": "con-referencia-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra con-referencia.cpp -o con-referencia && ./con-referencia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "funciones/sobrecarga",
+  "huella": "21baecb89951b6dc572163010b534e28615400e41cec7fb1cecdf95af8320169",
+  "huellas": {
+    "manifiesto": "79331d7a740dfc17bb06a07204fbdf4096193e99066c5855f0b1671681f4127f",
+    "archivos": [
+      {
+        "nombre": "pintar.cpp",
+        "huella": "7acccb2033d6bfbce5df94105bf97f086ca05b9b958f86daa460f2ed2825ab65"
+      },
+      {
+        "nombre": "larga.cpp",
+        "huella": "1d79ba40a5d3a9c2180c027b5b9f8ecda077bd66e81654d8536937e11eebb31b"
+      },
+      {
+        "nombre": "retorno.cpp",
+        "huella": "ae0f11f554d2fffc508304c7322fdfbcbc5a4a6bc433cdac895487d3ab1703e7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:19:29.660Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra pintar.cpp -o p && ./p && clang++ -std=c++23 -Wall -Wextra pintar.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el color 3\nun trazo de 0.5\nel color 65\nun trazo de 0.5\nel color 3\nun trazo de 0.5\nel color 65\nun trazo de 0.5\n",
+      "errores": ""
+    },
+    {
+      "id": "larga",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c larga.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "larga.cpp: In function ‘void casa()’:\nlarga.cpp:4:21: error: call of overloaded ‘pintar(long int)’ is ambiguous\n    4 | void casa() { pintar(3L); }\n      |               ~~~~~~^~~~\nlarga.cpp:4:21: note: there are 2 candidates\nlarga.cpp:1:6: note: candidate 1: ‘void pintar(int)’\n    1 | void pintar(int color);\n      |      ^~~~~~\nlarga.cpp:2:6: note: candidate 2: ‘void pintar(double)’\n    2 | void pintar(double grosor);\n      |      ^~~~~~\n"
+    },
+    {
+      "id": "retorno",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c retorno.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "retorno.cpp:2:8: error: functions that differ only in their return type cannot be overloaded\n    2 | double leer();\n      | ~~~~~~ ^\nretorno.cpp:1:5: note: previous declaration is here\n    1 | int leer();\n      | ~~~ ^\n1 error generated.\n"
+    }
+  ]
+}

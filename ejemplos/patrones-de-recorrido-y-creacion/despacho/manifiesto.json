@@ -1,0 +1,12 @@
+{
+  "id": "patrones-de-recorrido-y-creacion/despacho",
+  "titulo": "Elegir por dos tipos a la vez",
+  "archivos": ["sobrecarga.cpp", "menos.cpp", "expresion.rs"],
+  "pasos": [
+    {"id": "sobrecarga", "titulo": "Dos funciones con el mismo nombre", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror sobrecarga.cpp -o sobrecarga && ./sobrecarga", "espera": {"clase": "exito", "salida": {"contiene": "es un nodo"}}, "limites": {"segundos": 600}},
+    {"id": "menos", "titulo": "Un nodo nuevo y una operación vieja", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -c menos.cpp", "espera": {"clase": "no-compila", "diagnostico": "abstract type"}, "limites": {"segundos": 600}},
+    {"id": "rust", "titulo": "La misma expresión en Rust", "orden": "rustc --edition 2024 --check-cfg 'cfg(falta)' -D warnings expresion.rs && ./expresion", "espera": {"clase": "exito", "salida": {"contiene": "vale -3"}}, "limites": {"segundos": 600}},
+    {"id": "rust-falta", "titulo": "Un nodo nuevo que nadie ha tratado", "orden": "rustc --edition 2024 --cfg falta expresion.rs", "espera": {"clase": "no-compila", "diagnostico": "error[E0004]"}, "limites": {"segundos": 600}}
+  ],
+  "determinista": true
+}

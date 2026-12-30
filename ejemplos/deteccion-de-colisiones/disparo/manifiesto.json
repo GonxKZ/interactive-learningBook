@@ -1,0 +1,21 @@
+{
+  "id": "deteccion-de-colisiones/disparo",
+  "titulo": "Tiros de DOOM que no encuentran al monstruo",
+  "archivos": [
+    "disparo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Un millón de tiros a cada distancia",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror disparo.cpp -o disparo && ./disparo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no hacen nada"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

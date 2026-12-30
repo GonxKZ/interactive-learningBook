@@ -1,0 +1,54 @@
+{
+  "id": "dibujar-menos/glb",
+  "titulo": "Los bytes de una casa",
+  "archivos": [
+    "crear.py",
+    "leer.cpp",
+    "vertice.py"
+  ],
+  "pasos": [
+    {
+      "id": "bytes",
+      "titulo": "El archivo entero",
+      "orden": "python3 crear.py && xxd casa.glb | sed -n '1,4p;34,99p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "glTF"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "leer",
+      "titulo": "Los trozos, y un archivo que miente",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror leer.cpp -o leer && ./leer casa.glb && ./leer malo.glb",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "trozo BIN"
+        }
+      },
+      "limites": {
+        "segundos": 200
+      }
+    },
+    {
+      "id": "vertice",
+      "titulo": "De una propiedad a un byte",
+      "orden": "python3 vertice.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "byte 656"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    }
+  ],
+  "determinista": true
+}

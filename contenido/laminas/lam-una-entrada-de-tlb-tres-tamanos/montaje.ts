@@ -63,27 +63,41 @@ const TROZOS = [
 const paginaVista = ({ pagina, avance }: Estado): Estado['pagina'] =>
   avance === undefined || avance > LEIDAS[pagina] ? pagina : '4k';
 
-/** Los cuatro índices. Los que el desplazamiento se ha comido quedan debajo de él, sin su número. */
+/** El momento en que el desplazamiento se ha alargado y los bits nuevos se posan en su sitio, todavía con su número. */
+const seEstanUniendo = ({ pagina, avance }: Estado): boolean =>
+  avance !== undefined && avance > LEIDAS[pagina] && avance < LEIDAS[pagina] + 1;
+
+/**
+ * Los cuatro índices. Los que ya no eligen fila se posan encima del desplazamiento y, en cuanto forman un solo número
+ * con él, quedan debajo.
+ */
 const indices = (estado: Estado): readonly Solido[] =>
   TROZOS.map(({ id, desde, valor }) => {
     const seUsa = desde < BITS - DESPLAZAMIENTO[paginaVista(estado)];
+    const sePosa = !seUsa && seEstanUniendo(estado);
     return {
       id,
       pieza: `direccion/${id}`,
       forma: 'caja',
-      en: [IZQUIERDA + (desde + 4.5) * BIT, 0.15, TIRA[2]],
+      en: [IZQUIERDA + (desde + 4.5) * BIT, sePosa ? 0.5 : 0.15, TIRA[2]],
       mide: [9 * BIT - 0.1, 0.2, 2.4],
       material: 'papel',
-      tono: seUsa ? 0.3 : -0.4,
-      aparte: [0, 1 + desde / 18, 0],
+      tono: seUsa || sePosa ? 0.3 : -0.4,
+      // Al posarse toma el color del desplazamiento, que es de quien son ya sus bits.
+      luz: sePosa ? 0.4 : 0,
+      aparte: [0, sePosa ? 3 : 1 + desde / 18, 0],
       turno: 0.05,
-      impresos: seUsa ? escrito(valor, 1.1) : [],
+      impresos: seUsa || sePosa ? escrito(valor, 1.1) : [],
     };
   });
 
 function desplazamiento(estado: Estado): Solido {
   const pagina = paginaVista(estado);
   const bits = DESPLAZAMIENTO[pagina];
+  // Mientras se unen, sigue diciendo solo los doce bits que ya tenía, encima de ellos.
+  const antes = seEstanUniendo(estado);
+  const impreso = antes ? '4k' : pagina;
+  const alFinal = antes ? ((bits - DESPLAZAMIENTO['4k']) / 2) * BIT : 0;
   return {
     id: 'desplazamiento',
     pieza: 'direccion/desplazamiento',
@@ -94,7 +108,14 @@ function desplazamiento(estado: Estado): Solido {
     luz: 0.4,
     aparte: [0, 3, 0],
     turno: 0.1,
-    impresos: escrito({ '4k': '0xa48', '2m': '0x1c1a48', '1g': '0x1e3c1a48' }[pagina], 1.1),
+    impresos: [
+      {
+        texto: { '4k': '0xa48', '2m': '0x1c1a48', '1g': '0x1e3c1a48' }[impreso],
+        en: [alFinal, 0],
+        cuerpo: 1.1,
+        letra: 'codigo',
+      },
+    ],
   };
 }
 

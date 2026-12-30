@@ -1,0 +1,55 @@
+{
+  "id": "paquetes-y-lambdas/recorrer",
+  "titulo": "Escribir todos los valores",
+  "archivos": [
+    "recursion.cpp",
+    "plegado.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "recursion",
+      "titulo": "Con recursión",
+      "orden": "g++ -std=c++23 -Wall -Wextra recursion.cpp -o recursion && ./recursion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7 2.5 hola "
+        }
+      }
+    },
+    {
+      "id": "plegado",
+      "titulo": "Con un plegado",
+      "orden": "g++ -std=c++23 -Wall -Wextra plegado.cpp -o plegado && ./plegado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7 2.5 hola "
+        }
+      }
+    },
+    {
+      "id": "plegado-clang",
+      "titulo": "Con Clang",
+      "orden": "for f in recursion plegado; do clang++ -std=c++23 -Wall -Wextra $f.cpp -o p && ./p; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7 2.5 hola "
+        }
+      }
+    },
+    {
+      "id": "cuantas",
+      "titulo": "Cuántas funciones salen",
+      "orden": "for f in recursion plegado; do g++ -std=c++23 -c $f.cpp && echo \"$f:\" && nm -C $f.o | grep -o \"escribir.*\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "plegado:\nescribir<int, double, char [5]>(int const&, double const&, char const (&) [5])"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

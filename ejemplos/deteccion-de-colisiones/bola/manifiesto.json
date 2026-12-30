@@ -1,0 +1,21 @@
+{
+  "id": "deteccion-de-colisiones/bola",
+  "titulo": "Bolas de fuego que atraviesan paredes",
+  "archivos": [
+    "bola.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Contra paredes de varios grosores",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror bola.cpp -o bola && ./bola",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "16            0           20"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

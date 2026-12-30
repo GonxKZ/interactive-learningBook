@@ -1,0 +1,45 @@
+{
+  "id": "raii/garantias",
+  "huella": "43d2f16a51b6efa4151aea70378a430504540e9eb3db7096ded7b315f8952d64",
+  "huellas": {
+    "manifiesto": "87c29036356e2979fdb0c13d797ef8264126db0ce94f2ec2406e5a7df9e4f37e",
+    "archivos": [
+      {
+        "nombre": "falla.hpp",
+        "huella": "a39445f01fd4ea48a2aeca926f3e4807bbfb6d1e5deefa7de4bfc3913f3c5141"
+      },
+      {
+        "nombre": "lote.cpp",
+        "huella": "e413a63016bbbcaa9bb26b720eaf01416e1d81e29a54935287835b6fe55093e2"
+      },
+      {
+        "nombre": "con-guarda.cpp",
+        "huella": "25fb75b3b23f5ea45b1d8448b8899d160b1b629fedeadc963e3fa02c1122af4d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:28:25.726Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "lote",
+      "orden": "g++ -std=c++23 -Wall -Wextra lote.cpp -o lote && ./lote",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "meter_a_medias\n  falla    2 masas y 2 nombres\n  falla    3 masas y 2 nombres\n  falla    3 masas y 2 nombres\n  va bien  3 masas y 3 nombres\nmeter\n  falla    2 masas y 2 nombres\n  falla    2 masas y 2 nombres\n  falla    2 masas y 2 nombres\n  va bien  3 masas y 3 nombres\nmeter_varias\n  falla    2 masas y 2 nombres\n  falla    2 masas y 2 nombres\n  falla    2 masas y 2 nombres\n  falla    3 masas y 3 nombres\n  va bien  4 masas y 4 nombres\nintercambiar\n  va bien  2 masas y 2 nombres\n",
+      "errores": ""
+    },
+    {
+      "id": "con-guarda",
+      "orden": "g++ -std=c++23 -Wall -Wextra con-guarda.cpp -o con-guarda && ./con-guarda",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "meter\n  falla    2 masas y 2 nombres\n  falla    2 masas y 2 nombres\n  falla    2 masas y 2 nombres\n  va bien  3 masas y 3 nombres\nmeter_varias\n  falla    2 masas y 2 nombres\n  falla    2 masas y 2 nombres\n  falla    2 masas y 2 nombres\n  falla    2 masas y 2 nombres\n  falla    2 masas y 2 nombres\n  falla    2 masas y 2 nombres\n  falla    2 masas y 2 nombres\n  falla    2 masas y 2 nombres\n  va bien  4 masas y 4 nombres\n",
+      "errores": ""
+    }
+  ]
+}

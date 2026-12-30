@@ -1,0 +1,6 @@
+# Como en la gramática de Python, con menos escalones
+disyuncion  <- conjuncion ('or' conjuncion)+ / conjuncion
+conjuncion  <- comparacion ('and' comparacion)+ / comparacion
+comparacion <- suma ('<' suma)+ / suma
+suma        <- atomo ('+' atomo)*
+atomo       <- [0-9]+ / '(' disyuncion ')'

@@ -134,7 +134,30 @@ export interface Molde extends BaseDeExpresion {
   readonly operando: Expresion;
 }
 
-/** Algo que el analizador reconoce pero no desmonta, como una lambda o un `requires { … }`. */
+/** Una de las cosas que pide un `requires`. */
+export interface Requisito extends NodoBase {
+  readonly regla: 'requisito';
+  /**
+   * `a + b;` pide que eso compile; `typename T::tipo;`, que ese tipo exista; `{ a + b } -> C;`, además, que lo
+   * que da cumpla `C`; y `requires C<T>;`, que se cumpla otra condición.
+   */
+  readonly forma: 'simple' | 'tipo' | 'compuesto' | 'anidado';
+  readonly expresion: Expresion | null;
+  readonly tipo: IdDeTipo | null;
+  /** `{ … } noexcept`: además, no puede lanzar nada. */
+  readonly noLanza: boolean;
+  /** El concepto de detrás de `->`: «std::same_as<T>». */
+  readonly concepto: string | null;
+}
+
+/** `requires (T a, T b) { a + b; }`: vale `true` si todo lo que pide compila ([expr.prim.req]). */
+export interface Requiere extends BaseDeExpresion {
+  readonly clase: 'requiere';
+  readonly parametros: readonly Parametro[];
+  readonly requisitos: readonly Requisito[];
+}
+
+/** Algo que el analizador reconoce pero no desmonta, como una lambda. */
 export interface Opaca extends BaseDeExpresion {
   readonly clase: 'opaca';
   readonly texto: string;
@@ -156,6 +179,7 @@ export type Expresion =
   | OperadorDeTipo
   | Construccion
   | Molde
+  | Requiere
   | Opaca;
 
 // ─── Especificadores ────────────────────────────────────────────────────────────────────────────
@@ -379,6 +403,8 @@ export interface ParametroDePlantilla extends NodoBase {
   /** El concepto que lo restringe: «std::integral». */
   readonly concepto: string | null;
   readonly parametro: Parametro | null;
+  /** El tipo que vale si nadie dice otro: `class T = int`. El de un valor está en su parámetro. */
+  readonly porDefecto: IdDeTipo | null;
 }
 
 interface BaseDeSentencia extends NodoBase {
@@ -412,6 +438,16 @@ export interface DeclaracionDeConcepto extends BaseDeSentencia {
   readonly restriccion: Expresion;
 }
 
+/** `Caja(T*) -> Caja<T>;`: qué argumentos se deducen para una plantilla de clase ([temp.deduct.guide]). */
+export interface GuiaDeDeduccion extends BaseDeSentencia {
+  readonly clase: 'guia';
+  /** La plantilla de clase: «Caja». */
+  readonly plantilla: string;
+  readonly explicita: boolean;
+  /** Los parámetros y, como retorno final, el tipo que se obtiene. */
+  readonly declarador: DeclaradorFuncion;
+}
+
 /** Una expresión suelta terminada en `;`: `T * x;` cuando `T` es una variable. */
 export interface SentenciaDeExpresion extends BaseDeSentencia {
   readonly clase: 'expresion';
@@ -429,6 +465,7 @@ export type Sentencia =
   | DeclaracionDeAlias
   | DeclaracionDePlantilla
   | DeclaracionDeConcepto
+  | GuiaDeDeduccion
   | SentenciaDeExpresion
   | EtiquetaDeAcceso;
 
@@ -443,6 +480,7 @@ export type Nodo =
   | Definicion
   | DeclaradorCompleto
   | ParametroDePlantilla
+  | Requisito
   | Sentencia;
 
 const esNodo = (dato: unknown): dato is Nodo =>

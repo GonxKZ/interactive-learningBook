@@ -1,0 +1,38 @@
+{
+  "id": "evaluar-al-compilar/inmediata",
+  "huella": "609b3d902d5c2053d2399e849c88973696bffeac592550825e8bef3e6f4082ce",
+  "huellas": {
+    "manifiesto": "2a3d6d83804ffd83d9911977dd87e8aea762312b3689ef4e7b11f5756762492f",
+    "archivos": [
+      {
+        "nombre": "doble.cpp",
+        "huella": "dc4936870b4e087b02494911a2bdc63b536c86b58ad1c4b26a4bdeb784c1fdcf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:30:18.488Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c doble.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "doble.cpp:3:22: error: cannot take address of consteval function 'doble' outside of an immediate invocation\n    3 | int (*accion)(int) = doble;\n      |                      ^\ndoble.cpp:1:15: note: declared here\n    1 | consteval int doble(int n) { return 2 * n; }\n      |               ^\ndoble.cpp:5:30: error: call to consteval function 'doble' is not a constant expression\n    5 | int con_dato(int n) { return doble(n); }\n      |                              ^\ndoble.cpp:5:36: note: function parameter 'n' with unknown value cannot be used in a constant expression\n    5 | int con_dato(int n) { return doble(n); }\n      |                                    ^\ndoble.cpp:5:18: note: declared here\n    5 | int con_dato(int n) { return doble(n); }\n      |                  ^\ndoble.cpp:7:42: error: call to consteval function 'doble' is not a constant expression\n    7 | constexpr int desde_otra(int n) { return doble(n); }\n      |                                          ^\ndoble.cpp:7:48: note: function parameter 'n' with unknown value cannot be used in a constant expression\n    7 | constexpr int desde_otra(int n) { return doble(n); }\n      |                                                ^\ndoble.cpp:7:30: note: declared here\n    7 | constexpr int desde_otra(int n) { return doble(n); }\n      |                              ^\n3 errors generated.\n"
+    },
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c doble.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "doble.cpp:3:22: error: taking address of an immediate function ‘consteval int doble(int)’\n    3 | int (*accion)(int) = doble;\n      |                      ^~~~~\ndoble.cpp: In function ‘int con_dato(int)’:\ndoble.cpp:5:35: error: call to consteval function ‘doble(n)’ is not a constant expression\n    5 | int con_dato(int n) { return doble(n); }\n      |                              ~~~~~^~~\ndoble.cpp:5:36: error: ‘n’ is not a constant expression\n    5 | int con_dato(int n) { return doble(n); }\n      |                                    ^\ndoble.cpp: In function ‘constexpr int desde_otra(int)’:\ndoble.cpp:7:47: error: call to consteval function ‘doble(n)’ is not a constant expression\n    7 | constexpr int desde_otra(int n) { return doble(n); }\n      |                                          ~~~~~^~~\ndoble.cpp:7:48: error: ‘n’ is not a constant expression\n    7 | constexpr int desde_otra(int n) { return doble(n); }\n      |                                                ^\n"
+    }
+  ]
+}

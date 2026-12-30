@@ -1,0 +1,29 @@
+{
+  "id": "propiedad-en-rust/ej-marcar",
+  "huella": "50797b38dfb246822c8adda286e37e3410dad759ab8ad8d4933170ddae3921ae",
+  "huellas": {
+    "manifiesto": "46e89629ee060c2534c76de87f5347b6f08cdef4845d3967fc67254a0c143e65",
+    "archivos": [
+      {
+        "nombre": "marcar.rs",
+        "huella": "0f4d75714e54c8b73291939517fa0df9ef32a0695d82993ca3ca3f7bcbebc4b3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:00:27.390Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "rustc --edition 2024 marcar.rs && ./marcar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "empieza tres\neligiendo\nse destruye uno\nse destruye tres\nqueda dos\nse destruye dos\n",
+      "errores": ""
+    }
+  ]
+}

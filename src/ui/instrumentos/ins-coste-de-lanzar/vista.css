@@ -1,0 +1,200 @@
+@import '../formas/formas.css';
+
+@layer componentes {
+  .coste-precios {
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) repeat(2, minmax(0, 1.25fr));
+    gap: var(--e1) var(--e3);
+    align-items: baseline;
+  }
+
+  .coste-precios > span {
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-rotulo);
+    text-align: end;
+  }
+
+  .coste-precios > .coste-niveles {
+    text-align: start;
+  }
+
+  .coste-renglon {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+
+  .coste-precio {
+    display: grid;
+    align-content: center;
+    min-block-size: var(--dedo);
+    text-align: end;
+  }
+
+  .coste-precio > b {
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+    font-weight: var(--peso-normal);
+    line-height: 1.3;
+  }
+
+  .coste-precio[data-ahora] > b {
+    font-weight: var(--peso-fuerte);
+    text-decoration: underline;
+    text-decoration-color: var(--acento);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+
+  /* — La cuenta ——————————————————————————————————————————————————————————————— */
+
+  .coste-cuenta {
+    display: grid;
+    gap: 2px;
+  }
+
+  .coste-cuenta > p {
+    display: flex;
+    gap: var(--e3);
+    justify-content: space-between;
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-rotulo);
+  }
+
+  .coste-cuenta > p > b {
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-chica);
+    font-weight: var(--peso-normal);
+  }
+
+  .coste-raya {
+    position: relative;
+    block-size: 8.5rem;
+    border-block: var(--trazo) solid var(--linea);
+  }
+
+  /* El cero. */
+  .coste-raya::before {
+    position: absolute;
+    inset-block-start: calc(50% - 0.75px);
+    inset-inline: 0;
+    block-size: 1.5px;
+    background: var(--tinta);
+    content: '';
+  }
+
+  /* Se dibuja entera y se destapa hasta donde ha llegado el tiempo. */
+  .coste-raya > div {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(-3px calc(100% * (1 - var(--va)) - 1px) -3px 0);
+  }
+
+  .coste-raya > div > svg {
+    display: block;
+    block-size: 100%;
+    inline-size: 100%;
+    overflow: visible;
+  }
+
+  .coste-raya path {
+    fill: none;
+    stroke: var(--acento);
+    stroke-linejoin: round;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .coste-raya path[class] {
+    stroke: none;
+  }
+
+  .coste-raya path.coste-gana-la-excepcion {
+    fill: var(--acento-suave);
+  }
+
+  .coste-raya path.coste-ganan-los-codigos {
+    fill: var(--papel-hundido);
+  }
+
+  .coste-cuenta > .coste-dicho {
+    flex-wrap: wrap;
+    gap: 0 var(--e3);
+    margin-block-start: var(--e2);
+    color: var(--tinta);
+    font-size: var(--cuerpo-interfaz);
+  }
+
+  .coste-dicho > span > b,
+  .coste-totales b {
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .coste-totales {
+    display: flex;
+    gap: var(--e3);
+    align-items: center;
+    justify-content: space-between;
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-rotulo);
+  }
+
+  .coste-totales > [data-manera] {
+    display: inline-flex;
+    gap: 0.375rem;
+    align-items: center;
+    min-block-size: var(--dedo);
+  }
+
+  .coste-totales b {
+    font-weight: var(--peso-normal);
+  }
+
+  .coste-nombre {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  /* El color con el que gana cada una en la raya. */
+  :is(.coste-nombre, .coste-totales > [data-manera]) > i {
+    flex: none;
+    box-sizing: border-box;
+    block-size: 0.75rem;
+    inline-size: 0.75rem;
+    border: 1px solid var(--tinta-secundaria);
+    background: var(--papel-hundido);
+  }
+
+  :is(.coste-nombre, .coste-totales > *)[data-manera='excepcion'] > i {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  /* A media página y en un teléfono, las dos cuentas van siempre una debajo de la otra. */
+  @container vista (max-width: 22rem) {
+    .coste-cuenta > .coste-dicho {
+      display: grid;
+    }
+
+    .coste-raya {
+      block-size: 6.75rem;
+    }
+  }
+
+  /* Con la letra al doble, el nombre encima de sus dos precios. */
+  @container vista (max-width: 12rem) {
+    .coste-precios {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .coste-precios > .coste-niveles,
+    .coste-nombre {
+      grid-column: 1 / -1;
+    }
+  }
+}

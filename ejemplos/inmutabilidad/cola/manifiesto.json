@@ -1,0 +1,33 @@
+{
+  "id": "inmutabilidad/cola",
+  "titulo": "Una cola con dos listas, con y sin pereza",
+  "archivos": [
+    "cola.py",
+    "perezosa.py"
+  ],
+  "pasos": [
+    {
+      "id": "dos-listas",
+      "titulo": "Usar la misma versión mil veces",
+      "orden": "python3 cola.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "999000"
+        }
+      }
+    },
+    {
+      "id": "perezosa",
+      "titulo": "Lo mismo, con la vuelta pendiente",
+      "orden": "python3 perezosa.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vaciarla entera: 2000 pasos"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

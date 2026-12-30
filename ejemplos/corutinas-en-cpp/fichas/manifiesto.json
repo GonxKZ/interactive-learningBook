@@ -1,0 +1,34 @@
+{
+  "id": "corutinas-en-cpp/fichas",
+  "titulo": "Una función que da palabras de una en una",
+  "archivos": [
+    "generador.hpp",
+    "fichas.cpp",
+    "firma.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Separar una línea",
+      "orden": "g++ -std=c++23 -Wall -Wextra fichas.cpp -o fichas && ./fichas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(no hay más texto)"
+        }
+      }
+    },
+    {
+      "id": "firma",
+      "titulo": "Dos funciones con la misma forma",
+      "orden": "g++ -std=c++23 -Wall -Wextra firma.cpp -o firma && ./firma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 2 4 6 0 2 4"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,59 @@
+{
+  "id": "protocolos-de-la-web/canal",
+  "titulo": "Los canales de datos de Chrome por dentro",
+  "archivos": [
+    "sctp.py",
+    "leer.py",
+    "chrome.txt",
+    "oferta.txt",
+    "entrega.py",
+    "entero.py"
+  ],
+  "pasos": [
+    {
+      "id": "oferta",
+      "titulo": "Lo que un navegador le cuenta al otro",
+      "orden": "grep -E '^(m|a=(candidate|ice-ufrag|fingerprint|setup|sctp|max))' oferta.txt | cut -c1-94",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "m=application"
+        }
+      }
+    },
+    {
+      "id": "paquetes",
+      "titulo": "Los paquetes de dos canales",
+      "orden": "python3 leer.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "15 de 15"
+        }
+      }
+    },
+    {
+      "id": "entrega",
+      "titulo": "Un mensaje perdido en tres clases de canal",
+      "orden": "python3 entrega.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "256 ms"
+        }
+      }
+    },
+    {
+      "id": "entero",
+      "titulo": "Mensajes grandes sin reintentos",
+      "orden": "python3 entero.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "34,1 %"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,55 @@
+{
+  "id": "salir-del-proceso/copias",
+  "titulo": "Mandar un archivo con read y write, y con sendfile",
+  "archivos": [
+    "copias.c",
+    "tarde.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Un mebibyte de las dos maneras",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 copias.c -o copias && ./copias trozos && ./copias sendfile",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "recibidos 1048576 bytes"
+        }
+      }
+    },
+    {
+      "id": "contar",
+      "titulo": "Cuántas llamadas hace el que envía",
+      "orden": "for modo in trozos sendfile; do echo \"$modo:\"; strace -o llamadas.txt ./copias $modo > /dev/null; sed -n '/socketpair/,$p' llamadas.txt | grep -oE '^(read|write|sendfile)' | sort | uniq -c; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 sendfile"
+        }
+      }
+    },
+    {
+      "id": "tarde-write",
+      "titulo": "Cambiar el archivo después de write",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 tarde.c -o tarde && ./tarde trozos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "llega «sol»"
+        }
+      }
+    },
+    {
+      "id": "tarde-sendfile",
+      "titulo": "Cambiar el archivo después de sendfile",
+      "orden": "./tarde sendfile",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "llega «mar»"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

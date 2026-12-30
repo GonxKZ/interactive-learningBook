@@ -1,0 +1,3 @@
+Serial: java -XX:+UseSerialGC -Xmx256m Arbol
+G1: java -XX:+UseG1GC -Xmx256m Arbol
+ZGC: java -XX:+UseZGC -XX:+ZGenerational -Xmx256m Arbol

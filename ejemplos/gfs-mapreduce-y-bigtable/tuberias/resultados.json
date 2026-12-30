@@ -1,0 +1,41 @@
+{
+  "id": "gfs-mapreduce-y-bigtable/tuberias",
+  "huella": "49c8a5db266d8ca495ceb2c7e688a0bc3a4985a8f37710cec37e62b87dc07e5a",
+  "huellas": {
+    "manifiesto": "d7945758dc7004fe2684960ed7a0209ebdf3824e7244331697b254a71b1e09b5",
+    "archivos": [
+      {
+        "nombre": "moire.py",
+        "huella": "f3cc1018900db1536c9f839dab85a1e7faf63af487307545b5646644c558d947"
+      },
+      {
+        "nombre": "encargos.py",
+        "huella": "80774e7a2da6cd664414e8e01836cf4584152c7788780ae2a7e1959231734130"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:06:39.080Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "moire",
+      "orden": "python3 moire.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de media en una semana: 225 por segundo\nminutos con  400 o más:  3123, el 31.0 %\nminutos con  800 o más:   628, el 6.2 %\nminutos con 1200 o más:   120, el 1.2 %\ncoinciden los tres: día 1 a las 15:00, día 2 a las 6:00, día 2 a las 21:00, día 3 a las 12:00, día 4 a las 3:00\n",
+      "errores": ""
+    },
+    {
+      "id": "encargos",
+      "orden": "python3 encargos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el mismo archivo\n  entrega bea: vale\n  entrega ana: no vale\n  lo que hay en el archivo que vale: a medias, de ana\ncada uno con su archivo\n  entrega bea: vale\n  entrega ana: no vale\n  lo que hay en el archivo que vale: entero, de bea\n",
+      "errores": ""
+    }
+  ]
+}

@@ -156,6 +156,10 @@ export function contarHechas(hechas: readonly Hecha[]): string {
   return enLista(grupos.filter(({ hay }) => hay > 0).map(({ hay, uno, varios }) => contar(hay, uno, varios)));
 }
 
+/** La cola de lo hecho, si se la ve cambiar. */
+const laCola = ({ colaIgual }: { readonly colaIgual: boolean }): readonly IdPieza[] =>
+  colaIgual ? [] : ['hechas'];
+
 function contarRecogida(
   suceso: Extract<SucesoDeSucesos, { tipo: 'recoge-avisos' | 'recoge-hechas' }>,
 ): Narracion {
@@ -169,7 +173,7 @@ function contarRecogida(
       texto: `${quien} ${como} ${contarHechas(suceso.hechas)}.`,
       // El hilo puede quedarse recogiendo otra vez: lo que cambia es la cola y las conexiones de las lecturas.
       piezas: [
-        'hechas',
+        ...laCola(suceso),
         ...suceso.hechas.filter(({ que }) => que !== 'disco').map(({ conexion }) => idDeConexion(conexion)),
       ],
     };
@@ -205,6 +209,25 @@ function contarLectura(suceso: Extract<SucesoDeSucesos, { tipo: 'lee' | 'ya-esta
   return {
     texto: `${ElHilo(hilo, papel)} lee ${cuantos} de ${laConexion(conexion)}.${dentro}${dentro === '' ? queda : ''}`,
     piezas: [idDeConexion(conexion), idDeBuzon(conexion), idDeBufer(conexion)],
+  };
+}
+
+function contarLecturaEnElActo(suceso: Extract<SucesoDeSucesos, { tipo: 'lee-en-el-acto' }>): Narracion {
+  const { conexion, bytes, quedan } = suceso;
+  const pide = `El programa pide otra lectura de ${laConexion(conexion)}`;
+  if (bytes === 0) {
+    return {
+      texto: `${pide}, y el sistema le contesta en el acto que el cliente ha colgado.`,
+      piezas: laCola(suceso),
+    };
+  }
+  const resto =
+    quedan === 0
+      ? ''
+      : ` En el búfer no cabía más, y ${quedan === 1 ? 'queda' : 'quedan'} ${enCifras(quedan)} en el sistema.`;
+  return {
+    texto: `${pide}. Ya había ${contar(bytes, 'byte', 'bytes')} esperando, y el sistema ${bytes === 1 ? 'lo' : 'los'} pasa a su búfer en el acto.${resto}`,
+    piezas: [...laCola(suceso), idDeBuzon(conexion), idDeBufer(conexion)],
   };
 }
 
@@ -257,6 +280,8 @@ export function narrar(suceso: SucesoDeSucesos): Narracion {
     case 'lee':
     case 'ya-estaba':
       return contarLectura(suceso);
+    case 'lee-en-el-acto':
+      return contarLecturaEnElActo(suceso);
     case 'nada-que-leer':
       return {
         texto: `${ElHilo(suceso.hilo, suceso.papel)} intenta leer ${laConexion(suceso.conexion)} y no hay nada.`,

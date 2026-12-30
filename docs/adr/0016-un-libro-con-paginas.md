@@ -10,6 +10,11 @@ A la vez hay cosas que no se pueden perder: que se lea sin JavaScript, que un le
 
 ## Decisión
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../diagramas/paginas-oscuro.svg">
+  <img src="../diagramas/paginas.svg" alt="Cómo se convierte un capítulo en páginas. El capítulo es una sola tira de texto y dibujos, en orden. El navegador la corta en columnas del tamaño de la pantalla. En un portátil se ven dos páginas y la hoja se dobla al pasar. En un teléfono se ve una, y salen más. Un mismo párrafo, el 12, tiene la misma dirección en todas: almohadilla p12." width="838">
+</picture>
+
 **El navegador compone las páginas.** El capítulo es una sola tira de HTML en orden, dentro de un contenedor con columnas de CSS del tamaño de una página. Al ser maquetación del navegador, las páginas salen en el primer dibujo y nada se mueve al cargar. Sin JavaScript se pasan deslizando, con parada en cada una.
 
 **El JavaScript pasa las hojas.** `libro.ts` cuenta cuántas páginas han salido, lleva la tira a la que toca y pone lo que se repite en cada una: cabecera, número y notas al pie. Al pasar, copia las tres o cuatro páginas que se ven y dobla la hoja. La copia lleva solo los bloques de su página, en las mismas columnas, y una prueba comprueba que cada línea cae donde estaba.
@@ -22,10 +27,10 @@ A la vez hay cosas que no se pueden perder: que se lea sin JavaScript, que un le
 
 ## Alternativas descartadas
 
-- **Partir el texto en páginas con JavaScript**, como hacen las bibliotecas de libros que se hojean. El texto no aparece hasta que acaba el reparto, cada cambio de letra obliga a repetirlo y sin JavaScript no hay libro.
-- **Páginas ya cortadas en el servidor.** Una página del servidor mide lo mismo para todos. En un teléfono habría que hacerla más pequeña hasta no poder leerla.
-- **Fotografiar la página y doblar la foto en un lienzo.** La letra se ve borrosa al girar y no hay forma limpia de fotografiar HTML.
-- **Marcar los cortes de cada palabra al construir**, con guiones que no se ven (U+00AD). El texto queda igual en todos los navegadores, pero Chrome entrega esas marcas a los lectores de pantalla: en un capítulo las llevaban 1735 nodos del árbol de accesibilidad. También habría que quitarlas de lo que se copia y de lo que se busca.
+- Partir el texto en páginas con JavaScript, como hacen las bibliotecas de libros que se hojean. El texto no aparece hasta que acaba el reparto, cada cambio de letra obliga a repetirlo y sin JavaScript no hay libro.
+- Páginas ya cortadas en el servidor. Una página del servidor mide lo mismo para todos. En un teléfono habría que hacerla más pequeña hasta no poder leerla.
+- Fotografiar la página y doblar la foto en un lienzo. La letra se ve borrosa al girar y no hay forma limpia de fotografiar HTML.
+- Marcar los cortes de cada palabra al construir, con guiones que no se ven (U+00AD). El texto queda igual en todos los navegadores, pero Chrome entrega esas marcas a los lectores de pantalla: en un capítulo las llevaban 1735 nodos del árbol de accesibilidad. También habría que quitarlas de lo que se copia y de lo que se busca.
 
 ## Consecuencias
 

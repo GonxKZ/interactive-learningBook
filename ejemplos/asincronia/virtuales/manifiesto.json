@@ -1,0 +1,56 @@
+{
+  "id": "asincronia/virtuales",
+  "titulo": "Muchos hilos de Java sobre unos pocos del sistema",
+  "archivos": [
+    "Viaje.java",
+    "CienMil.java",
+    "Servidor.java"
+  ],
+  "pasos": [
+    {
+      "id": "viaje",
+      "titulo": "Por dónde pasa un hilo virtual",
+      "orden": "java Viaje.java",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el primero ha pasado por [worker"
+        }
+      }
+    },
+    {
+      "id": "cien-mil",
+      "titulo": "Cien mil durmiendo a la vez",
+      "orden": "java CienMil.java",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "100000 hilos"
+        }
+      }
+    },
+    {
+      "id": "servidor",
+      "titulo": "El servidor de saludos, en Java",
+      "orden": "java Servidor.java",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Luis: sigo aquí"
+        }
+      }
+    },
+    {
+      "id": "debajo",
+      "titulo": "Lo que pide la JVM al sistema para esperar",
+      "orden": "strace -f -e trace=epoll_ctl java Servidor.java 2>&1 >/dev/null | grep -oE \"epoll_ctl.*EPOLL_CTL_ADD.*EPOLLIN\" | head -3",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "EPOLL_CTL_ADD"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

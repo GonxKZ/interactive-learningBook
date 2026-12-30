@@ -1,0 +1,32 @@
+{
+  "id": "genericos-o-virtuales/nvi",
+  "titulo": "Una puerta para todos",
+  "determinista": true,
+  "archivos": [
+    "filtro.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "filtro",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra filtro.cpp -o filtro && ./filtro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "HOLA, 1 uso(s)\nerror: texto vacío, 1 uso(s)\nerror: ha crecido, 0 uso(s)"
+        }
+      }
+    },
+    {
+      "id": "filtro-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra filtro.cpp -o filtro && ./filtro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "HOLA, 1 uso(s)\nerror: texto vacío, 1 uso(s)\nerror: ha crecido, 0 uso(s)"
+        }
+      }
+    }
+  ]
+}

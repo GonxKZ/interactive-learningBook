@@ -1,0 +1,22 @@
+{
+  "id": "representacion-intermedia/texto",
+  "titulo": "Un optimizador que lee el programa de arriba abajo",
+  "archivos": [
+    "precio.l",
+    "cambia.ts"
+  ],
+  "pasos": [
+    {
+      "id": "cambia",
+      "titulo": "El programa, con los números en su sitio",
+      "orden": "node cambia.ts",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "devuelve n + 5 - 20;"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

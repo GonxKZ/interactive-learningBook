@@ -1,0 +1,41 @@
+{
+  "id": "mover/movido",
+  "huella": "f3b57bf060e674393b87194c30b5ad4e0a1efe736ce55ca0df3e5374fb324dea",
+  "huellas": {
+    "manifiesto": "a60313743d090158505ae09559dbd65cd47c3d1de58eab5bb92ed75054b7b45c",
+    "archivos": [
+      {
+        "nombre": "estado.cpp",
+        "huella": "e9885f48516b81f63c7951e696ae9a4a5971a9107d23d257a6c953c057f8f6d7"
+      },
+      {
+        "nombre": "reutilizar.cpp",
+        "huella": "51a82f0276be3c75a2e73db050dc75de24088a415cf6bf65c756dea86522a60e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:55:49.218Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra estado.cpp -o estado && ./estado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "texto    0 letras\nlista    0 números\ndueno    nulo\nnumero   7\nquiza    tiene algo\n",
+      "errores": ""
+    },
+    {
+      "id": "reutilizar",
+      "orden": "g++ -std=c++23 -Wall -Wextra reutilizar.cpp -o reutilizar && printf 'uno\\ndos\\ntres\\n' | ./reutilizar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 líneas, y la última es «tres»\n",
+      "errores": ""
+    }
+  ]
+}

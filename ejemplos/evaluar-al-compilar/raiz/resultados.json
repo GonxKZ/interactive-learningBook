@@ -1,0 +1,58 @@
+{
+  "id": "evaluar-al-compilar/raiz",
+  "huella": "8f948e1731d54f1acf8920e7842d50a968f856e52b5442ecfba63bbca7bae7e9",
+  "huellas": {
+    "manifiesto": "52fba259333154a3d340f6819e84ab9d6e8eaad85324c5f0577e1259ee243b4c",
+    "archivos": [
+      {
+        "nombre": "raiz.cpp",
+        "huella": "9ff20fe3ec36c888155de7517d1629e302513897ea0c1c0e02c1b09165e12984"
+      },
+      {
+        "nombre": "sin_ella.cpp",
+        "huella": "c7f6174428edc0d2d73e349a00783c310e7d57317e6261029f10664edb41938d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:46:49.992Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "raiz",
+      "orden": "clang++ -std=c++23 -Wall -Wextra raiz.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1.414213562373095\n1.4142135623730951\nfalse\n",
+      "errores": ""
+    },
+    {
+      "id": "raiz-gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra raiz.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1.414213562373095\n1.4142135623730951\nfalse\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-ella",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c sin_ella.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin_ella.cpp:3:18: error: constexpr variable 'lado' must be initialized by a constant expression\n    3 | constexpr double lado = std::sqrt(9.0);\n      |                  ^      ~~~~~~~~~~~~~~\nsin_ella.cpp:3:25: note: non-constexpr function 'sqrt' cannot be used in a constant expression\n    3 | constexpr double lado = std::sqrt(9.0);\n      |                         ^\n/usr/include/x86_64-linux-gnu/bits/mathcalls.h:180:13: note: declared here\n  180 | __MATHCALL (sqrt,, (_Mdouble_ __x));\n      |             ^\n1 error generated.\n"
+    },
+    {
+      "id": "sin-ella-gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin_ella.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    }
+  ]
+}

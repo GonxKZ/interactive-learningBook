@@ -1,0 +1,41 @@
+{
+  "id": "paradigmas/raiz",
+  "huella": "1c3f96738c7231a9ed898ddf25d03b9c192476800d3c9571198fe9cedc77434f",
+  "huellas": {
+    "manifiesto": "be64e7937aa5b75cf090b8f72e0945a8d03ccb523781f20f640a70c4a130e878",
+    "archivos": [
+      {
+        "nombre": "raiz.py",
+        "huella": "f7771df39e56ecac3610b62037a71f8d504746f83b0c080766eec8d03d8a44dd"
+      },
+      {
+        "nombre": "orden.py",
+        "huella": "012ad72d4ec103ce69dd426d804edc6b36ffada180b44dd20e595347b1460d94"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:36:27.409Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "raiz",
+      "orden": "python3 raiz.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  produce 1.0\n  produce 1.5\n  produce 1.4166666666666665\n  produce 1.4142156862745097\n  produce 1.4142135623746899\n√2 = 1.4142135623746899\n",
+      "errores": ""
+    },
+    {
+      "id": "orden",
+      "orden": "python3 orden.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "todo preparado\nlee 3\nsuma 9\nlee -1\nsuma 1\nlee 4\nsuma 16\n",
+      "errores": ""
+    }
+  ]
+}

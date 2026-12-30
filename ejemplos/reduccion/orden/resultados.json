@@ -1,0 +1,37 @@
+{
+  "id": "reduccion/orden",
+  "huella": "35a8bca9d615fe0ac391f4709afe8b3e0e2d3ba09ebb8a6bbdd59201e7d0bb62",
+  "huellas": {
+    "manifiesto": "a7aa3cc2a3ec46be4ef042e9646dd22a31dbd6acdd3d986e7453d8d313af73e3",
+    "archivos": [
+      {
+        "nombre": "orden.cu",
+        "huella": "0226c6c7f296a0978078fcfa9bff4bc8ee56029d1c4f0f5480ffec2628b643ad"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:10:36.147Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 48.37
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 orden.cu -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "casi exacta, en double   8391134.582\nCPU, en orden            8392358.0\narbol,  64 por bloque    8391135.0\narbol, 128 por bloque    8391134.0\narbol, 256 por bloque    8391134.0\ncon atomicos, vez 1      8391136.0\ncon atomicos, vez 2      8391138.0\ncon atomicos, vez 3      8391139.0\ncon atomicos, vez 4      8391138.0\n",
+      "errores": ""
+    }
+  ]
+}

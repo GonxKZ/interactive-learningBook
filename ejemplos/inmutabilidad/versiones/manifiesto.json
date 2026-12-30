@@ -1,0 +1,21 @@
+{
+  "id": "inmutabilidad/versiones",
+  "titulo": "Ciento una versiones de un árbol",
+  "archivos": [
+    "versiones.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Contar los nodos vivos",
+      "orden": "python3 versiones.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "solo una de las nuevas: 1024"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

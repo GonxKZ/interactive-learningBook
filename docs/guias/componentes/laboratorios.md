@@ -6,6 +6,11 @@ Si es tu primera mesa, empieza por el final: ahí hay una [entera](#un-instrumen
 
 El contrato está en `src/domain/laboratorios/nucleo/motor.ts`, las búsquedas en `src/domain/laboratorios/nucleo/historias.ts`, los identificadores y `Cita` en `src/domain/compartido/identificadores.ts`, `FichaDePieza` en `src/domain/anatomia/anatomia.ts`, los dieciséis verbos de relación en `src/domain/anatomia/relacion.ts` y el porqué de cada decisión en el ADR 0006. Hay otra mesa pequeña en `src/application/laboratorio/_pruebas/cuenta.ts`.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../diagramas/un-simulador-oscuro.svg">
+  <img src="../../diagramas/un-simulador.svg" alt="Un simulador por dentro. Alguien elige una acción, o la elige el piloto automático. El motor la aplica al estado y da un estado nuevo y lo que ha pasado. El dibujo enseña ese estado. Todos los estados quedan en una historia por la que se avanza y se retrocede; actuar desde un paso anterior cambia lo que viene después." width="838">
+</picture>
+
 ## Las palabras
 
 - Una **mesa** es una simulación completa: su ficha, su motor y sus escenas.
@@ -22,7 +27,7 @@ El contrato está en `src/domain/laboratorios/nucleo/motor.ts`, las búsquedas e
 | Portada de un laboratorio | `src/domain/laboratorios/lab02/laboratorio.ts` | la portada, de tipo `Laboratorio` |
 | Una mesa | `src/domain/laboratorios/lab02/cache/mesa.ts` | `registrar(mesa)` |
 | Lo que comparten las mesas de un laboratorio | `src/domain/laboratorios/lab02/comun/` | nada: no es una mesa |
-| Un instrumento | `src/domain/instrumentos/ins-turno/instrumento.ts` | `registrar(mesa)` |
+| Un instrumento | `src/domain/instrumentos/<ins-nombre>/instrumento.ts` | `registrar(mesa)` |
 
 Nadie mantiene una lista. El registro encuentra los archivos por su nombre y su carpeta, y comprueba que todo dice lo mismo: la carpeta `lab02/cache` (o `ins-turno`), el `id` de la ficha y el del motor. Los identificadores siguen `labNN/<mesa>` para mesas e `ins-<nombre>` para instrumentos (`src/domain/compartido/identificadores.ts`). La portada nombra sus mesas en el orden en que se presentan. Si algo no encaja, las pruebas y la construcción se detienen y dicen qué carpeta mirar y qué cambiar.
 
@@ -68,6 +73,51 @@ export default registrar(mesaDeCache);
 9. **`pnpm pruebas pruebas/laboratorio`.** El arnés recorre las escenas y dice, regla por regla, lo que falta. Para pasar también las pruebas propias de la mesa, añade su carpeta: `pnpm pruebas pruebas/laboratorio src/domain/instrumentos/ins-turno`.
 10. **Las acciones del lector**, en `motor.propiedades.ts`, con `probarAccionesDelLector`.
 11. **El capítulo** la cita: `<Instrumento id="ins-turno" escena="con-y-sin-cerrojo" />`.
+
+## El dibujo, con las piezas que ya hay
+
+Lo caro de un dibujo es que quepa: en media página, en un teléfono, con la letra al doble y en papel, sin cambiar de alto de un paso a otro. Casi todos los simuladores enseñan las mismas pocas cosas, y esas ya están hechas en `src/ui/instrumentos/formas`. Se ajustan solas al ancho que les dejes y cumplen las reglas de más abajo.
+
+| Pieza | Para qué | Lo que hay que decirle |
+|---|---|---|
+| `Dibujo`, `Cede`, `Zonas`, `Zona`, `Frase` | Repartir la página | `Dibujo` lleva todo y sigue lo que se está tocando. Lo que va en `Cede` se encoge y se desliza si no cabe. `Zonas` pone una cosa al lado de otra cuando hay ancho. |
+| `Celdas` | Un array, unos registros, una línea de caché, unos bits | Las letras que caben en cada casilla y cuántas van por fila. Si no caben todas, parte por la mitad y luego por la cuarta parte. Lleva señales debajo: `i`, `medio`, `fin`. |
+| `Listado` | Un programa y el renglón por el que va | El renglón actual, contando desde cero. |
+| `Valores` | Variables y cuentas, cada nombre con su valor | Las letras del nombre y del valor más largos. |
+| `Pila` | Marcos, colas, lo que se va amontonando | Cuántos llega a haber: se les guarda el sitio. |
+| `Arbol` | Cualquier árbol, con texto en las ramas | Las letras de cada nodo. Va de pie, y si no cabe a lo ancho se tumba, como el índice de un libro. |
+| `Carriles` | Qué hace cada hilo en cada momento | Lo que mide el eje. Si hay que llevarlo atrás con el dedo, usa `linea-de-tiempo/Rollo.tsx`. |
+| `Barras` | Comparar cantidades | La barra más larga de toda la historia. |
+| `Grafo` | Nodos sueltos y lo que los une | El sitio de cada nodo, de 0 a 1. Ninguno se sale. |
+| `Grafica` | Curvas con sus ejes y el punto que se mira | Los dos ejes, con su unidad, y si multiplican en vez de sumar. |
+
+A cada cosa se le dice cómo está con `marca`: `activa` es lo que se toca en este paso; `usada`, lo que entra en juego; `apagada`, lo que ya no cuenta; `vacia`, un hueco; `mal`, algo que se incumple. Cada una cambia la tinta y también el borde o la trama, así que se distinguen sin color.
+
+La hoja de la vista empieza por `@import '../formas/formas.css';` y añade solo lo suyo. Hay un ejemplo con todas en `src/ui/laboratorio/_muestra/ins-formas`.
+
+```tsx
+function Vista({ estado, paso, pieza }: PropsDeVista<typeof mesa>) {
+  return (
+    <Dibujo paso={paso}>
+      <Celdas
+        celdas={estado.lista.map((numero, lugar) => ({
+          id: `lista/${lugar}`,
+          texto: String(numero),
+          marca: lugar === estado.mira ? 'activa' : undefined,
+        }))}
+        cifras={2}
+        senales={[{ id: 'desde', texto: 'desde', en: estado.desde }]}
+        pieza={pieza}
+      />
+      <Cede>
+        <Listado renglones={RENGLONES} actual={estado.renglon} pieza={pieza} />
+      </Cede>
+    </Dibujo>
+  );
+}
+```
+
+Son el andamio, y el dibujo lo pones tú. Si la idea tiene una figura propia (una balanza, un reloj, un cable con ruido, una mesa de puertas), dibújala, y deja las piezas comunes para lo que la rodea. Un simulador hecho solo de casillas y letreros se entiende, y no se recuerda.
 
 ## Forma de los tipos principales
 
@@ -166,7 +216,7 @@ La pregunta va entre «¿» y «?», tiene al menos dos opciones distintas e inc
 La respuesta nunca se escribe a mano: `correcta` la calcula a partir de los finales y `explicacion` cuenta por qué ha salido así y de dónde viene el error. El arnés pasa los finales envueltos en un `Proxy` y señala si `correcta` o `explicacion` no lee su argumento. Cada final es un estado y si la historia ha terminado o el horizonte la ha cortado. `segun` dice qué finales se miran:
 
 - `'esta-historia'`: el final de lo que ocurre si nadie interviene (`[final]`).
-- `'todas-las-historias'`: los finales de todas las historias posibles (`[primero, ...resto]`), recorriendo las `alternativas` y juntando las que llegan al mismo estado en el mismo paso. Se miran como mucho `MAXIMO_DE_ESTADOS` (10 000) estados, la misma cifra en el sitio y al construir (`src/application/laboratorio/limites.ts`). Aquí se cuentan parejas de estado y paso: dos hilos que giran esperando un cerrojo pasan por ocho estados distintos, y con un horizonte de 200 pasos se miran casi 1.400.
+- `'todas-las-historias'`: los finales de todas las historias posibles (`[primero, ...resto]`), recorriendo las `alternativas` y juntando las que llegan al mismo estado en el mismo paso. Se miran como mucho `MAXIMO_DE_ESTADOS` (10 000) estados, la misma cifra en el sitio y al construir (`src/application/laboratorio/limites.ts`). Aquí se cuentan parejas de estado y paso: dos hilos que giran esperando un cerrojo pasan por ocho estados distintos, y con un horizonte de 200 pasos se miran casi 1400.
 - `'las-dos-historias'`: los finales de las dos historias de `comparar`, primero el de la escena (`[primera, segunda]`).
 
 Una historia que llega al horizonte sin terminar está cortada, y no sirve para decir que algo no puede ocurrir. Si alguna lo está, la pregunta no tiene respuesta, salvo que declare `hastaElHorizonte: true`: entonces habla solo de los pasos que caben en el horizonte y el libro lo dice al lado de la pregunta («en los primeros doce pasos»). Si todas terminan, `hastaElHorizonte` sobra.
@@ -234,12 +284,12 @@ Se prueban cien historias, o las que diga la mesa en `historias`. Si las pides c
 
 ### Las del dibujo
 
-Tampoco hay que pedirlas: en cuanto una mesa tiene su `Vista.tsx`, se dibujan los momentos de todas sus escenas y se comparan con lo que dice el motor. Las hacen `pruebas/laboratorio/vistas.prueba.ts`, sin navegador, y `pruebas/navegador/vistas.navegador.ts`, que mide en Chrome.
+Tampoco hay que pedirlas: en cuanto una mesa tiene su `Vista.tsx`, se dibujan los momentos de todas sus escenas y se comparan con lo que dice el motor. Las hacen `pruebas/laboratorio/cada-dibujo.ts`, sin navegador, y `pruebas/navegador/vistas.navegador.ts`, que mide en Chrome.
 
 | Regla | Qué se exige |
 |---|---|
 | `dibujo` | Se dibuja en cualquier estado, también si es el de partida o si la pregunta está sin contestar, y siempre igual. No cambia lo que recibe. |
-| `piezas` | Cada pieza que existe, también las partes, está en un elemento y solo en uno, con todos los atributos de `pieza(id)`. No se dibuja ninguna que no exista. Una pieza que lleva dentro otra, o un mando, declara sus `partes`: si no, con el teclado no se llega a lo de dentro. |
+| `piezas` | Cada pieza que existe, también las partes, está en un elemento y solo en uno, con todos los atributos de `pieza(id)`. No se dibuja ninguna que no exista. Una pieza que lleva dentro otra, o un mando, declara sus `partes`: si no, con el teclado no se llega a lo de dentro. Si algo no se ve hasta abrir su caja, dilo con `guardadaEn`, y la caja tiene que verse. |
 | `relaciones` | Cada flecha es una relación que declara la pieza de la que sale. |
 | `cambios` | Dos estados en los que alguna pieza está distinta no se dibujan igual, ni en pantalla ni en papel. El número del paso no cuenta. |
 | `valores` | Hay como mucho un `data-valor` por pieza, y empieza por un texto. Si el valor de la pieza ha cambiado, ella se dibuja de otra manera: no basta con que cambie el resto. |
@@ -252,9 +302,10 @@ Tampoco hay que pedirlas: en cuanto una mesa tiene su `Vista.tsx`, se dibujan lo
 En Chrome se mira en todos los momentos que quepa, que no cambie de alto y que se vea y se pueda tocar cada pieza. Lo que más tarda (los rótulos, los colores, la accesibilidad y si dos momentos se distinguen) se mira en 16: los que más texto llevan, los que tienen algo donde no está en ningún otro, y otros repartidos. Cada fallo dice en qué momento está. Cada dibujo se mide en el sitio que le deja el banco: la hoja entera o, si la escena compara dos historias y hay ancho, la mitad.
 
 - **Cabe en su página.** En una página de 516 × 670 px y en la de un teléfono, de 310 × 480, el dibujo no pasa del ancho ni de `--alto-de-dibujo`. Tampoco cambia de alto de un paso a otro de la misma historia, porque movería lo que hay debajo.
-- **Cabe con su tira en el libro.** El dibujo y su tira van juntos y enteros en una página. El título, la pregunta y el pie son texto y pueden seguir en la siguiente. Nada se sale de lado, no queda ninguna página en blanco ni papel sin nada encima. Se mira en el paso 0, en un capítulo con la lámina de cada escena, a 320 × 568, 390 × 844 y 1366 × 768, y otra vez a 390 con la letra al doble.
+- **Cabe con su tira en el libro.** El dibujo y su tira van juntos y enteros en una página. En una ventana baja, como un teléfono tumbado, la tira puede ir en la siguiente. El título, la pregunta y el pie son texto y pueden seguir en la siguiente. Nada se sale de lado, ningún renglón pisa al siguiente, y no queda ninguna página en blanco ni papel sin nada encima. Se mira en el paso 0, en un capítulo con la lámina de cada escena, a 320 × 568, 390 × 844, 1366 × 768, 844 × 390 y 667 × 320, y otras dos veces a 390 con la letra al doble, con 844 y con 664 de alto.
 - **Se lee.** A 320, 768 y 1280 px, con la letra al doble y en papel, ningún rótulo pisa a otro, se corta ni se sale.
 - **Se toca.** Toda pieza se ve y responde al dedo, y axe no encuentra fallos de accesibilidad.
+- **No mueve la página.** La lámina mide lo mismo en la historia del libro y en la que empieza el lector. Lo mira `pruebas/navegador/sitio-de-tu-historia.navegador.ts`, a 320, 768 y 1024 px: cambia los ajustes, elige lo que se ofrece, toca los mandos del dibujo, sigue la historia nueva y vuelve a la del libro. Lo que no cabe en el sitio guardado se lee dándole la vuelta, y ninguna cara corta un renglón.
 - **Se distingue.** Dos momentos distintos no se ven iguales. Un `data-fase` que la hoja de estilos no usa pasa la revisión sin navegador, y aquí falla.
 
 Los mandos pueden ir en el propio dibujo. Lo que se toca es un `<button>` o una pieza con `{...pieza(id)}`, y ESLint rechaza un `onClick` en cualquier otro sitio. Una tira que se desliza va en su propio `<input type="range">` con su `aria-label`, al lado de la pieza que mueve y no dentro. En papel, las dos cosas son solo tinta.
@@ -269,16 +320,37 @@ No se comprueba que el dibujo explique bien la idea, ni que un color signifique 
 
 ### Pasarlas para una sola vista
 
-Mientras dibujas `ins-turno`, estas dos órdenes miran solo lo suyo:
+Mientras dibujas `ins-turno`, estas tres órdenes miran solo lo suyo:
 
 ```sh
-pnpm pruebas pruebas/laboratorio/vistas.prueba.ts -t 'ins-turno '
+pnpm pruebas pruebas/laboratorio/vistas -t 'ins-turno '
 pnpm navegador vistas.navegador --grep 'ins-turno:' --workers=1
+pnpm navegador sitio-de-tu-historia --grep 'ins-turno:' --workers=1
 ```
 
-La primera no abre el navegador y tarda alrededor de medio minuto: pásala cada vez que cambies la vista. La segunda hace ocho pruebas y tarda uno o dos minutos. Para una mesa de laboratorio, pon su nombre entero: `'lab02/canal '` y `'lab02/canal:'`. El espacio y los dos puntos evitan que entren otras que empiezan igual.
+La primera no abre el navegador y tarda alrededor de medio minuto: pásala cada vez que cambies la vista. La segunda hace ocho pruebas y tarda uno o dos minutos. La tercera toca la lámina como lo haría un lector, y tarda más cuantas más escenas y ajustes tenga la mesa. Para una mesa de laboratorio, pon su nombre entero: `'lab02/canal '` y `'lab02/canal:'`. El espacio y los dos puntos evitan que entren otras que empiezan igual.
 
 No construyen el sitio ni hay que registrar nada. Si la orden dice que no hay pruebas, la vista no está en su carpeta o el identificador no es ese.
+
+Para mirar varias en Chrome, dilas en `DIBUJOS`:
+
+```sh
+DIBUJOS=ins-turno,lab02/canal pnpm navegador vistas.navegador
+```
+
+En un PR lo pone la CI. `herramientas/calidad/dibujos-afectados.ts` sigue las importaciones y elige los dibujos que usan algo de lo que cambia. Si cambia algo que usan todos, como el banco, el arnés o los estilos comunes, o algo que no se sabe a cuáles afecta, como `package.json`, los mira todos. En `main` se miran siempre todos. Entre los resultados hay una línea con cuántos se han mirado y por qué, y los demás salen como saltados.
+
+### Medirlas y verlas sin gastar tu máquina
+
+Chrome ocupa bastante, y medir varios simuladores a la vez puede dejar el ordenador parado. GitHub lo hace aparte, sobre una rama ya subida y sin abrir un PR ([ADR 0020](../../adr/0020-medir-los-dibujos-en-github.md)):
+
+```sh
+gh workflow run medir.yml -f rama=feat/mi-simulador -f cuales='(ins-turno|lab02/canal):' -f fotos=true
+gh run list --workflow medir.yml --limit 1      # el número de la ejecución
+gh run download 123456789 -n fotos              # cuando acabe, unos tres minutos después
+```
+
+De cada simulador vuelven cinco fotos: sus momentos en una hoja, el teléfono, la letra al doble, el tema oscuro y la página del libro. Míralas todas. Las medidas dicen si algo se pisa o no cabe, y ninguna sabe si se entiende.
 
 ### Cómo se lee un fallo
 

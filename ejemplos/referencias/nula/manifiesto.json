@@ -1,0 +1,65 @@
+{
+  "id": "referencias/nula",
+  "titulo": "Una referencia sacada de un puntero nulo",
+  "determinista": true,
+  "archivos": [
+    "nula.cpp",
+    "quiza.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "titulo": "GCC, sin optimizar",
+      "orden": "g++ -std=c++23 nula.cpp -o nula && ./nula",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false"
+        }
+      }
+    },
+    {
+      "id": "optimizado",
+      "titulo": "GCC, con -O2",
+      "orden": "g++ -std=c++23 -O2 nula.cpp -o nula && ./nula",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true"
+        }
+      }
+    },
+    {
+      "id": "vigilado",
+      "titulo": "Con el detector de comportamiento indefinido",
+      "orden": "g++ -std=c++23 -g -fsanitize=undefined nula.cpp -o nula && ./nula",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "undefined",
+        "aviso": "reference binding to null pointer"
+      }
+    },
+    {
+      "id": "quiza",
+      "titulo": "Con un puntero, que sí puede ser nulo, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra quiza.cpp -o quiza && ./quiza",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7\nno se ha presentado"
+        }
+      }
+    },
+    {
+      "id": "quiza-clang",
+      "titulo": "Con un puntero, que sí puede ser nulo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra quiza.cpp -o quiza && ./quiza",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7\nno se ha presentado"
+        }
+      }
+    }
+  ]
+}

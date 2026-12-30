@@ -1,0 +1,37 @@
+{
+  "id": "arboles-equilibrados/kesima",
+  "huella": "1bc85ca16140b810518d2b988445d1460feae31114de5592a3543fad470aaba0",
+  "huellas": {
+    "manifiesto": "6a9536459514f5f08cfebd16d2b5f5e3e36f7d87e40a6773182a19944286af6d",
+    "archivos": [
+      {
+        "nombre": "nodo.hpp",
+        "huella": "1d43edccfb2d3879e60cc5f79b6584affa8ce9041ff074334ebc36ac68addfc6"
+      },
+      {
+        "nombre": "arbol.hpp",
+        "huella": "e2a1bd7ef89e0b15b15135dd075cbfd7c7f85d88855a3c9caa67d25c901c04e9"
+      },
+      {
+        "nombre": "probar.cpp",
+        "huella": "4e2aab0ee91e4383b6abd73b3002028df5c821de9ec1ca935b006204712f0f68"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:42:01.515Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "probar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 probar.cpp -o probar && ./probar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "792988 preguntas, y las respuestas son las de un vector ordenado\nclaves en el árbol               3917\nla que está en medio            50126\nmenores que 25000                 993\nentre 25000 y 50000               963\n",
+      "errores": ""
+    }
+  ]
+}

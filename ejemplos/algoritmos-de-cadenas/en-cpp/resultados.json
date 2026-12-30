@@ -1,0 +1,56 @@
+{
+  "id": "algoritmos-de-cadenas/en-cpp",
+  "huella": "1816f01f5a21f4770cc600e63c1f646ec1b16c3e09cd46e97f6d4f64a11c1061",
+  "huellas": {
+    "manifiesto": "4ef7f906eb2c4f0223ec0a292cca3f5843a3a1555b76d36d2da3cd65a0cdaf8e",
+    "archivos": [
+      {
+        "nombre": "medir.cpp",
+        "huella": "82732604a225dc8947581b13bacb27c525a37ffdaa1cfd47a950ceae724a454b"
+      },
+      {
+        "nombre": "cambiado.cpp",
+        "huella": "a5c1d5afa56a9bd66edde1ad8b556bc39058e157575b65dea827a0b496e53a83"
+      },
+      {
+        "nombre": "reloj.hpp",
+        "huella": "4a477b4b7c8e05644ec265395426a7e26faeb32cb8962380714d0ffb8a7fb02a"
+      },
+      {
+        "nombre": "libro.txt",
+        "huella": "240874cb558fd5307f79596fbc7dc12dd77e92ca75ed34a8edb4f308d9e9b478"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:00:35.783Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 44.69
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 medir.cpp -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ciclos por cada letra del libro\nletras del patrón               4      16      64  preparar 16\nfind                          0.17    0.13    0.15            2\nsearch                        0.95    0.95    0.89            2\nboyer_moore                   2.05    0.85    0.38          335\nboyer_moore_horspool          1.85    0.72    0.42          220\nmemmem                        0.55    0.22    0.13            1\n",
+      "errores": ""
+    },
+    {
+      "id": "cambiado",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 cambiado.cpp -o cambiado && ./cambiado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gata: con find, 13; con el buscador, 13\nrata: con find,  3; con el buscador, no está\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "id": "evaluar-al-compilar/orden",
+  "huella": "eef426913b22ef5970a76abc5982a1f6465c3de43b87efac3467274c760f40d7",
+  "huellas": {
+    "manifiesto": "508d2e42e8b9438ad4648ffa53e27e064fb7d1ff16e207f4b04668e39ac24461",
+    "archivos": [
+      {
+        "nombre": "reglas.cpp",
+        "huella": "942f328f2aaf5610121d11ec599b8e4f60c085d4219ec64bafa7e44a62edc8d6"
+      },
+      {
+        "nombre": "partida.cpp",
+        "huella": "3a6e4c83db7aa60a8b4451571921649727c5a65766dbb94c3ab9e4841b9ab56a"
+      },
+      {
+        "nombre": "pedido.cpp",
+        "huella": "f224520e41bbe47170ef46d3a95ded6cb75d249b97765f3090274f819a0b9194"
+      },
+      {
+        "nombre": "arreglo.cpp",
+        "huella": "ecd0f3f0b268aba53b61c9b2eb83c98648da7c39458b3bf9429656a3e71df80e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:31:36.060Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "bien",
+      "orden": "g++ -std=c++23 -Wall -Wextra reglas.cpp partida.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vidas 3, corazones 6\n",
+      "errores": ""
+    },
+    {
+      "id": "mal",
+      "orden": "g++ -std=c++23 -Wall -Wextra partida.cpp reglas.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vidas 3, corazones 0\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-o2",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 partida.cpp reglas.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vidas 3, corazones 6\n",
+      "errores": ""
+    },
+    {
+      "id": "pedido",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c pedido.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "pedido.cpp:2:15: error: variable does not have a constant initializer\n    2 | constinit int vidas = calcular_vidas();\n      |               ^       ~~~~~~~~~~~~~~~~\npedido.cpp:2:1: note: required by 'constinit' specifier here\n    2 | constinit int vidas = calcular_vidas();\n      | ^~~~~~~~~\npedido.cpp:2:23: note: non-constexpr function 'calcular_vidas' cannot be used in a constant expression\n    2 | constinit int vidas = calcular_vidas();\n      |                       ^\npedido.cpp:1:5: note: declared here\n    1 | int calcular_vidas() { return 3; }\n      |     ^\n1 error generated.\n"
+    },
+    {
+      "id": "pedido-gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c pedido.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "pedido.cpp:2:15: error: ‘constinit’ variable ‘vidas’ does not have a constant initializer\n    2 | constinit int vidas = calcular_vidas();\n      |               ^~~~~\npedido.cpp:2:37: error: call to non-‘constexpr’ function ‘int calcular_vidas()’\n    2 | constinit int vidas = calcular_vidas();\n      |                       ~~~~~~~~~~~~~~^~\npedido.cpp:1:5: note: ‘int calcular_vidas()’ declared here\n    1 | int calcular_vidas() { return 3; }\n      |     ^~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "arreglo",
+      "orden": "for o in \"arreglo.cpp partida.cpp\" \"partida.cpp arreglo.cpp\"; do g++ -std=c++23 -Wall -Wextra $o -o p && ./p; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vidas 3, corazones 6\nvidas 3, corazones 6\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "historia-de-c/lo-que-mide-true",
+  "titulo": "Lo que mide true, en C17 y en C23",
+  "archivos": [
+    "verdadero.c"
+  ],
+  "pasos": [
+    {
+      "id": "c17",
+      "titulo": "Con C17, en los dos",
+      "orden": "gcc -std=c17 -Wall -Wextra verdadero.c -o v && ./v && clang -std=c17 -Wall -Wextra verdadero.c -o v && ./v",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4\n4"
+        }
+      }
+    },
+    {
+      "id": "c23",
+      "titulo": "Con C23, en los dos",
+      "orden": "gcc -std=c23 -Wall -Wextra verdadero.c -o v && ./v && clang -std=c23 -Wall -Wextra verdadero.c -o v && ./v",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1\n1"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,41 @@
+{
+  "id": "rasgos-en-rust/constantes",
+  "huella": "3da4d94df38b9f480a104cd9a012771b3288fb0911491ffea000afcce3dba8d1",
+  "huellas": {
+    "manifiesto": "2847a29c16e2d5a3c570916fe2146d02a46acc44eca931498bb190409127c579",
+    "archivos": [
+      {
+        "nombre": "matriz.rs",
+        "huella": "1c28c551ff9b4c2d7c29d6f91e890a48eef58d05bb9df3832f47c36882f2e683"
+      },
+      {
+        "nombre": "no-encajan.rs",
+        "huella": "a66f18761551504b37b04e2b7fe0d888668f823318ad35cdabcae88f32b3f3d3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:40:07.787Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "matriz",
+      "orden": "rustc --edition 2024 matriz.rs && ./matriz",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[[7], [16]], 24 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "no-encajan",
+      "orden": "rustc --edition 2024 no-encajan.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0308]: mismatched types\n  --> no-encajan.rs:18:30\n   |\n18 |     println!(\"{:?}\", por(&a, &b).0);\n   |                      ---     ^^ expected `3`, found `2`\n   |                      |\n   |                      arguments to this function are incorrect\n   |\n   = note: expected reference `&Matriz<3, _>`\n              found reference `&Matriz<2, 1>`\nnote: function defined here\n  --> no-encajan.rs:3:4\n   |\n 3 | fn por<const F: usize, const M: usize, const C: usize>(a: &Matriz<F, M>, b: &Matriz<M, C>) -> Matriz<F, C> {\n   |    ^^^                                                                   ----------------\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0308`.\n"
+    }
+  ]
+}

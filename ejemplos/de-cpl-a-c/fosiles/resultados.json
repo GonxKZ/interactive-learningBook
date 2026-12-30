@@ -1,0 +1,50 @@
+{
+  "id": "de-cpl-a-c/fosiles",
+  "huella": "f4d017b9a21f30a12be9caf0a77f8cc9997b9e6c00f7deb9988c39b6313ea108",
+  "huellas": {
+    "manifiesto": "e3ecc3f70b22ed8d05145de557477830d5e9da37c4cd171b606af3abd23a1865",
+    "archivos": [
+      {
+        "nombre": "fosil.c",
+        "huella": "20e856163bce4032487b099575172ceff7ecd96355fd14d3573edfa484395a46"
+      },
+      {
+        "nombre": "resto.c",
+        "huella": "f09e7367c935180ff6799f01699c5451cd32c99fccd1a5b84523a936ee6328df"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:36:59.005Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "con-gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra fosil.c -o fosil && ./fosil",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2\n",
+      "errores": ""
+    },
+    {
+      "id": "con-clang",
+      "orden": "clang -std=c23 fosil.c -o fosil && ./fosil",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2\n",
+      "errores": "fosil.c:5:5: warning: use of unary operator that may be intended as compound assignment (+=)\n    5 |   x =+ 2;\n      |     ^~\n1 warning generated.\n"
+    },
+    {
+      "id": "resto",
+      "orden": "gcc -std=c23 resto.c -o resto && ./resto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fuera 40, dentro 8\n0 1\n",
+      "errores": "resto.c: In function ‘mide’:\nresto.c:4:47: warning: ‘sizeof’ on array function parameter ‘a’ will return size of ‘int *’ [-Wsizeof-array-argument]\n    4 | static size_t mide(int a[10]) { return sizeof a; }\n      |                                               ^\nresto.c:4:24: note: declared here\n    4 | static size_t mide(int a[10]) { return sizeof a; }\n      |                    ~~~~^~~~~\n"
+    }
+  ]
+}

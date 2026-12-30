@@ -1,0 +1,50 @@
+{
+  "id": "modelo-de-memoria-de-gpu/vallas",
+  "huella": "30c1f0e9cf4ba001becfddba08732f41d66c345a32c611bb7b669f6d4410b0f2",
+  "huellas": {
+    "manifiesto": "a9cc83079d2ba0f81d649612636c8da3d8d22cf6fd41d1ed489b932295ce2749",
+    "archivos": [
+      {
+        "nombre": "vallas.cu",
+        "huella": "d5b679ab01ee304ce82cc2d253358cae3fcbc44fd83383b5545f7bd0a23b8c71"
+      },
+      {
+        "nombre": "coste.cu",
+        "huella": "5917218cac86ac8c98fa362ca0319c38487c3daac3edb9b25ac37b0f7d841df2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:21:00.988Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 46.42
+  },
+  "pasos": [
+    {
+      "id": "sass",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin vallas.cu -o vallas.cubin && cuobjdump -sass vallas.cubin | grep -oE 'Function : .*|(STG|MEMBAR|ERRBAR|CCTL)[^;]*;' | sed -E 's/Function : _Z[0-9]+(.*)Pi/\\1/; t; s/^/    /'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de_sistema\n    STG.E [R2.64], R5 ;\n    MEMBAR.SC.SYS ;\n    ERRBAR;\n    CCTL.IVALL ;\n    STG.E [R2.64+0x4], R5 ;\nde_gpu\n    STG.E [R2.64], R5 ;\n    MEMBAR.SC.GPU ;\n    ERRBAR;\n    CCTL.IVALL ;\n    STG.E [R2.64+0x4], R5 ;\nde_bloque\n    STG.E [R2.64], R5 ;\n    MEMBAR.SC.CTA ;\n    STG.E [R2.64+0x4], R5 ;\n",
+      "errores": ""
+    },
+    {
+      "id": "coste",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 --extended-lambda coste.cu -o coste && ./coste",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "__threadfence_block                    7 ciclos\n__threadfence                        206 ciclos\n__threadfence_system                2254 ciclos\n\nleer x                                40 ciclos\nleer x con relaxed                   267 ciclos\nleer x con acquire                   259 ciclos\n\nleer x con relaxed, y después y     318 ciclos\nleer x con acquire, y después y     527 ciclos\n",
+      "errores": ""
+    }
+  ]
+}

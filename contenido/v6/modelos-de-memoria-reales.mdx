@@ -1,0 +1,534 @@
+Un hilo escribe un dato y levanta un aviso. Otro mira el aviso y después el dato. Con accesos `relaxed`, que no piden ningún orden, la norma de C++ deja que el segundo vea el aviso y no el dato. Lo hemos probado en los dos procesadores que hay en el portátil en el que se ha escrito este libro. En la CPU, un Ryzen 9 8945HS, no ha salido en un millón de vueltas. En la tarjeta gráfica, una GeForce RTX 4070, ha salido más de mil veces en 131 millones.
+
+El experimento es el mismo en los dos sitios. Lo que cambia es lo que promete cada máquina. En <C id="orden-de-la-memoria" /> vimos que unas prometen más que otras. Aquí vas a ver qué promete cada una, en qué instrucciones acaba lo que escribes en C++ o en Rust, y cómo se comprueba sin engañarse.
+
+Conviene tener separadas tres cosas. Una es lo que permite la norma del lenguaje, otra lo que permite el procesador y la tercera lo que se ha visto en un procesador concreto. Cada una cabe en la anterior.
+
+## Quien traduce responde por las dos partes
+
+<Desarrolla tema="de-la-norma-a-la-instruccion" />
+
+Este es el cerrojo más corto que se puede escribir. Para echarlo se cambia lo que haya por un 1, y si lo que había era un 0 es que estaba abierto. Para soltarlo se guarda un 0.
+
+<RayosX id="rx-una-operacion-cuatro-procesadores" />
+
+En x86, `suelta` es un `movl` como el de cualquier variable. En Arm es `stlr`, una instrucción hecha para esto. En RISC-V, una valla y una escritura corriente. Las tres hacen lo que se ha pedido.
+
+El compilador tiene delante dos listas de finales, la de los que permite la norma para el programa y la de los que permite el procesador para las instrucciones. Su trabajo es escoger instrucciones que no den ningún final que falte en la primera lista. Si de paso prohíben alguno más, no pasa nada. Por eso hay muchas traducciones correctas, y la que se usa es la más barata que se conoce.
+
+En esta tabla está la corriente para los dos procesadores más usados:
+
+<Comparativa titulo="De la operación a la instrucción">
+
+| Operación | x86-64 | Arm de 64 bits |
+| --------- | ------ | -------------- |
+| Leer con `relaxed` | `mov` <F id="cambridge-2016-cpp11-mappings" en="«x86»" /> | `ldr` <F id="cambridge-2016-cpp11-mappings" en="«AArch64»" /> |
+| Leer con `acquire` o con `seq_cst` | `mov` <F id="cambridge-2016-cpp11-mappings" en="«x86»" /> | `ldar` <F id="cambridge-2016-cpp11-mappings" en="«AArch64»" /> |
+| Guardar con `relaxed` | `mov` <F id="cambridge-2016-cpp11-mappings" en="«x86»" /> | `str` <F id="cambridge-2016-cpp11-mappings" en="«AArch64»" /> |
+| Guardar con `release` | `mov` <F id="cambridge-2016-cpp11-mappings" en="«x86»" /> | `stlr` <F id="cambridge-2016-cpp11-mappings" en="«AArch64»" /> |
+| Guardar con `seq_cst` | `xchg` <F id="cambridge-2016-cpp11-mappings" en="«x86»" /> | `stlr` <F id="cambridge-2016-cpp11-mappings" en="«AArch64»" /> |
+
+</Comparativa>
+
+La columna de x86 está llena de `mov`. `acquire` pide que lo de después no se vea antes que esa lectura, y `release`, que lo de antes no se vea después de esa escritura. Un x86 ya cumple las dos cosas con cualquier `mov`. La única pareja que cruza es una escritura con la lectura que viene detrás, y esa solo la prohíbe `seq_cst`.
+
+Para prohibirla hay que poner una barrera entre las dos, y puede ir pegada a la escritura o pegada a la lectura. Las dos traducciones son correctas. Casi todos los programas leen más que escriben, así que se pone en la escritura <F id="cambridge-2016-cpp11-mappings" en="«x86», nota sobre la otra traducción" />.
+
+<Predice
+  id="dos-traducciones"
+  pregunta="Las banderas se levantan con una función compilada con la barrera en las lecturas, y se miran con otra compilada con la barrera en las escrituras. Todo es `seq_cst`. ¿Pueden leer los dos hilos un 0?"
+>
+  <Opcion>No, porque las dos traducciones son correctas</Opcion>
+  <Opcion correcta>Sí</Opcion>
+  <Opcion>Solo si el programa tiene una carrera de datos</Opcion>
+  <Respuesta>
+
+La primera no pone nada al escribir, porque cuenta con que lo ponga quien lea. La segunda no pone nada al leer, por lo mismo. Entre la escritura y la lectura de cada hilo quedan dos `mov`, y salen los dos ceros.
+
+Al juntar archivos de dos compiladores puede ocurrir en cualquier sitio. Los que hicieron la tabla recomiendan que todo el mundo use la misma traducción <F id="cambridge-2016-cpp11-mappings" en="«x86», nota sobre la otra traducción" />.
+
+  </Respuesta>
+</Predice>
+
+La traducción forma parte de lo que tienen que acordar los compiladores de una plataforma, como el registro en el que va cada parámetro. En el manual de RISC-V hay dos tablas. La primera se arregla con vallas. La segunda es para los procesadores que tienen Zalasr, una extensión que añade lecturas y escrituras con orden propio <F id="riscv-2026-isa-spec" en="§5.7, pp. 123 y 124" />, y avisa de qué hay que cambiar en ella para que funcione junto a código traducido con la primera <F id="riscv-2026-isa-spec" en="pp. 601 y 602" />.
+
+## Un x86 cabe en cuatro reglas
+
+<Desarrolla tema="x86-tso" />
+
+Para saber qué permite un procesador se va a su manual. En 2010, Peter Sewell y otros investigadores leyeron los de Intel y AMD, y encontraron frases que se podían entender de dos maneras y alguna que el procesador no cumplía <F id="sewell-2010-x86tso" en="p. 1" />. No servían ni para demostrar que un programa estaba bien ni para probar un procesador.
+
+Lo que propusieron es una máquina imaginaria, <Define id="x86-tso">x86-TSO</Define>, que da los mismos finales que un x86 y cabe en cuatro reglas <F id="sewell-2010-x86tso" en="§3.1, pp. 4 y 5" />:
+
+- Cada hilo hace sus instrucciones por orden. Escribir es poner la dirección y el valor en una cola suya, su búfer.
+- Al leer, si en su búfer hay alguna escritura a esa dirección, vale la más reciente. Si no, se lee la memoria, que es una para todos.
+- En cualquier momento puede salir de un búfer la escritura más antigua y llegar a la memoria.
+- Una instrucción con `lock` vacía el búfer de su hilo, y mientras dura nadie más toca la memoria. `mfence` espera a que el búfer esté vacío.
+
+<Lamina id="lam-maquina-x86-tso" recorrido="n6" />
+
+Se puede escribir casi igual de corto en Python. La función recibe una situación de la máquina y va dando todas las que pueden venir justo después:
+
+<Codigo ejemplo="modelos-de-memoria-reales/maquinas" archivo="tso.py" region="reglas" />
+
+`yield` entrega una situación y deja la función parada ahí, hasta que alguien pida otra. En `hechos` está cuántas instrucciones lleva hechas cada hilo. `con` copia una tupla cambiando una casilla, y `apunta` hace lo mismo con una lista de parejas. `(donde, valor), *quedan = bufer` separa la primera escritura de la cola y deja el resto en `quedan`.
+
+El resto del programa es mecánico. Empieza en la situación del principio, pide las siguientes, de cada una pide las suyas, y no repite ninguna. Cuando de una no sale nada, es un final. Las pruebas se escriben en columnas, una por hilo:
+
+<Codigo ejemplo="modelos-de-memoria-reales/maquinas" archivo="pruebas.txt" />
+
+<Salida ejemplo="modelos-de-memoria-reales/maquinas" paso="tso" />
+
+Son <T id="prueba-de-tornasol">pruebas de tornasol</T>. El programa ha pasado por todas las situaciones a las que se puede llegar, así que un «no» de esta tabla quiere decir que la máquina no puede dar ese final. Un procesador de verdad nunca contesta eso.
+
+<Epi c="ilustracion">La máquina dice lo que se puede ver, y deja sin contar cómo está hecho un x86.</Epi> Por dentro, un Ryzen adelanta lecturas, tiene tres cachés y lleva cientos de instrucciones a la vez. Según los autores, en la memoria corriente nada de eso llega a notarse en un final, salvo las colas de escrituras <F id="sewell-2010-x86tso" en="§3, p. 4" />. Se quedan fuera las escrituras no temporales, los accesos que no están alineados y la memoria de los aparatos.
+
+## Tres finales que no salen y uno que no debía salir
+
+<Desarrolla tema="lo-que-x86-no-reordena" />
+
+De las seis pruebas, tres dicen que no sin que haya ninguna valla.
+
+En `aviso`, el dato y el aviso entran en la misma cola y salen por orden. Si el aviso está en la memoria, el dato llegó antes. Quien lee lo hace también por orden, y la segunda lectura encuentra lo que ya estaba.
+
+En `del-futuro`, cada hilo lee y después escribe. Para que los dos lean lo del otro, cada escritura tendría que haber llegado a la memoria antes de que su hilo hiciera la lectura que tiene delante. En esta máquina un hilo no escribe nada antes de haber leído.
+
+En `testigos` hay cuatro hilos. Dos escriben, cada uno en una variable, y los otros dos leen las dos, en orden contrario. Se busca que un testigo vea `x` y todavía no `y`, y el otro, al revés. Como la memoria es una, una de las dos escrituras llegó primero, y los testigos no pueden contar cosas distintas.
+
+En este procesador tampoco ha salido. Es la prueba de los testigos, con cada hilo en un núcleo:
+
+<Salida ejemplo="modelos-de-memoria-reales/litmus" paso="testigos" />
+
+La flecha señala el final buscado, que está a cero. Los otros quince han salido todos. Las pruebas del aviso y de leer lo que aún no se ha escrito acaban igual, con su final a cero y los otros tres por encima de diez mil.
+
+Queda la última, `n6`. Un hilo hace `x = 1`, lee `x` y lee `y`. El otro hace `y = 2` y `x = 2`. Se busca que el primero lea su 1 en `x`, un 0 en `y`, y que al final `x` valga 1. Parece imposible. Si `x` acaba en 1, el `x = 2` del otro llegó antes. Con más razón había llegado `y = 2`, que va delante. Y sin embargo el primero ha leído un 0 en `y`.
+
+<Predice
+  id="n6-en-este-ryzen"
+  pregunta="La máquina dice que `n6` puede salir. ¿Cuántas veces ha salido en este procesador, de un millón?"
+>
+  <Opcion>Ninguna</Opcion>
+  <Opcion>Unas pocas decenas</Opcion>
+  <Opcion>Varios miles</Opcion>
+  <Opcion correcta>Cientos de miles</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="modelos-de-memoria-reales/litmus" paso="n6" />
+
+Una de cada tres o cuatro. El `x = 1` se queda esperando en el búfer del primer hilo. Ese hilo lee `x`, que está en su búfer, y lee `y`, que en la memoria vale 0. Entonces el otro hilo hace sus dos escrituras y las dos llegan. La última en llegar es `x = 1`, que tapa el 2.
+
+  </Respuesta>
+</Predice>
+
+En agosto de 2007, Intel publicó ocho principios sobre el orden de la memoria con diez ejemplos, y pasaron a su manual. Con ellos, `n6` no podía ocurrir. En noviembre de 2008, Paul Loewenstein avisó de que ocurría en un procesador de Intel <F id="sewell-2010-x86tso" en="§2.2, pp. 2 y 3" />. Con los testigos pasó lo contrario. Los principios de 2007 los dejaban contradecirse, los investigadores no conseguían verlo, y parece que alguna máquina virtual de Java contaba con que no salía. En la revisión del manual de noviembre de 2008 se arreglaron las dos cosas <F id="sewell-2010-x86tso" en="§2.2 y §2.3, pp. 2 y 3" />.
+
+Lo que permite un procesador también lo escribe alguien, y a veces hay que corregirlo.
+
+Hay otra manera de decir lo mismo que la máquina, y no usa colas. Se mira un final ya acabado y se dibujan flechas. De una escritura a quien la ha leído, si es de otro hilo. De una lectura a la escritura que tapó lo que leyó. De cada escritura a la siguiente en la misma variable. Y dentro de cada hilo, de un acceso a otro, solo en las parejas que el procesador respeta. Si las flechas dan la vuelta, ese final no puede salir, porque algo tendría que haber ocurrido antes que sí mismo <F id="17-2019-lustig-formal-analysis-ptx-memory-model-asplos" en="p. 3, figura 2" />. Aparte se mira cada variable sola, y ahí cuentan todos sus accesos en el orden del programa. De eso se encarga la coherencia.
+
+Con las flechas, cambiar de procesador es cambiar qué parejas se respetan:
+
+<Codigo ejemplo="modelos-de-memoria-reales/maquinas" archivo="flechas.py" region="ata" />
+
+`a` y `b` son dos accesos de un hilo, `a` delante, y en `en_medio` está lo que haya entre ellos. En una sola fila se respetan todas. En x86 falta la de una escritura con una lectura posterior.
+
+<Salida ejemplo="modelos-de-memoria-reales/maquinas" paso="flechas" />
+
+La columna de x86 dice lo mismo que la otra tabla. Para fiarnos más, hemos inventado mil pruebas al azar y hemos comparado todos sus finales en las dos versiones, la de las colas y la de las flechas:
+
+<Salida ejemplo="modelos-de-memoria-reales/maquinas" paso="compara" />
+
+La primera vez coincidieron 909. En `tso.py`, un hilo le pasaba al siguiente una memoria ya cambiada, y en las seis pruebas de antes no se notaba.
+
+## Vaciar el búfer cuesta más que escribir
+
+<Desarrolla tema="vaciar-el-bufer" />
+
+Cuando un hilo escribe y después tiene que leer algo que podría haber cambiado otro, hace falta que lo escrito haya salido. En x86 hay tres maneras. `mfence` espera a que el búfer esté vacío. `xchg` guarda el valor y lo vacía. Y cualquier instrucción con `lock` lo vacía también, aunque trabaje con una variable que no le importa a nadie.
+
+La tercera parece un truco, y la máquina dice que vale. En `en la pila`, cada hilo hace un `xchg` sobre una variable que solo usa él:
+
+<Codigo ejemplo="modelos-de-memoria-reales/maquinas" archivo="con-xchg.txt" />
+
+<Salida ejemplo="modelos-de-memoria-reales/maquinas" paso="con-xchg" />
+
+Con la barrera en un hilo solo, los dos ceros siguen saliendo. En el laboratorio puedes buscar por qué.
+
+<Laboratorio id="lab02" escena="orden/sb-con-valla" />
+
+Para elegir entre las tres hay que mirar lo que cuestan. En las tablas de Agner Fog, que mide procesadores instrucción a instrucción, un Zen 4 puede hacer un `mfence` cada 60 ciclos, y un `xchg` con la memoria, cada siete u ocho <F id="agner-fog-2025-instruction-tables" en="p. 126, tabla de Zen 4" />. En <C id="orden-de-la-memoria" a="el-compilador-también-cruza-accesos-y-elige-la-barrera" /> lo medimos de otra forma, y `mfence` salía también varias veces más cara.
+
+Para guardar con `seq_cst` se usa `xchg`. Para una valla suelta, GCC y Clang ponen un `lock or` con un cero en la pila, que deja el valor como estaba, trabaja con una línea que casi siempre está en la caché y vacía el búfer. `mfence` se queda para cuando hay memoria de aparatos o escrituras no temporales por medio.
+
+Al soltar un cerrojo no hace falta vaciar nada, y durante un tiempo no estuvo claro. En el del principio, `suelta` era un `movl` sin más. Para el núcleo de Linux se propuso hacerlo así, y se discutió mucho si era correcto. Se discutía con suposiciones sobre lo que el procesador llevaba dentro, y parece que solo se cerró cuando opinó gente de Intel <F id="sewell-2010-x86tso" en="§2.1, p. 2" />.
+
+Con la máquina se contesta enseguida. Lo que se escribe con el cerrojo echado entra en el búfer, y la escritura que lo suelta entra detrás. Salen por orden. Cuando otro hilo vea el cerrojo suelto, todo lo anterior ya está en la memoria <F id="sewell-2010-x86tso" en="§4, pp. 6 y 7" />.
+
+La lectura que haya después de soltar sí puede adelantarse, y quedar como si se hubiera hecho con el cerrojo echado. No hace daño. Lo malo sería lo contrario, que algo de dentro se viera después de soltarlo.
+
+## Un cero no dice nada si la prueba estaba vacía
+
+<Desarrolla tema="como-se-hace-una-prueba-litmus" />
+
+Para que salga un final raro, dos hilos tienen que coincidir en un puñado de nanosegundos. Un programa que los lance y los espere en cada vuelta casi nunca lo consigue, y su cero no vale para nada. Las de este capítulo se han hecho así:
+
+<Codigo ejemplo="modelos-de-memoria-reales/litmus" archivo="corre.cpp" region="vueltas" />
+
+Hay un array con una `x` y una `y` para cada vuelta. Si se reutilizaran habría que ponerlas a cero, y esa escritura también pasa por los búferes. `quedate_en` pide al sistema que deje a cada hilo en su núcleo, porque si los moviera a mitad no se sabría entre qué núcleos ha sido.
+
+Antes de cada vuelta los hilos se esperan. Cada uno suma uno en `han_llegado` y gira hasta que han llegado todos. Y después cada uno pierde un rato, para que no salgan siempre con el mismo desfase. `azar >> 27` da un número entre 0 y 31, y el bucle da esas vueltas. `asm volatile("")` no pone ninguna instrucción, y está para que el compilador no borre el bucle.
+
+Los programas de cada hilo van en otro archivo, para que el compilador no pueda mezclarlos con el bucle:
+
+<Codigo ejemplo="modelos-de-memoria-reales/litmus" archivo="pruebas.cpp" region="n6" />
+
+`pon` y `lee` son un `store` y un `load` con `relaxed`.
+
+Falta lo que más se olvida, que es contar todos los finales y no solo el buscado. Vuelve a la tabla de los testigos. En las filas que empiezan por `1  0` el primer testigo ha visto `x` y no `y`, y en las que acaban en `1  0`, el segundo ha visto `y` y no `x`. Las dos cosas pasan decenas de miles de veces por separado. Si hubiera salido siempre `0  0  0  0`, el cero de la flecha también estaría ahí, y solo significaría que los testigos miraron demasiado pronto.
+
+Con todo eso bien hecho, lo que se puede concluir es muy desigual. <Epi c="observacion">Si el final sale, el procesador lo da.</Epi> Si no sale, puede que el modelo lo prohíba o puede que sea raro, y la prueba no distingue una cosa de la otra. Quienes han hecho esto en serio ponen además la memoria a trabajar sin parar mientras se hace la prueba, porque así aparecen finales que con la máquina tranquila no salen <F id="17-2015-alglave-gpu-concurrency-weak-behaviours-asplos" en="pp. 2 y 3" />.
+
+## Una escritura puede llegar a unos antes que a otros
+
+<Desarrolla tema="power-y-el-arm-antiguo" />
+
+La prueba de los testigos se llama en inglés <Define id="iriw">IRIW</Define>, lecturas independientes de escrituras independientes. En un x86 no puede salir. En los procesadores Power, de IBM, sí, aunque los testigos lean por orden <F id="sarkar-sewell-2011-power" en="pp. 2 y 3" />.
+
+Aquí no vale la explicación de siempre. Cada escritor hace una sola escritura, así que no hay dos que cruzar. Las lecturas de cada testigo van en su sitio. Lo que ha dejado de ser verdad es que la memoria sea una. En Power, una escritura llega a cada hilo por su cuenta, y puede estar ya en uno y todavía no en otro.
+
+Imagina dos parejas de hilos, y que los de una pareja comparten el búfer. El que escribe `x` está con el primer testigo, que la ve enseguida. El que escribe `y`, con el segundo. A cada testigo le falta por llegar la del otro lado.
+
+El programa siguiente es esa memoria y nada más. Los hilos van en orden. En `llegadas` está, para cada escritura, a qué hilos ha llegado:
+
+<Codigo ejemplo="modelos-de-memoria-reales/maquinas" archivo="propaga.py" region="reglas" />
+
+`frozenset` es un conjunto que no se puede cambiar, y `<=` pregunta si uno está dentro de otro. En el primer bucle se elige una escritura y un hilo al que aún no ha llegado. En el segundo, un hilo hace una instrucción. Las dos barreras de Power están contadas en lo que importa para estas pruebas <F id="sarkar-sewell-2011-power" en="pp. 4 y 5" />:
+
+- `sync` para al hilo hasta que todo lo que ha visto, suyo o de otros, les haya llegado a todos.
+- `lwsync` no para a nadie. Deja apuntado que lo que escriba después ese hilo tiene que llegar a cada sitio detrás de lo que él ya había visto.
+
+<Salida ejemplo="modelos-de-memoria-reales/maquinas" paso="power" />
+
+Mira de momento la columna `uno a uno`. Los testigos se llevan la contraria sin barreras y también con `lwsync`. Con `sync` entre las dos lecturas, ya no. Antes de mirar la segunda variable, cada testigo espera a que lo que ha visto en la primera les haya llegado a todos, y entonces el otro no puede decir que no estaba.
+
+`de oídas` tiene tres hilos. El primero escribe `x`. El segundo la ve y se lo dice al tercero con `y`. El tercero ve `y`, mira `x` y encuentra un 0. Le ha llegado antes el recado que la noticia. Aquí basta con `lwsync` en el que hace de mensajero, porque `y` ya no puede adelantar a `x` por el camino. En un Power de verdad, el tercero tiene que atar además sus dos lecturas, que en este programa van siempre en orden.
+
+<Predice
+  id="a-quien-la-barrera"
+  pregunta="Se pone un `sync` en el tercer hilo, entre sus dos lecturas, y ninguna barrera en los demás. ¿Deja de salir `de oídas`?"
+>
+  <Opcion>Sí</Opcion>
+  <Opcion correcta>No</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="modelos-de-memoria-reales/maquinas" paso="quien-espera" />
+
+El tercer hilo espera a que lo que ha visto, que es `y`, les haya llegado a todos. De `x` no sabe nada, y puede seguir de camino. La barrera tiene que ponerla quien ha visto las dos cosas, y es el que las cuenta.
+
+  </Respuesta>
+</Predice>
+
+En la tabla de antes, las dos últimas filas son las de las banderas. `lwsync` no las arregla, porque ordena lo que se va a escribir después y detrás de ella solo hay una lectura. Le falta la misma pareja que a un x86 sin barreras. Hace falta `sync`.
+
+La norma de C++ también deja que los testigos se contradigan, con `release` y `acquire`. Si no lo dejara, en Power habría que poner un `sync` al leer con `acquire`. En el laboratorio mandan las reglas del lenguaje:
+
+<Laboratorio id="lab09" escena="intercalar/cada-cual-ve-un-orden" />
+
+## Si la ve otro, la ven todos
+
+<Desarrolla tema="multicopia-atomico" />
+
+Un modelo tiene <Define id="atomicidad-multicopia">atomicidad multicopia</Define> cuando una escritura que ya ve algún hilo, aparte del suyo, la ven todos <F id="pulte-sewell-2018-armv8" en="p. 2" />. El que escribe puede verla antes, porque la tiene en su búfer. Los x86 la tienen, y RISC-V también <F id="riscv-2026-isa-spec" en="p. 590" />.
+
+En el programa de antes es una línea. Cuando una escritura sale hacia alguien, `nuevos` vale `todos` y les llega a los demás de golpe. Es la columna `a la vez`, y en ella ni los testigos se contradicen ni el recado se adelanta, sin ninguna barrera.
+
+Arm no la tenía. Sus manuales de ARMv7 y los primeros de ARMv8 dejaban que una escritura llegara a unos antes que a otros, como en Power. En 2017 lo cambiaron. Ningún procesador ARMv8 de los que se vendían se había aprovechado de ese permiso, lo que se ganaría con él parecía poco y complicaba todo lo demás, sobre todo junto con `ldar` y `stlr` <F id="pulte-sewell-2018-armv8" en="pp. 1 y 2" />. La parte principal del modelo nuevo cabe en una página <F id="pulte-sewell-2018-armv8" en="§7, p. 19" />.
+
+Los accesos de un hilo se siguen pudiendo cruzar. Lo que ya no hace falta es buscar en otro sitio. En una máquina así, todo lo raro se explica diciendo qué accesos de un mismo hilo se han visto cambiados de orden <F id="10-2023-bos-hardware" en="«Other-Multi-Copy Atomicity»" />.
+
+<Laboratorio id="lab09" escena="intercalar/iriw" />
+
+## En Arm, el orden va dentro de la instrucción
+
+<Desarrolla tema="instrucciones-de-arm" />
+
+En Arm se pueden cruzar las cuatro parejas, así que hay muchas maneras de atarlas. Aquí está la lista de las que se respetan, sacada del modelo que acompaña al manual <F id="pulte-sewell-2018-armv8" en="§7, p. 19" />. Se han dejado fuera las que hablan de `isb`, de las lecturas exclusivas, de las dependencias de datos y de dos escrituras seguidas en el mismo sitio.
+
+<Codigo ejemplo="modelos-de-memoria-reales/maquinas" archivo="flechas.py" region="ata-arm" />
+
+Las primeras líneas son las tres barreras. `dmb ish` ata todo, y es lo que aquí hace `valla`. `dmb ishld` ata las lecturas de delante con todo lo de detrás, y `dmb ishst`, las escrituras con las escrituras.
+
+Después vienen las que llevan el orden dentro. Nada de lo que hay detrás de un `ldar` se ve antes que él, y nada de lo que hay delante de un `stlr` se ve después. Eso son `acquire` y `release`. La línea siguiente dice que un `ldar` tampoco adelanta a un `stlr` anterior, y con eso las dos instrucciones valen para `seq_cst`. `ldapr`, que llegó en ARMv8.3 <F id="pulte-sewell-2018-armv8" en="p. 3" />, es un `ldar` sin esa línea. Las últimas hablan de dependencias, y tienen su apartado más abajo.
+
+<Salida ejemplo="modelos-de-memoria-reales/maquinas" paso="arm" />
+
+Con el orden en un hilo solo, el aviso falla. Con `stlr` y `ldar` se arreglan el aviso, los testigos y hasta las banderas. Con `ldapr`, las banderas vuelven a fallar, y está bien que fallen, porque `release` y `acquire` nunca prometieron eso.
+
+Para leer y escribir de una vez hay dos familias, y las dos están en la radiografía del principio. En la primera, `ldaxr` lee y se queda vigilando la dirección, y `stxr` escribe solo si nadie la ha tocado desde entonces. Si alguien la ha tocado, se repite. La `a` de `ldaxr` es de `acquire`, y hay un `stlxr` con la `l` de `release`. En la segunda, de ARMv8.1, `swpa` lo hace todo en una instrucción <F id="10-2023-bos-hardware" en="«ARMv8.1 Atomic Release and Acquire Instructions»" />. La primera funciona en cualquier Arm de 64 bits, y la segunda hay que pedírsela a Clang con `-march`. Con `-moutline-atomics` pone una llamada a una función pequeña, `__aarch64_swp4_acq`, y es ella la que escoge cuando el programa ya está funcionando.
+
+<Laboratorio id="lab09" escena="intercalar/mp-en-arm" />
+
+## En RISC-V se deletrea y en Power se elige entre dos
+
+<Desarrolla tema="risc-v-y-power-en-instrucciones" />
+
+Estas son las vallas de C++, compiladas con Clang para los cuatro:
+
+<Salida ejemplo="modelos-de-memoria-reales/traducir" paso="vallas" />
+
+Una valla de RISC-V se lee como está escrita. A la izquierda de la coma, qué se ata de lo de delante, y a la derecha, con qué de lo de detrás. La `r` son lecturas y la `w`, escrituras. `fence r, rw` es una valla `acquire` con todas las letras. `fence.tso` ata lo que ataría un x86, todo salvo una escritura con una lectura posterior <F id="riscv-2026-isa-spec" en="§2.1.7, p. 39" />.
+
+En Power hay dos para elegir. `lwsync` ata las mismas parejas que `fence.tso` <F id="sarkar-sewell-2011-power" en="p. 4" />, y sirve para las tres primeras aunque sobre. `sync` ata todo y además espera a que lo visto les llegue a todos los hilos, que en los otros tres procesadores no hace falta pedir.
+
+En Arm no hay una valla justa para `release`. Tendría que atar las lecturas y las escrituras de delante con las escrituras de detrás, y `dmb ishst` deja fuera las lecturas. Así que se usa la completa. `stlr` lo hace con menos, y por eso conviene poner el orden en la operación en vez de en una valla cuando se puede.
+
+El cerrojo del principio lleva en Power una valla en cada lado:
+
+<Salida ejemplo="modelos-de-memoria-reales/traducir" paso="cerrojo-power" />
+
+`lwarx` y `stwcx.` son la pareja de leer vigilando y escribir si nadie ha tocado. `bne` repite si alguien se ha colado. `cmplwi` mira si el cerrojo estaba abierto, y el `lwsync` que viene después impide que lo de dentro se vea antes de haberlo echado. `beqlr` vuelve de la función si estaba abierto, y si no, `b` empieza otra vez. En `suelta`, `lwsync` va delante de la escritura, para que lo de dentro salga primero.
+
+En RISC-V, `amoswap.w.aq` cambia un registro por la memoria de una vez, y `.aq` es su `acquire`. Una escritura con `.rl`, sin nada que leer, solo la tienen los procesadores con Zalasr <F id="riscv-2026-isa-spec" en="§5.7, p. 125" />. Si no le dices nada, Clang compila para el juego de instrucciones corriente, `rv64gc`, que no la incluye, y de ahí la valla suelta de `suelta`.
+
+## Lo que depende de una lectura va detrás de ella
+
+<Desarrolla tema="dependencias" />
+
+Un hilo publica la dirección de un objeto y otro la lee y va al objeto. La segunda lectura no puede salir antes de tener la dirección, y en Arm, en RISC-V y en Power eso basta para que el orden se vea desde fuera. Es una <Define id="dependencia-de-direccion">dependencia de dirección</Define>. También las hay de datos, cuando lo leído sirve para calcular lo que se escribe, y de control, cuando decide si se hace el acceso <F id="sarkar-sewell-2011-power" en="p. 3" />.
+
+<Codigo ejemplo="modelos-de-memoria-reales/maquinas" archivo="dependencias.txt" />
+
+`x[r1]` quiere decir que la dirección sale de `r1`, y `si r1:`, que el acceso está dentro de un `if`.
+
+<Salida ejemplo="modelos-de-memoria-reales/maquinas" paso="dependencias" />
+
+La de dirección ordena. La de control ordena una escritura y no una lectura, y se entiende si piensas en lo que haría el procesador. Puede apostar por una rama del `if` y leer por adelantado, porque si se equivoca tira el valor. Una escritura no se puede tirar cuando ya la ha visto otro.
+
+Un orden sin barrera tienta mucho, y a veces se inventa donde no lo había. `r1 ^ r1` vale siempre cero. Si se suma a la dirección no cambia adónde se va, y el procesador ve una dependencia. El manual de RISC-V dice que hay que respetarla, porque existe código que la usa para esto <F id="riscv-2026-isa-spec" en="p. 592" />. En C, antes que el procesador, la mira el compilador:
+
+<Codigo ejemplo="modelos-de-memoria-reales/traducir" archivo="dependencias.c" />
+
+`LEE` y `PON` son un `load` y un `store` con `relaxed`.
+
+<Predice
+  id="cuales-quedan"
+  pregunta="De las cuatro funciones, compiladas para Arm con `-O2`, ¿en cuáles sigue habiendo una dependencia?"
+>
+  <Opcion>En las cuatro</Opcion>
+  <Opcion>En todas menos en `por_truco`</Opcion>
+  <Opcion correcta>En `por_puntero` y en `por_if`</Opcion>
+  <Opcion>Solo en `por_puntero`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="modelos-de-memoria-reales/traducir" paso="dependencias" />
+
+En `por_puntero`, lo leído va a `x8` y con `x8` se lee. En `por_if`, `cbz` salta según lo leído. En las otras dos se lee en `wzr`, el registro que siempre vale cero, que es la manera de leer y tirarlo. El compilador ha visto que `r1 ^ r1` es cero y que las dos ramas escriben lo mismo.
+
+  </Respuesta>
+</Predice>
+
+En C y en C++, una dependencia entre accesos `relaxed` no ordena nada. `consume` quiso que lo hiciera y no salió, como viste en <C id="acquire-y-release" a="el-orden-que-nadie-implementó" />. Quien se apoya en ellas escribe en ensamblador o conoce muy bien a su compilador.
+
+## Linux marca los accesos
+
+<Desarrolla tema="el-modelo-del-nucleo-de-linux" />
+
+El núcleo de Linux ya funcionaba en máquinas con varios procesadores antes de que C tuviera atómicos, y tiene los suyos. En vez de declarar que una variable es atómica, se marca cada acceso. `READ_ONCE(x)` y `WRITE_ONCE(x, v)` leen y escriben como si la variable fuera `volatile`, y con eso el compilador no puede repetir el acceso ni quitarlo, ni partirlo si cabe en una palabra. Se parecen a `relaxed` <F id="wg21-2023-p0124r8" en="«Variable Access»" />.
+
+Para el orden hay tres barreras. `smp_mb` ata todo, `smp_rmb` las lecturas con las lecturas y `smp_wmb` las escrituras con las escrituras. Cada arquitectura las escribe a su manera. Están en las cabeceras del núcleo que hay instaladas en este ordenador:
+
+<Salida ejemplo="modelos-de-memoria-reales/traducir" paso="nucleo" />
+
+En x86, `smp_mb` es el `lock` sobre la pila que ya conoces. `barrier()` no pone ninguna instrucción, y solo le prohíbe al compilador pasar accesos de un lado a otro. `dma_rmb()` es allí otra vez `barrier()`.
+
+Con esto se escribe el aviso, y también con `smp_store_release` y `smp_load_acquire`, que se parecen a los de C++. En lo demás hay diferencias:
+
+<Comparativa titulo="Linux y los atómicos de C++">
+
+| | Linux | C++ |
+| --- | --- | --- |
+| Qué se marca | Cada acceso <F id="wg21-2023-p0124r8" en="«Variable Access»" /> | La variable <F id="wg21-2023-p0124r8" en="«Introduction»" /> |
+| Una dependencia de dirección | Ordena <F id="linux-2026-lkmm-explanation" en="«THE PRESERVED PROGRAM ORDER RELATION: ppo»" /> | No ordena <F id="07-spec-2026-wg21-cpp26-n5050" en="§D.24.5" /> |
+| Una escritura dentro de un `if` | Ordena, con condiciones <F id="wg21-2023-p0124r8" en="«Control Dependencies»" /> | No ordena <F id="wg21-2023-p0124r8" en="«Control Dependencies»" /> |
+| Una suma que devuelve el valor | Barrera completa delante y detrás <F id="wg21-2023-p0124r8" en="«Atomic Operations»" /> | Lo que diga su orden <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.5.4" /> |
+| Una suma que no lo devuelve | Ningún orden <F id="wg21-2023-p0124r8" en="«Atomic Operations»" /> | Lo que diga su orden <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.5.4" /> |
+
+</Comparativa>
+
+Lo del `if` lleva una advertencia. El modelo del núcleo cuenta con que las instrucciones se parezcan a lo que está escrito, y el compilador puede hacer lo de `por_if_igual`. La documentación trae ese mismo ejemplo bajo el título «A WARNING» <F id="linux-2026-lkmm-explanation" en="«A WARNING»" />.
+
+Las barreras se explican en un archivo de texto muy citado, `memory-barriers.txt` <F id="12-linux-2026-memory-barriers" en="«EXPLICIT KERNEL BARRIERS»" />. Hay además un modelo que se puede ejecutar, en la carpeta `tools/memory-model` del núcleo <F id="wg21-2023-p0124r8" en="«Introduction»" />. Se le da una prueba de tornasol escrita con las palabras del núcleo y contesta si el final puede salir. Vale para todas las arquitecturas en las que funciona Linux. Por eso no da por hecha la atomicidad multicopia, que no la tienen todas <F id="12-linux-2026-memory-barriers" en="«MULTICOPY ATOMICITY»" />.
+
+## En una GPU hay que decir hasta dónde
+
+<Desarrolla tema="memoria-de-las-gpu" />
+
+Queda el experimento del principio. En la tarjeta gráfica hay miles de hilos repartidos en bloques, y cada bloque se ejecuta en un <T id="sm" adelanto="un trozo de la tarjeta con sus unidades de cálculo, algo así como un núcleo">SM</T>, que tiene su propia caché. Cada hilo escribe una pareja de dato y aviso y mira la de otro, que casi siempre está en otro bloque:
+
+<Codigo ejemplo="modelos-de-memoria-reales/gpu" archivo="aviso.cu" region="parejas" />
+
+`cu` es el espacio de nombres `cuda`, con las atómicas de C++ para la GPU, y `Atomica` trata como atómico un entero corriente. En lugar de un 1 se escribe el número de la vuelta, y así no hay que borrar nada. `valla` puede no poner nada, o poner una de estas dos:
+
+<Codigo ejemplo="modelos-de-memoria-reales/gpu" archivo="aviso.cu" region="valla" />
+
+El segundo argumento no existe en la CPU. Es el *ámbito*, hasta qué hilos llega la promesa. Con `thread_scope_block`, los del mismo bloque. Con `thread_scope_device`, los de toda la GPU.
+
+<Salida ejemplo="modelos-de-memoria-reales/gpu" paso="aviso" />
+
+La columna `solo aviso` es el final buscado. Sin vallas sale más de mil veces. Con vallas del bloque sale menos y sigue saliendo, porque a los demás bloques no se les ha prometido nada. Con vallas de toda la GPU no ha salido ninguna. El modelo lo prohíbe, y ese cero ya tiene detrás una prueba que no estaba vacía.
+
+El fallo de la segunda fila es malo de encontrar. La valla está puesta, el orden es el que toca, y solo está mal el ámbito.
+
+<Diseccion id="dis-valla-de-ptx" />
+
+El ámbito existe porque hacer que algo se vea en toda la tarjeta cuesta más que hacer que se vea en un bloque, y muchas veces los hilos solo hablan con los de al lado. El programa dice hasta dónde necesita que llegue y el hardware puede quedarse ahí <F id="17-2019-lustig-formal-analysis-ptx-memory-model-asplos" en="p. 3" />.
+
+En 2015 esto no estaba escrito en ningún sitio con claridad. Jade Alglave y otros investigadores generaron miles de pruebas de tornasol y las lanzaron sobre tarjetas de NVIDIA y de AMD <F id="17-2015-alglave-gpu-concurrency-weak-behaviours-asplos" en="p. 2 y tabla 1" />. En una de ellas, dos lecturas seguidas de la misma variable daban el valor nuevo y después el viejo más de once mil veces de cada cien mil. Y el cerrojo que enseñaba un libro de CUDA no llevaba ninguna valla, así que quien lo cogía podía leer valores de antes. NVIDIA publicó una corrección <F id="17-2015-alglave-gpu-concurrency-weak-behaviours-asplos" en="p. 3" />.
+
+El modelo de ahora llegó con la arquitectura Volta, y se diferencia del de C++ en algo más que los ámbitos. En C++, un programa con una carrera de datos no significa nada. En PTX, el ensamblador intermedio de NVIDIA, las carreras están permitidas, y el modelo dice qué puede salir <F id="17-2019-lustig-formal-analysis-ptx-memory-model-asplos" en="pp. 1 y 2" />. El resto lo cuenta <C id="modelo-de-memoria-de-gpu" />.
+
+## De Rust a dos procesadores
+
+<Desarrolla tema="atomicos-de-rust-en-el-silicio" />
+
+El cerrojo del principio, en Rust:
+
+<Codigo ejemplo="modelos-de-memoria-reales/rust" archivo="cerrojo.rs" />
+
+`#[unsafe(no_mangle)]` deja a la función su nombre, para encontrarla luego. `rustc` lo traduce primero a un código intermedio, que no es de ningún procesador. De todo él, estas son las dos líneas que tocan la memoria:
+
+<Salida ejemplo="modelos-de-memoria-reales/rust" paso="intermedio" />
+
+`acquire` y `release` siguen ahí, escritos con letras. Hasta este punto da lo mismo la máquina. El último paso lo hace LLVM, que es también la mitad de atrás de Clang, y es donde está la tabla. En x86:
+
+<Salida ejemplo="modelos-de-memoria-reales/rust" paso="x86" />
+
+Para Arm, a partir de ese mismo código intermedio:
+
+<Salida ejemplo="modelos-de-memoria-reales/rust" paso="arm" />
+
+La `b` del final es de byte, porque un `AtomicBool` ocupa uno. `cmp` y `ccmp` juntan las dos preguntas, si se ha podido escribir y si estaba abierto, en un solo salto. `suelta` es un `movb` en un lado y un `stlrb` en el otro, como en C.
+
+Imagina que en las dos funciones pusiera `Relaxed`. En x86 saldría lo mismo. En Arm desaparecerían la `a` y la `l`, y el cerrojo dejaría de guardar nada. Mara Bos hizo el experimento con un cerrojo así y cuatro hilos que suman un millón cada uno. En un x86, cuatro millones justos. En un teléfono de 2021 y en una Raspberry Pi 3, que son Arm, también. En un ordenador de Apple con el M1 faltaban más de once mil <F id="10-2023-bos-hardware" en="«An Experiment»" />. El mismo programa, con la misma falta, había pasado la prueba en tres máquinas. Está en <Hito id="ms-2023-rust-atomics-and-locks-concurrency">su libro sobre atómicos y cerrojos</Hito>.
+
+Un x86 perdona casi todas las equivocaciones de orden, y por eso es mal sitio para comprobar que no las hay. Lo que un programa puede dar por hecho está en la norma de su lenguaje. El modelo del procesador sirve a quien traduce, a quien escribe en ensamblador y a quien quiere saber cuánto va a costar.
+
+## Ejercicios
+
+<Ejercicio id="a-mano-con-colas" titulo="Las dos banderas, con lápiz" tipo="lapiz">
+
+Dibuja dos búferes y una memoria con `x = 0` e `y = 0`. El hilo 0 hace `x = 1` y `r1 = y`. El hilo 1 hace `y = 1` y `r2 = x`.
+
+1. Encuentra un orden de los seis pasos (dos escrituras, dos lecturas y dos salidas del búfer) que acabe en `r1 = 0` y `r2 = 0`.
+2. ¿Qué parejas de pasos tienen que ir siempre en el mismo orden para acabar así? ¿Cuántos órdenes quedan?
+3. Pon una valla en el hilo 0. ¿Hay alguno que siga acabando en los dos ceros?
+
+<Pista>
+
+Cada salida va detrás de su escritura. Para leer un 0, una lectura tiene que ir delante de la salida de esa variable.
+
+</Pista>
+
+<Solucion>
+
+1. Las dos escrituras, las dos lecturas y las dos salidas.
+2. En cada hilo, la escritura va delante de la lectura y de la salida. La lectura del hilo 1 va delante de la salida de `x`, y la del 0, delante de la de `y`. Con esas seis condiciones quedan 18 órdenes.
+3. Sí. La valla obliga a que `x` salga antes de que el hilo 0 lea. El hilo 1 puede haber leído `x` antes de esa salida y tener su `y = 1` todavía en el búfer. Hacen falta las dos vallas.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="acquire-en-power" titulo="Comparar un número consigo mismo" tipo="lapiz">
+
+Para leer con `acquire` en Power, Clang escribe esto. La primera instrucción lee en el registro 3:
+
+```txt
+lwz 3, 0(3)
+cmpd 7, 3, 3
+bne- 7, .+4
+isync
+```
+
+`cmpd` compara el registro consigo mismo, `bne` salta si son distintos, y `.+4` es la instrucción siguiente. `isync` no deja que empiece nada de lo que viene detrás hasta que está decidido el salto.
+
+1. ¿Adónde va el salto, según salte o no?
+2. ¿Qué dependencia hay entre la lectura y el salto?
+3. ¿Por qué hace falta el `isync`? ¿No basta con el salto?
+4. ¿En qué se parece a `r1 ^ r1`?
+
+<Pista>
+
+Repasa la tabla de las dependencias en Arm. Hay una fila en la que un `if` no basta.
+
+</Pista>
+
+<Solucion>
+
+1. A la misma instrucción en los dos casos.
+2. De control. El salto no se puede decidir hasta que ha llegado lo leído.
+3. Una dependencia de control ata las escrituras de detrás. Las lecturas las puede haber adelantado el procesador apostando, y el `isync` es lo que lo impide <F id="sarkar-sewell-2011-power" en="p. 3" />. Con las dos cosas, nada de lo de detrás va delante de la lectura, y eso es `acquire`.
+4. En los dos se inventa una dependencia de un valor que no cambia nada. Funciona porque el procesador mira qué registros se usan, y no si la cuenta tiene sentido. Si lo escribieras en C lo borraría el compilador, y por eso lo pone él.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="que-regla-lo-prohibe" titulo="Dónde dan la vuelta" tipo="instrumento">
+
+Vuelve a la escena de los dos testigos en ARMv8, la de «Si la ve otro, la ven todos». Allí los testigos leen con `acquire`.
+
+1. Escribe las seis flechas del final buscado, con `x` e `y` vistas en orden contrario.
+2. ¿Cuáles van de un hilo a otro y cuáles son del mismo hilo?
+3. Si los testigos leen con `relaxed`, ¿cuáles desaparecen?
+4. En Power con `lwsync`, las seis siguen estando y el final sale. ¿Qué deja de valer?
+
+<Solucion>
+
+1. De `x = 1` a la primera lectura del testigo 1. De ahí a su lectura de `y`. De esta a `y = 1`, que tapó el 0 que leyó. De `y = 1` a la primera lectura del testigo 2. De ahí a su lectura de `x`. Y de esta a `x = 1`, donde empezamos.
+2. Las que unen las dos lecturas de un testigo son del mismo hilo. Las otras cuatro pasan de uno a otro.
+3. Esas dos, y entonces ya no hay vuelta. Es la fila `testigos` de la tabla de las flechas, que en Arm dice que sí.
+4. Que las flechas entre hilos se puedan encadenar. «La vio el testigo 1» quiere decir en Arm que la ven todos. En Power solo dice que ha llegado a ese hilo.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="misma-variable" titulo="Una prueba más" tipo="codigo">
+
+Añade a `pruebas.cpp` la prueba de coherencia. Un hilo hace `x = 1` y el otro lee `x` dos veces. Se busca un 1 y después un 0.
+
+1. Escríbela también en `pruebas.txt` y pregúntale a `flechas.py`. ¿La permite alguna de las tres columnas?
+2. Ejecútala. ¿Cómo sabes que no estaba vacía?
+3. En `corre.cpp`, haz que los dos testigos pierdan 2000 vueltas de un bucle vacío antes de leer. El final buscado sigue en cero. ¿Te fías igual?
+
+<Pista>
+
+Para la segunda, busca un final que solo pueda salir si los dos hilos han coincidido.
+
+</Pista>
+
+<Solucion>
+
+1. Ninguna. Dos lecturas de la misma variable no pueden volver atrás, ni en Arm. En `flechas.py` lo vigila la primera de las dos comprobaciones, la de los accesos de un hilo al mismo sitio.
+2. Por las veces que sale un 0 y después un 1. En esas, la escritura llegó justo entre las dos lecturas.
+3. No. Los testigos llegan cuando las dos escrituras ya están en la memoria. En este procesador, más de 99 vueltas de cada 100 acaban en `1  1  1  1`, y `1  0` sale en cada testigo muy pocas veces.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="de-quien-es-la-culpa" titulo="¿El lenguaje, la máquina o la prueba?" tipo="diseno">
+
+Di qué contestarías en cada caso, y qué mirarías antes de contestar.
+
+1. Una biblioteca pasa sus pruebas en x86 desde hace seis años. En un servidor nuevo, con Arm, falla una vez al día.
+2. Alguien ha ejecutado cien mil millones de vueltas de los testigos en su Arm, leyendo con `acquire`, sin que salga nada, y quiere quitar los `seq_cst` de un programa en C++.
+3. Un kernel de CUDA usa vallas de bloque, porque así va más deprisa. Lo que se publica lo leen después todos los bloques.
+4. Una función en ensamblador de x86 publica un puntero con `mov`, y hay que llevarla a RISC-V.
+
+<Solucion>
+
+1. Lo más probable es que falte un orden. En x86, `relaxed`, `release` y `acquire` se traducen igual, y la falta llevaría ahí los seis años. ThreadSanitizer puede encontrarla sin salir del x86, porque mira las flechas de la norma.
+2. En ese procesador no va a salir nunca, porque Arm lo prohíbe. En C++, con `acquire`, está permitido, y el programa se puede compilar mañana para otra máquina.
+3. Está mal, y casi siempre funciona. En la tabla del texto fallaba menos de una vez por millón. El ámbito tiene que llegar a todos los que leen.
+4. En x86, ese `mov` ya es un `release`. En RISC-V hace falta `fence rw, w` delante, o `sd.rl` si el procesador tiene Zalasr. Lo que hay que llevar es la promesa, y la instrucción se busca en la tabla.
+
+</Solucion>
+</Ejercicio>

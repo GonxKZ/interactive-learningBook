@@ -1,0 +1,37 @@
+{
+  "id": "punteros-inteligentes/apoyo",
+  "huella": "218bcfe41350d0085d19c63183d307549afe9617c434d1600ca2238cd64962b0",
+  "huellas": {
+    "manifiesto": "f8b1caf3c87ea6fdf410db4b512c3f79e4c7c2dbff8e47c2c677e4a80b8b3d20",
+    "archivos": [
+      {
+        "nombre": "apoyo.cpp",
+        "huella": "b8c90796142f3dd955180b4654891f6a13450e6b3998ae92c228c36a177c1ecd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:10:25.315Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra apoyo.cpp -o apoyo && ./apoyo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "está en 2\nun not_null no puede ser nulo\n",
+      "errores": ""
+    },
+    {
+      "id": "nulo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -DNULO -c apoyo.cpp 2>&1 | grep error; exit 1",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "apoyo.cpp:47:13: error: use of deleted function ‘gsl::not_null<T>::not_null(std::nullptr_t) [with T = Particula*; std::nullptr_t = std::nullptr_t]’\n",
+      "errores": ""
+    }
+  ]
+}

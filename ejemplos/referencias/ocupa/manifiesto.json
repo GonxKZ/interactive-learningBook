@@ -1,0 +1,32 @@
+{
+  "id": "referencias/ocupa",
+  "titulo": "Lo que ocupa una referencia",
+  "determinista": true,
+  "archivos": [
+    "ocupa.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Los tamaños, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra ocupa.cpp -o ocupa && ./ocupa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Copia 4, Senala 8, Atada 8\nr 4"
+        }
+      }
+    },
+    {
+      "id": "ejecutar-clang",
+      "titulo": "Los tamaños, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra ocupa.cpp -o ocupa && ./ocupa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Copia 4, Senala 8, Atada 8\nr 4"
+        }
+      }
+    }
+  ]
+}

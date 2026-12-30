@@ -1,0 +1,53 @@
+{
+  "id": "construir-y-destruir/uniones",
+  "huella": "dee28523c10db18b6c6d1519a5cf2220274a0f5b220075cb5ae3ed86604a2d46",
+  "huellas": {
+    "manifiesto": "2746285c5988d7501346d169e7a5cc8e7670e279b4442f9e755a50f338f6b822",
+    "archivos": [
+      {
+        "nombre": "union.cpp",
+        "huella": "69ab2895fa29a85d815d6f8ca2971d6c44972d15da7200f187df35a482bfb9e4"
+      },
+      {
+        "nombre": "inactivo.cpp",
+        "huella": "c962d55534fd9597abe7f31a0ead95a94849995ee83459f98af3007975181125"
+      },
+      {
+        "nombre": "variante.cpp",
+        "huella": "73270da80c46a1e6d6c0434bc4cde017b5c65dd4d04ac2a3349a28e5efbec183"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:54:08.923Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "union",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address,undefined union.cpp -o union && ./union",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "número: 7\ntexto: setenta y siete mil millones\nnúmero: 8\n40 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "inactivo",
+      "orden": "g++ -std=c++23 -c inactivo.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "inactivo.cpp:11:23: error: non-constant condition for static assertion\n   11 | static_assert(mirar() == 0);\n      |               ~~~~~~~~^~~~\ninactivo.cpp:11:20:   in ‘constexpr’ expansion of ‘mirar()’\ninactivo.cpp:8:14: error: accessing ‘Numero::entero’ member instead of initialized ‘Numero::real’ member in constant expression\n    8 |     return n.entero;\n      |            ~~^~~~~~\n"
+    },
+    {
+      "id": "variante",
+      "orden": "g++ -std=c++23 -Wall -Wextra variante.cpp -o variante && ./variante",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "número: 7\ntexto: setenta y siete mil millones\nlanza std::get: wrong index for variant\n40 bytes\n",
+      "errores": ""
+    }
+  ]
+}

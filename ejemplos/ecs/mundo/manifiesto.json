@@ -1,0 +1,144 @@
+{
+  "id": "ecs/mundo",
+  "titulo": "Un ECS de tablas y otro de almacenes, con las mismas entidades",
+  "archivos": [
+    "componentes.hpp",
+    "entidades.hpp",
+    "almacenes.hpp",
+    "tablas.hpp",
+    "misil.cpp",
+    "empujon.cpp",
+    "recorre.cpp",
+    "recorre.sh",
+    "cambios.cpp",
+    "cambios.sh",
+    "mientras.cpp",
+    "fases.cpp",
+    "sistemas.cpp",
+    "propiedades.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "misil",
+      "titulo": "El misil y el índice que cambia de dueño",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror misil.cpp -o misil && ./misil",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con la versión, se queda sin blanco"
+        }
+      }
+    },
+    {
+      "id": "empujon",
+      "titulo": "Lo que se mueve en las tablas al empujar el barril",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Wconversion -Werror empujon.cpp -o empujon && ./empujon",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con 56 bytes copiados"
+        }
+      }
+    },
+    {
+      "id": "empujon-almacenes",
+      "titulo": "Lo que se mueve en los almacenes",
+      "orden": "./empujon almacenes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con 0 bytes copiados"
+        }
+      }
+    },
+    {
+      "id": "recorre",
+      "titulo": "Mover las que tienen velocidad, de cinco maneras",
+      "orden": "bash recorre.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "indices        10000       3077"
+        }
+      }
+    },
+    {
+      "id": "cambios",
+      "titulo": "Lo que cuesta poner o quitar veneno",
+      "orden": "bash cambios.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "65.6"
+        }
+      }
+    },
+    {
+      "id": "directa",
+      "titulo": "Envenenar según se recorre, y apuntarlo para luego",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Wconversion -Werror mientras.cpp -o mientras && ./mientras",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6 6 6 6 6 0 0 0 0 0"
+        }
+      }
+    },
+    {
+      "id": "borrar",
+      "titulo": "Borrar mientras se recorre un almacén, hacia delante y hacia atrás",
+      "orden": "./mientras borrar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "del primero al último quedan 5"
+        }
+      }
+    },
+    {
+      "id": "fases",
+      "titulo": "La trampa declara lo que pide, o no",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Wconversion -Werror fases.cpp -o fases && ./fases",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no lo declara  10  10  10  10   9"
+        }
+      }
+    },
+    {
+      "id": "tandas",
+      "titulo": "Los sistemas que pueden ir a la vez",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Wconversion -Werror -pthread sistemas.cpp -o sistemas && timeout 20 ./sistemas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tanda 1: viento enferma"
+        }
+      }
+    },
+    {
+      "id": "descuido",
+      "titulo": "El mismo fotograma con una declaración falsa, vigilado por ThreadSanitizer",
+      "orden": "g++ -std=c++23 -O1 -g -fsanitize=thread -pthread sistemas.cpp -o vigilado && timeout 40 ./vigilado bien 2>&1 | grep -c 'data race'; timeout 40 ./vigilado descuido 2>&1 | grep -E '^tanda|^SUMMARY' | sed 's|/[^ ]*/||' | sort -u",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "data race sistemas.cpp"
+        }
+      }
+    },
+    {
+      "id": "propiedades",
+      "titulo": "Cien mil cambios al azar en los dos, comprobados uno a uno",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Wconversion -Werror propiedades.cpp -o propiedades && ./propiedades",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "100000 cambios en 1000 partidas, y todo cuadra"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

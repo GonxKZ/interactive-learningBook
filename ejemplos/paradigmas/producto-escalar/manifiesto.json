@@ -1,0 +1,21 @@
+{
+  "id": "paradigmas/producto-escalar",
+  "titulo": "El producto escalar de Backus, paso a paso",
+  "archivos": [
+    "fp.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Seguir los pasos",
+      "orden": "python3 fp.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "producto_escalar  28"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

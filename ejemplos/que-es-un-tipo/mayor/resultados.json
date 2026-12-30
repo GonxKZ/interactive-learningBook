@@ -1,0 +1,38 @@
+{
+  "id": "que-es-un-tipo/mayor",
+  "huella": "13d8457d341e047bd1a7ea7a9f4c26a400a12c970841bd63199293569f7d5e1c",
+  "huellas": {
+    "manifiesto": "135230518bba536a06190be957d6295ff062a16aaf1dd22f4fcfa6ed42c116fa",
+    "archivos": [
+      {
+        "nombre": "mayor.cpp",
+        "huella": "2e36c4ea934818f2bee62e21a9d4af35eb1a96d3c4ec5821ee98c8cb78f30018"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:52:25.795Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra mayor.cpp -o mayor && ./mayor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mayor.cpp -o mayor && ./mayor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3\n",
+      "errores": ""
+    }
+  ]
+}

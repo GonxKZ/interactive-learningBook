@@ -1,0 +1,29 @@
+{
+  "id": "latencia-o-caudal/turnos",
+  "huella": "e5540e247ddfad3d7b1e4c4b88e130214c704a93e542479227f3e48d03878e50",
+  "huellas": {
+    "manifiesto": "a44127f656ac30a29f652e3918ca3e3cc8dd3ddb8c6adfca0e02644965b28bbf",
+    "archivos": [
+      {
+        "nombre": "turnos.py",
+        "huella": "ab54b1e242ae851a6b120733420fd6494dadefe61d48cdb30ef8924f25c91f71"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:08:12.367Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "turnos",
+      "orden": "python3 turnos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 cuentas por dato\nhilos  ocupado  datos\n    1      20%    200\n    2      40%    400\n    3      60%    600\n    4      80%    800\n    5     100%   1000\n    6     100%   1000\n6 cuentas por dato\nhilos  ocupado  datos\n    1      33%    167\n    2      67%    334\n    3     100%    500\n    4     100%    500\n    5     100%    500\n    6     100%    500\n",
+      "errores": ""
+    }
+  ]
+}

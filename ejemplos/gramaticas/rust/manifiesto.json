@@ -1,0 +1,28 @@
+{
+  "id": "gramaticas/rust",
+  "titulo": "Una estructura en la condición de un if",
+  "archivos": ["con-parentesis.rs", "condicion.rs"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "sin-parentesis",
+      "titulo": "Sin paréntesis",
+      "orden": "rustc condicion.rs",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    },
+    {
+      "id": "con-parentesis",
+      "titulo": "Con paréntesis",
+      "orden": "rustc con-parentesis.rs\n./con-parentesis",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "es el mismo"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "id": "historia-de-cpp/cambio-callado",
+  "huella": "67bd19843ec147fd71399744fc24a637cfe9ca3790ab9388e0636f77cf018a87",
+  "huellas": {
+    "manifiesto": "0d8542cb7f9b92e3ab1ae4d532c23031a9b08fc7169aee087f79a0a74a56af42",
+    "archivos": [
+      {
+        "nombre": "apuntar.cpp",
+        "huella": "70c4b4b91a3e02883910fb4ff8edc61303d6a22de8b92a2048f7b45cf08e58b0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:48:16.718Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "diecisiete",
+      "orden": "g++ -std=c++17 -Wall -Wextra apuntar.cpp -o apuntar && ./apuntar && clang++ -std=c++17 -Wall -Wextra apuntar.cpp -o apuntar && ./apuntar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un texto: año\nun texto: año\n",
+      "errores": ""
+    },
+    {
+      "id": "veinte",
+      "orden": "g++ -std=c++20 -Wall -Wextra apuntar.cpp -o apuntar && ./apuntar && clang++ -std=c++20 -Wall -Wextra apuntar.cpp -o apuntar && ./apuntar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un bool: 1\nun bool: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso",
+      "orden": "clang++ -std=c++17 -Wc++20-compat -c apuntar.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "apuntar.cpp:6:22: warning: type of UTF-8 string literal will change from array of const char to array of const char8_t in C++20 [-Wc++20-compat]\n    6 | int main() { apuntar(u8\"año\"); }\n      |                      ^\napuntar.cpp:6:22: note: remove 'u8' prefix to avoid a change of behavior; Clang encodes unprefixed narrow string literals as UTF-8\n    6 | int main() { apuntar(u8\"año\"); }\n      |                      ^~\n1 warning generated.\n"
+    }
+  ]
+}

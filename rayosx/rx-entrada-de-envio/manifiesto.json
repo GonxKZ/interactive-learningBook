@@ -1,0 +1,55 @@
+{
+  "id": "rx-entrada-de-envio",
+  "titulo": "Los 64 bytes de una petición y los 16 de su respuesta",
+  "archivo": "entrada.c",
+  "capas": [
+    {
+      "id": "sitios",
+      "genera": "disposicion",
+      "opciones": "-std=gnu23"
+    },
+    {
+      "id": "x86-64",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=gnu23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "sitios",
+      "contiene": "__s32 fd",
+      "texto": "Va en el 4. Un entero de 4 bytes tiene que empezar en un múltiplo de 4, y los tres campos de antes ocupan justo esos cuatro bytes, así que no hay relleno."
+    },
+    {
+      "capa": "sitios",
+      "contiene": "__u32 rw_flags",
+      "texto": "Lo que significan sus bits depende de la operación. En la cabecera de Linux, este sitio y varios más tienen un nombre distinto para cada una."
+    },
+    {
+      "capa": "sitios",
+      "contiene": "sizeof=64",
+      "texto": "Lo que mide una línea de caché. Preparar una petición estropea una línea y no dos."
+    },
+    {
+      "capa": "sitios",
+      "contiene": "sizeof=16",
+      "texto": "Caben cuatro respuestas en una línea de caché."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "$23, (%rdi)",
+      "texto": "Escribe cuatro bytes de una vez, `opcode` con el 23 y `flags` e `ioprio` con ceros."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "$5, 24(%rdi)",
+      "texto": "Ocho bytes, `len` con el 5 y `rw_flags` a cero detrás."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "xmm0, 40(%rdi)",
+      "texto": "Dieciséis ceros sobre los campos que no se usan. Hacen falta, porque en el hueco queda lo de la petición anterior."
+    }
+  ]
+}

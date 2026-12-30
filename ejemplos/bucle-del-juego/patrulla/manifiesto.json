@@ -1,0 +1,21 @@
+{
+  "id": "bucle-del-juego/patrulla",
+  "titulo": "Una patrulla escrita de un tirón y escrita por pasos",
+  "archivos": [
+    "patrulla.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror patrulla.cpp -o patrulla && ./patrulla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la corutina ha pedido 128 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,56 @@
+{
+  "id": "jvm/excepcion",
+  "titulo": "Volver con un número o con una excepción",
+  "archivos": [
+    "Media.java"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Una excepción que se recoge y otra que no",
+      "orden": "javac Media.java && java Media",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1,
+        "salida": {
+          "contiene": "99"
+        }
+      }
+    },
+    {
+      "id": "tabla",
+      "titulo": "Las instrucciones y la tabla de excepciones",
+      "orden": "javap -c Media | sed -n '/int media/,/Arithmetic/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Exception table"
+        }
+      }
+    },
+    {
+      "id": "main",
+      "titulo": "La llamada, en main",
+      "orden": "javap -c Media | sed -n '/void main/,/println/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bipush"
+        }
+      }
+    },
+    {
+      "id": "nombres",
+      "titulo": "Compilado con los nombres de las variables",
+      "orden": "javac -g Media.java && java Media",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1,
+        "salida": {
+          "contiene": "99"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,39 @@
+{
+  "id": "registros-de-gpu/espacios",
+  "huella": "0ab850ef100d2ca64244b1e59d844a55d0e7a302101de34307231a1141d093bb",
+  "huellas": {
+    "manifiesto": "fc3fa08f3b81e5fbd03cd8edf59d3c09d536cf981f0b15fd5c868140ab08faed",
+    "archivos": [
+      {
+        "nombre": "espacios.cu",
+        "huella": "b26a23014aab9d10ad9b46543d70b9dd5e19cc89cff237c5d9921813947f5bc0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:55:39.388Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "ptx",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -ptx espacios.cu -o - | grep -E '^\\.(const|global)|\\.(param|local|shared)|\\.reg \\.f32|(ld|st)\\.'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": ".const .align 4 .b8 pesos[16];\n.global .align 4 .f32 total;\n\t.param .u64 _Z7de_todoPKfi_param_0,\n\t.param .u32 _Z7de_todoPKfi_param_1\n\t.local .align 16 .b8 \t__local_depot0[16];\n\t.reg .f32 \t%f<15>;\n\t.shared .align 4 .b8 _ZZ7de_todoPKfiE4hoja[128];\n\tld.param.u64 \t%rd1, [_Z7de_todoPKfi_param_0];\n\tld.param.u32 \t%r1, [_Z7de_todoPKfi_param_1];\n\tld.const.f32 \t%f1, [pesos];\n\tld.global.f32 \t%f2, [%rd2];\n\tld.const.f32 \t%f3, [pesos+4];\n\tld.global.f32 \t%f4, [%rd2+4];\n\tld.const.f32 \t%f5, [pesos+8];\n\tld.global.f32 \t%f6, [%rd2+8];\n\tld.const.f32 \t%f7, [pesos+12];\n\tld.global.f32 \t%f8, [%rd2+12];\n\tst.local.v4.f32 \t[%rd4], {%f12, %f11, %f10, %f9};\n\tld.local.f32 \t%f13, [%rd6];\n\tst.shared.f32 \t[%r5], %f13;\n\tld.shared.f32 \t%f14, [_ZZ7de_todoPKfiE4hoja+124];\n\tst.global.f32 \t[total], %f14;\n",
+      "errores": ""
+    },
+    {
+      "id": "sass",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin espacios.cu -o espacios.cubin && cuobjdump -sass espacios.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep -E 'c\\[0x[03]\\]\\[0x(16|0|4|8|c)|LDG|STG|LDS|STS|LDL|STL'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0010  MOV R2, c[0x0][0x160] ;\n0020  IMAD.MOV.U32 R3, RZ, RZ, c[0x0][0x164] ;\n0040  LDG.E R4, [R2.64+0x4] ;\n0050  LDG.E R5, [R2.64+0x8] ;\n0060  LDG.E R6, [R2.64+0xc] ;\n0070  LDG.E R0, [R2.64] ;\n00a0  IMAD R7, R7, c[0x0][0x168], RZ ;\n0100  FMUL R4, R4, c[0x3][0x4] ;\n0110  FMUL R5, R5, c[0x3][0x8] ;\n0120  FMUL R6, R6, c[0x3][0xc] ;\n0130  FMUL R0, R0, c[0x3][0x0] ;\n0170  STS [R8.X4], R0 ;\n01a0  LDS R5, [0x7c] ;\n01d0  STG.E [R2.64], R5 ;\n",
+      "errores": ""
+    }
+  ]
+}

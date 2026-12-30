@@ -1,0 +1,29 @@
+{
+  "id": "disenar-un-sistema/particiones",
+  "huella": "f2741190215085410b54f9c9474c20193f87c99be5fd063e25b3b4b69e8067d1",
+  "huellas": {
+    "manifiesto": "562a588c66df32a6fd9ada2ad4e6d7ea78706d75f8f1768c956003789ef7ebdb",
+    "archivos": [
+      {
+        "nombre": "particiones.py",
+        "huella": "25d359684f174a145db17710baab962672611061721313de3c2f0690788c63df"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:52:09.059Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "reparto",
+      "orden": "python3 particiones.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "              fotos que guarda  visitas que atiende  máquinas por página\n                    la que más           la que más\npor dueño               1.05 x               1.45 x                  1.0\npor foto                1.00 x               1.09 x                  6.3\n",
+      "errores": ""
+    }
+  ]
+}

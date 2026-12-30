@@ -1,0 +1,30 @@
+{"id":"rx-programa-que-se-reproduce","huella":"b716697ce4ca67f5398816c5ce9c2c5488af2014ca4d1ceefa7da7d656b1e75a","huellas":{"manifiesto":"c2091493f303fddfd4b5624b263251ba2e1db29007b61c6281311c9d656315d8","archivos":[{"nombre":"copia.c","huella":"ac65105b61c8fb78c742b02789b33716c3a1b428342513fd8966ed055bc59b73"}]},"generado":"2026-12-23T11:00:18.451Z","herramientas":{"clang":"Ubuntu clang version 21.1.8 (6ubuntu1)","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic"},"capas":[
+{"id":"ir","profundidad":"intermedia","variante":"Clang 21.1 · -O1","gramatica":"llvm","procedencia":{"clase":"generada","orden":"clang -O1 -fno-discard-value-names -S -emit-llvm -o - copia.c"},"lineas":[
+{"texto":"@.str = private unnamed_addr constant [77 x i8] c\"#include <stdio.h>%cint main(void){char*s=%c%s%c;printf(s,10,34,s,34,10);}%c\\00\", align 1","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"define dso_local noundef i32 @main() local_unnamed_addr {","origenes":[{"linea":2,"columna":1,"lineaFinal":2,"columnaFinal":15}]},
+{"texto":"entry:","origenes":[]},
+{"texto":"  %call = tail call i32 (ptr, ...) @printf(ptr noundef nonnull dereferenceable(1) @.str, i32 noundef 10, i32 noundef 34, ptr noundef nonnull @.str, i32 noundef 34, i32 noundef 10)","origenes":[{"linea":2,"columna":102,"lineaFinal":2,"columnaFinal":125}]},
+{"texto":"  ret i32 0","origenes":[{"linea":2,"columna":126,"lineaFinal":2,"columnaFinal":127}]},
+{"texto":"}","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"declare noundef i32 @printf(ptr noundef readonly captures(none), ...) local_unnamed_addr","origenes":[]}
+]},
+{"id":"ensamblador","profundidad":"ensamblador","variante":"x86-64 · Clang 21.1 · -O1","gramatica":"asm","procedencia":{"clase":"generada","orden":"clang -O1 -fno-verbose-asm -S -o - copia.c"},"lineas":[
+{"texto":"main:","origenes":[{"linea":2,"columna":1,"lineaFinal":2,"columnaFinal":15}]},
+{"texto":"\tpushq\t%rax","origenes":[{"linea":2,"columna":1,"lineaFinal":2,"columnaFinal":15}]},
+{"texto":"\tleaq\t.L.str(%rip), %rcx","origenes":[{"linea":2,"columna":102,"lineaFinal":2,"columnaFinal":125}]},
+{"texto":"\tmovq\t%rcx, %rdi","origenes":[{"linea":2,"columna":102,"lineaFinal":2,"columnaFinal":125}]},
+{"texto":"\tmovl\t$10, %esi","origenes":[{"linea":2,"columna":102,"lineaFinal":2,"columnaFinal":125}]},
+{"texto":"\tmovl\t$34, %edx","origenes":[{"linea":2,"columna":102,"lineaFinal":2,"columnaFinal":125}]},
+{"texto":"\tmovl\t$34, %r8d","origenes":[{"linea":2,"columna":102,"lineaFinal":2,"columnaFinal":125}]},
+{"texto":"\tmovl\t$10, %r9d","origenes":[{"linea":2,"columna":102,"lineaFinal":2,"columnaFinal":125}]},
+{"texto":"\txorl\t%eax, %eax","origenes":[{"linea":2,"columna":102,"lineaFinal":2,"columnaFinal":125}]},
+{"texto":"\tcallq\tprintf@PLT","origenes":[{"linea":2,"columna":102,"lineaFinal":2,"columnaFinal":125}]},
+{"texto":"\txorl\t%eax, %eax","origenes":[{"linea":2,"columna":126,"lineaFinal":2,"columnaFinal":127}]},
+{"texto":"\tpopq\t%rcx","origenes":[{"linea":2,"columna":126,"lineaFinal":2,"columnaFinal":127}]},
+{"texto":"\tretq","origenes":[{"linea":2,"columna":126,"lineaFinal":2,"columnaFinal":127}]},
+{"texto":".L.str:","origenes":[]},
+{"texto":"\t.asciz\t\"#include <stdio.h>%cint main(void){char*s=%c%s%c;printf(s,10,34,s,34,10);}%c\"","origenes":[]}
+]}
+]}

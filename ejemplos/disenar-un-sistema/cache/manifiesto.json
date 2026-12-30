@@ -1,0 +1,33 @@
+{
+  "id": "disenar-un-sistema/cache",
+  "titulo": "Lo que puede salir mal con una caché",
+  "archivos": [
+    "estampida.py",
+    "orden.py"
+  ],
+  "pasos": [
+    {
+      "id": "estampida",
+      "titulo": "Cien que piden lo mismo",
+      "orden": "python3 estampida.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin juntar    100 lecturas del disco"
+        }
+      }
+    },
+    {
+      "id": "orden",
+      "titulo": "Leer y escribir a la vez",
+      "orden": "python3 orden.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "uno lee, y otro escribe y borra         1 de 10"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

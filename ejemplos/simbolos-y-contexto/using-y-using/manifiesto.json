@@ -1,0 +1,51 @@
+{
+  "id": "simbolos-y-contexto/using-y-using",
+  "titulo": "Traer un nombre o traerlos todos",
+  "determinista": true,
+  "archivos": [
+    "declaracion.cpp",
+    "directiva.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "declaracion",
+      "titulo": "GCC, con C++23",
+      "orden": "g++ -std=c++23 -Wall -Wextra declaracion.cpp -o declaracion && ./declaracion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "60"
+        }
+      }
+    },
+    {
+      "id": "declaracion-clang",
+      "titulo": "Clang, con C++23",
+      "orden": "clang++ -std=c++23 -Wall -Wextra declaracion.cpp -o declaracion && ./declaracion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "60"
+        }
+      }
+    },
+    {
+      "id": "directiva",
+      "titulo": "Con using namespace",
+      "orden": "g++ -std=c++23 -c directiva.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    },
+    {
+      "id": "directiva-clang",
+      "titulo": "Con using namespace, en Clang",
+      "orden": "clang++ -std=c++23 -c directiva.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "historia-de-cpp/cuenta-por-dentro",
+  "titulo": "La misma cuenta como clase de C++ y como struct de C",
+  "archivos": [
+    "cuenta.cpp",
+    "cuenta.c"
+  ],
+  "pasos": [
+    {
+      "id": "cpp",
+      "titulo": "La clase, compilada como C++",
+      "orden": "g++ -std=c++23 -O2 -S -masm=intel -fcf-protection=none cuenta.cpp -o - | c++filt | grep -vE '^\\s+\\.|^\\s*#|^\\.L[A-Z]' | sed 's/ *#.*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "add\teax, esi"
+        }
+      }
+    },
+    {
+      "id": "c",
+      "titulo": "La struct, compilada como C",
+      "orden": "gcc -std=c23 -O2 -S -masm=intel -fcf-protection=none cuenta.c -o - | c++filt | grep -vE '^\\s+\\.|^\\s*#|^\\.L[A-Z]' | sed 's/ *#.*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "add\teax, esi"
+        }
+      }
+    },
+    {
+      "id": "nombre",
+      "titulo": "Cómo se llama la función en el archivo objeto",
+      "orden": "g++ -std=c++23 -O2 -c cuenta.cpp && nm cuenta.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "_ZN6Cuenta5sumarEi"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

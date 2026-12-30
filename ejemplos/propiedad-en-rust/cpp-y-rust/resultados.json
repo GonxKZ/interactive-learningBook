@@ -1,0 +1,54 @@
+{
+  "id": "propiedad-en-rust/cpp-y-rust",
+  "huella": "e119f7212a98f43f11db0818bee99a7e4cd780794764426e5878021ca4500769",
+  "huellas": {
+    "manifiesto": "4b1dd733a0f4190fd864c2a138eabd816574011ee858761dd6f8a156ebf05736",
+    "archivos": [
+      {
+        "nombre": "aviso.cpp",
+        "huella": "f8e27902efbc4b086e3f81c63ff215fb04b6437cc6cb255ebe56ebc3fc66c998"
+      },
+      {
+        "nombre": "aviso.rs",
+        "huella": "818a226be03cc113a05d67be19fb56c009bc96152da1d6dd3d93eb78c453e0e2"
+      },
+      {
+        "nombre": "usar.cpp",
+        "huella": "a6966b503a92c39639a305ba8bfcec8237a6dbeeb901aa9fadf43471581fea0e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:00:27.688Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra aviso.cpp -o aviso && ./aviso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fin\nse destruye «uno»\nse destruye «»\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 aviso.rs && ./aviso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fin\nse destruye «uno»\n",
+      "errores": ""
+    },
+    {
+      "id": "usar",
+      "orden": "g++ -std=c++23 -Wall -Wextra usar.cpp -o usar && ./usar",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "/usr/include/c++/15/bits/unique_ptr.h:455: constexpr typename std::add_lvalue_reference<_Tp>::type std::unique_ptr<_Tp, _Dp>::operator*() const [with _Tp = int; _Dp = std::default_delete<int>; typename std::add_lvalue_reference<_Tp>::type = int&]: Assertion 'get() != pointer()' failed.\n"
+    }
+  ]
+}

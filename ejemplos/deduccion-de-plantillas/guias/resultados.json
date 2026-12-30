@@ -1,0 +1,126 @@
+{
+  "id": "deduccion-de-plantillas/guias",
+  "huella": "085eddab096de8c996dcf3265259f0c665e82da0e680d081b351714ca3af4453",
+  "huellas": {
+    "manifiesto": "aa5b01da42c55b57c39a4e4629ea049d44a976dda527de8d8f571f5afca92adc",
+    "archivos": [
+      {
+        "nombre": "pila.cpp",
+        "huella": "4364388ed0718da437a6c8f0270bfeaea5643cdc3d48a548ff3a11b8f8bcf0fa"
+      },
+      {
+        "nombre": "pareja.cpp",
+        "huella": "c20b7149802b9668e963d64b82081eccc0d2e5b9a989bada1d45c8da5a7adda2"
+      },
+      {
+        "nombre": "texto.cpp",
+        "huella": "694d056e553d974b8f6a554c1912ac26c2a4ffbf8fc216a6157a0474ac7856ac"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:07:28.327Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "pila",
+      "orden": "g++ -std=c++23 -Wall -Wextra pila.cpp -o pila && ./pila",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Zoe\n",
+      "errores": ""
+    },
+    {
+      "id": "pila-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra pila.cpp -o pila && ./pila",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Zoe\n",
+      "errores": ""
+    },
+    {
+      "id": "pila-sin",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSIN_GUIA pila.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "pila.cpp: In function ‘int main()’:\npila.cpp:24:45: error: class template argument deduction failed:\n   24 |     Pila pila(nombres.begin(), nombres.end());\n      |                                             ^\npila.cpp:24:45: error: no matching function for call to ‘Pila(std::vector<std::__cxx11::basic_string<char> >::iterator, std::vector<std::__cxx11::basic_string<char> >::iterator)’\npila.cpp:24:45: note: there are 2 candidates\npila.cpp:10:5: note: candidate 1: ‘template<class T, class It> Pila(It, It) -> Pila<T>’\n   10 |     Pila(It desde, It hasta) : datos_(desde, hasta) {}\n      |     ^~~~\npila.cpp:10:5: note: template argument deduction/substitution failed:\npila.cpp:24:45: note:   couldn’t deduce template parameter ‘T’\n   24 |     Pila pila(nombres.begin(), nombres.end());\n      |                                             ^\npila.cpp:7:7: note: candidate 2: ‘template<class T> Pila(Pila<T>) -> Pila<T>’\n    7 | class Pila {\n      |       ^~~~\npila.cpp:7:7: note: candidate expects 1 argument, 2 provided\n"
+    },
+    {
+      "id": "pila-sin-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSIN_GUIA pila.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "pila.cpp:24:10: error: no viable constructor or deduction guide for deduction of template arguments of 'Pila'\n   24 |     Pila pila(nombres.begin(), nombres.end());\n      |          ^\npila.cpp:10:5: note: candidate template ignored: couldn't infer template argument 'T'\n   10 |     Pila(It desde, It hasta) : datos_(desde, hasta) {}\n      |     ^\npila.cpp:10:5: note: implicit deduction guide declared as 'template <typename T, typename It> Pila(It desde, It hasta) -> Pila<T>'\npila.cpp:7:7: note: candidate function template not viable: requires 1 argument, but 2 were provided\n    7 | class Pila {\n      |       ^~~~\npila.cpp:7:7: note: implicit deduction guide declared as 'template <typename T> Pila(Pila<T>) -> Pila<T>'\n1 error generated.\n"
+    },
+    {
+      "id": "pareja-sin",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c pareja.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "pareja.cpp: In instantiation of ‘Pareja<T, U>::Pareja(const T&, const U&) [with T = int; U = char [5]]’:\npareja.cpp:16:28:   required from here\n   16 |     Pareja pareja{1, \"hola\"};\n      |                            ^\npareja.cpp:5:46: error: array used as initializer\n    5 |     Pareja(T const& a, U const& b) : una(a), otra(b) {}\n      |                                              ^~~~~~~\n"
+    },
+    {
+      "id": "pareja-sin-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c pareja.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "pareja.cpp:5:51: error: cannot initialize an array element of type 'char' with an lvalue of type 'const char[5]'\n    5 |     Pareja(T const& a, U const& b) : una(a), otra(b) {}\n      |                                                   ^\npareja.cpp:16:12: note: in instantiation of member function 'Pareja<int, char[5]>::Pareja' requested here\n   16 |     Pareja pareja{1, \"hola\"};\n      |            ^\n1 error generated.\n"
+    },
+    {
+      "id": "pareja",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCON_GUIA pareja.cpp -o pareja && ./pareja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 hola\n",
+      "errores": ""
+    },
+    {
+      "id": "pareja-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DCON_GUIA pareja.cpp -o pareja && ./pareja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 hola\n",
+      "errores": ""
+    },
+    {
+      "id": "texto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCON_GUIA texto.cpp -o texto && ./texto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\n",
+      "errores": ""
+    },
+    {
+      "id": "texto-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DCON_GUIA texto.cpp -o texto && ./texto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\n",
+      "errores": ""
+    },
+    {
+      "id": "texto-sin",
+      "orden": "g++ -std=c++23 -Wall -Wextra texto.cpp -o texto && ./texto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false\n",
+      "errores": ""
+    },
+    {
+      "id": "texto-sin-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra texto.cpp -o texto && ./texto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false\n",
+      "errores": ""
+    }
+  ]
+}

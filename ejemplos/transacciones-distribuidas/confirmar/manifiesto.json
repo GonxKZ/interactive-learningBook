@@ -1,0 +1,106 @@
+{
+  "id": "transacciones-distribuidas/confirmar",
+  "titulo": "Una transferencia entre tres ciudades",
+  "archivos": [
+    "red.py",
+    "dosfases.py",
+    "paxos_commit.py",
+    "tresfases.py",
+    "apagones.py",
+    "cuenta.py",
+    "cuanto.py"
+  ],
+  "pasos": [
+    {
+      "id": "sin",
+      "titulo": "Cuándo se entera cada una",
+      "orden": "python3 apagones.py sin",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "122 ms"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "apagones",
+      "titulo": "Madrid se apaga en mitad de dos fases",
+      "orden": "python3 apagones.py dos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "672"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "tres",
+      "titulo": "Con una fase más",
+      "orden": "python3 tresfases.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "255"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "paxos",
+      "titulo": "Madrid se apaga en mitad de Paxos Commit",
+      "orden": "python3 apagones.py paxos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "993"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "cuenta",
+      "titulo": "Los mensajes, contados",
+      "orden": "python3 cuenta.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con F = 0"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "cuanto",
+      "titulo": "Lo que tarda según dónde estén las copias",
+      "orden": "python3 cuanto.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "134.9 ms"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    }
+  ],
+  "determinista": true
+}

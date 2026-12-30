@@ -1,0 +1,21 @@
+{
+  "id": "contenedores/donde-estoy",
+  "titulo": "Un programa que mira a su alrededor",
+  "archivos": [
+    "donde.sh"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "sh donde.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "estratos"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

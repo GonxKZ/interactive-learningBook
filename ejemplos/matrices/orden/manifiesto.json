@@ -1,0 +1,25 @@
+{
+  "id": "matrices/orden",
+  "titulo": "La misma multiplicación con los bloques en tres órdenes",
+  "archivos": [
+    "orden.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Con matrices de 4096 y de 16 384",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 orden.cu -o orden && ./orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^n = 16384 +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 6000
+      }
+    }
+  ],
+  "determinista": false
+}

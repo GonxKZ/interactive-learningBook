@@ -1,0 +1,122 @@
+{
+  "id": "deduccion-con-auto/ejercicios",
+  "huella": "28bc665d3f6a869979cda322d47e4ba5171e909e85e3ff4d73d9b113aeb87a57",
+  "huellas": {
+    "manifiesto": "4832ffa2033e7969a28ed59b4bf1ce5eaeea607703a4c01d067f6e4abc16bd8a",
+    "archivos": [
+      {
+        "nombre": "tipo.hpp",
+        "huella": "12ddd9194e91f51afdcfdce69f8ecbb9b3ac11bcb3d33fd65bbd62e918925600"
+      },
+      {
+        "nombre": "tabla.cpp",
+        "huella": "d4bc32e3e4c848e8bc7f603ae4880b5f69612597f70272f8e1433236aee4d5ea"
+      },
+      {
+        "nombre": "no-valen.cpp",
+        "huella": "21a142d19c59bd03dc0fed9c091546e3a2df1eb989b21795be38200098f4198a"
+      },
+      {
+        "nombre": "elemento.cpp",
+        "huella": "ea95c2a22be4c5a2bdfd4767338b56c42ff0c43beebe60df426eef45d7df22bc"
+      },
+      {
+        "nombre": "que-tipo.cpp",
+        "huella": "b8927c2aed733c6c5a96c4a4e6eee0e314e0c958a2fed628903e21a877d89a3f"
+      },
+      {
+        "nombre": "suma.cpp",
+        "huella": "419b6d1f21b2f3f290190faf88eabfe9805c53b0fa88cb668afa859acb844ab2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:40:17.547Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "g++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "tabla-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "no-valen",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c no-valen.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no-valen.cpp:3:21: error: array must be initialized with a brace-enclosed initializer\n    3 | decltype(auto) c5 = datos;\n      |                     ^~~~~\nno-valen.cpp:4:12: error: cannot bind non-const lvalue reference of type ‘int&’ to an rvalue of type ‘int’\n    4 | auto& d2 = 7;\n      |            ^\n"
+    },
+    {
+      "id": "no-valen-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c no-valen.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no-valen.cpp:3:16: error: array initializer must be an initializer list\n    3 | decltype(auto) c5 = datos;\n      |                ^\nno-valen.cpp:4:7: error: non-const lvalue reference to type 'int' cannot bind to a temporary of type 'int'\n    4 | auto& d2 = 7;\n      |       ^    ~\n2 errors generated.\n"
+    },
+    {
+      "id": "elemento",
+      "orden": "g++ -std=c++23 -Wall -Wextra elemento.cpp -o elemento && ./elemento",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10\nint&\nconst int&\nstd::_Bit_reference\n",
+      "errores": ""
+    },
+    {
+      "id": "elemento-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra elemento.cpp -o elemento && ./elemento",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10\nint &\nconst int &\nstd::_Bit_reference\n",
+      "errores": ""
+    },
+    {
+      "id": "que-tipo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c que-tipo.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "que-tipo.cpp:7:22: error: aggregate ‘Muestra<int> nombre’ has incomplete type and cannot be defined\n    7 | Muestra<decltype(a)> nombre;\n      |                      ^~~~~~\nque-tipo.cpp:8:24: error: aggregate ‘Muestra<int&> expresion’ has incomplete type and cannot be defined\n    8 | Muestra<decltype((a))> expresion;\n      |                        ^~~~~~~~~\n"
+    },
+    {
+      "id": "que-tipo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c que-tipo.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "que-tipo.cpp:7:22: error: implicit instantiation of undefined template 'Muestra<int>'\n    7 | Muestra<decltype(a)> nombre;\n      |                      ^\nque-tipo.cpp:3:27: note: template is declared here\n    3 | template <class T> struct Muestra;\n      |                           ^\nque-tipo.cpp:8:24: error: implicit instantiation of undefined template 'Muestra<int &>'\n    8 | Muestra<decltype((a))> expresion;\n      |                        ^\nque-tipo.cpp:3:27: note: template is declared here\n    3 | template <class T> struct Muestra;\n      |                           ^\n2 errors generated.\n"
+    },
+    {
+      "id": "suma",
+      "orden": "g++ -std=c++23 -Wall -Wextra suma.cpp -o suma && ./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6 7.5 7.5\n",
+      "errores": ""
+    },
+    {
+      "id": "suma-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra suma.cpp -o suma && ./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6 7.5 7.5\n",
+      "errores": ""
+    }
+  ]
+}

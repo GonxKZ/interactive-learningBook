@@ -1,0 +1,57 @@
+{
+  "id": "simd/cola",
+  "huella": "38f096fb1d2fc8c9000430c32964d231da6245abe93b4ba07fe4a0905b74797c",
+  "huellas": {
+    "manifiesto": "24e238135ebdc51293caf77f7271d9abf0567c404dc444c370341f19c0ff51d3",
+    "archivos": [
+      {
+        "nombre": "escala.cpp",
+        "huella": "da9a7ef7e20cbea7d567e12b9780fe3b1583000b1728cc8eeee08b4508d477ad"
+      },
+      {
+        "nombre": "principal.cpp",
+        "huella": "6bfef240e5e108e8b7aafb388ddabcc16515ec4f7de8f3167222f4c5f0f3f0eb"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "70e5b9885d361dbaaac37b7d05263e0e594c2e5d897c9742e991991ee495dd6a"
+      },
+      {
+        "nombre": "medir.sh",
+        "huella": "74ad6f235026de07e971f3859b56e66b3184744e4115cef1aabe440120c0528f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:32:30.468Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 42.58
+  },
+  "pasos": [
+    {
+      "id": "ciclos",
+      "orden": "sh medir.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "números                 1     4     8    15    16    17    31    32   100\nde uno en uno           9    13    20    29    30    32    56    58   158\ncon cola               16    20    16    21    11    15    22    14    28\nmáscara en la cola     13    13    12    13    12    13    12    13    27\nmáscara en todo        11    10    11    11    10    12    13    12    31\n",
+      "errores": ""
+    },
+    {
+      "id": "bucle-con-mascara",
+      "orden": "g++ -std=c++23 -O3 -march=x86-64-v4 --param vect-partial-vector-usage=2 -c escala.cpp\nobjdump -d --no-show-raw-insn --no-addresses -M intel escala.o | c++filt |\n  sed -n '/^<suma_escalada/,/^$/p' | grep -v 'nop' | sed -n '/vmovups zmm.*{k1}/,/j[a-z]* /p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tvmovups zmm1{k1}{z},ZMMWORD PTR [rsi+rax*1]\n\tadd    rax,0x40\n\tvmovups zmm2{k1}{z},ZMMWORD PTR [rcx]\n\tvfmadd132ps zmm1{k1}{z},zmm2,zmm0\n\tvmovups ZMMWORD PTR [rcx]{k1},zmm1\n\tmov    ecx,edx\n\tsub    edx,0x10\n\tvpbroadcastd zmm1,edx\n\tvpcmpnleud k1,zmm1,zmm3\n\tcmp    ecx,0x10\n\tja     <suma_escalada(float*, float const*, float, int)+0x40>\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "reciclar-memoria-compartida/prestamo",
+  "huella": "41cc34fac30becb04a7e0488e1e0fe89bb89deaa7d79ad31393082affef77d30",
+  "huellas": {
+    "manifiesto": "e705d6a67cff03e672e0be774b7d33f3cb0c4255be4e62cc2b81f7a0ad7fa59e",
+    "archivos": [
+      {
+        "nombre": "enseguida.rs",
+        "huella": "ff9889ace41c26d875292e6900482a04cec7dd444a8db053003aaa8ae967abd7"
+      },
+      {
+        "nombre": "contada.rs",
+        "huella": "40a87ca6c9fb7bf88a43be85370753213232066eefab1e1b3c14b7a65b3a50c9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-24T18:04:50.940Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "enseguida",
+      "orden": "rustc --edition 2024 -O enseguida.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0505]: cannot move out of `vigente` because it is borrowed\n  --> enseguida.rs:15:10\n   |\n13 |     let vigente = Box::new(Tarifas { cafe: 130, tostada: 170, desayuno: 300 });\n   |         ------- binding `vigente` declared here\n14 |     let en_la_mano = &vigente;\n   |                      -------- borrow of `vigente` occurs here\n15 |     drop(vigente);\n   |          ^^^^^^^ move out of `vigente` occurs here\n16 |     println!(\"{}\", cobra(en_la_mano));\n   |                          ---------- borrow later used here\n   |\nnote: if `Tarifas` implemented `Clone`, you could clone the value\n  --> enseguida.rs:1:1\n   |\n 1 | struct Tarifas {\n   | ^^^^^^^^^^^^^^ consider implementing `Clone` for this type\n...\n14 |     let en_la_mano = &vigente;\n   |                       ------- you could clone this value\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0505`.\n"
+    },
+    {
+      "id": "contada",
+      "orden": "rustc --edition 2024 -O contada.rs && ./contada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "notas que no suman: 0\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "mutabilidad-interior/cache",
+  "huella": "f0e46895c7c263eb7d0982225bce7b2a1a7104bc9c3073f41c4538d3a1e972e4",
+  "huellas": {
+    "manifiesto": "2dbb2fddd9442d3404cc3168003dde065c6333200fc6e82bbb158e3cff5130a7",
+    "archivos": [
+      {
+        "nombre": "cache.rs",
+        "huella": "d93d63bb35ed99bd87133899b300e69fc59222211820862de64710d72a301d25"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:01:37.207Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "cache",
+      "orden": "rustc --edition 2024 cache.rs && ./cache",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "contando…\n3\n3\n",
+      "errores": ""
+    }
+  ]
+}

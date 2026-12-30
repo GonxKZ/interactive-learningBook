@@ -15,7 +15,7 @@ function dice(codigo: string): string {
 
 const MAL_MAIN = '`main` no puede recibir nada, y aquí tampoco puede devolver nada';
 const SIN_NOMBRE = '`_` no guarda nada, y la mesa no lo entiende: hay que poner un nombre';
-const SOLO_HUECOS = 'la mesa solo entiende `{}`, con el valor detrás de la coma';
+const SOLO_HUECOS = 'la mesa solo entiende `{}` y `{nombre}`';
 const NO_DOCUMENTA =
   'el comentario de tres barras que hay delante no documenta nada: para una nota suelta bastan dos';
 const DE_RUST = 'ya es algo de Rust, y la mesa no entiende que se le cambie';
@@ -63,12 +63,20 @@ describe('leer un programa', () => {
     ['fn main() {\n    let x = 1\n    let y = 2;\n}', '3: se esperaba `;` y hay `let`'],
     ['fn main() {\n    f(1)\n    f(2);\n}', '3: falta un punto y coma en la línea de antes'],
     ['fn main() {\n    { 3 }\n}', '2: un bloque no puede dejar un valor: falta un punto y coma'],
-    ['fn main() {\n    if true { 3 }\n}', '2: un bloque no puede dejar un valor: falta un punto y coma'],
+    ['fn main() {\n    while true { 3 }\n}', '2: un bloque no puede dejar un valor: falta un punto y coma'],
+    ['fn main() {\n    if true { 3 }\n}', '2: un `if` que da un valor necesita un `else`'],
+    ['fn f() -> i32 {\n    if true { 3 } else {\n    }\n}', '2: una rama del `if` da un valor y la otra no'],
+    [
+      'fn f() -> i32 {\n    if true { 3 } else { 4 }\n    5\n}',
+      '3: nadie se queda con el valor que da el `if` de antes',
+    ],
+    ["fn f<'a: >(x: &'a i32) {}", '1: se esperaba un tiempo de vida y hay `>`'],
     ['fn f<T>(x: T) {}', '1: se esperaba un tiempo de vida y hay `T`'],
     ['fn f(x: &&) {}', '1: se esperaba un nombre y hay `)`'],
     ['fn main() {\n    let _ = 1;\n}', `2: ${SIN_NOMBRE}`],
     ['fn main() {\n    let x = _;\n}', `2: ${SIN_NOMBRE}`],
-    ['fn main() {\n    println!("{r}");\n}', `2: ${SOLO_HUECOS}`],
+    ['fn main() {\n    println!("{r}");\n}', '2: no hay ninguna variable que se llame `r`'],
+    ['fn main() {\n    println!("{0}", 1);\n}', `2: ${SOLO_HUECOS}`],
     ['fn main() {\n    println!("{:?}", 1);\n}', `2: ${SOLO_HUECOS}`],
     ['fn main() {\n    println!("{");\n}', `2: ${SOLO_HUECOS}`],
     ['fn main() {\n    println!("a}");\n}', `2: ${SOLO_HUECOS}`],
@@ -151,7 +159,12 @@ describe('los tipos que no casan', () => {
     [['let x = String::new() + 1;'], 'la mesa solo sabe usar `+` con números, y aquí hay `String`'],
     [['let x = true * false;'], 'la mesa solo sabe usar `*` con números, y aquí hay `bool`'],
     [['let x = 1; let y = &x == &x;'], 'la mesa solo sabe usar `==` con números, y aquí hay `&i32`'],
-    [['let x = "a";'], 'los textos solo se usan dentro de `String::from`, `push_str` y `println!`'],
+    [['let x: i32 = "a";'], 'hay un valor de tipo `&str` donde hace falta `i32`'],
+    [['let x: &String = "a";'], 'hay un valor de tipo `str` donde hace falta `String`'],
+    [['let x: &str = String::new();'], 'hay un valor de tipo `String` donde hace falta `&str`'],
+    [['let x: str = "a";'], 'un `str` no tiene un tamaño fijo, y tiene que ir detrás de un `&`'],
+    [['let x: Box<str> = "a";'], 'la mesa no entiende `Box<str>`'],
+    [['let x = "a"; x.push_str("b");'], 'no se puede llamar a `push_str`'],
     [['let x: HashMap = 1;'], 'la mesa no conoce el tipo `HashMap`'],
     [["let x: P<'static> = 1;"], '`P` lleva 0 tiempos de vida'],
     [["let x: &'a i32 = &1;"], "no hay ningún tiempo de vida que se llame `'a`"],
@@ -180,7 +193,7 @@ describe('los tipos que no casan', () => {
     [['uno();'], '`uno` recibe 1 valor y aquí hay 0'],
     [['drop();'], '`drop` recibe un valor'],
     [['drop(1, 2);'], '`drop` recibe un valor'],
-    [['String::from(1);'], '`String::from` recibe un texto entre comillas'],
+    [['String::from(1);'], '`String::from` recibe un texto'],
     [['String::new(1);'], '`String::new` recibe 0 valores y aquí hay 1'],
     [['let v: Vec<i32> = Vec::new(1);'], '`Vec::new` recibe 0 valores y aquí hay 1'],
     [['let v = vec![1]; v.sort();'], 'la mesa no conoce el método `sort`'],

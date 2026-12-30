@@ -1,0 +1,21 @@
+{
+  "id": "tres-dimensiones-sin-gpu/recorte",
+  "titulo": "Una pared que empieza detrás del ojo",
+  "archivos": [
+    "recorte.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Contra dos planos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror recorte.cpp -o recorte && ./recorte",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(6, 2, 4)  s = 40"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

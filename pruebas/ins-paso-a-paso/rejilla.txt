@@ -1,0 +1,5508 @@
+# GNU assembler (GNU Binutils for Ubuntu) 2.46, as -march=generic64+ibt
+- add %al
+- add %ax
+- add %eax
+- add %rax
+- add %bl
+- add %bx
+- add %ebx
+- add %rbx
+- add $5
+- add (%rcx)
+- add *%rax
+- add
+0405 add $5, %al
+047f add $-129, %al
+04c8 add $200, %al
+- add $300, %al
+04ff add $65535, %al
+- add $70000, %al
+04ff add $4294967295, %al
+- add $4294967296, %al
+6683c005 add $5, %ax
+66057fff add $-129, %ax
+6605c800 add $200, %ax
+66052c01 add $300, %ax
+6683c0ff add $65535, %ax
+- add $70000, %ax
+6683c0ff add $4294967295, %ax
+- add $4294967296, %ax
+83c005 add $5, %eax
+057fffffff add $-129, %eax
+05c8000000 add $200, %eax
+052c010000 add $300, %eax
+05ffff0000 add $65535, %eax
+0570110100 add $70000, %eax
+83c0ff add $4294967295, %eax
+- add $4294967296, %eax
+4883c005 add $5, %rax
+48057fffffff add $-129, %rax
+4805c8000000 add $200, %rax
+48052c010000 add $300, %rax
+4805ffff0000 add $65535, %rax
+480570110100 add $70000, %rax
+- add $4294967295, %rax
+- add $4294967296, %rax
+80c305 add $5, %bl
+80c37f add $-129, %bl
+80c3c8 add $200, %bl
+- add $300, %bl
+80c3ff add $65535, %bl
+- add $70000, %bl
+80c3ff add $4294967295, %bl
+- add $4294967296, %bl
+6683c305 add $5, %bx
+6681c37fff add $-129, %bx
+6681c3c800 add $200, %bx
+6681c32c01 add $300, %bx
+6683c3ff add $65535, %bx
+- add $70000, %bx
+6683c3ff add $4294967295, %bx
+- add $4294967296, %bx
+83c305 add $5, %ebx
+81c37fffffff add $-129, %ebx
+81c3c8000000 add $200, %ebx
+81c32c010000 add $300, %ebx
+81c3ffff0000 add $65535, %ebx
+81c370110100 add $70000, %ebx
+83c3ff add $4294967295, %ebx
+- add $4294967296, %ebx
+4883c305 add $5, %rbx
+4881c37fffffff add $-129, %rbx
+4881c3c8000000 add $200, %rbx
+4881c32c010000 add $300, %rbx
+4881c3ffff0000 add $65535, %rbx
+4881c370110100 add $70000, %rbx
+- add $4294967295, %rbx
+- add $4294967296, %rbx
+00c3 add %al, %bl
+- add %al, %bx
+- add %al, %ebx
+- add %al, %rbx
+0001 add %al, (%rcx)
+- add %al, $5
+- add %ax, %bl
+6601c3 add %ax, %bx
+- add %ax, %ebx
+- add %ax, %rbx
+660101 add %ax, (%rcx)
+- add %ax, $5
+- add %eax, %bl
+- add %eax, %bx
+01c3 add %eax, %ebx
+- add %eax, %rbx
+0101 add %eax, (%rcx)
+- add %eax, $5
+- add %rax, %bl
+- add %rax, %bx
+- add %rax, %ebx
+4801c3 add %rax, %rbx
+480101 add %rax, (%rcx)
+- add %rax, $5
+0219 add (%rcx), %bl
+660319 add (%rcx), %bx
+0319 add (%rcx), %ebx
+480319 add (%rcx), %rbx
+- add $5, (%rcx)
+- add $4294967296, (%rcx)
+- add (%rcx), (%rdx)
+- add $5, $6
+- add %rax, %rbx, %rcx
+- addb %al
+- addb %ax
+- addb %eax
+- addb %rax
+- addb %bl
+- addb %bx
+- addb %ebx
+- addb %rbx
+- addb $5
+- addb (%rcx)
+- addb *%rax
+- addb
+0405 addb $5, %al
+047f addb $-129, %al
+04c8 addb $200, %al
+- addb $300, %al
+04ff addb $65535, %al
+- addb $70000, %al
+04ff addb $4294967295, %al
+- addb $4294967296, %al
+- addb $5, %ax
+- addb $-129, %ax
+- addb $200, %ax
+- addb $300, %ax
+- addb $65535, %ax
+- addb $70000, %ax
+- addb $4294967295, %ax
+- addb $4294967296, %ax
+- addb $5, %eax
+- addb $-129, %eax
+- addb $200, %eax
+- addb $300, %eax
+- addb $65535, %eax
+- addb $70000, %eax
+- addb $4294967295, %eax
+- addb $4294967296, %eax
+- addb $5, %rax
+- addb $-129, %rax
+- addb $200, %rax
+- addb $300, %rax
+- addb $65535, %rax
+- addb $70000, %rax
+- addb $4294967295, %rax
+- addb $4294967296, %rax
+80c305 addb $5, %bl
+80c37f addb $-129, %bl
+80c3c8 addb $200, %bl
+- addb $300, %bl
+80c3ff addb $65535, %bl
+- addb $70000, %bl
+80c3ff addb $4294967295, %bl
+- addb $4294967296, %bl
+- addb $5, %bx
+- addb $-129, %bx
+- addb $200, %bx
+- addb $300, %bx
+- addb $65535, %bx
+- addb $70000, %bx
+- addb $4294967295, %bx
+- addb $4294967296, %bx
+- addb $5, %ebx
+- addb $-129, %ebx
+- addb $200, %ebx
+- addb $300, %ebx
+- addb $65535, %ebx
+- addb $70000, %ebx
+- addb $4294967295, %ebx
+- addb $4294967296, %ebx
+- addb $5, %rbx
+- addb $-129, %rbx
+- addb $200, %rbx
+- addb $300, %rbx
+- addb $65535, %rbx
+- addb $70000, %rbx
+- addb $4294967295, %rbx
+- addb $4294967296, %rbx
+00c3 addb %al, %bl
+- addb %al, %bx
+- addb %al, %ebx
+- addb %al, %rbx
+0001 addb %al, (%rcx)
+- addb %al, $5
+- addb %ax, %bl
+- addb %ax, %bx
+- addb %ax, %ebx
+- addb %ax, %rbx
+- addb %ax, (%rcx)
+- addb %ax, $5
+- addb %eax, %bl
+- addb %eax, %bx
+- addb %eax, %ebx
+- addb %eax, %rbx
+- addb %eax, (%rcx)
+- addb %eax, $5
+- addb %rax, %bl
+- addb %rax, %bx
+- addb %rax, %ebx
+- addb %rax, %rbx
+- addb %rax, (%rcx)
+- addb %rax, $5
+0219 addb (%rcx), %bl
+- addb (%rcx), %bx
+- addb (%rcx), %ebx
+- addb (%rcx), %rbx
+800105 addb $5, (%rcx)
+- addb $4294967296, (%rcx)
+- addb (%rcx), (%rdx)
+- addb $5, $6
+- addb %rax, %rbx, %rcx
+- addw %al
+- addw %ax
+- addw %eax
+- addw %rax
+- addw %bl
+- addw %bx
+- addw %ebx
+- addw %rbx
+- addw $5
+- addw (%rcx)
+- addw *%rax
+- addw
+- addw $5, %al
+- addw $-129, %al
+- addw $200, %al
+- addw $300, %al
+- addw $65535, %al
+- addw $70000, %al
+- addw $4294967295, %al
+- addw $4294967296, %al
+6683c005 addw $5, %ax
+66057fff addw $-129, %ax
+6605c800 addw $200, %ax
+66052c01 addw $300, %ax
+6683c0ff addw $65535, %ax
+- addw $70000, %ax
+6683c0ff addw $4294967295, %ax
+- addw $4294967296, %ax
+- addw $5, %eax
+- addw $-129, %eax
+- addw $200, %eax
+- addw $300, %eax
+- addw $65535, %eax
+- addw $70000, %eax
+- addw $4294967295, %eax
+- addw $4294967296, %eax
+- addw $5, %rax
+- addw $-129, %rax
+- addw $200, %rax
+- addw $300, %rax
+- addw $65535, %rax
+- addw $70000, %rax
+- addw $4294967295, %rax
+- addw $4294967296, %rax
+- addw $5, %bl
+- addw $-129, %bl
+- addw $200, %bl
+- addw $300, %bl
+- addw $65535, %bl
+- addw $70000, %bl
+- addw $4294967295, %bl
+- addw $4294967296, %bl
+6683c305 addw $5, %bx
+6681c37fff addw $-129, %bx
+6681c3c800 addw $200, %bx
+6681c32c01 addw $300, %bx
+6683c3ff addw $65535, %bx
+- addw $70000, %bx
+6683c3ff addw $4294967295, %bx
+- addw $4294967296, %bx
+- addw $5, %ebx
+- addw $-129, %ebx
+- addw $200, %ebx
+- addw $300, %ebx
+- addw $65535, %ebx
+- addw $70000, %ebx
+- addw $4294967295, %ebx
+- addw $4294967296, %ebx
+- addw $5, %rbx
+- addw $-129, %rbx
+- addw $200, %rbx
+- addw $300, %rbx
+- addw $65535, %rbx
+- addw $70000, %rbx
+- addw $4294967295, %rbx
+- addw $4294967296, %rbx
+- addw %al, %bl
+- addw %al, %bx
+- addw %al, %ebx
+- addw %al, %rbx
+- addw %al, (%rcx)
+- addw %al, $5
+- addw %ax, %bl
+6601c3 addw %ax, %bx
+- addw %ax, %ebx
+- addw %ax, %rbx
+660101 addw %ax, (%rcx)
+- addw %ax, $5
+- addw %eax, %bl
+- addw %eax, %bx
+- addw %eax, %ebx
+- addw %eax, %rbx
+- addw %eax, (%rcx)
+- addw %eax, $5
+- addw %rax, %bl
+- addw %rax, %bx
+- addw %rax, %ebx
+- addw %rax, %rbx
+- addw %rax, (%rcx)
+- addw %rax, $5
+- addw (%rcx), %bl
+660319 addw (%rcx), %bx
+- addw (%rcx), %ebx
+- addw (%rcx), %rbx
+66830105 addw $5, (%rcx)
+- addw $4294967296, (%rcx)
+- addw (%rcx), (%rdx)
+- addw $5, $6
+- addw %rax, %rbx, %rcx
+- addl %al
+- addl %ax
+- addl %eax
+- addl %rax
+- addl %bl
+- addl %bx
+- addl %ebx
+- addl %rbx
+- addl $5
+- addl (%rcx)
+- addl *%rax
+- addl
+- addl $5, %al
+- addl $-129, %al
+- addl $200, %al
+- addl $300, %al
+- addl $65535, %al
+- addl $70000, %al
+- addl $4294967295, %al
+- addl $4294967296, %al
+- addl $5, %ax
+- addl $-129, %ax
+- addl $200, %ax
+- addl $300, %ax
+- addl $65535, %ax
+- addl $70000, %ax
+- addl $4294967295, %ax
+- addl $4294967296, %ax
+83c005 addl $5, %eax
+057fffffff addl $-129, %eax
+05c8000000 addl $200, %eax
+052c010000 addl $300, %eax
+05ffff0000 addl $65535, %eax
+0570110100 addl $70000, %eax
+83c0ff addl $4294967295, %eax
+- addl $4294967296, %eax
+- addl $5, %rax
+- addl $-129, %rax
+- addl $200, %rax
+- addl $300, %rax
+- addl $65535, %rax
+- addl $70000, %rax
+- addl $4294967295, %rax
+- addl $4294967296, %rax
+- addl $5, %bl
+- addl $-129, %bl
+- addl $200, %bl
+- addl $300, %bl
+- addl $65535, %bl
+- addl $70000, %bl
+- addl $4294967295, %bl
+- addl $4294967296, %bl
+- addl $5, %bx
+- addl $-129, %bx
+- addl $200, %bx
+- addl $300, %bx
+- addl $65535, %bx
+- addl $70000, %bx
+- addl $4294967295, %bx
+- addl $4294967296, %bx
+83c305 addl $5, %ebx
+81c37fffffff addl $-129, %ebx
+81c3c8000000 addl $200, %ebx
+81c32c010000 addl $300, %ebx
+81c3ffff0000 addl $65535, %ebx
+81c370110100 addl $70000, %ebx
+83c3ff addl $4294967295, %ebx
+- addl $4294967296, %ebx
+- addl $5, %rbx
+- addl $-129, %rbx
+- addl $200, %rbx
+- addl $300, %rbx
+- addl $65535, %rbx
+- addl $70000, %rbx
+- addl $4294967295, %rbx
+- addl $4294967296, %rbx
+- addl %al, %bl
+- addl %al, %bx
+- addl %al, %ebx
+- addl %al, %rbx
+- addl %al, (%rcx)
+- addl %al, $5
+- addl %ax, %bl
+- addl %ax, %bx
+- addl %ax, %ebx
+- addl %ax, %rbx
+- addl %ax, (%rcx)
+- addl %ax, $5
+- addl %eax, %bl
+- addl %eax, %bx
+01c3 addl %eax, %ebx
+- addl %eax, %rbx
+0101 addl %eax, (%rcx)
+- addl %eax, $5
+- addl %rax, %bl
+- addl %rax, %bx
+- addl %rax, %ebx
+- addl %rax, %rbx
+- addl %rax, (%rcx)
+- addl %rax, $5
+- addl (%rcx), %bl
+- addl (%rcx), %bx
+0319 addl (%rcx), %ebx
+- addl (%rcx), %rbx
+830105 addl $5, (%rcx)
+- addl $4294967296, (%rcx)
+- addl (%rcx), (%rdx)
+- addl $5, $6
+- addl %rax, %rbx, %rcx
+- addq %al
+- addq %ax
+- addq %eax
+- addq %rax
+- addq %bl
+- addq %bx
+- addq %ebx
+- addq %rbx
+- addq $5
+- addq (%rcx)
+- addq *%rax
+- addq
+- addq $5, %al
+- addq $-129, %al
+- addq $200, %al
+- addq $300, %al
+- addq $65535, %al
+- addq $70000, %al
+- addq $4294967295, %al
+- addq $4294967296, %al
+- addq $5, %ax
+- addq $-129, %ax
+- addq $200, %ax
+- addq $300, %ax
+- addq $65535, %ax
+- addq $70000, %ax
+- addq $4294967295, %ax
+- addq $4294967296, %ax
+- addq $5, %eax
+- addq $-129, %eax
+- addq $200, %eax
+- addq $300, %eax
+- addq $65535, %eax
+- addq $70000, %eax
+- addq $4294967295, %eax
+- addq $4294967296, %eax
+4883c005 addq $5, %rax
+48057fffffff addq $-129, %rax
+4805c8000000 addq $200, %rax
+48052c010000 addq $300, %rax
+4805ffff0000 addq $65535, %rax
+480570110100 addq $70000, %rax
+- addq $4294967295, %rax
+- addq $4294967296, %rax
+- addq $5, %bl
+- addq $-129, %bl
+- addq $200, %bl
+- addq $300, %bl
+- addq $65535, %bl
+- addq $70000, %bl
+- addq $4294967295, %bl
+- addq $4294967296, %bl
+- addq $5, %bx
+- addq $-129, %bx
+- addq $200, %bx
+- addq $300, %bx
+- addq $65535, %bx
+- addq $70000, %bx
+- addq $4294967295, %bx
+- addq $4294967296, %bx
+- addq $5, %ebx
+- addq $-129, %ebx
+- addq $200, %ebx
+- addq $300, %ebx
+- addq $65535, %ebx
+- addq $70000, %ebx
+- addq $4294967295, %ebx
+- addq $4294967296, %ebx
+4883c305 addq $5, %rbx
+4881c37fffffff addq $-129, %rbx
+4881c3c8000000 addq $200, %rbx
+4881c32c010000 addq $300, %rbx
+4881c3ffff0000 addq $65535, %rbx
+4881c370110100 addq $70000, %rbx
+- addq $4294967295, %rbx
+- addq $4294967296, %rbx
+- addq %al, %bl
+- addq %al, %bx
+- addq %al, %ebx
+- addq %al, %rbx
+- addq %al, (%rcx)
+- addq %al, $5
+- addq %ax, %bl
+- addq %ax, %bx
+- addq %ax, %ebx
+- addq %ax, %rbx
+- addq %ax, (%rcx)
+- addq %ax, $5
+- addq %eax, %bl
+- addq %eax, %bx
+- addq %eax, %ebx
+- addq %eax, %rbx
+- addq %eax, (%rcx)
+- addq %eax, $5
+- addq %rax, %bl
+- addq %rax, %bx
+- addq %rax, %ebx
+4801c3 addq %rax, %rbx
+480101 addq %rax, (%rcx)
+- addq %rax, $5
+- addq (%rcx), %bl
+- addq (%rcx), %bx
+- addq (%rcx), %ebx
+480319 addq (%rcx), %rbx
+48830105 addq $5, (%rcx)
+- addq $4294967296, (%rcx)
+- addq (%rcx), (%rdx)
+- addq $5, $6
+- addq %rax, %rbx, %rcx
+- cmp %al
+- cmp %ax
+- cmp %eax
+- cmp %rax
+- cmp %bl
+- cmp %bx
+- cmp %ebx
+- cmp %rbx
+- cmp $5
+- cmp (%rcx)
+- cmp *%rax
+- cmp
+3c05 cmp $5, %al
+3c7f cmp $-129, %al
+3cc8 cmp $200, %al
+- cmp $300, %al
+3cff cmp $65535, %al
+- cmp $70000, %al
+3cff cmp $4294967295, %al
+- cmp $4294967296, %al
+6683f805 cmp $5, %ax
+663d7fff cmp $-129, %ax
+663dc800 cmp $200, %ax
+663d2c01 cmp $300, %ax
+6683f8ff cmp $65535, %ax
+- cmp $70000, %ax
+6683f8ff cmp $4294967295, %ax
+- cmp $4294967296, %ax
+83f805 cmp $5, %eax
+3d7fffffff cmp $-129, %eax
+3dc8000000 cmp $200, %eax
+3d2c010000 cmp $300, %eax
+3dffff0000 cmp $65535, %eax
+3d70110100 cmp $70000, %eax
+83f8ff cmp $4294967295, %eax
+- cmp $4294967296, %eax
+4883f805 cmp $5, %rax
+483d7fffffff cmp $-129, %rax
+483dc8000000 cmp $200, %rax
+483d2c010000 cmp $300, %rax
+483dffff0000 cmp $65535, %rax
+483d70110100 cmp $70000, %rax
+- cmp $4294967295, %rax
+- cmp $4294967296, %rax
+80fb05 cmp $5, %bl
+80fb7f cmp $-129, %bl
+80fbc8 cmp $200, %bl
+- cmp $300, %bl
+80fbff cmp $65535, %bl
+- cmp $70000, %bl
+80fbff cmp $4294967295, %bl
+- cmp $4294967296, %bl
+6683fb05 cmp $5, %bx
+6681fb7fff cmp $-129, %bx
+6681fbc800 cmp $200, %bx
+6681fb2c01 cmp $300, %bx
+6683fbff cmp $65535, %bx
+- cmp $70000, %bx
+6683fbff cmp $4294967295, %bx
+- cmp $4294967296, %bx
+83fb05 cmp $5, %ebx
+81fb7fffffff cmp $-129, %ebx
+81fbc8000000 cmp $200, %ebx
+81fb2c010000 cmp $300, %ebx
+81fbffff0000 cmp $65535, %ebx
+81fb70110100 cmp $70000, %ebx
+83fbff cmp $4294967295, %ebx
+- cmp $4294967296, %ebx
+4883fb05 cmp $5, %rbx
+4881fb7fffffff cmp $-129, %rbx
+4881fbc8000000 cmp $200, %rbx
+4881fb2c010000 cmp $300, %rbx
+4881fbffff0000 cmp $65535, %rbx
+4881fb70110100 cmp $70000, %rbx
+- cmp $4294967295, %rbx
+- cmp $4294967296, %rbx
+38c3 cmp %al, %bl
+- cmp %al, %bx
+- cmp %al, %ebx
+- cmp %al, %rbx
+3801 cmp %al, (%rcx)
+- cmp %al, $5
+- cmp %ax, %bl
+6639c3 cmp %ax, %bx
+- cmp %ax, %ebx
+- cmp %ax, %rbx
+663901 cmp %ax, (%rcx)
+- cmp %ax, $5
+- cmp %eax, %bl
+- cmp %eax, %bx
+39c3 cmp %eax, %ebx
+- cmp %eax, %rbx
+3901 cmp %eax, (%rcx)
+- cmp %eax, $5
+- cmp %rax, %bl
+- cmp %rax, %bx
+- cmp %rax, %ebx
+4839c3 cmp %rax, %rbx
+483901 cmp %rax, (%rcx)
+- cmp %rax, $5
+3a19 cmp (%rcx), %bl
+663b19 cmp (%rcx), %bx
+3b19 cmp (%rcx), %ebx
+483b19 cmp (%rcx), %rbx
+- cmp $5, (%rcx)
+- cmp $4294967296, (%rcx)
+- cmp (%rcx), (%rdx)
+- cmp $5, $6
+- cmp %rax, %rbx, %rcx
+- cmpb %al
+- cmpb %ax
+- cmpb %eax
+- cmpb %rax
+- cmpb %bl
+- cmpb %bx
+- cmpb %ebx
+- cmpb %rbx
+- cmpb $5
+- cmpb (%rcx)
+- cmpb *%rax
+- cmpb
+3c05 cmpb $5, %al
+3c7f cmpb $-129, %al
+3cc8 cmpb $200, %al
+- cmpb $300, %al
+3cff cmpb $65535, %al
+- cmpb $70000, %al
+3cff cmpb $4294967295, %al
+- cmpb $4294967296, %al
+- cmpb $5, %ax
+- cmpb $-129, %ax
+- cmpb $200, %ax
+- cmpb $300, %ax
+- cmpb $65535, %ax
+- cmpb $70000, %ax
+- cmpb $4294967295, %ax
+- cmpb $4294967296, %ax
+- cmpb $5, %eax
+- cmpb $-129, %eax
+- cmpb $200, %eax
+- cmpb $300, %eax
+- cmpb $65535, %eax
+- cmpb $70000, %eax
+- cmpb $4294967295, %eax
+- cmpb $4294967296, %eax
+- cmpb $5, %rax
+- cmpb $-129, %rax
+- cmpb $200, %rax
+- cmpb $300, %rax
+- cmpb $65535, %rax
+- cmpb $70000, %rax
+- cmpb $4294967295, %rax
+- cmpb $4294967296, %rax
+80fb05 cmpb $5, %bl
+80fb7f cmpb $-129, %bl
+80fbc8 cmpb $200, %bl
+- cmpb $300, %bl
+80fbff cmpb $65535, %bl
+- cmpb $70000, %bl
+80fbff cmpb $4294967295, %bl
+- cmpb $4294967296, %bl
+- cmpb $5, %bx
+- cmpb $-129, %bx
+- cmpb $200, %bx
+- cmpb $300, %bx
+- cmpb $65535, %bx
+- cmpb $70000, %bx
+- cmpb $4294967295, %bx
+- cmpb $4294967296, %bx
+- cmpb $5, %ebx
+- cmpb $-129, %ebx
+- cmpb $200, %ebx
+- cmpb $300, %ebx
+- cmpb $65535, %ebx
+- cmpb $70000, %ebx
+- cmpb $4294967295, %ebx
+- cmpb $4294967296, %ebx
+- cmpb $5, %rbx
+- cmpb $-129, %rbx
+- cmpb $200, %rbx
+- cmpb $300, %rbx
+- cmpb $65535, %rbx
+- cmpb $70000, %rbx
+- cmpb $4294967295, %rbx
+- cmpb $4294967296, %rbx
+38c3 cmpb %al, %bl
+- cmpb %al, %bx
+- cmpb %al, %ebx
+- cmpb %al, %rbx
+3801 cmpb %al, (%rcx)
+- cmpb %al, $5
+- cmpb %ax, %bl
+- cmpb %ax, %bx
+- cmpb %ax, %ebx
+- cmpb %ax, %rbx
+- cmpb %ax, (%rcx)
+- cmpb %ax, $5
+- cmpb %eax, %bl
+- cmpb %eax, %bx
+- cmpb %eax, %ebx
+- cmpb %eax, %rbx
+- cmpb %eax, (%rcx)
+- cmpb %eax, $5
+- cmpb %rax, %bl
+- cmpb %rax, %bx
+- cmpb %rax, %ebx
+- cmpb %rax, %rbx
+- cmpb %rax, (%rcx)
+- cmpb %rax, $5
+3a19 cmpb (%rcx), %bl
+- cmpb (%rcx), %bx
+- cmpb (%rcx), %ebx
+- cmpb (%rcx), %rbx
+803905 cmpb $5, (%rcx)
+- cmpb $4294967296, (%rcx)
+- cmpb (%rcx), (%rdx)
+- cmpb $5, $6
+- cmpb %rax, %rbx, %rcx
+- cmpw %al
+- cmpw %ax
+- cmpw %eax
+- cmpw %rax
+- cmpw %bl
+- cmpw %bx
+- cmpw %ebx
+- cmpw %rbx
+- cmpw $5
+- cmpw (%rcx)
+- cmpw *%rax
+- cmpw
+- cmpw $5, %al
+- cmpw $-129, %al
+- cmpw $200, %al
+- cmpw $300, %al
+- cmpw $65535, %al
+- cmpw $70000, %al
+- cmpw $4294967295, %al
+- cmpw $4294967296, %al
+6683f805 cmpw $5, %ax
+663d7fff cmpw $-129, %ax
+663dc800 cmpw $200, %ax
+663d2c01 cmpw $300, %ax
+6683f8ff cmpw $65535, %ax
+- cmpw $70000, %ax
+6683f8ff cmpw $4294967295, %ax
+- cmpw $4294967296, %ax
+- cmpw $5, %eax
+- cmpw $-129, %eax
+- cmpw $200, %eax
+- cmpw $300, %eax
+- cmpw $65535, %eax
+- cmpw $70000, %eax
+- cmpw $4294967295, %eax
+- cmpw $4294967296, %eax
+- cmpw $5, %rax
+- cmpw $-129, %rax
+- cmpw $200, %rax
+- cmpw $300, %rax
+- cmpw $65535, %rax
+- cmpw $70000, %rax
+- cmpw $4294967295, %rax
+- cmpw $4294967296, %rax
+- cmpw $5, %bl
+- cmpw $-129, %bl
+- cmpw $200, %bl
+- cmpw $300, %bl
+- cmpw $65535, %bl
+- cmpw $70000, %bl
+- cmpw $4294967295, %bl
+- cmpw $4294967296, %bl
+6683fb05 cmpw $5, %bx
+6681fb7fff cmpw $-129, %bx
+6681fbc800 cmpw $200, %bx
+6681fb2c01 cmpw $300, %bx
+6683fbff cmpw $65535, %bx
+- cmpw $70000, %bx
+6683fbff cmpw $4294967295, %bx
+- cmpw $4294967296, %bx
+- cmpw $5, %ebx
+- cmpw $-129, %ebx
+- cmpw $200, %ebx
+- cmpw $300, %ebx
+- cmpw $65535, %ebx
+- cmpw $70000, %ebx
+- cmpw $4294967295, %ebx
+- cmpw $4294967296, %ebx
+- cmpw $5, %rbx
+- cmpw $-129, %rbx
+- cmpw $200, %rbx
+- cmpw $300, %rbx
+- cmpw $65535, %rbx
+- cmpw $70000, %rbx
+- cmpw $4294967295, %rbx
+- cmpw $4294967296, %rbx
+- cmpw %al, %bl
+- cmpw %al, %bx
+- cmpw %al, %ebx
+- cmpw %al, %rbx
+- cmpw %al, (%rcx)
+- cmpw %al, $5
+- cmpw %ax, %bl
+6639c3 cmpw %ax, %bx
+- cmpw %ax, %ebx
+- cmpw %ax, %rbx
+663901 cmpw %ax, (%rcx)
+- cmpw %ax, $5
+- cmpw %eax, %bl
+- cmpw %eax, %bx
+- cmpw %eax, %ebx
+- cmpw %eax, %rbx
+- cmpw %eax, (%rcx)
+- cmpw %eax, $5
+- cmpw %rax, %bl
+- cmpw %rax, %bx
+- cmpw %rax, %ebx
+- cmpw %rax, %rbx
+- cmpw %rax, (%rcx)
+- cmpw %rax, $5
+- cmpw (%rcx), %bl
+663b19 cmpw (%rcx), %bx
+- cmpw (%rcx), %ebx
+- cmpw (%rcx), %rbx
+66833905 cmpw $5, (%rcx)
+- cmpw $4294967296, (%rcx)
+- cmpw (%rcx), (%rdx)
+- cmpw $5, $6
+- cmpw %rax, %rbx, %rcx
+- cmpl %al
+- cmpl %ax
+- cmpl %eax
+- cmpl %rax
+- cmpl %bl
+- cmpl %bx
+- cmpl %ebx
+- cmpl %rbx
+- cmpl $5
+- cmpl (%rcx)
+- cmpl *%rax
+- cmpl
+- cmpl $5, %al
+- cmpl $-129, %al
+- cmpl $200, %al
+- cmpl $300, %al
+- cmpl $65535, %al
+- cmpl $70000, %al
+- cmpl $4294967295, %al
+- cmpl $4294967296, %al
+- cmpl $5, %ax
+- cmpl $-129, %ax
+- cmpl $200, %ax
+- cmpl $300, %ax
+- cmpl $65535, %ax
+- cmpl $70000, %ax
+- cmpl $4294967295, %ax
+- cmpl $4294967296, %ax
+83f805 cmpl $5, %eax
+3d7fffffff cmpl $-129, %eax
+3dc8000000 cmpl $200, %eax
+3d2c010000 cmpl $300, %eax
+3dffff0000 cmpl $65535, %eax
+3d70110100 cmpl $70000, %eax
+83f8ff cmpl $4294967295, %eax
+- cmpl $4294967296, %eax
+- cmpl $5, %rax
+- cmpl $-129, %rax
+- cmpl $200, %rax
+- cmpl $300, %rax
+- cmpl $65535, %rax
+- cmpl $70000, %rax
+- cmpl $4294967295, %rax
+- cmpl $4294967296, %rax
+- cmpl $5, %bl
+- cmpl $-129, %bl
+- cmpl $200, %bl
+- cmpl $300, %bl
+- cmpl $65535, %bl
+- cmpl $70000, %bl
+- cmpl $4294967295, %bl
+- cmpl $4294967296, %bl
+- cmpl $5, %bx
+- cmpl $-129, %bx
+- cmpl $200, %bx
+- cmpl $300, %bx
+- cmpl $65535, %bx
+- cmpl $70000, %bx
+- cmpl $4294967295, %bx
+- cmpl $4294967296, %bx
+83fb05 cmpl $5, %ebx
+81fb7fffffff cmpl $-129, %ebx
+81fbc8000000 cmpl $200, %ebx
+81fb2c010000 cmpl $300, %ebx
+81fbffff0000 cmpl $65535, %ebx
+81fb70110100 cmpl $70000, %ebx
+83fbff cmpl $4294967295, %ebx
+- cmpl $4294967296, %ebx
+- cmpl $5, %rbx
+- cmpl $-129, %rbx
+- cmpl $200, %rbx
+- cmpl $300, %rbx
+- cmpl $65535, %rbx
+- cmpl $70000, %rbx
+- cmpl $4294967295, %rbx
+- cmpl $4294967296, %rbx
+- cmpl %al, %bl
+- cmpl %al, %bx
+- cmpl %al, %ebx
+- cmpl %al, %rbx
+- cmpl %al, (%rcx)
+- cmpl %al, $5
+- cmpl %ax, %bl
+- cmpl %ax, %bx
+- cmpl %ax, %ebx
+- cmpl %ax, %rbx
+- cmpl %ax, (%rcx)
+- cmpl %ax, $5
+- cmpl %eax, %bl
+- cmpl %eax, %bx
+39c3 cmpl %eax, %ebx
+- cmpl %eax, %rbx
+3901 cmpl %eax, (%rcx)
+- cmpl %eax, $5
+- cmpl %rax, %bl
+- cmpl %rax, %bx
+- cmpl %rax, %ebx
+- cmpl %rax, %rbx
+- cmpl %rax, (%rcx)
+- cmpl %rax, $5
+- cmpl (%rcx), %bl
+- cmpl (%rcx), %bx
+3b19 cmpl (%rcx), %ebx
+- cmpl (%rcx), %rbx
+833905 cmpl $5, (%rcx)
+- cmpl $4294967296, (%rcx)
+- cmpl (%rcx), (%rdx)
+- cmpl $5, $6
+- cmpl %rax, %rbx, %rcx
+- cmpq %al
+- cmpq %ax
+- cmpq %eax
+- cmpq %rax
+- cmpq %bl
+- cmpq %bx
+- cmpq %ebx
+- cmpq %rbx
+- cmpq $5
+- cmpq (%rcx)
+- cmpq *%rax
+- cmpq
+- cmpq $5, %al
+- cmpq $-129, %al
+- cmpq $200, %al
+- cmpq $300, %al
+- cmpq $65535, %al
+- cmpq $70000, %al
+- cmpq $4294967295, %al
+- cmpq $4294967296, %al
+- cmpq $5, %ax
+- cmpq $-129, %ax
+- cmpq $200, %ax
+- cmpq $300, %ax
+- cmpq $65535, %ax
+- cmpq $70000, %ax
+- cmpq $4294967295, %ax
+- cmpq $4294967296, %ax
+- cmpq $5, %eax
+- cmpq $-129, %eax
+- cmpq $200, %eax
+- cmpq $300, %eax
+- cmpq $65535, %eax
+- cmpq $70000, %eax
+- cmpq $4294967295, %eax
+- cmpq $4294967296, %eax
+4883f805 cmpq $5, %rax
+483d7fffffff cmpq $-129, %rax
+483dc8000000 cmpq $200, %rax
+483d2c010000 cmpq $300, %rax
+483dffff0000 cmpq $65535, %rax
+483d70110100 cmpq $70000, %rax
+- cmpq $4294967295, %rax
+- cmpq $4294967296, %rax
+- cmpq $5, %bl
+- cmpq $-129, %bl
+- cmpq $200, %bl
+- cmpq $300, %bl
+- cmpq $65535, %bl
+- cmpq $70000, %bl
+- cmpq $4294967295, %bl
+- cmpq $4294967296, %bl
+- cmpq $5, %bx
+- cmpq $-129, %bx
+- cmpq $200, %bx
+- cmpq $300, %bx
+- cmpq $65535, %bx
+- cmpq $70000, %bx
+- cmpq $4294967295, %bx
+- cmpq $4294967296, %bx
+- cmpq $5, %ebx
+- cmpq $-129, %ebx
+- cmpq $200, %ebx
+- cmpq $300, %ebx
+- cmpq $65535, %ebx
+- cmpq $70000, %ebx
+- cmpq $4294967295, %ebx
+- cmpq $4294967296, %ebx
+4883fb05 cmpq $5, %rbx
+4881fb7fffffff cmpq $-129, %rbx
+4881fbc8000000 cmpq $200, %rbx
+4881fb2c010000 cmpq $300, %rbx
+4881fbffff0000 cmpq $65535, %rbx
+4881fb70110100 cmpq $70000, %rbx
+- cmpq $4294967295, %rbx
+- cmpq $4294967296, %rbx
+- cmpq %al, %bl
+- cmpq %al, %bx
+- cmpq %al, %ebx
+- cmpq %al, %rbx
+- cmpq %al, (%rcx)
+- cmpq %al, $5
+- cmpq %ax, %bl
+- cmpq %ax, %bx
+- cmpq %ax, %ebx
+- cmpq %ax, %rbx
+- cmpq %ax, (%rcx)
+- cmpq %ax, $5
+- cmpq %eax, %bl
+- cmpq %eax, %bx
+- cmpq %eax, %ebx
+- cmpq %eax, %rbx
+- cmpq %eax, (%rcx)
+- cmpq %eax, $5
+- cmpq %rax, %bl
+- cmpq %rax, %bx
+- cmpq %rax, %ebx
+4839c3 cmpq %rax, %rbx
+483901 cmpq %rax, (%rcx)
+- cmpq %rax, $5
+- cmpq (%rcx), %bl
+- cmpq (%rcx), %bx
+- cmpq (%rcx), %ebx
+483b19 cmpq (%rcx), %rbx
+48833905 cmpq $5, (%rcx)
+- cmpq $4294967296, (%rcx)
+- cmpq (%rcx), (%rdx)
+- cmpq $5, $6
+- cmpq %rax, %rbx, %rcx
+- mov %al
+- mov %ax
+- mov %eax
+- mov %rax
+- mov %bl
+- mov %bx
+- mov %ebx
+- mov %rbx
+- mov $5
+- mov (%rcx)
+- mov *%rax
+- mov
+b005 mov $5, %al
+b07f mov $-129, %al
+b0c8 mov $200, %al
+- mov $300, %al
+b0ff mov $65535, %al
+- mov $70000, %al
+b0ff mov $4294967295, %al
+- mov $4294967296, %al
+66b80500 mov $5, %ax
+66b87fff mov $-129, %ax
+66b8c800 mov $200, %ax
+66b82c01 mov $300, %ax
+66b8ffff mov $65535, %ax
+- mov $70000, %ax
+66b8ffff mov $4294967295, %ax
+- mov $4294967296, %ax
+b805000000 mov $5, %eax
+b87fffffff mov $-129, %eax
+b8c8000000 mov $200, %eax
+b82c010000 mov $300, %eax
+b8ffff0000 mov $65535, %eax
+b870110100 mov $70000, %eax
+b8ffffffff mov $4294967295, %eax
+- mov $4294967296, %eax
+48c7c005000000 mov $5, %rax
+48c7c07fffffff mov $-129, %rax
+48c7c0c8000000 mov $200, %rax
+48c7c02c010000 mov $300, %rax
+48c7c0ffff0000 mov $65535, %rax
+48c7c070110100 mov $70000, %rax
+48b8ffffffff00000000 mov $4294967295, %rax
+48b80000000001000000 mov $4294967296, %rax
+b305 mov $5, %bl
+b37f mov $-129, %bl
+b3c8 mov $200, %bl
+- mov $300, %bl
+b3ff mov $65535, %bl
+- mov $70000, %bl
+b3ff mov $4294967295, %bl
+- mov $4294967296, %bl
+66bb0500 mov $5, %bx
+66bb7fff mov $-129, %bx
+66bbc800 mov $200, %bx
+66bb2c01 mov $300, %bx
+66bbffff mov $65535, %bx
+- mov $70000, %bx
+66bbffff mov $4294967295, %bx
+- mov $4294967296, %bx
+bb05000000 mov $5, %ebx
+bb7fffffff mov $-129, %ebx
+bbc8000000 mov $200, %ebx
+bb2c010000 mov $300, %ebx
+bbffff0000 mov $65535, %ebx
+bb70110100 mov $70000, %ebx
+bbffffffff mov $4294967295, %ebx
+- mov $4294967296, %ebx
+48c7c305000000 mov $5, %rbx
+48c7c37fffffff mov $-129, %rbx
+48c7c3c8000000 mov $200, %rbx
+48c7c32c010000 mov $300, %rbx
+48c7c3ffff0000 mov $65535, %rbx
+48c7c370110100 mov $70000, %rbx
+48bbffffffff00000000 mov $4294967295, %rbx
+48bb0000000001000000 mov $4294967296, %rbx
+88c3 mov %al, %bl
+- mov %al, %bx
+- mov %al, %ebx
+- mov %al, %rbx
+8801 mov %al, (%rcx)
+- mov %al, $5
+- mov %ax, %bl
+6689c3 mov %ax, %bx
+- mov %ax, %ebx
+- mov %ax, %rbx
+668901 mov %ax, (%rcx)
+- mov %ax, $5
+- mov %eax, %bl
+- mov %eax, %bx
+89c3 mov %eax, %ebx
+- mov %eax, %rbx
+8901 mov %eax, (%rcx)
+- mov %eax, $5
+- mov %rax, %bl
+- mov %rax, %bx
+- mov %rax, %ebx
+4889c3 mov %rax, %rbx
+488901 mov %rax, (%rcx)
+- mov %rax, $5
+8a19 mov (%rcx), %bl
+668b19 mov (%rcx), %bx
+8b19 mov (%rcx), %ebx
+488b19 mov (%rcx), %rbx
+- mov $5, (%rcx)
+- mov $4294967296, (%rcx)
+- mov (%rcx), (%rdx)
+- mov $5, $6
+- mov %rax, %rbx, %rcx
+- movb %al
+- movb %ax
+- movb %eax
+- movb %rax
+- movb %bl
+- movb %bx
+- movb %ebx
+- movb %rbx
+- movb $5
+- movb (%rcx)
+- movb *%rax
+- movb
+b005 movb $5, %al
+b07f movb $-129, %al
+b0c8 movb $200, %al
+- movb $300, %al
+b0ff movb $65535, %al
+- movb $70000, %al
+b0ff movb $4294967295, %al
+- movb $4294967296, %al
+- movb $5, %ax
+- movb $-129, %ax
+- movb $200, %ax
+- movb $300, %ax
+- movb $65535, %ax
+- movb $70000, %ax
+- movb $4294967295, %ax
+- movb $4294967296, %ax
+- movb $5, %eax
+- movb $-129, %eax
+- movb $200, %eax
+- movb $300, %eax
+- movb $65535, %eax
+- movb $70000, %eax
+- movb $4294967295, %eax
+- movb $4294967296, %eax
+- movb $5, %rax
+- movb $-129, %rax
+- movb $200, %rax
+- movb $300, %rax
+- movb $65535, %rax
+- movb $70000, %rax
+- movb $4294967295, %rax
+- movb $4294967296, %rax
+b305 movb $5, %bl
+b37f movb $-129, %bl
+b3c8 movb $200, %bl
+- movb $300, %bl
+b3ff movb $65535, %bl
+- movb $70000, %bl
+b3ff movb $4294967295, %bl
+- movb $4294967296, %bl
+- movb $5, %bx
+- movb $-129, %bx
+- movb $200, %bx
+- movb $300, %bx
+- movb $65535, %bx
+- movb $70000, %bx
+- movb $4294967295, %bx
+- movb $4294967296, %bx
+- movb $5, %ebx
+- movb $-129, %ebx
+- movb $200, %ebx
+- movb $300, %ebx
+- movb $65535, %ebx
+- movb $70000, %ebx
+- movb $4294967295, %ebx
+- movb $4294967296, %ebx
+- movb $5, %rbx
+- movb $-129, %rbx
+- movb $200, %rbx
+- movb $300, %rbx
+- movb $65535, %rbx
+- movb $70000, %rbx
+- movb $4294967295, %rbx
+- movb $4294967296, %rbx
+88c3 movb %al, %bl
+- movb %al, %bx
+- movb %al, %ebx
+- movb %al, %rbx
+8801 movb %al, (%rcx)
+- movb %al, $5
+- movb %ax, %bl
+- movb %ax, %bx
+- movb %ax, %ebx
+- movb %ax, %rbx
+- movb %ax, (%rcx)
+- movb %ax, $5
+- movb %eax, %bl
+- movb %eax, %bx
+- movb %eax, %ebx
+- movb %eax, %rbx
+- movb %eax, (%rcx)
+- movb %eax, $5
+- movb %rax, %bl
+- movb %rax, %bx
+- movb %rax, %ebx
+- movb %rax, %rbx
+- movb %rax, (%rcx)
+- movb %rax, $5
+8a19 movb (%rcx), %bl
+- movb (%rcx), %bx
+- movb (%rcx), %ebx
+- movb (%rcx), %rbx
+c60105 movb $5, (%rcx)
+- movb $4294967296, (%rcx)
+- movb (%rcx), (%rdx)
+- movb $5, $6
+- movb %rax, %rbx, %rcx
+- movw %al
+- movw %ax
+- movw %eax
+- movw %rax
+- movw %bl
+- movw %bx
+- movw %ebx
+- movw %rbx
+- movw $5
+- movw (%rcx)
+- movw *%rax
+- movw
+- movw $5, %al
+- movw $-129, %al
+- movw $200, %al
+- movw $300, %al
+- movw $65535, %al
+- movw $70000, %al
+- movw $4294967295, %al
+- movw $4294967296, %al
+66b80500 movw $5, %ax
+66b87fff movw $-129, %ax
+66b8c800 movw $200, %ax
+66b82c01 movw $300, %ax
+66b8ffff movw $65535, %ax
+- movw $70000, %ax
+66b8ffff movw $4294967295, %ax
+- movw $4294967296, %ax
+- movw $5, %eax
+- movw $-129, %eax
+- movw $200, %eax
+- movw $300, %eax
+- movw $65535, %eax
+- movw $70000, %eax
+- movw $4294967295, %eax
+- movw $4294967296, %eax
+- movw $5, %rax
+- movw $-129, %rax
+- movw $200, %rax
+- movw $300, %rax
+- movw $65535, %rax
+- movw $70000, %rax
+- movw $4294967295, %rax
+- movw $4294967296, %rax
+- movw $5, %bl
+- movw $-129, %bl
+- movw $200, %bl
+- movw $300, %bl
+- movw $65535, %bl
+- movw $70000, %bl
+- movw $4294967295, %bl
+- movw $4294967296, %bl
+66bb0500 movw $5, %bx
+66bb7fff movw $-129, %bx
+66bbc800 movw $200, %bx
+66bb2c01 movw $300, %bx
+66bbffff movw $65535, %bx
+- movw $70000, %bx
+66bbffff movw $4294967295, %bx
+- movw $4294967296, %bx
+- movw $5, %ebx
+- movw $-129, %ebx
+- movw $200, %ebx
+- movw $300, %ebx
+- movw $65535, %ebx
+- movw $70000, %ebx
+- movw $4294967295, %ebx
+- movw $4294967296, %ebx
+- movw $5, %rbx
+- movw $-129, %rbx
+- movw $200, %rbx
+- movw $300, %rbx
+- movw $65535, %rbx
+- movw $70000, %rbx
+- movw $4294967295, %rbx
+- movw $4294967296, %rbx
+- movw %al, %bl
+- movw %al, %bx
+- movw %al, %ebx
+- movw %al, %rbx
+- movw %al, (%rcx)
+- movw %al, $5
+- movw %ax, %bl
+6689c3 movw %ax, %bx
+- movw %ax, %ebx
+- movw %ax, %rbx
+668901 movw %ax, (%rcx)
+- movw %ax, $5
+- movw %eax, %bl
+- movw %eax, %bx
+- movw %eax, %ebx
+- movw %eax, %rbx
+- movw %eax, (%rcx)
+- movw %eax, $5
+- movw %rax, %bl
+- movw %rax, %bx
+- movw %rax, %ebx
+- movw %rax, %rbx
+- movw %rax, (%rcx)
+- movw %rax, $5
+- movw (%rcx), %bl
+668b19 movw (%rcx), %bx
+- movw (%rcx), %ebx
+- movw (%rcx), %rbx
+66c7010500 movw $5, (%rcx)
+- movw $4294967296, (%rcx)
+- movw (%rcx), (%rdx)
+- movw $5, $6
+- movw %rax, %rbx, %rcx
+- movl %al
+- movl %ax
+- movl %eax
+- movl %rax
+- movl %bl
+- movl %bx
+- movl %ebx
+- movl %rbx
+- movl $5
+- movl (%rcx)
+- movl *%rax
+- movl
+- movl $5, %al
+- movl $-129, %al
+- movl $200, %al
+- movl $300, %al
+- movl $65535, %al
+- movl $70000, %al
+- movl $4294967295, %al
+- movl $4294967296, %al
+- movl $5, %ax
+- movl $-129, %ax
+- movl $200, %ax
+- movl $300, %ax
+- movl $65535, %ax
+- movl $70000, %ax
+- movl $4294967295, %ax
+- movl $4294967296, %ax
+b805000000 movl $5, %eax
+b87fffffff movl $-129, %eax
+b8c8000000 movl $200, %eax
+b82c010000 movl $300, %eax
+b8ffff0000 movl $65535, %eax
+b870110100 movl $70000, %eax
+b8ffffffff movl $4294967295, %eax
+- movl $4294967296, %eax
+- movl $5, %rax
+- movl $-129, %rax
+- movl $200, %rax
+- movl $300, %rax
+- movl $65535, %rax
+- movl $70000, %rax
+- movl $4294967295, %rax
+- movl $4294967296, %rax
+- movl $5, %bl
+- movl $-129, %bl
+- movl $200, %bl
+- movl $300, %bl
+- movl $65535, %bl
+- movl $70000, %bl
+- movl $4294967295, %bl
+- movl $4294967296, %bl
+- movl $5, %bx
+- movl $-129, %bx
+- movl $200, %bx
+- movl $300, %bx
+- movl $65535, %bx
+- movl $70000, %bx
+- movl $4294967295, %bx
+- movl $4294967296, %bx
+bb05000000 movl $5, %ebx
+bb7fffffff movl $-129, %ebx
+bbc8000000 movl $200, %ebx
+bb2c010000 movl $300, %ebx
+bbffff0000 movl $65535, %ebx
+bb70110100 movl $70000, %ebx
+bbffffffff movl $4294967295, %ebx
+- movl $4294967296, %ebx
+- movl $5, %rbx
+- movl $-129, %rbx
+- movl $200, %rbx
+- movl $300, %rbx
+- movl $65535, %rbx
+- movl $70000, %rbx
+- movl $4294967295, %rbx
+- movl $4294967296, %rbx
+- movl %al, %bl
+- movl %al, %bx
+- movl %al, %ebx
+- movl %al, %rbx
+- movl %al, (%rcx)
+- movl %al, $5
+- movl %ax, %bl
+- movl %ax, %bx
+- movl %ax, %ebx
+- movl %ax, %rbx
+- movl %ax, (%rcx)
+- movl %ax, $5
+- movl %eax, %bl
+- movl %eax, %bx
+89c3 movl %eax, %ebx
+- movl %eax, %rbx
+8901 movl %eax, (%rcx)
+- movl %eax, $5
+- movl %rax, %bl
+- movl %rax, %bx
+- movl %rax, %ebx
+- movl %rax, %rbx
+- movl %rax, (%rcx)
+- movl %rax, $5
+- movl (%rcx), %bl
+- movl (%rcx), %bx
+8b19 movl (%rcx), %ebx
+- movl (%rcx), %rbx
+c70105000000 movl $5, (%rcx)
+- movl $4294967296, (%rcx)
+- movl (%rcx), (%rdx)
+- movl $5, $6
+- movl %rax, %rbx, %rcx
+- movq %al
+- movq %ax
+- movq %eax
+- movq %rax
+- movq %bl
+- movq %bx
+- movq %ebx
+- movq %rbx
+- movq $5
+- movq (%rcx)
+- movq *%rax
+- movq
+- movq $5, %al
+- movq $-129, %al
+- movq $200, %al
+- movq $300, %al
+- movq $65535, %al
+- movq $70000, %al
+- movq $4294967295, %al
+- movq $4294967296, %al
+- movq $5, %ax
+- movq $-129, %ax
+- movq $200, %ax
+- movq $300, %ax
+- movq $65535, %ax
+- movq $70000, %ax
+- movq $4294967295, %ax
+- movq $4294967296, %ax
+- movq $5, %eax
+- movq $-129, %eax
+- movq $200, %eax
+- movq $300, %eax
+- movq $65535, %eax
+- movq $70000, %eax
+- movq $4294967295, %eax
+- movq $4294967296, %eax
+48c7c005000000 movq $5, %rax
+48c7c07fffffff movq $-129, %rax
+48c7c0c8000000 movq $200, %rax
+48c7c02c010000 movq $300, %rax
+48c7c0ffff0000 movq $65535, %rax
+48c7c070110100 movq $70000, %rax
+48b8ffffffff00000000 movq $4294967295, %rax
+48b80000000001000000 movq $4294967296, %rax
+- movq $5, %bl
+- movq $-129, %bl
+- movq $200, %bl
+- movq $300, %bl
+- movq $65535, %bl
+- movq $70000, %bl
+- movq $4294967295, %bl
+- movq $4294967296, %bl
+- movq $5, %bx
+- movq $-129, %bx
+- movq $200, %bx
+- movq $300, %bx
+- movq $65535, %bx
+- movq $70000, %bx
+- movq $4294967295, %bx
+- movq $4294967296, %bx
+- movq $5, %ebx
+- movq $-129, %ebx
+- movq $200, %ebx
+- movq $300, %ebx
+- movq $65535, %ebx
+- movq $70000, %ebx
+- movq $4294967295, %ebx
+- movq $4294967296, %ebx
+48c7c305000000 movq $5, %rbx
+48c7c37fffffff movq $-129, %rbx
+48c7c3c8000000 movq $200, %rbx
+48c7c32c010000 movq $300, %rbx
+48c7c3ffff0000 movq $65535, %rbx
+48c7c370110100 movq $70000, %rbx
+48bbffffffff00000000 movq $4294967295, %rbx
+48bb0000000001000000 movq $4294967296, %rbx
+- movq %al, %bl
+- movq %al, %bx
+- movq %al, %ebx
+- movq %al, %rbx
+- movq %al, (%rcx)
+- movq %al, $5
+- movq %ax, %bl
+- movq %ax, %bx
+- movq %ax, %ebx
+- movq %ax, %rbx
+- movq %ax, (%rcx)
+- movq %ax, $5
+- movq %eax, %bl
+- movq %eax, %bx
+- movq %eax, %ebx
+- movq %eax, %rbx
+- movq %eax, (%rcx)
+- movq %eax, $5
+- movq %rax, %bl
+- movq %rax, %bx
+- movq %rax, %ebx
+4889c3 movq %rax, %rbx
+488901 movq %rax, (%rcx)
+- movq %rax, $5
+- movq (%rcx), %bl
+- movq (%rcx), %bx
+- movq (%rcx), %ebx
+488b19 movq (%rcx), %rbx
+48c70105000000 movq $5, (%rcx)
+- movq $4294967296, (%rcx)
+- movq (%rcx), (%rdx)
+- movq $5, $6
+- movq %rax, %rbx, %rcx
+- test %al
+- test %ax
+- test %eax
+- test %rax
+- test %bl
+- test %bx
+- test %ebx
+- test %rbx
+- test $5
+- test (%rcx)
+- test *%rax
+- test
+a805 test $5, %al
+a87f test $-129, %al
+a8c8 test $200, %al
+- test $300, %al
+a8ff test $65535, %al
+- test $70000, %al
+a8ff test $4294967295, %al
+- test $4294967296, %al
+66a90500 test $5, %ax
+66a97fff test $-129, %ax
+66a9c800 test $200, %ax
+66a92c01 test $300, %ax
+66a9ffff test $65535, %ax
+- test $70000, %ax
+66a9ffff test $4294967295, %ax
+- test $4294967296, %ax
+a905000000 test $5, %eax
+a97fffffff test $-129, %eax
+a9c8000000 test $200, %eax
+a92c010000 test $300, %eax
+a9ffff0000 test $65535, %eax
+a970110100 test $70000, %eax
+a9ffffffff test $4294967295, %eax
+- test $4294967296, %eax
+48a905000000 test $5, %rax
+48a97fffffff test $-129, %rax
+48a9c8000000 test $200, %rax
+48a92c010000 test $300, %rax
+48a9ffff0000 test $65535, %rax
+48a970110100 test $70000, %rax
+- test $4294967295, %rax
+- test $4294967296, %rax
+f6c305 test $5, %bl
+f6c37f test $-129, %bl
+f6c3c8 test $200, %bl
+- test $300, %bl
+f6c3ff test $65535, %bl
+- test $70000, %bl
+f6c3ff test $4294967295, %bl
+- test $4294967296, %bl
+66f7c30500 test $5, %bx
+66f7c37fff test $-129, %bx
+66f7c3c800 test $200, %bx
+66f7c32c01 test $300, %bx
+66f7c3ffff test $65535, %bx
+- test $70000, %bx
+66f7c3ffff test $4294967295, %bx
+- test $4294967296, %bx
+f7c305000000 test $5, %ebx
+f7c37fffffff test $-129, %ebx
+f7c3c8000000 test $200, %ebx
+f7c32c010000 test $300, %ebx
+f7c3ffff0000 test $65535, %ebx
+f7c370110100 test $70000, %ebx
+f7c3ffffffff test $4294967295, %ebx
+- test $4294967296, %ebx
+48f7c305000000 test $5, %rbx
+48f7c37fffffff test $-129, %rbx
+48f7c3c8000000 test $200, %rbx
+48f7c32c010000 test $300, %rbx
+48f7c3ffff0000 test $65535, %rbx
+48f7c370110100 test $70000, %rbx
+- test $4294967295, %rbx
+- test $4294967296, %rbx
+84c3 test %al, %bl
+- test %al, %bx
+- test %al, %ebx
+- test %al, %rbx
+8401 test %al, (%rcx)
+- test %al, $5
+- test %ax, %bl
+6685c3 test %ax, %bx
+- test %ax, %ebx
+- test %ax, %rbx
+668501 test %ax, (%rcx)
+- test %ax, $5
+- test %eax, %bl
+- test %eax, %bx
+85c3 test %eax, %ebx
+- test %eax, %rbx
+8501 test %eax, (%rcx)
+- test %eax, $5
+- test %rax, %bl
+- test %rax, %bx
+- test %rax, %ebx
+4885c3 test %rax, %rbx
+488501 test %rax, (%rcx)
+- test %rax, $5
+8419 test (%rcx), %bl
+668519 test (%rcx), %bx
+8519 test (%rcx), %ebx
+488519 test (%rcx), %rbx
+- test $5, (%rcx)
+- test $4294967296, (%rcx)
+- test (%rcx), (%rdx)
+- test $5, $6
+- test %rax, %rbx, %rcx
+- testb %al
+- testb %ax
+- testb %eax
+- testb %rax
+- testb %bl
+- testb %bx
+- testb %ebx
+- testb %rbx
+- testb $5
+- testb (%rcx)
+- testb *%rax
+- testb
+a805 testb $5, %al
+a87f testb $-129, %al
+a8c8 testb $200, %al
+- testb $300, %al
+a8ff testb $65535, %al
+- testb $70000, %al
+a8ff testb $4294967295, %al
+- testb $4294967296, %al
+- testb $5, %ax
+- testb $-129, %ax
+- testb $200, %ax
+- testb $300, %ax
+- testb $65535, %ax
+- testb $70000, %ax
+- testb $4294967295, %ax
+- testb $4294967296, %ax
+- testb $5, %eax
+- testb $-129, %eax
+- testb $200, %eax
+- testb $300, %eax
+- testb $65535, %eax
+- testb $70000, %eax
+- testb $4294967295, %eax
+- testb $4294967296, %eax
+- testb $5, %rax
+- testb $-129, %rax
+- testb $200, %rax
+- testb $300, %rax
+- testb $65535, %rax
+- testb $70000, %rax
+- testb $4294967295, %rax
+- testb $4294967296, %rax
+f6c305 testb $5, %bl
+f6c37f testb $-129, %bl
+f6c3c8 testb $200, %bl
+- testb $300, %bl
+f6c3ff testb $65535, %bl
+- testb $70000, %bl
+f6c3ff testb $4294967295, %bl
+- testb $4294967296, %bl
+- testb $5, %bx
+- testb $-129, %bx
+- testb $200, %bx
+- testb $300, %bx
+- testb $65535, %bx
+- testb $70000, %bx
+- testb $4294967295, %bx
+- testb $4294967296, %bx
+- testb $5, %ebx
+- testb $-129, %ebx
+- testb $200, %ebx
+- testb $300, %ebx
+- testb $65535, %ebx
+- testb $70000, %ebx
+- testb $4294967295, %ebx
+- testb $4294967296, %ebx
+- testb $5, %rbx
+- testb $-129, %rbx
+- testb $200, %rbx
+- testb $300, %rbx
+- testb $65535, %rbx
+- testb $70000, %rbx
+- testb $4294967295, %rbx
+- testb $4294967296, %rbx
+84c3 testb %al, %bl
+- testb %al, %bx
+- testb %al, %ebx
+- testb %al, %rbx
+8401 testb %al, (%rcx)
+- testb %al, $5
+- testb %ax, %bl
+- testb %ax, %bx
+- testb %ax, %ebx
+- testb %ax, %rbx
+- testb %ax, (%rcx)
+- testb %ax, $5
+- testb %eax, %bl
+- testb %eax, %bx
+- testb %eax, %ebx
+- testb %eax, %rbx
+- testb %eax, (%rcx)
+- testb %eax, $5
+- testb %rax, %bl
+- testb %rax, %bx
+- testb %rax, %ebx
+- testb %rax, %rbx
+- testb %rax, (%rcx)
+- testb %rax, $5
+8419 testb (%rcx), %bl
+- testb (%rcx), %bx
+- testb (%rcx), %ebx
+- testb (%rcx), %rbx
+f60105 testb $5, (%rcx)
+- testb $4294967296, (%rcx)
+- testb (%rcx), (%rdx)
+- testb $5, $6
+- testb %rax, %rbx, %rcx
+- testw %al
+- testw %ax
+- testw %eax
+- testw %rax
+- testw %bl
+- testw %bx
+- testw %ebx
+- testw %rbx
+- testw $5
+- testw (%rcx)
+- testw *%rax
+- testw
+- testw $5, %al
+- testw $-129, %al
+- testw $200, %al
+- testw $300, %al
+- testw $65535, %al
+- testw $70000, %al
+- testw $4294967295, %al
+- testw $4294967296, %al
+66a90500 testw $5, %ax
+66a97fff testw $-129, %ax
+66a9c800 testw $200, %ax
+66a92c01 testw $300, %ax
+66a9ffff testw $65535, %ax
+- testw $70000, %ax
+66a9ffff testw $4294967295, %ax
+- testw $4294967296, %ax
+- testw $5, %eax
+- testw $-129, %eax
+- testw $200, %eax
+- testw $300, %eax
+- testw $65535, %eax
+- testw $70000, %eax
+- testw $4294967295, %eax
+- testw $4294967296, %eax
+- testw $5, %rax
+- testw $-129, %rax
+- testw $200, %rax
+- testw $300, %rax
+- testw $65535, %rax
+- testw $70000, %rax
+- testw $4294967295, %rax
+- testw $4294967296, %rax
+- testw $5, %bl
+- testw $-129, %bl
+- testw $200, %bl
+- testw $300, %bl
+- testw $65535, %bl
+- testw $70000, %bl
+- testw $4294967295, %bl
+- testw $4294967296, %bl
+66f7c30500 testw $5, %bx
+66f7c37fff testw $-129, %bx
+66f7c3c800 testw $200, %bx
+66f7c32c01 testw $300, %bx
+66f7c3ffff testw $65535, %bx
+- testw $70000, %bx
+66f7c3ffff testw $4294967295, %bx
+- testw $4294967296, %bx
+- testw $5, %ebx
+- testw $-129, %ebx
+- testw $200, %ebx
+- testw $300, %ebx
+- testw $65535, %ebx
+- testw $70000, %ebx
+- testw $4294967295, %ebx
+- testw $4294967296, %ebx
+- testw $5, %rbx
+- testw $-129, %rbx
+- testw $200, %rbx
+- testw $300, %rbx
+- testw $65535, %rbx
+- testw $70000, %rbx
+- testw $4294967295, %rbx
+- testw $4294967296, %rbx
+- testw %al, %bl
+- testw %al, %bx
+- testw %al, %ebx
+- testw %al, %rbx
+- testw %al, (%rcx)
+- testw %al, $5
+- testw %ax, %bl
+6685c3 testw %ax, %bx
+- testw %ax, %ebx
+- testw %ax, %rbx
+668501 testw %ax, (%rcx)
+- testw %ax, $5
+- testw %eax, %bl
+- testw %eax, %bx
+- testw %eax, %ebx
+- testw %eax, %rbx
+- testw %eax, (%rcx)
+- testw %eax, $5
+- testw %rax, %bl
+- testw %rax, %bx
+- testw %rax, %ebx
+- testw %rax, %rbx
+- testw %rax, (%rcx)
+- testw %rax, $5
+- testw (%rcx), %bl
+668519 testw (%rcx), %bx
+- testw (%rcx), %ebx
+- testw (%rcx), %rbx
+66f7010500 testw $5, (%rcx)
+- testw $4294967296, (%rcx)
+- testw (%rcx), (%rdx)
+- testw $5, $6
+- testw %rax, %rbx, %rcx
+- testl %al
+- testl %ax
+- testl %eax
+- testl %rax
+- testl %bl
+- testl %bx
+- testl %ebx
+- testl %rbx
+- testl $5
+- testl (%rcx)
+- testl *%rax
+- testl
+- testl $5, %al
+- testl $-129, %al
+- testl $200, %al
+- testl $300, %al
+- testl $65535, %al
+- testl $70000, %al
+- testl $4294967295, %al
+- testl $4294967296, %al
+- testl $5, %ax
+- testl $-129, %ax
+- testl $200, %ax
+- testl $300, %ax
+- testl $65535, %ax
+- testl $70000, %ax
+- testl $4294967295, %ax
+- testl $4294967296, %ax
+a905000000 testl $5, %eax
+a97fffffff testl $-129, %eax
+a9c8000000 testl $200, %eax
+a92c010000 testl $300, %eax
+a9ffff0000 testl $65535, %eax
+a970110100 testl $70000, %eax
+a9ffffffff testl $4294967295, %eax
+- testl $4294967296, %eax
+- testl $5, %rax
+- testl $-129, %rax
+- testl $200, %rax
+- testl $300, %rax
+- testl $65535, %rax
+- testl $70000, %rax
+- testl $4294967295, %rax
+- testl $4294967296, %rax
+- testl $5, %bl
+- testl $-129, %bl
+- testl $200, %bl
+- testl $300, %bl
+- testl $65535, %bl
+- testl $70000, %bl
+- testl $4294967295, %bl
+- testl $4294967296, %bl
+- testl $5, %bx
+- testl $-129, %bx
+- testl $200, %bx
+- testl $300, %bx
+- testl $65535, %bx
+- testl $70000, %bx
+- testl $4294967295, %bx
+- testl $4294967296, %bx
+f7c305000000 testl $5, %ebx
+f7c37fffffff testl $-129, %ebx
+f7c3c8000000 testl $200, %ebx
+f7c32c010000 testl $300, %ebx
+f7c3ffff0000 testl $65535, %ebx
+f7c370110100 testl $70000, %ebx
+f7c3ffffffff testl $4294967295, %ebx
+- testl $4294967296, %ebx
+- testl $5, %rbx
+- testl $-129, %rbx
+- testl $200, %rbx
+- testl $300, %rbx
+- testl $65535, %rbx
+- testl $70000, %rbx
+- testl $4294967295, %rbx
+- testl $4294967296, %rbx
+- testl %al, %bl
+- testl %al, %bx
+- testl %al, %ebx
+- testl %al, %rbx
+- testl %al, (%rcx)
+- testl %al, $5
+- testl %ax, %bl
+- testl %ax, %bx
+- testl %ax, %ebx
+- testl %ax, %rbx
+- testl %ax, (%rcx)
+- testl %ax, $5
+- testl %eax, %bl
+- testl %eax, %bx
+85c3 testl %eax, %ebx
+- testl %eax, %rbx
+8501 testl %eax, (%rcx)
+- testl %eax, $5
+- testl %rax, %bl
+- testl %rax, %bx
+- testl %rax, %ebx
+- testl %rax, %rbx
+- testl %rax, (%rcx)
+- testl %rax, $5
+- testl (%rcx), %bl
+- testl (%rcx), %bx
+8519 testl (%rcx), %ebx
+- testl (%rcx), %rbx
+f70105000000 testl $5, (%rcx)
+- testl $4294967296, (%rcx)
+- testl (%rcx), (%rdx)
+- testl $5, $6
+- testl %rax, %rbx, %rcx
+- testq %al
+- testq %ax
+- testq %eax
+- testq %rax
+- testq %bl
+- testq %bx
+- testq %ebx
+- testq %rbx
+- testq $5
+- testq (%rcx)
+- testq *%rax
+- testq
+- testq $5, %al
+- testq $-129, %al
+- testq $200, %al
+- testq $300, %al
+- testq $65535, %al
+- testq $70000, %al
+- testq $4294967295, %al
+- testq $4294967296, %al
+- testq $5, %ax
+- testq $-129, %ax
+- testq $200, %ax
+- testq $300, %ax
+- testq $65535, %ax
+- testq $70000, %ax
+- testq $4294967295, %ax
+- testq $4294967296, %ax
+- testq $5, %eax
+- testq $-129, %eax
+- testq $200, %eax
+- testq $300, %eax
+- testq $65535, %eax
+- testq $70000, %eax
+- testq $4294967295, %eax
+- testq $4294967296, %eax
+48a905000000 testq $5, %rax
+48a97fffffff testq $-129, %rax
+48a9c8000000 testq $200, %rax
+48a92c010000 testq $300, %rax
+48a9ffff0000 testq $65535, %rax
+48a970110100 testq $70000, %rax
+- testq $4294967295, %rax
+- testq $4294967296, %rax
+- testq $5, %bl
+- testq $-129, %bl
+- testq $200, %bl
+- testq $300, %bl
+- testq $65535, %bl
+- testq $70000, %bl
+- testq $4294967295, %bl
+- testq $4294967296, %bl
+- testq $5, %bx
+- testq $-129, %bx
+- testq $200, %bx
+- testq $300, %bx
+- testq $65535, %bx
+- testq $70000, %bx
+- testq $4294967295, %bx
+- testq $4294967296, %bx
+- testq $5, %ebx
+- testq $-129, %ebx
+- testq $200, %ebx
+- testq $300, %ebx
+- testq $65535, %ebx
+- testq $70000, %ebx
+- testq $4294967295, %ebx
+- testq $4294967296, %ebx
+48f7c305000000 testq $5, %rbx
+48f7c37fffffff testq $-129, %rbx
+48f7c3c8000000 testq $200, %rbx
+48f7c32c010000 testq $300, %rbx
+48f7c3ffff0000 testq $65535, %rbx
+48f7c370110100 testq $70000, %rbx
+- testq $4294967295, %rbx
+- testq $4294967296, %rbx
+- testq %al, %bl
+- testq %al, %bx
+- testq %al, %ebx
+- testq %al, %rbx
+- testq %al, (%rcx)
+- testq %al, $5
+- testq %ax, %bl
+- testq %ax, %bx
+- testq %ax, %ebx
+- testq %ax, %rbx
+- testq %ax, (%rcx)
+- testq %ax, $5
+- testq %eax, %bl
+- testq %eax, %bx
+- testq %eax, %ebx
+- testq %eax, %rbx
+- testq %eax, (%rcx)
+- testq %eax, $5
+- testq %rax, %bl
+- testq %rax, %bx
+- testq %rax, %ebx
+4885c3 testq %rax, %rbx
+488501 testq %rax, (%rcx)
+- testq %rax, $5
+- testq (%rcx), %bl
+- testq (%rcx), %bx
+- testq (%rcx), %ebx
+488519 testq (%rcx), %rbx
+48f70105000000 testq $5, (%rcx)
+- testq $4294967296, (%rcx)
+- testq (%rcx), (%rdx)
+- testq $5, $6
+- testq %rax, %rbx, %rcx
+- lea %al
+- lea %ax
+- lea %eax
+- lea %rax
+- lea %bl
+- lea %bx
+- lea %ebx
+- lea %rbx
+- lea $5
+- lea (%rcx)
+- lea *%rax
+- lea
+- lea (%rcx), %bl
+8d19 lea (%rcx), %ebx
+- lea %rax, %rbx
+- leab %al
+- leab %ax
+- leab %eax
+- leab %rax
+- leab %bl
+- leab %bx
+- leab %ebx
+- leab %rbx
+- leab $5
+- leab (%rcx)
+- leab *%rax
+- leab
+- leab (%rcx), %bl
+- leab (%rcx), %ebx
+- leab %rax, %rbx
+- leaw %al
+- leaw %ax
+- leaw %eax
+- leaw %rax
+- leaw %bl
+- leaw %bx
+- leaw %ebx
+- leaw %rbx
+- leaw $5
+- leaw (%rcx)
+- leaw *%rax
+- leaw
+- leaw (%rcx), %bl
+- leaw (%rcx), %ebx
+- leaw %rax, %rbx
+- leal %al
+- leal %ax
+- leal %eax
+- leal %rax
+- leal %bl
+- leal %bx
+- leal %ebx
+- leal %rbx
+- leal $5
+- leal (%rcx)
+- leal *%rax
+- leal
+- leal (%rcx), %bl
+8d19 leal (%rcx), %ebx
+- leal %rax, %rbx
+- leaq %al
+- leaq %ax
+- leaq %eax
+- leaq %rax
+- leaq %bl
+- leaq %bx
+- leaq %ebx
+- leaq %rbx
+- leaq $5
+- leaq (%rcx)
+- leaq *%rax
+- leaq
+- leaq (%rcx), %bl
+- leaq (%rcx), %ebx
+- leaq %rax, %rbx
+fec0 inc %al
+66ffc0 inc %ax
+ffc0 inc %eax
+48ffc0 inc %rax
+fec3 inc %bl
+66ffc3 inc %bx
+ffc3 inc %ebx
+48ffc3 inc %rbx
+- inc $5
+- inc (%rcx)
+- inc *%rax
+- inc
+- inc (%rcx), %bl
+- inc (%rcx), %ebx
+- inc %rax, %rbx
+fec0 incb %al
+- incb %ax
+- incb %eax
+- incb %rax
+fec3 incb %bl
+- incb %bx
+- incb %ebx
+- incb %rbx
+- incb $5
+fe01 incb (%rcx)
+- incb *%rax
+- incb
+- incb (%rcx), %bl
+- incb (%rcx), %ebx
+- incb %rax, %rbx
+- incw %al
+66ffc0 incw %ax
+- incw %eax
+- incw %rax
+- incw %bl
+66ffc3 incw %bx
+- incw %ebx
+- incw %rbx
+- incw $5
+66ff01 incw (%rcx)
+- incw *%rax
+- incw
+- incw (%rcx), %bl
+- incw (%rcx), %ebx
+- incw %rax, %rbx
+- incl %al
+- incl %ax
+ffc0 incl %eax
+- incl %rax
+- incl %bl
+- incl %bx
+ffc3 incl %ebx
+- incl %rbx
+- incl $5
+ff01 incl (%rcx)
+- incl *%rax
+- incl
+- incl (%rcx), %bl
+- incl (%rcx), %ebx
+- incl %rax, %rbx
+- incq %al
+- incq %ax
+- incq %eax
+48ffc0 incq %rax
+- incq %bl
+- incq %bx
+- incq %ebx
+48ffc3 incq %rbx
+- incq $5
+48ff01 incq (%rcx)
+- incq *%rax
+- incq
+- incq (%rcx), %bl
+- incq (%rcx), %ebx
+- incq %rax, %rbx
+f6d8 neg %al
+66f7d8 neg %ax
+f7d8 neg %eax
+48f7d8 neg %rax
+f6db neg %bl
+66f7db neg %bx
+f7db neg %ebx
+48f7db neg %rbx
+- neg $5
+- neg (%rcx)
+- neg *%rax
+- neg
+- neg (%rcx), %bl
+- neg (%rcx), %ebx
+- neg %rax, %rbx
+f6d8 negb %al
+- negb %ax
+- negb %eax
+- negb %rax
+f6db negb %bl
+- negb %bx
+- negb %ebx
+- negb %rbx
+- negb $5
+f619 negb (%rcx)
+- negb *%rax
+- negb
+- negb (%rcx), %bl
+- negb (%rcx), %ebx
+- negb %rax, %rbx
+- negw %al
+66f7d8 negw %ax
+- negw %eax
+- negw %rax
+- negw %bl
+66f7db negw %bx
+- negw %ebx
+- negw %rbx
+- negw $5
+66f719 negw (%rcx)
+- negw *%rax
+- negw
+- negw (%rcx), %bl
+- negw (%rcx), %ebx
+- negw %rax, %rbx
+- negl %al
+- negl %ax
+f7d8 negl %eax
+- negl %rax
+- negl %bl
+- negl %bx
+f7db negl %ebx
+- negl %rbx
+- negl $5
+f719 negl (%rcx)
+- negl *%rax
+- negl
+- negl (%rcx), %bl
+- negl (%rcx), %ebx
+- negl %rax, %rbx
+- negq %al
+- negq %ax
+- negq %eax
+48f7d8 negq %rax
+- negq %bl
+- negq %bx
+- negq %ebx
+48f7db negq %rbx
+- negq $5
+48f719 negq (%rcx)
+- negq *%rax
+- negq
+- negq (%rcx), %bl
+- negq (%rcx), %ebx
+- negq %rax, %rbx
+d0e0 sal %al
+66d1e0 sal %ax
+d1e0 sal %eax
+48d1e0 sal %rax
+d0e3 sal %bl
+66d1e3 sal %bx
+d1e3 sal %ebx
+48d1e3 sal %rbx
+- sal $5
+- sal (%rcx)
+- sal *%rax
+- sal
+c0e300 sal $0, %bl
+d0e3 sal $1, %bl
+c0e3ff sal $255, %bl
+- sal $256, %bl
+d2e3 sal %cl, %bl
+- sal %ch, %bl
+- sal %dl, %bl
+- sal %ecx, %bl
+- sal (%rcx), %bl
+c1e300 sal $0, %ebx
+d1e3 sal $1, %ebx
+c1e3ff sal $255, %ebx
+- sal $256, %ebx
+d3e3 sal %cl, %ebx
+- sal %ch, %ebx
+- sal %dl, %ebx
+- sal %ecx, %ebx
+- sal (%rcx), %ebx
+48c1e300 sal $0, %rbx
+48d1e3 sal $1, %rbx
+48c1e3ff sal $255, %rbx
+- sal $256, %rbx
+48d3e3 sal %cl, %rbx
+- sal %ch, %rbx
+- sal %dl, %rbx
+- sal %ecx, %rbx
+- sal (%rcx), %rbx
+- sal $0, (%rdx)
+- sal $1, (%rdx)
+- sal $255, (%rdx)
+- sal $256, (%rdx)
+- sal %cl, (%rdx)
+- sal %ch, (%rdx)
+- sal %dl, (%rdx)
+- sal %ecx, (%rdx)
+- sal (%rcx), (%rdx)
+- sal $0, $3
+- sal $1, $3
+- sal $255, $3
+- sal $256, $3
+- sal %cl, $3
+- sal %ch, $3
+- sal %dl, $3
+- sal %ecx, $3
+- sal (%rcx), $3
+d0e0 salb %al
+- salb %ax
+- salb %eax
+- salb %rax
+d0e3 salb %bl
+- salb %bx
+- salb %ebx
+- salb %rbx
+- salb $5
+d021 salb (%rcx)
+- salb *%rax
+- salb
+c0e300 salb $0, %bl
+d0e3 salb $1, %bl
+c0e3ff salb $255, %bl
+- salb $256, %bl
+d2e3 salb %cl, %bl
+- salb %ch, %bl
+- salb %dl, %bl
+- salb %ecx, %bl
+- salb (%rcx), %bl
+- salb $0, %ebx
+- salb $1, %ebx
+- salb $255, %ebx
+- salb $256, %ebx
+- salb %cl, %ebx
+- salb %ch, %ebx
+- salb %dl, %ebx
+- salb %ecx, %ebx
+- salb (%rcx), %ebx
+- salb $0, %rbx
+- salb $1, %rbx
+- salb $255, %rbx
+- salb $256, %rbx
+- salb %cl, %rbx
+- salb %ch, %rbx
+- salb %dl, %rbx
+- salb %ecx, %rbx
+- salb (%rcx), %rbx
+c02200 salb $0, (%rdx)
+d022 salb $1, (%rdx)
+c022ff salb $255, (%rdx)
+- salb $256, (%rdx)
+d222 salb %cl, (%rdx)
+- salb %ch, (%rdx)
+- salb %dl, (%rdx)
+- salb %ecx, (%rdx)
+- salb (%rcx), (%rdx)
+- salb $0, $3
+- salb $1, $3
+- salb $255, $3
+- salb $256, $3
+- salb %cl, $3
+- salb %ch, $3
+- salb %dl, $3
+- salb %ecx, $3
+- salb (%rcx), $3
+- salw %al
+66d1e0 salw %ax
+- salw %eax
+- salw %rax
+- salw %bl
+66d1e3 salw %bx
+- salw %ebx
+- salw %rbx
+- salw $5
+66d121 salw (%rcx)
+- salw *%rax
+- salw
+- salw $0, %bl
+- salw $1, %bl
+- salw $255, %bl
+- salw $256, %bl
+- salw %cl, %bl
+- salw %ch, %bl
+- salw %dl, %bl
+- salw %ecx, %bl
+- salw (%rcx), %bl
+- salw $0, %ebx
+- salw $1, %ebx
+- salw $255, %ebx
+- salw $256, %ebx
+- salw %cl, %ebx
+- salw %ch, %ebx
+- salw %dl, %ebx
+- salw %ecx, %ebx
+- salw (%rcx), %ebx
+- salw $0, %rbx
+- salw $1, %rbx
+- salw $255, %rbx
+- salw $256, %rbx
+- salw %cl, %rbx
+- salw %ch, %rbx
+- salw %dl, %rbx
+- salw %ecx, %rbx
+- salw (%rcx), %rbx
+66c12200 salw $0, (%rdx)
+66d122 salw $1, (%rdx)
+66c122ff salw $255, (%rdx)
+- salw $256, (%rdx)
+66d322 salw %cl, (%rdx)
+- salw %ch, (%rdx)
+- salw %dl, (%rdx)
+- salw %ecx, (%rdx)
+- salw (%rcx), (%rdx)
+- salw $0, $3
+- salw $1, $3
+- salw $255, $3
+- salw $256, $3
+- salw %cl, $3
+- salw %ch, $3
+- salw %dl, $3
+- salw %ecx, $3
+- salw (%rcx), $3
+- sall %al
+- sall %ax
+d1e0 sall %eax
+- sall %rax
+- sall %bl
+- sall %bx
+d1e3 sall %ebx
+- sall %rbx
+- sall $5
+d121 sall (%rcx)
+- sall *%rax
+- sall
+- sall $0, %bl
+- sall $1, %bl
+- sall $255, %bl
+- sall $256, %bl
+- sall %cl, %bl
+- sall %ch, %bl
+- sall %dl, %bl
+- sall %ecx, %bl
+- sall (%rcx), %bl
+c1e300 sall $0, %ebx
+d1e3 sall $1, %ebx
+c1e3ff sall $255, %ebx
+- sall $256, %ebx
+d3e3 sall %cl, %ebx
+- sall %ch, %ebx
+- sall %dl, %ebx
+- sall %ecx, %ebx
+- sall (%rcx), %ebx
+- sall $0, %rbx
+- sall $1, %rbx
+- sall $255, %rbx
+- sall $256, %rbx
+- sall %cl, %rbx
+- sall %ch, %rbx
+- sall %dl, %rbx
+- sall %ecx, %rbx
+- sall (%rcx), %rbx
+c12200 sall $0, (%rdx)
+d122 sall $1, (%rdx)
+c122ff sall $255, (%rdx)
+- sall $256, (%rdx)
+d322 sall %cl, (%rdx)
+- sall %ch, (%rdx)
+- sall %dl, (%rdx)
+- sall %ecx, (%rdx)
+- sall (%rcx), (%rdx)
+- sall $0, $3
+- sall $1, $3
+- sall $255, $3
+- sall $256, $3
+- sall %cl, $3
+- sall %ch, $3
+- sall %dl, $3
+- sall %ecx, $3
+- sall (%rcx), $3
+- salq %al
+- salq %ax
+- salq %eax
+48d1e0 salq %rax
+- salq %bl
+- salq %bx
+- salq %ebx
+48d1e3 salq %rbx
+- salq $5
+48d121 salq (%rcx)
+- salq *%rax
+- salq
+- salq $0, %bl
+- salq $1, %bl
+- salq $255, %bl
+- salq $256, %bl
+- salq %cl, %bl
+- salq %ch, %bl
+- salq %dl, %bl
+- salq %ecx, %bl
+- salq (%rcx), %bl
+- salq $0, %ebx
+- salq $1, %ebx
+- salq $255, %ebx
+- salq $256, %ebx
+- salq %cl, %ebx
+- salq %ch, %ebx
+- salq %dl, %ebx
+- salq %ecx, %ebx
+- salq (%rcx), %ebx
+48c1e300 salq $0, %rbx
+48d1e3 salq $1, %rbx
+48c1e3ff salq $255, %rbx
+- salq $256, %rbx
+48d3e3 salq %cl, %rbx
+- salq %ch, %rbx
+- salq %dl, %rbx
+- salq %ecx, %rbx
+- salq (%rcx), %rbx
+48c12200 salq $0, (%rdx)
+48d122 salq $1, (%rdx)
+48c122ff salq $255, (%rdx)
+- salq $256, (%rdx)
+48d322 salq %cl, (%rdx)
+- salq %ch, (%rdx)
+- salq %dl, (%rdx)
+- salq %ecx, (%rdx)
+- salq (%rcx), (%rdx)
+- salq $0, $3
+- salq $1, $3
+- salq $255, $3
+- salq $256, $3
+- salq %cl, $3
+- salq %ch, $3
+- salq %dl, $3
+- salq %ecx, $3
+- salq (%rcx), $3
+d0e8 shr %al
+66d1e8 shr %ax
+d1e8 shr %eax
+48d1e8 shr %rax
+d0eb shr %bl
+66d1eb shr %bx
+d1eb shr %ebx
+48d1eb shr %rbx
+- shr $5
+- shr (%rcx)
+- shr *%rax
+- shr
+c0eb00 shr $0, %bl
+d0eb shr $1, %bl
+c0ebff shr $255, %bl
+- shr $256, %bl
+d2eb shr %cl, %bl
+- shr %ch, %bl
+- shr %dl, %bl
+- shr %ecx, %bl
+- shr (%rcx), %bl
+c1eb00 shr $0, %ebx
+d1eb shr $1, %ebx
+c1ebff shr $255, %ebx
+- shr $256, %ebx
+d3eb shr %cl, %ebx
+- shr %ch, %ebx
+- shr %dl, %ebx
+- shr %ecx, %ebx
+- shr (%rcx), %ebx
+48c1eb00 shr $0, %rbx
+48d1eb shr $1, %rbx
+48c1ebff shr $255, %rbx
+- shr $256, %rbx
+48d3eb shr %cl, %rbx
+- shr %ch, %rbx
+- shr %dl, %rbx
+- shr %ecx, %rbx
+- shr (%rcx), %rbx
+- shr $0, (%rdx)
+- shr $1, (%rdx)
+- shr $255, (%rdx)
+- shr $256, (%rdx)
+- shr %cl, (%rdx)
+- shr %ch, (%rdx)
+- shr %dl, (%rdx)
+- shr %ecx, (%rdx)
+- shr (%rcx), (%rdx)
+- shr $0, $3
+- shr $1, $3
+- shr $255, $3
+- shr $256, $3
+- shr %cl, $3
+- shr %ch, $3
+- shr %dl, $3
+- shr %ecx, $3
+- shr (%rcx), $3
+d0e8 shrb %al
+- shrb %ax
+- shrb %eax
+- shrb %rax
+d0eb shrb %bl
+- shrb %bx
+- shrb %ebx
+- shrb %rbx
+- shrb $5
+d029 shrb (%rcx)
+- shrb *%rax
+- shrb
+c0eb00 shrb $0, %bl
+d0eb shrb $1, %bl
+c0ebff shrb $255, %bl
+- shrb $256, %bl
+d2eb shrb %cl, %bl
+- shrb %ch, %bl
+- shrb %dl, %bl
+- shrb %ecx, %bl
+- shrb (%rcx), %bl
+- shrb $0, %ebx
+- shrb $1, %ebx
+- shrb $255, %ebx
+- shrb $256, %ebx
+- shrb %cl, %ebx
+- shrb %ch, %ebx
+- shrb %dl, %ebx
+- shrb %ecx, %ebx
+- shrb (%rcx), %ebx
+- shrb $0, %rbx
+- shrb $1, %rbx
+- shrb $255, %rbx
+- shrb $256, %rbx
+- shrb %cl, %rbx
+- shrb %ch, %rbx
+- shrb %dl, %rbx
+- shrb %ecx, %rbx
+- shrb (%rcx), %rbx
+c02a00 shrb $0, (%rdx)
+d02a shrb $1, (%rdx)
+c02aff shrb $255, (%rdx)
+- shrb $256, (%rdx)
+d22a shrb %cl, (%rdx)
+- shrb %ch, (%rdx)
+- shrb %dl, (%rdx)
+- shrb %ecx, (%rdx)
+- shrb (%rcx), (%rdx)
+- shrb $0, $3
+- shrb $1, $3
+- shrb $255, $3
+- shrb $256, $3
+- shrb %cl, $3
+- shrb %ch, $3
+- shrb %dl, $3
+- shrb %ecx, $3
+- shrb (%rcx), $3
+- shrw %al
+66d1e8 shrw %ax
+- shrw %eax
+- shrw %rax
+- shrw %bl
+66d1eb shrw %bx
+- shrw %ebx
+- shrw %rbx
+- shrw $5
+66d129 shrw (%rcx)
+- shrw *%rax
+- shrw
+- shrw $0, %bl
+- shrw $1, %bl
+- shrw $255, %bl
+- shrw $256, %bl
+- shrw %cl, %bl
+- shrw %ch, %bl
+- shrw %dl, %bl
+- shrw %ecx, %bl
+- shrw (%rcx), %bl
+- shrw $0, %ebx
+- shrw $1, %ebx
+- shrw $255, %ebx
+- shrw $256, %ebx
+- shrw %cl, %ebx
+- shrw %ch, %ebx
+- shrw %dl, %ebx
+- shrw %ecx, %ebx
+- shrw (%rcx), %ebx
+- shrw $0, %rbx
+- shrw $1, %rbx
+- shrw $255, %rbx
+- shrw $256, %rbx
+- shrw %cl, %rbx
+- shrw %ch, %rbx
+- shrw %dl, %rbx
+- shrw %ecx, %rbx
+- shrw (%rcx), %rbx
+66c12a00 shrw $0, (%rdx)
+66d12a shrw $1, (%rdx)
+66c12aff shrw $255, (%rdx)
+- shrw $256, (%rdx)
+66d32a shrw %cl, (%rdx)
+- shrw %ch, (%rdx)
+- shrw %dl, (%rdx)
+- shrw %ecx, (%rdx)
+- shrw (%rcx), (%rdx)
+- shrw $0, $3
+- shrw $1, $3
+- shrw $255, $3
+- shrw $256, $3
+- shrw %cl, $3
+- shrw %ch, $3
+- shrw %dl, $3
+- shrw %ecx, $3
+- shrw (%rcx), $3
+- shrl %al
+- shrl %ax
+d1e8 shrl %eax
+- shrl %rax
+- shrl %bl
+- shrl %bx
+d1eb shrl %ebx
+- shrl %rbx
+- shrl $5
+d129 shrl (%rcx)
+- shrl *%rax
+- shrl
+- shrl $0, %bl
+- shrl $1, %bl
+- shrl $255, %bl
+- shrl $256, %bl
+- shrl %cl, %bl
+- shrl %ch, %bl
+- shrl %dl, %bl
+- shrl %ecx, %bl
+- shrl (%rcx), %bl
+c1eb00 shrl $0, %ebx
+d1eb shrl $1, %ebx
+c1ebff shrl $255, %ebx
+- shrl $256, %ebx
+d3eb shrl %cl, %ebx
+- shrl %ch, %ebx
+- shrl %dl, %ebx
+- shrl %ecx, %ebx
+- shrl (%rcx), %ebx
+- shrl $0, %rbx
+- shrl $1, %rbx
+- shrl $255, %rbx
+- shrl $256, %rbx
+- shrl %cl, %rbx
+- shrl %ch, %rbx
+- shrl %dl, %rbx
+- shrl %ecx, %rbx
+- shrl (%rcx), %rbx
+c12a00 shrl $0, (%rdx)
+d12a shrl $1, (%rdx)
+c12aff shrl $255, (%rdx)
+- shrl $256, (%rdx)
+d32a shrl %cl, (%rdx)
+- shrl %ch, (%rdx)
+- shrl %dl, (%rdx)
+- shrl %ecx, (%rdx)
+- shrl (%rcx), (%rdx)
+- shrl $0, $3
+- shrl $1, $3
+- shrl $255, $3
+- shrl $256, $3
+- shrl %cl, $3
+- shrl %ch, $3
+- shrl %dl, $3
+- shrl %ecx, $3
+- shrl (%rcx), $3
+- shrq %al
+- shrq %ax
+- shrq %eax
+48d1e8 shrq %rax
+- shrq %bl
+- shrq %bx
+- shrq %ebx
+48d1eb shrq %rbx
+- shrq $5
+48d129 shrq (%rcx)
+- shrq *%rax
+- shrq
+- shrq $0, %bl
+- shrq $1, %bl
+- shrq $255, %bl
+- shrq $256, %bl
+- shrq %cl, %bl
+- shrq %ch, %bl
+- shrq %dl, %bl
+- shrq %ecx, %bl
+- shrq (%rcx), %bl
+- shrq $0, %ebx
+- shrq $1, %ebx
+- shrq $255, %ebx
+- shrq $256, %ebx
+- shrq %cl, %ebx
+- shrq %ch, %ebx
+- shrq %dl, %ebx
+- shrq %ecx, %ebx
+- shrq (%rcx), %ebx
+48c1eb00 shrq $0, %rbx
+48d1eb shrq $1, %rbx
+48c1ebff shrq $255, %rbx
+- shrq $256, %rbx
+48d3eb shrq %cl, %rbx
+- shrq %ch, %rbx
+- shrq %dl, %rbx
+- shrq %ecx, %rbx
+- shrq (%rcx), %rbx
+48c12a00 shrq $0, (%rdx)
+48d12a shrq $1, (%rdx)
+48c12aff shrq $255, (%rdx)
+- shrq $256, (%rdx)
+48d32a shrq %cl, (%rdx)
+- shrq %ch, (%rdx)
+- shrq %dl, (%rdx)
+- shrq %ecx, (%rdx)
+- shrq (%rcx), (%rdx)
+- shrq $0, $3
+- shrq $1, $3
+- shrq $255, $3
+- shrq $256, $3
+- shrq %cl, $3
+- shrq %ch, $3
+- shrq %dl, $3
+- shrq %ecx, $3
+- shrq (%rcx), $3
+d0c0 rol %al
+66d1c0 rol %ax
+d1c0 rol %eax
+48d1c0 rol %rax
+d0c3 rol %bl
+66d1c3 rol %bx
+d1c3 rol %ebx
+48d1c3 rol %rbx
+- rol $5
+- rol (%rcx)
+- rol *%rax
+- rol
+c0c300 rol $0, %bl
+d0c3 rol $1, %bl
+c0c3ff rol $255, %bl
+- rol $256, %bl
+d2c3 rol %cl, %bl
+- rol %ch, %bl
+- rol %dl, %bl
+- rol %ecx, %bl
+- rol (%rcx), %bl
+c1c300 rol $0, %ebx
+d1c3 rol $1, %ebx
+c1c3ff rol $255, %ebx
+- rol $256, %ebx
+d3c3 rol %cl, %ebx
+- rol %ch, %ebx
+- rol %dl, %ebx
+- rol %ecx, %ebx
+- rol (%rcx), %ebx
+48c1c300 rol $0, %rbx
+48d1c3 rol $1, %rbx
+48c1c3ff rol $255, %rbx
+- rol $256, %rbx
+48d3c3 rol %cl, %rbx
+- rol %ch, %rbx
+- rol %dl, %rbx
+- rol %ecx, %rbx
+- rol (%rcx), %rbx
+- rol $0, (%rdx)
+- rol $1, (%rdx)
+- rol $255, (%rdx)
+- rol $256, (%rdx)
+- rol %cl, (%rdx)
+- rol %ch, (%rdx)
+- rol %dl, (%rdx)
+- rol %ecx, (%rdx)
+- rol (%rcx), (%rdx)
+- rol $0, $3
+- rol $1, $3
+- rol $255, $3
+- rol $256, $3
+- rol %cl, $3
+- rol %ch, $3
+- rol %dl, $3
+- rol %ecx, $3
+- rol (%rcx), $3
+d0c0 rolb %al
+- rolb %ax
+- rolb %eax
+- rolb %rax
+d0c3 rolb %bl
+- rolb %bx
+- rolb %ebx
+- rolb %rbx
+- rolb $5
+d001 rolb (%rcx)
+- rolb *%rax
+- rolb
+c0c300 rolb $0, %bl
+d0c3 rolb $1, %bl
+c0c3ff rolb $255, %bl
+- rolb $256, %bl
+d2c3 rolb %cl, %bl
+- rolb %ch, %bl
+- rolb %dl, %bl
+- rolb %ecx, %bl
+- rolb (%rcx), %bl
+- rolb $0, %ebx
+- rolb $1, %ebx
+- rolb $255, %ebx
+- rolb $256, %ebx
+- rolb %cl, %ebx
+- rolb %ch, %ebx
+- rolb %dl, %ebx
+- rolb %ecx, %ebx
+- rolb (%rcx), %ebx
+- rolb $0, %rbx
+- rolb $1, %rbx
+- rolb $255, %rbx
+- rolb $256, %rbx
+- rolb %cl, %rbx
+- rolb %ch, %rbx
+- rolb %dl, %rbx
+- rolb %ecx, %rbx
+- rolb (%rcx), %rbx
+c00200 rolb $0, (%rdx)
+d002 rolb $1, (%rdx)
+c002ff rolb $255, (%rdx)
+- rolb $256, (%rdx)
+d202 rolb %cl, (%rdx)
+- rolb %ch, (%rdx)
+- rolb %dl, (%rdx)
+- rolb %ecx, (%rdx)
+- rolb (%rcx), (%rdx)
+- rolb $0, $3
+- rolb $1, $3
+- rolb $255, $3
+- rolb $256, $3
+- rolb %cl, $3
+- rolb %ch, $3
+- rolb %dl, $3
+- rolb %ecx, $3
+- rolb (%rcx), $3
+- rolw %al
+66d1c0 rolw %ax
+- rolw %eax
+- rolw %rax
+- rolw %bl
+66d1c3 rolw %bx
+- rolw %ebx
+- rolw %rbx
+- rolw $5
+66d101 rolw (%rcx)
+- rolw *%rax
+- rolw
+- rolw $0, %bl
+- rolw $1, %bl
+- rolw $255, %bl
+- rolw $256, %bl
+- rolw %cl, %bl
+- rolw %ch, %bl
+- rolw %dl, %bl
+- rolw %ecx, %bl
+- rolw (%rcx), %bl
+- rolw $0, %ebx
+- rolw $1, %ebx
+- rolw $255, %ebx
+- rolw $256, %ebx
+- rolw %cl, %ebx
+- rolw %ch, %ebx
+- rolw %dl, %ebx
+- rolw %ecx, %ebx
+- rolw (%rcx), %ebx
+- rolw $0, %rbx
+- rolw $1, %rbx
+- rolw $255, %rbx
+- rolw $256, %rbx
+- rolw %cl, %rbx
+- rolw %ch, %rbx
+- rolw %dl, %rbx
+- rolw %ecx, %rbx
+- rolw (%rcx), %rbx
+66c10200 rolw $0, (%rdx)
+66d102 rolw $1, (%rdx)
+66c102ff rolw $255, (%rdx)
+- rolw $256, (%rdx)
+66d302 rolw %cl, (%rdx)
+- rolw %ch, (%rdx)
+- rolw %dl, (%rdx)
+- rolw %ecx, (%rdx)
+- rolw (%rcx), (%rdx)
+- rolw $0, $3
+- rolw $1, $3
+- rolw $255, $3
+- rolw $256, $3
+- rolw %cl, $3
+- rolw %ch, $3
+- rolw %dl, $3
+- rolw %ecx, $3
+- rolw (%rcx), $3
+- roll %al
+- roll %ax
+d1c0 roll %eax
+- roll %rax
+- roll %bl
+- roll %bx
+d1c3 roll %ebx
+- roll %rbx
+- roll $5
+d101 roll (%rcx)
+- roll *%rax
+- roll
+- roll $0, %bl
+- roll $1, %bl
+- roll $255, %bl
+- roll $256, %bl
+- roll %cl, %bl
+- roll %ch, %bl
+- roll %dl, %bl
+- roll %ecx, %bl
+- roll (%rcx), %bl
+c1c300 roll $0, %ebx
+d1c3 roll $1, %ebx
+c1c3ff roll $255, %ebx
+- roll $256, %ebx
+d3c3 roll %cl, %ebx
+- roll %ch, %ebx
+- roll %dl, %ebx
+- roll %ecx, %ebx
+- roll (%rcx), %ebx
+- roll $0, %rbx
+- roll $1, %rbx
+- roll $255, %rbx
+- roll $256, %rbx
+- roll %cl, %rbx
+- roll %ch, %rbx
+- roll %dl, %rbx
+- roll %ecx, %rbx
+- roll (%rcx), %rbx
+c10200 roll $0, (%rdx)
+d102 roll $1, (%rdx)
+c102ff roll $255, (%rdx)
+- roll $256, (%rdx)
+d302 roll %cl, (%rdx)
+- roll %ch, (%rdx)
+- roll %dl, (%rdx)
+- roll %ecx, (%rdx)
+- roll (%rcx), (%rdx)
+- roll $0, $3
+- roll $1, $3
+- roll $255, $3
+- roll $256, $3
+- roll %cl, $3
+- roll %ch, $3
+- roll %dl, $3
+- roll %ecx, $3
+- roll (%rcx), $3
+- rolq %al
+- rolq %ax
+- rolq %eax
+48d1c0 rolq %rax
+- rolq %bl
+- rolq %bx
+- rolq %ebx
+48d1c3 rolq %rbx
+- rolq $5
+48d101 rolq (%rcx)
+- rolq *%rax
+- rolq
+- rolq $0, %bl
+- rolq $1, %bl
+- rolq $255, %bl
+- rolq $256, %bl
+- rolq %cl, %bl
+- rolq %ch, %bl
+- rolq %dl, %bl
+- rolq %ecx, %bl
+- rolq (%rcx), %bl
+- rolq $0, %ebx
+- rolq $1, %ebx
+- rolq $255, %ebx
+- rolq $256, %ebx
+- rolq %cl, %ebx
+- rolq %ch, %ebx
+- rolq %dl, %ebx
+- rolq %ecx, %ebx
+- rolq (%rcx), %ebx
+48c1c300 rolq $0, %rbx
+48d1c3 rolq $1, %rbx
+48c1c3ff rolq $255, %rbx
+- rolq $256, %rbx
+48d3c3 rolq %cl, %rbx
+- rolq %ch, %rbx
+- rolq %dl, %rbx
+- rolq %ecx, %rbx
+- rolq (%rcx), %rbx
+48c10200 rolq $0, (%rdx)
+48d102 rolq $1, (%rdx)
+48c102ff rolq $255, (%rdx)
+- rolq $256, (%rdx)
+48d302 rolq %cl, (%rdx)
+- rolq %ch, (%rdx)
+- rolq %dl, (%rdx)
+- rolq %ecx, (%rdx)
+- rolq (%rcx), (%rdx)
+- rolq $0, $3
+- rolq $1, $3
+- rolq $255, $3
+- rolq $256, $3
+- rolq %cl, $3
+- rolq %ch, $3
+- rolq %dl, $3
+- rolq %ecx, $3
+- rolq (%rcx), $3
+f6e8 imul %al
+66f7e8 imul %ax
+f7e8 imul %eax
+48f7e8 imul %rax
+f6eb imul %bl
+66f7eb imul %bx
+f7eb imul %ebx
+48f7eb imul %rbx
+- imul $5
+- imul (%rcx)
+- imul *%rax
+- imul
+- imul $5, %al
+- imul $-129, %al
+- imul $200, %al
+- imul $300, %al
+- imul $65535, %al
+- imul $70000, %al
+- imul $4294967295, %al
+- imul $4294967296, %al
+666bc005 imul $5, %ax
+6669c07fff imul $-129, %ax
+6669c0c800 imul $200, %ax
+6669c02c01 imul $300, %ax
+666bc0ff imul $65535, %ax
+- imul $70000, %ax
+666bc0ff imul $4294967295, %ax
+- imul $4294967296, %ax
+6bc005 imul $5, %eax
+69c07fffffff imul $-129, %eax
+69c0c8000000 imul $200, %eax
+69c02c010000 imul $300, %eax
+69c0ffff0000 imul $65535, %eax
+69c070110100 imul $70000, %eax
+6bc0ff imul $4294967295, %eax
+- imul $4294967296, %eax
+486bc005 imul $5, %rax
+4869c07fffffff imul $-129, %rax
+4869c0c8000000 imul $200, %rax
+4869c02c010000 imul $300, %rax
+4869c0ffff0000 imul $65535, %rax
+4869c070110100 imul $70000, %rax
+- imul $4294967295, %rax
+- imul $4294967296, %rax
+- imul $5, %bl
+- imul $-129, %bl
+- imul $200, %bl
+- imul $300, %bl
+- imul $65535, %bl
+- imul $70000, %bl
+- imul $4294967295, %bl
+- imul $4294967296, %bl
+666bdb05 imul $5, %bx
+6669db7fff imul $-129, %bx
+6669dbc800 imul $200, %bx
+6669db2c01 imul $300, %bx
+666bdbff imul $65535, %bx
+- imul $70000, %bx
+666bdbff imul $4294967295, %bx
+- imul $4294967296, %bx
+6bdb05 imul $5, %ebx
+69db7fffffff imul $-129, %ebx
+69dbc8000000 imul $200, %ebx
+69db2c010000 imul $300, %ebx
+69dbffff0000 imul $65535, %ebx
+69db70110100 imul $70000, %ebx
+6bdbff imul $4294967295, %ebx
+- imul $4294967296, %ebx
+486bdb05 imul $5, %rbx
+4869db7fffffff imul $-129, %rbx
+4869dbc8000000 imul $200, %rbx
+4869db2c010000 imul $300, %rbx
+4869dbffff0000 imul $65535, %rbx
+4869db70110100 imul $70000, %rbx
+- imul $4294967295, %rbx
+- imul $4294967296, %rbx
+- imul %al, %bl
+- imul %al, %bx
+- imul %al, %ebx
+- imul %al, %rbx
+- imul %al, (%rcx)
+- imul %al, $5
+- imul %ax, %bl
+660fafd8 imul %ax, %bx
+- imul %ax, %ebx
+- imul %ax, %rbx
+- imul %ax, (%rcx)
+- imul %ax, $5
+- imul %eax, %bl
+- imul %eax, %bx
+0fafd8 imul %eax, %ebx
+- imul %eax, %rbx
+- imul %eax, (%rcx)
+- imul %eax, $5
+- imul %rax, %bl
+- imul %rax, %bx
+- imul %rax, %ebx
+480fafd8 imul %rax, %rbx
+- imul %rax, (%rcx)
+- imul %rax, $5
+- imul (%rcx), %bl
+660faf19 imul (%rcx), %bx
+0faf19 imul (%rcx), %ebx
+480faf19 imul (%rcx), %rbx
+- imul $5, (%rcx)
+- imul $4294967296, (%rcx)
+- imul (%rcx), (%rdx)
+- imul $5, $6
+- imul $5, (%rcx), %bl
+- imul $300, (%rcx), %bl
+- imul $70000, (%rcx), %bl
+- imul $5, $6, %bl
+- imul (%rcx), $5, %bl
+666b1905 imul $5, (%rcx), %bx
+6669192c01 imul $300, (%rcx), %bx
+- imul $70000, (%rcx), %bx
+- imul $5, $6, %bx
+- imul (%rcx), $5, %bx
+6b1905 imul $5, (%rcx), %ebx
+69192c010000 imul $300, (%rcx), %ebx
+691970110100 imul $70000, (%rcx), %ebx
+- imul $5, $6, %ebx
+- imul (%rcx), $5, %ebx
+486b1905 imul $5, (%rcx), %rbx
+4869192c010000 imul $300, (%rcx), %rbx
+48691970110100 imul $70000, (%rcx), %rbx
+- imul $5, $6, %rbx
+- imul (%rcx), $5, %rbx
+f6e8 imulb %al
+- imulb %ax
+- imulb %eax
+- imulb %rax
+f6eb imulb %bl
+- imulb %bx
+- imulb %ebx
+- imulb %rbx
+- imulb $5
+f629 imulb (%rcx)
+- imulb *%rax
+- imulb
+- imulb $5, %al
+- imulb $-129, %al
+- imulb $200, %al
+- imulb $300, %al
+- imulb $65535, %al
+- imulb $70000, %al
+- imulb $4294967295, %al
+- imulb $4294967296, %al
+- imulb $5, %ax
+- imulb $-129, %ax
+- imulb $200, %ax
+- imulb $300, %ax
+- imulb $65535, %ax
+- imulb $70000, %ax
+- imulb $4294967295, %ax
+- imulb $4294967296, %ax
+- imulb $5, %eax
+- imulb $-129, %eax
+- imulb $200, %eax
+- imulb $300, %eax
+- imulb $65535, %eax
+- imulb $70000, %eax
+- imulb $4294967295, %eax
+- imulb $4294967296, %eax
+- imulb $5, %rax
+- imulb $-129, %rax
+- imulb $200, %rax
+- imulb $300, %rax
+- imulb $65535, %rax
+- imulb $70000, %rax
+- imulb $4294967295, %rax
+- imulb $4294967296, %rax
+- imulb $5, %bl
+- imulb $-129, %bl
+- imulb $200, %bl
+- imulb $300, %bl
+- imulb $65535, %bl
+- imulb $70000, %bl
+- imulb $4294967295, %bl
+- imulb $4294967296, %bl
+- imulb $5, %bx
+- imulb $-129, %bx
+- imulb $200, %bx
+- imulb $300, %bx
+- imulb $65535, %bx
+- imulb $70000, %bx
+- imulb $4294967295, %bx
+- imulb $4294967296, %bx
+- imulb $5, %ebx
+- imulb $-129, %ebx
+- imulb $200, %ebx
+- imulb $300, %ebx
+- imulb $65535, %ebx
+- imulb $70000, %ebx
+- imulb $4294967295, %ebx
+- imulb $4294967296, %ebx
+- imulb $5, %rbx
+- imulb $-129, %rbx
+- imulb $200, %rbx
+- imulb $300, %rbx
+- imulb $65535, %rbx
+- imulb $70000, %rbx
+- imulb $4294967295, %rbx
+- imulb $4294967296, %rbx
+- imulb %al, %bl
+- imulb %al, %bx
+- imulb %al, %ebx
+- imulb %al, %rbx
+- imulb %al, (%rcx)
+- imulb %al, $5
+- imulb %ax, %bl
+- imulb %ax, %bx
+- imulb %ax, %ebx
+- imulb %ax, %rbx
+- imulb %ax, (%rcx)
+- imulb %ax, $5
+- imulb %eax, %bl
+- imulb %eax, %bx
+- imulb %eax, %ebx
+- imulb %eax, %rbx
+- imulb %eax, (%rcx)
+- imulb %eax, $5
+- imulb %rax, %bl
+- imulb %rax, %bx
+- imulb %rax, %ebx
+- imulb %rax, %rbx
+- imulb %rax, (%rcx)
+- imulb %rax, $5
+- imulb (%rcx), %bl
+- imulb (%rcx), %bx
+- imulb (%rcx), %ebx
+- imulb (%rcx), %rbx
+- imulb $5, (%rcx)
+- imulb $4294967296, (%rcx)
+- imulb (%rcx), (%rdx)
+- imulb $5, $6
+- imulb $5, (%rcx), %bl
+- imulb $300, (%rcx), %bl
+- imulb $70000, (%rcx), %bl
+- imulb $5, $6, %bl
+- imulb (%rcx), $5, %bl
+- imulb $5, (%rcx), %bx
+- imulb $300, (%rcx), %bx
+- imulb $70000, (%rcx), %bx
+- imulb $5, $6, %bx
+- imulb (%rcx), $5, %bx
+- imulb $5, (%rcx), %ebx
+- imulb $300, (%rcx), %ebx
+- imulb $70000, (%rcx), %ebx
+- imulb $5, $6, %ebx
+- imulb (%rcx), $5, %ebx
+- imulb $5, (%rcx), %rbx
+- imulb $300, (%rcx), %rbx
+- imulb $70000, (%rcx), %rbx
+- imulb $5, $6, %rbx
+- imulb (%rcx), $5, %rbx
+- imulw %al
+66f7e8 imulw %ax
+- imulw %eax
+- imulw %rax
+- imulw %bl
+66f7eb imulw %bx
+- imulw %ebx
+- imulw %rbx
+- imulw $5
+66f729 imulw (%rcx)
+- imulw *%rax
+- imulw
+- imulw $5, %al
+- imulw $-129, %al
+- imulw $200, %al
+- imulw $300, %al
+- imulw $65535, %al
+- imulw $70000, %al
+- imulw $4294967295, %al
+- imulw $4294967296, %al
+666bc005 imulw $5, %ax
+6669c07fff imulw $-129, %ax
+6669c0c800 imulw $200, %ax
+6669c02c01 imulw $300, %ax
+666bc0ff imulw $65535, %ax
+- imulw $70000, %ax
+666bc0ff imulw $4294967295, %ax
+- imulw $4294967296, %ax
+- imulw $5, %eax
+- imulw $-129, %eax
+- imulw $200, %eax
+- imulw $300, %eax
+- imulw $65535, %eax
+- imulw $70000, %eax
+- imulw $4294967295, %eax
+- imulw $4294967296, %eax
+- imulw $5, %rax
+- imulw $-129, %rax
+- imulw $200, %rax
+- imulw $300, %rax
+- imulw $65535, %rax
+- imulw $70000, %rax
+- imulw $4294967295, %rax
+- imulw $4294967296, %rax
+- imulw $5, %bl
+- imulw $-129, %bl
+- imulw $200, %bl
+- imulw $300, %bl
+- imulw $65535, %bl
+- imulw $70000, %bl
+- imulw $4294967295, %bl
+- imulw $4294967296, %bl
+666bdb05 imulw $5, %bx
+6669db7fff imulw $-129, %bx
+6669dbc800 imulw $200, %bx
+6669db2c01 imulw $300, %bx
+666bdbff imulw $65535, %bx
+- imulw $70000, %bx
+666bdbff imulw $4294967295, %bx
+- imulw $4294967296, %bx
+- imulw $5, %ebx
+- imulw $-129, %ebx
+- imulw $200, %ebx
+- imulw $300, %ebx
+- imulw $65535, %ebx
+- imulw $70000, %ebx
+- imulw $4294967295, %ebx
+- imulw $4294967296, %ebx
+- imulw $5, %rbx
+- imulw $-129, %rbx
+- imulw $200, %rbx
+- imulw $300, %rbx
+- imulw $65535, %rbx
+- imulw $70000, %rbx
+- imulw $4294967295, %rbx
+- imulw $4294967296, %rbx
+- imulw %al, %bl
+- imulw %al, %bx
+- imulw %al, %ebx
+- imulw %al, %rbx
+- imulw %al, (%rcx)
+- imulw %al, $5
+- imulw %ax, %bl
+660fafd8 imulw %ax, %bx
+- imulw %ax, %ebx
+- imulw %ax, %rbx
+- imulw %ax, (%rcx)
+- imulw %ax, $5
+- imulw %eax, %bl
+- imulw %eax, %bx
+- imulw %eax, %ebx
+- imulw %eax, %rbx
+- imulw %eax, (%rcx)
+- imulw %eax, $5
+- imulw %rax, %bl
+- imulw %rax, %bx
+- imulw %rax, %ebx
+- imulw %rax, %rbx
+- imulw %rax, (%rcx)
+- imulw %rax, $5
+- imulw (%rcx), %bl
+660faf19 imulw (%rcx), %bx
+- imulw (%rcx), %ebx
+- imulw (%rcx), %rbx
+- imulw $5, (%rcx)
+- imulw $4294967296, (%rcx)
+- imulw (%rcx), (%rdx)
+- imulw $5, $6
+- imulw $5, (%rcx), %bl
+- imulw $300, (%rcx), %bl
+- imulw $70000, (%rcx), %bl
+- imulw $5, $6, %bl
+- imulw (%rcx), $5, %bl
+666b1905 imulw $5, (%rcx), %bx
+6669192c01 imulw $300, (%rcx), %bx
+- imulw $70000, (%rcx), %bx
+- imulw $5, $6, %bx
+- imulw (%rcx), $5, %bx
+- imulw $5, (%rcx), %ebx
+- imulw $300, (%rcx), %ebx
+- imulw $70000, (%rcx), %ebx
+- imulw $5, $6, %ebx
+- imulw (%rcx), $5, %ebx
+- imulw $5, (%rcx), %rbx
+- imulw $300, (%rcx), %rbx
+- imulw $70000, (%rcx), %rbx
+- imulw $5, $6, %rbx
+- imulw (%rcx), $5, %rbx
+- imull %al
+- imull %ax
+f7e8 imull %eax
+- imull %rax
+- imull %bl
+- imull %bx
+f7eb imull %ebx
+- imull %rbx
+- imull $5
+f729 imull (%rcx)
+- imull *%rax
+- imull
+- imull $5, %al
+- imull $-129, %al
+- imull $200, %al
+- imull $300, %al
+- imull $65535, %al
+- imull $70000, %al
+- imull $4294967295, %al
+- imull $4294967296, %al
+- imull $5, %ax
+- imull $-129, %ax
+- imull $200, %ax
+- imull $300, %ax
+- imull $65535, %ax
+- imull $70000, %ax
+- imull $4294967295, %ax
+- imull $4294967296, %ax
+6bc005 imull $5, %eax
+69c07fffffff imull $-129, %eax
+69c0c8000000 imull $200, %eax
+69c02c010000 imull $300, %eax
+69c0ffff0000 imull $65535, %eax
+69c070110100 imull $70000, %eax
+6bc0ff imull $4294967295, %eax
+- imull $4294967296, %eax
+- imull $5, %rax
+- imull $-129, %rax
+- imull $200, %rax
+- imull $300, %rax
+- imull $65535, %rax
+- imull $70000, %rax
+- imull $4294967295, %rax
+- imull $4294967296, %rax
+- imull $5, %bl
+- imull $-129, %bl
+- imull $200, %bl
+- imull $300, %bl
+- imull $65535, %bl
+- imull $70000, %bl
+- imull $4294967295, %bl
+- imull $4294967296, %bl
+- imull $5, %bx
+- imull $-129, %bx
+- imull $200, %bx
+- imull $300, %bx
+- imull $65535, %bx
+- imull $70000, %bx
+- imull $4294967295, %bx
+- imull $4294967296, %bx
+6bdb05 imull $5, %ebx
+69db7fffffff imull $-129, %ebx
+69dbc8000000 imull $200, %ebx
+69db2c010000 imull $300, %ebx
+69dbffff0000 imull $65535, %ebx
+69db70110100 imull $70000, %ebx
+6bdbff imull $4294967295, %ebx
+- imull $4294967296, %ebx
+- imull $5, %rbx
+- imull $-129, %rbx
+- imull $200, %rbx
+- imull $300, %rbx
+- imull $65535, %rbx
+- imull $70000, %rbx
+- imull $4294967295, %rbx
+- imull $4294967296, %rbx
+- imull %al, %bl
+- imull %al, %bx
+- imull %al, %ebx
+- imull %al, %rbx
+- imull %al, (%rcx)
+- imull %al, $5
+- imull %ax, %bl
+- imull %ax, %bx
+- imull %ax, %ebx
+- imull %ax, %rbx
+- imull %ax, (%rcx)
+- imull %ax, $5
+- imull %eax, %bl
+- imull %eax, %bx
+0fafd8 imull %eax, %ebx
+- imull %eax, %rbx
+- imull %eax, (%rcx)
+- imull %eax, $5
+- imull %rax, %bl
+- imull %rax, %bx
+- imull %rax, %ebx
+- imull %rax, %rbx
+- imull %rax, (%rcx)
+- imull %rax, $5
+- imull (%rcx), %bl
+- imull (%rcx), %bx
+0faf19 imull (%rcx), %ebx
+- imull (%rcx), %rbx
+- imull $5, (%rcx)
+- imull $4294967296, (%rcx)
+- imull (%rcx), (%rdx)
+- imull $5, $6
+- imull $5, (%rcx), %bl
+- imull $300, (%rcx), %bl
+- imull $70000, (%rcx), %bl
+- imull $5, $6, %bl
+- imull (%rcx), $5, %bl
+- imull $5, (%rcx), %bx
+- imull $300, (%rcx), %bx
+- imull $70000, (%rcx), %bx
+- imull $5, $6, %bx
+- imull (%rcx), $5, %bx
+6b1905 imull $5, (%rcx), %ebx
+69192c010000 imull $300, (%rcx), %ebx
+691970110100 imull $70000, (%rcx), %ebx
+- imull $5, $6, %ebx
+- imull (%rcx), $5, %ebx
+- imull $5, (%rcx), %rbx
+- imull $300, (%rcx), %rbx
+- imull $70000, (%rcx), %rbx
+- imull $5, $6, %rbx
+- imull (%rcx), $5, %rbx
+- imulq %al
+- imulq %ax
+- imulq %eax
+48f7e8 imulq %rax
+- imulq %bl
+- imulq %bx
+- imulq %ebx
+48f7eb imulq %rbx
+- imulq $5
+48f729 imulq (%rcx)
+- imulq *%rax
+- imulq
+- imulq $5, %al
+- imulq $-129, %al
+- imulq $200, %al
+- imulq $300, %al
+- imulq $65535, %al
+- imulq $70000, %al
+- imulq $4294967295, %al
+- imulq $4294967296, %al
+- imulq $5, %ax
+- imulq $-129, %ax
+- imulq $200, %ax
+- imulq $300, %ax
+- imulq $65535, %ax
+- imulq $70000, %ax
+- imulq $4294967295, %ax
+- imulq $4294967296, %ax
+- imulq $5, %eax
+- imulq $-129, %eax
+- imulq $200, %eax
+- imulq $300, %eax
+- imulq $65535, %eax
+- imulq $70000, %eax
+- imulq $4294967295, %eax
+- imulq $4294967296, %eax
+486bc005 imulq $5, %rax
+4869c07fffffff imulq $-129, %rax
+4869c0c8000000 imulq $200, %rax
+4869c02c010000 imulq $300, %rax
+4869c0ffff0000 imulq $65535, %rax
+4869c070110100 imulq $70000, %rax
+- imulq $4294967295, %rax
+- imulq $4294967296, %rax
+- imulq $5, %bl
+- imulq $-129, %bl
+- imulq $200, %bl
+- imulq $300, %bl
+- imulq $65535, %bl
+- imulq $70000, %bl
+- imulq $4294967295, %bl
+- imulq $4294967296, %bl
+- imulq $5, %bx
+- imulq $-129, %bx
+- imulq $200, %bx
+- imulq $300, %bx
+- imulq $65535, %bx
+- imulq $70000, %bx
+- imulq $4294967295, %bx
+- imulq $4294967296, %bx
+- imulq $5, %ebx
+- imulq $-129, %ebx
+- imulq $200, %ebx
+- imulq $300, %ebx
+- imulq $65535, %ebx
+- imulq $70000, %ebx
+- imulq $4294967295, %ebx
+- imulq $4294967296, %ebx
+486bdb05 imulq $5, %rbx
+4869db7fffffff imulq $-129, %rbx
+4869dbc8000000 imulq $200, %rbx
+4869db2c010000 imulq $300, %rbx
+4869dbffff0000 imulq $65535, %rbx
+4869db70110100 imulq $70000, %rbx
+- imulq $4294967295, %rbx
+- imulq $4294967296, %rbx
+- imulq %al, %bl
+- imulq %al, %bx
+- imulq %al, %ebx
+- imulq %al, %rbx
+- imulq %al, (%rcx)
+- imulq %al, $5
+- imulq %ax, %bl
+- imulq %ax, %bx
+- imulq %ax, %ebx
+- imulq %ax, %rbx
+- imulq %ax, (%rcx)
+- imulq %ax, $5
+- imulq %eax, %bl
+- imulq %eax, %bx
+- imulq %eax, %ebx
+- imulq %eax, %rbx
+- imulq %eax, (%rcx)
+- imulq %eax, $5
+- imulq %rax, %bl
+- imulq %rax, %bx
+- imulq %rax, %ebx
+480fafd8 imulq %rax, %rbx
+- imulq %rax, (%rcx)
+- imulq %rax, $5
+- imulq (%rcx), %bl
+- imulq (%rcx), %bx
+- imulq (%rcx), %ebx
+480faf19 imulq (%rcx), %rbx
+- imulq $5, (%rcx)
+- imulq $4294967296, (%rcx)
+- imulq (%rcx), (%rdx)
+- imulq $5, $6
+- imulq $5, (%rcx), %bl
+- imulq $300, (%rcx), %bl
+- imulq $70000, (%rcx), %bl
+- imulq $5, $6, %bl
+- imulq (%rcx), $5, %bl
+- imulq $5, (%rcx), %bx
+- imulq $300, (%rcx), %bx
+- imulq $70000, (%rcx), %bx
+- imulq $5, $6, %bx
+- imulq (%rcx), $5, %bx
+- imulq $5, (%rcx), %ebx
+- imulq $300, (%rcx), %ebx
+- imulq $70000, (%rcx), %ebx
+- imulq $5, $6, %ebx
+- imulq (%rcx), $5, %ebx
+486b1905 imulq $5, (%rcx), %rbx
+4869192c010000 imulq $300, (%rcx), %rbx
+48691970110100 imulq $70000, (%rcx), %rbx
+- imulq $5, $6, %rbx
+- imulq (%rcx), $5, %rbx
+- push %al
+6650 push %ax
+- push %eax
+50 push %rax
+- push %bl
+6653 push %bx
+- push %ebx
+53 push %rbx
+6a05 push $5
+ff31 push (%rcx)
+- push *%rax
+- push
+687fffffff push $-129
+68c8000000 push $200
+682c010000 push $300
+68ffff0000 push $65535
+6870110100 push $70000
+- push $4294967295
+- push $4294967296
+- pushq %al
+- pushq %ax
+- pushq %eax
+50 pushq %rax
+- pushq %bl
+- pushq %bx
+- pushq %ebx
+53 pushq %rbx
+6a05 pushq $5
+ff31 pushq (%rcx)
+- pushq *%rax
+- pushq
+687fffffff pushq $-129
+68c8000000 pushq $200
+682c010000 pushq $300
+68ffff0000 pushq $65535
+6870110100 pushq $70000
+- pushq $4294967295
+- pushq $4294967296
+- pop %al
+6658 pop %ax
+- pop %eax
+58 pop %rax
+- pop %bl
+665b pop %bx
+- pop %ebx
+5b pop %rbx
+- pop $5
+8f01 pop (%rcx)
+- pop *%rax
+- pop
+- pop $-129
+- pop $200
+- pop $300
+- pop $65535
+- pop $70000
+- pop $4294967295
+- pop $4294967296
+- popq %al
+- popq %ax
+- popq %eax
+58 popq %rax
+- popq %bl
+- popq %bx
+- popq %ebx
+5b popq %rbx
+- popq $5
+8f01 popq (%rcx)
+- popq *%rax
+- popq
+- popq $-129
+- popq $200
+- popq $300
+- popq $65535
+- popq $70000
+- popq $4294967295
+- popq $4294967296
+- movsbw %al, %bl
+660fbed8 movsbw %al, %bx
+- movsbw %al, %ebx
+- movsbw %al, %rbx
+- movsbw %al, (%rdx)
+- movsbw %ax, %bl
+- movsbw %ax, %bx
+- movsbw %ax, %ebx
+- movsbw %ax, %rbx
+- movsbw %ax, (%rdx)
+- movsbw %eax, %bl
+- movsbw %eax, %bx
+- movsbw %eax, %ebx
+- movsbw %eax, %rbx
+- movsbw %eax, (%rdx)
+- movsbw %rax, %bl
+- movsbw %rax, %bx
+- movsbw %rax, %ebx
+- movsbw %rax, %rbx
+- movsbw %rax, (%rdx)
+- movsbw (%rcx), %bl
+660fbe19 movsbw (%rcx), %bx
+- movsbw (%rcx), %ebx
+- movsbw (%rcx), %rbx
+- movsbw (%rcx), (%rdx)
+- movsbw $5, %bl
+- movsbw $5, %bx
+- movsbw $5, %ebx
+- movsbw $5, %rbx
+- movsbw $5, (%rdx)
+- movsbl %al, %bl
+- movsbl %al, %bx
+0fbed8 movsbl %al, %ebx
+- movsbl %al, %rbx
+- movsbl %al, (%rdx)
+- movsbl %ax, %bl
+- movsbl %ax, %bx
+- movsbl %ax, %ebx
+- movsbl %ax, %rbx
+- movsbl %ax, (%rdx)
+- movsbl %eax, %bl
+- movsbl %eax, %bx
+- movsbl %eax, %ebx
+- movsbl %eax, %rbx
+- movsbl %eax, (%rdx)
+- movsbl %rax, %bl
+- movsbl %rax, %bx
+- movsbl %rax, %ebx
+- movsbl %rax, %rbx
+- movsbl %rax, (%rdx)
+- movsbl (%rcx), %bl
+- movsbl (%rcx), %bx
+0fbe19 movsbl (%rcx), %ebx
+- movsbl (%rcx), %rbx
+- movsbl (%rcx), (%rdx)
+- movsbl $5, %bl
+- movsbl $5, %bx
+- movsbl $5, %ebx
+- movsbl $5, %rbx
+- movsbl $5, (%rdx)
+- movsbq %al, %bl
+- movsbq %al, %bx
+- movsbq %al, %ebx
+480fbed8 movsbq %al, %rbx
+- movsbq %al, (%rdx)
+- movsbq %ax, %bl
+- movsbq %ax, %bx
+- movsbq %ax, %ebx
+- movsbq %ax, %rbx
+- movsbq %ax, (%rdx)
+- movsbq %eax, %bl
+- movsbq %eax, %bx
+- movsbq %eax, %ebx
+- movsbq %eax, %rbx
+- movsbq %eax, (%rdx)
+- movsbq %rax, %bl
+- movsbq %rax, %bx
+- movsbq %rax, %ebx
+- movsbq %rax, %rbx
+- movsbq %rax, (%rdx)
+- movsbq (%rcx), %bl
+- movsbq (%rcx), %bx
+- movsbq (%rcx), %ebx
+480fbe19 movsbq (%rcx), %rbx
+- movsbq (%rcx), (%rdx)
+- movsbq $5, %bl
+- movsbq $5, %bx
+- movsbq $5, %ebx
+- movsbq $5, %rbx
+- movsbq $5, (%rdx)
+- movswl %al, %bl
+- movswl %al, %bx
+- movswl %al, %ebx
+- movswl %al, %rbx
+- movswl %al, (%rdx)
+- movswl %ax, %bl
+- movswl %ax, %bx
+0fbfd8 movswl %ax, %ebx
+- movswl %ax, %rbx
+- movswl %ax, (%rdx)
+- movswl %eax, %bl
+- movswl %eax, %bx
+- movswl %eax, %ebx
+- movswl %eax, %rbx
+- movswl %eax, (%rdx)
+- movswl %rax, %bl
+- movswl %rax, %bx
+- movswl %rax, %ebx
+- movswl %rax, %rbx
+- movswl %rax, (%rdx)
+- movswl (%rcx), %bl
+- movswl (%rcx), %bx
+0fbf19 movswl (%rcx), %ebx
+- movswl (%rcx), %rbx
+- movswl (%rcx), (%rdx)
+- movswl $5, %bl
+- movswl $5, %bx
+- movswl $5, %ebx
+- movswl $5, %rbx
+- movswl $5, (%rdx)
+- movswq %al, %bl
+- movswq %al, %bx
+- movswq %al, %ebx
+- movswq %al, %rbx
+- movswq %al, (%rdx)
+- movswq %ax, %bl
+- movswq %ax, %bx
+- movswq %ax, %ebx
+480fbfd8 movswq %ax, %rbx
+- movswq %ax, (%rdx)
+- movswq %eax, %bl
+- movswq %eax, %bx
+- movswq %eax, %ebx
+- movswq %eax, %rbx
+- movswq %eax, (%rdx)
+- movswq %rax, %bl
+- movswq %rax, %bx
+- movswq %rax, %ebx
+- movswq %rax, %rbx
+- movswq %rax, (%rdx)
+- movswq (%rcx), %bl
+- movswq (%rcx), %bx
+- movswq (%rcx), %ebx
+480fbf19 movswq (%rcx), %rbx
+- movswq (%rcx), (%rdx)
+- movswq $5, %bl
+- movswq $5, %bx
+- movswq $5, %ebx
+- movswq $5, %rbx
+- movswq $5, (%rdx)
+- movslq %al, %bl
+- movslq %al, %bx
+- movslq %al, %ebx
+- movslq %al, %rbx
+- movslq %al, (%rdx)
+- movslq %ax, %bl
+- movslq %ax, %bx
+- movslq %ax, %ebx
+- movslq %ax, %rbx
+- movslq %ax, (%rdx)
+- movslq %eax, %bl
+- movslq %eax, %bx
+- movslq %eax, %ebx
+4863d8 movslq %eax, %rbx
+- movslq %eax, (%rdx)
+- movslq %rax, %bl
+- movslq %rax, %bx
+- movslq %rax, %ebx
+- movslq %rax, %rbx
+- movslq %rax, (%rdx)
+- movslq (%rcx), %bl
+- movslq (%rcx), %bx
+- movslq (%rcx), %ebx
+486319 movslq (%rcx), %rbx
+- movslq (%rcx), (%rdx)
+- movslq $5, %bl
+- movslq $5, %bx
+- movslq $5, %ebx
+- movslq $5, %rbx
+- movslq $5, (%rdx)
+- movsww %al, %bl
+- movsww %al, %bx
+- movsww %al, %ebx
+- movsww %al, %rbx
+- movsww %al, (%rdx)
+- movsww %ax, %bl
+- movsww %ax, %bx
+- movsww %ax, %ebx
+- movsww %ax, %rbx
+- movsww %ax, (%rdx)
+- movsww %eax, %bl
+- movsww %eax, %bx
+- movsww %eax, %ebx
+- movsww %eax, %rbx
+- movsww %eax, (%rdx)
+- movsww %rax, %bl
+- movsww %rax, %bx
+- movsww %rax, %ebx
+- movsww %rax, %rbx
+- movsww %rax, (%rdx)
+- movsww (%rcx), %bl
+- movsww (%rcx), %bx
+- movsww (%rcx), %ebx
+- movsww (%rcx), %rbx
+- movsww (%rcx), (%rdx)
+- movsww $5, %bl
+- movsww $5, %bx
+- movsww $5, %ebx
+- movsww $5, %rbx
+- movsww $5, (%rdx)
+- movsll %al, %bl
+- movsll %al, %bx
+- movsll %al, %ebx
+- movsll %al, %rbx
+- movsll %al, (%rdx)
+- movsll %ax, %bl
+- movsll %ax, %bx
+- movsll %ax, %ebx
+- movsll %ax, %rbx
+- movsll %ax, (%rdx)
+- movsll %eax, %bl
+- movsll %eax, %bx
+- movsll %eax, %ebx
+- movsll %eax, %rbx
+- movsll %eax, (%rdx)
+- movsll %rax, %bl
+- movsll %rax, %bx
+- movsll %rax, %ebx
+- movsll %rax, %rbx
+- movsll %rax, (%rdx)
+- movsll (%rcx), %bl
+- movsll (%rcx), %bx
+- movsll (%rcx), %ebx
+- movsll (%rcx), %rbx
+- movsll (%rcx), (%rdx)
+- movsll $5, %bl
+- movsll $5, %bx
+- movsll $5, %ebx
+- movsll $5, %rbx
+- movsll $5, (%rdx)
+- movslw %al, %bl
+- movslw %al, %bx
+- movslw %al, %ebx
+- movslw %al, %rbx
+- movslw %al, (%rdx)
+- movslw %ax, %bl
+- movslw %ax, %bx
+- movslw %ax, %ebx
+- movslw %ax, %rbx
+- movslw %ax, (%rdx)
+- movslw %eax, %bl
+- movslw %eax, %bx
+- movslw %eax, %ebx
+- movslw %eax, %rbx
+- movslw %eax, (%rdx)
+- movslw %rax, %bl
+- movslw %rax, %bx
+- movslw %rax, %ebx
+- movslw %rax, %rbx
+- movslw %rax, (%rdx)
+- movslw (%rcx), %bl
+- movslw (%rcx), %bx
+- movslw (%rcx), %ebx
+- movslw (%rcx), %rbx
+- movslw (%rcx), (%rdx)
+- movslw $5, %bl
+- movslw $5, %bx
+- movslw $5, %ebx
+- movslw $5, %rbx
+- movslw $5, (%rdx)
+- movzbw %al, %bl
+660fb6d8 movzbw %al, %bx
+- movzbw %al, %ebx
+- movzbw %al, %rbx
+- movzbw %al, (%rdx)
+- movzbw %ax, %bl
+- movzbw %ax, %bx
+- movzbw %ax, %ebx
+- movzbw %ax, %rbx
+- movzbw %ax, (%rdx)
+- movzbw %eax, %bl
+- movzbw %eax, %bx
+- movzbw %eax, %ebx
+- movzbw %eax, %rbx
+- movzbw %eax, (%rdx)
+- movzbw %rax, %bl
+- movzbw %rax, %bx
+- movzbw %rax, %ebx
+- movzbw %rax, %rbx
+- movzbw %rax, (%rdx)
+- movzbw (%rcx), %bl
+660fb619 movzbw (%rcx), %bx
+- movzbw (%rcx), %ebx
+- movzbw (%rcx), %rbx
+- movzbw (%rcx), (%rdx)
+- movzbw $5, %bl
+- movzbw $5, %bx
+- movzbw $5, %ebx
+- movzbw $5, %rbx
+- movzbw $5, (%rdx)
+- movzbl %al, %bl
+- movzbl %al, %bx
+0fb6d8 movzbl %al, %ebx
+- movzbl %al, %rbx
+- movzbl %al, (%rdx)
+- movzbl %ax, %bl
+- movzbl %ax, %bx
+- movzbl %ax, %ebx
+- movzbl %ax, %rbx
+- movzbl %ax, (%rdx)
+- movzbl %eax, %bl
+- movzbl %eax, %bx
+- movzbl %eax, %ebx
+- movzbl %eax, %rbx
+- movzbl %eax, (%rdx)
+- movzbl %rax, %bl
+- movzbl %rax, %bx
+- movzbl %rax, %ebx
+- movzbl %rax, %rbx
+- movzbl %rax, (%rdx)
+- movzbl (%rcx), %bl
+- movzbl (%rcx), %bx
+0fb619 movzbl (%rcx), %ebx
+- movzbl (%rcx), %rbx
+- movzbl (%rcx), (%rdx)
+- movzbl $5, %bl
+- movzbl $5, %bx
+- movzbl $5, %ebx
+- movzbl $5, %rbx
+- movzbl $5, (%rdx)
+- movzbq %al, %bl
+- movzbq %al, %bx
+- movzbq %al, %ebx
+480fb6d8 movzbq %al, %rbx
+- movzbq %al, (%rdx)
+- movzbq %ax, %bl
+- movzbq %ax, %bx
+- movzbq %ax, %ebx
+- movzbq %ax, %rbx
+- movzbq %ax, (%rdx)
+- movzbq %eax, %bl
+- movzbq %eax, %bx
+- movzbq %eax, %ebx
+- movzbq %eax, %rbx
+- movzbq %eax, (%rdx)
+- movzbq %rax, %bl
+- movzbq %rax, %bx
+- movzbq %rax, %ebx
+- movzbq %rax, %rbx
+- movzbq %rax, (%rdx)
+- movzbq (%rcx), %bl
+- movzbq (%rcx), %bx
+- movzbq (%rcx), %ebx
+480fb619 movzbq (%rcx), %rbx
+- movzbq (%rcx), (%rdx)
+- movzbq $5, %bl
+- movzbq $5, %bx
+- movzbq $5, %ebx
+- movzbq $5, %rbx
+- movzbq $5, (%rdx)
+- movzwl %al, %bl
+- movzwl %al, %bx
+- movzwl %al, %ebx
+- movzwl %al, %rbx
+- movzwl %al, (%rdx)
+- movzwl %ax, %bl
+- movzwl %ax, %bx
+0fb7d8 movzwl %ax, %ebx
+- movzwl %ax, %rbx
+- movzwl %ax, (%rdx)
+- movzwl %eax, %bl
+- movzwl %eax, %bx
+- movzwl %eax, %ebx
+- movzwl %eax, %rbx
+- movzwl %eax, (%rdx)
+- movzwl %rax, %bl
+- movzwl %rax, %bx
+- movzwl %rax, %ebx
+- movzwl %rax, %rbx
+- movzwl %rax, (%rdx)
+- movzwl (%rcx), %bl
+- movzwl (%rcx), %bx
+0fb719 movzwl (%rcx), %ebx
+- movzwl (%rcx), %rbx
+- movzwl (%rcx), (%rdx)
+- movzwl $5, %bl
+- movzwl $5, %bx
+- movzwl $5, %ebx
+- movzwl $5, %rbx
+- movzwl $5, (%rdx)
+- movzwq %al, %bl
+- movzwq %al, %bx
+- movzwq %al, %ebx
+- movzwq %al, %rbx
+- movzwq %al, (%rdx)
+- movzwq %ax, %bl
+- movzwq %ax, %bx
+- movzwq %ax, %ebx
+480fb7d8 movzwq %ax, %rbx
+- movzwq %ax, (%rdx)
+- movzwq %eax, %bl
+- movzwq %eax, %bx
+- movzwq %eax, %ebx
+- movzwq %eax, %rbx
+- movzwq %eax, (%rdx)
+- movzwq %rax, %bl
+- movzwq %rax, %bx
+- movzwq %rax, %ebx
+- movzwq %rax, %rbx
+- movzwq %rax, (%rdx)
+- movzwq (%rcx), %bl
+- movzwq (%rcx), %bx
+- movzwq (%rcx), %ebx
+480fb719 movzwq (%rcx), %rbx
+- movzwq (%rcx), (%rdx)
+- movzwq $5, %bl
+- movzwq $5, %bx
+- movzwq $5, %ebx
+- movzwq $5, %rbx
+- movzwq $5, (%rdx)
+- movzlq %al, %bl
+- movzlq %al, %bx
+- movzlq %al, %ebx
+- movzlq %al, %rbx
+- movzlq %al, (%rdx)
+- movzlq %ax, %bl
+- movzlq %ax, %bx
+- movzlq %ax, %ebx
+- movzlq %ax, %rbx
+- movzlq %ax, (%rdx)
+- movzlq %eax, %bl
+- movzlq %eax, %bx
+- movzlq %eax, %ebx
+- movzlq %eax, %rbx
+- movzlq %eax, (%rdx)
+- movzlq %rax, %bl
+- movzlq %rax, %bx
+- movzlq %rax, %ebx
+- movzlq %rax, %rbx
+- movzlq %rax, (%rdx)
+- movzlq (%rcx), %bl
+- movzlq (%rcx), %bx
+- movzlq (%rcx), %ebx
+- movzlq (%rcx), %rbx
+- movzlq (%rcx), (%rdx)
+- movzlq $5, %bl
+- movzlq $5, %bx
+- movzlq $5, %ebx
+- movzlq $5, %rbx
+- movzlq $5, (%rdx)
+- movzww %al, %bl
+- movzww %al, %bx
+- movzww %al, %ebx
+- movzww %al, %rbx
+- movzww %al, (%rdx)
+- movzww %ax, %bl
+- movzww %ax, %bx
+- movzww %ax, %ebx
+- movzww %ax, %rbx
+- movzww %ax, (%rdx)
+- movzww %eax, %bl
+- movzww %eax, %bx
+- movzww %eax, %ebx
+- movzww %eax, %rbx
+- movzww %eax, (%rdx)
+- movzww %rax, %bl
+- movzww %rax, %bx
+- movzww %rax, %ebx
+- movzww %rax, %rbx
+- movzww %rax, (%rdx)
+- movzww (%rcx), %bl
+- movzww (%rcx), %bx
+- movzww (%rcx), %ebx
+- movzww (%rcx), %rbx
+- movzww (%rcx), (%rdx)
+- movzww $5, %bl
+- movzww $5, %bx
+- movzww $5, %ebx
+- movzww $5, %rbx
+- movzww $5, (%rdx)
+- movzll %al, %bl
+- movzll %al, %bx
+- movzll %al, %ebx
+- movzll %al, %rbx
+- movzll %al, (%rdx)
+- movzll %ax, %bl
+- movzll %ax, %bx
+- movzll %ax, %ebx
+- movzll %ax, %rbx
+- movzll %ax, (%rdx)
+- movzll %eax, %bl
+- movzll %eax, %bx
+- movzll %eax, %ebx
+- movzll %eax, %rbx
+- movzll %eax, (%rdx)
+- movzll %rax, %bl
+- movzll %rax, %bx
+- movzll %rax, %ebx
+- movzll %rax, %rbx
+- movzll %rax, (%rdx)
+- movzll (%rcx), %bl
+- movzll (%rcx), %bx
+- movzll (%rcx), %ebx
+- movzll (%rcx), %rbx
+- movzll (%rcx), (%rdx)
+- movzll $5, %bl
+- movzll $5, %bx
+- movzll $5, %ebx
+- movzll $5, %rbx
+- movzll $5, (%rdx)
+- movzlw %al, %bl
+- movzlw %al, %bx
+- movzlw %al, %ebx
+- movzlw %al, %rbx
+- movzlw %al, (%rdx)
+- movzlw %ax, %bl
+- movzlw %ax, %bx
+- movzlw %ax, %ebx
+- movzlw %ax, %rbx
+- movzlw %ax, (%rdx)
+- movzlw %eax, %bl
+- movzlw %eax, %bx
+- movzlw %eax, %ebx
+- movzlw %eax, %rbx
+- movzlw %eax, (%rdx)
+- movzlw %rax, %bl
+- movzlw %rax, %bx
+- movzlw %rax, %ebx
+- movzlw %rax, %rbx
+- movzlw %rax, (%rdx)
+- movzlw (%rcx), %bl
+- movzlw (%rcx), %bx
+- movzlw (%rcx), %ebx
+- movzlw (%rcx), %rbx
+- movzlw (%rcx), (%rdx)
+- movzlw $5, %bl
+- movzlw $5, %bx
+- movzlw $5, %ebx
+- movzlw $5, %rbx
+- movzlw $5, (%rdx)
+- xmovsbl %al, %ebx
+- movsblx %al, %ebx
+0fbed8 movsx %al, %ebx
+0fb6d8 movzb %al, %ebx
+48bb0500000000000000 movabsq $5, %rbx
+48bb0000000000010000 movabsq $1099511627776, %rbx
+48bbffffffffffffffff movabsq $-1, %rbx
+- movabsq $5, %ebx
+- movabsq %rax, %rbx
+- movabsq $5, (%rcx)
+48bb0500000000000000 movabs $5, %rbx
+48bb0000000000010000 movabs $1099511627776, %rbx
+48bbffffffffffffffff movabs $-1, %rbx
+- movabs $5, %ebx
+- movabs %rax, %rbx
+- movabs $5, (%rcx)
+c3 ret
+- ret %rax
+c3 retq
+- retq %rax
+c9 leave
+- leave %rax
+c9 leaveq
+- leaveq %rax
+4898 cltq
+- cltq %rax
+98 cwtl
+- cwtl %rax
+99 cltd
+- cltd %rax
+4899 cqto
+- cqto %rax
+6698 cbtw
+- cbtw %rax
+6699 cwtd
+- cwtd %rax
+0f05 syscall
+- syscall %rax
+f30f1efa endbr64
+- endbr64 %rax
+0f0b ud2
+- ud2 %rax
+f4 hlt
+- hlt %rax
+90 nop
+480f1fc0 nop %rax
+0f90c3 seto %bl
+- seto %ebx
+0f9001 seto (%rcx)
+- seto $5
+- seto
+0f91c3 setno %bl
+- setno %ebx
+0f9101 setno (%rcx)
+- setno $5
+- setno
+0f92c3 setb %bl
+- setb %ebx
+0f9201 setb (%rcx)
+- setb $5
+- setb
+0f93c3 setae %bl
+- setae %ebx
+0f9301 setae (%rcx)
+- setae $5
+- setae
+0f94c3 sete %bl
+- sete %ebx
+0f9401 sete (%rcx)
+- sete $5
+- sete
+0f95c3 setne %bl
+- setne %ebx
+0f9501 setne (%rcx)
+- setne $5
+- setne
+0f96c3 setbe %bl
+- setbe %ebx
+0f9601 setbe (%rcx)
+- setbe $5
+- setbe
+0f97c3 seta %bl
+- seta %ebx
+0f9701 seta (%rcx)
+- seta $5
+- seta
+0f98c3 sets %bl
+- sets %ebx
+0f9801 sets (%rcx)
+- sets $5
+- sets
+0f99c3 setns %bl
+- setns %ebx
+0f9901 setns (%rcx)
+- setns $5
+- setns
+0f9ac3 setp %bl
+- setp %ebx
+0f9a01 setp (%rcx)
+- setp $5
+- setp
+0f9bc3 setnp %bl
+- setnp %ebx
+0f9b01 setnp (%rcx)
+- setnp $5
+- setnp
+0f9cc3 setl %bl
+- setl %ebx
+0f9c01 setl (%rcx)
+- setl $5
+- setl
+0f9dc3 setge %bl
+- setge %ebx
+0f9d01 setge (%rcx)
+- setge $5
+- setge
+0f9ec3 setle %bl
+- setle %ebx
+0f9e01 setle (%rcx)
+- setle $5
+- setle
+0f9fc3 setg %bl
+- setg %ebx
+0f9f01 setg (%rcx)
+- setg $5
+- setg
+0f94c3 setz %bl
+- setz %ebx
+0f9401 setz (%rcx)
+- setz $5
+- setz
+0f95c3 setnz %bl
+- setnz %ebx
+0f9501 setnz (%rcx)
+- setnz $5
+- setnz
+0f92c3 setc %bl
+- setc %ebx
+0f9201 setc (%rcx)
+- setc $5
+- setc
+0f93c3 setnc %bl
+- setnc %ebx
+0f9301 setnc (%rcx)
+- setnc $5
+- setnc
+0f92c3 setnae %bl
+- setnae %ebx
+0f9201 setnae (%rcx)
+- setnae $5
+- setnae
+0f93c3 setnb %bl
+- setnb %ebx
+0f9301 setnb (%rcx)
+- setnb $5
+- setnb
+0f96c3 setna %bl
+- setna %ebx
+0f9601 setna (%rcx)
+- setna $5
+- setna
+0f97c3 setnbe %bl
+- setnbe %ebx
+0f9701 setnbe (%rcx)
+- setnbe $5
+- setnbe
+0f9cc3 setnge %bl
+- setnge %ebx
+0f9c01 setnge (%rcx)
+- setnge $5
+- setnge
+0f9dc3 setnl %bl
+- setnl %ebx
+0f9d01 setnl (%rcx)
+- setnl $5
+- setnl
+0f9ec3 setng %bl
+- setng %ebx
+0f9e01 setng (%rcx)
+- setng $5
+- setng
+0f9fc3 setnle %bl
+- setnle %ebx
+0f9f01 setnle (%rcx)
+- setnle $5
+- setnle
+- setx %bl
+- setx %ebx
+- setx (%rcx)
+- setx $5
+- setx
+0f40d8 cmovo %eax, %ebx
+480f40d8 cmovo %rax, %rbx
+0f4019 cmovo (%rcx), %ebx
+- cmovob %eax, %ebx
+- cmovob %rax, %rbx
+- cmovob (%rcx), %ebx
+- cmovow %eax, %ebx
+- cmovow %rax, %rbx
+- cmovow (%rcx), %ebx
+0f40d8 cmovol %eax, %ebx
+- cmovol %rax, %rbx
+0f4019 cmovol (%rcx), %ebx
+- cmovoq %eax, %ebx
+480f40d8 cmovoq %rax, %rbx
+- cmovoq (%rcx), %ebx
+0f41d8 cmovno %eax, %ebx
+480f41d8 cmovno %rax, %rbx
+0f4119 cmovno (%rcx), %ebx
+- cmovnob %eax, %ebx
+- cmovnob %rax, %rbx
+- cmovnob (%rcx), %ebx
+- cmovnow %eax, %ebx
+- cmovnow %rax, %rbx
+- cmovnow (%rcx), %ebx
+0f41d8 cmovnol %eax, %ebx
+- cmovnol %rax, %rbx
+0f4119 cmovnol (%rcx), %ebx
+- cmovnoq %eax, %ebx
+480f41d8 cmovnoq %rax, %rbx
+- cmovnoq (%rcx), %ebx
+0f42d8 cmovb %eax, %ebx
+480f42d8 cmovb %rax, %rbx
+0f4219 cmovb (%rcx), %ebx
+- cmovbb %eax, %ebx
+- cmovbb %rax, %rbx
+- cmovbb (%rcx), %ebx
+- cmovbw %eax, %ebx
+- cmovbw %rax, %rbx
+- cmovbw (%rcx), %ebx
+0f42d8 cmovbl %eax, %ebx
+- cmovbl %rax, %rbx
+0f4219 cmovbl (%rcx), %ebx
+- cmovbq %eax, %ebx
+480f42d8 cmovbq %rax, %rbx
+- cmovbq (%rcx), %ebx
+0f43d8 cmovae %eax, %ebx
+480f43d8 cmovae %rax, %rbx
+0f4319 cmovae (%rcx), %ebx
+- cmovaeb %eax, %ebx
+- cmovaeb %rax, %rbx
+- cmovaeb (%rcx), %ebx
+- cmovaew %eax, %ebx
+- cmovaew %rax, %rbx
+- cmovaew (%rcx), %ebx
+0f43d8 cmovael %eax, %ebx
+- cmovael %rax, %rbx
+0f4319 cmovael (%rcx), %ebx
+- cmovaeq %eax, %ebx
+480f43d8 cmovaeq %rax, %rbx
+- cmovaeq (%rcx), %ebx
+0f44d8 cmove %eax, %ebx
+480f44d8 cmove %rax, %rbx
+0f4419 cmove (%rcx), %ebx
+- cmoveb %eax, %ebx
+- cmoveb %rax, %rbx
+- cmoveb (%rcx), %ebx
+- cmovew %eax, %ebx
+- cmovew %rax, %rbx
+- cmovew (%rcx), %ebx
+0f44d8 cmovel %eax, %ebx
+- cmovel %rax, %rbx
+0f4419 cmovel (%rcx), %ebx
+- cmoveq %eax, %ebx
+480f44d8 cmoveq %rax, %rbx
+- cmoveq (%rcx), %ebx
+0f45d8 cmovne %eax, %ebx
+480f45d8 cmovne %rax, %rbx
+0f4519 cmovne (%rcx), %ebx
+- cmovneb %eax, %ebx
+- cmovneb %rax, %rbx
+- cmovneb (%rcx), %ebx
+- cmovnew %eax, %ebx
+- cmovnew %rax, %rbx
+- cmovnew (%rcx), %ebx
+0f45d8 cmovnel %eax, %ebx
+- cmovnel %rax, %rbx
+0f4519 cmovnel (%rcx), %ebx
+- cmovneq %eax, %ebx
+480f45d8 cmovneq %rax, %rbx
+- cmovneq (%rcx), %ebx
+0f46d8 cmovbe %eax, %ebx
+480f46d8 cmovbe %rax, %rbx
+0f4619 cmovbe (%rcx), %ebx
+- cmovbeb %eax, %ebx
+- cmovbeb %rax, %rbx
+- cmovbeb (%rcx), %ebx
+- cmovbew %eax, %ebx
+- cmovbew %rax, %rbx
+- cmovbew (%rcx), %ebx
+0f46d8 cmovbel %eax, %ebx
+- cmovbel %rax, %rbx
+0f4619 cmovbel (%rcx), %ebx
+- cmovbeq %eax, %ebx
+480f46d8 cmovbeq %rax, %rbx
+- cmovbeq (%rcx), %ebx
+0f47d8 cmova %eax, %ebx
+480f47d8 cmova %rax, %rbx
+0f4719 cmova (%rcx), %ebx
+- cmovab %eax, %ebx
+- cmovab %rax, %rbx
+- cmovab (%rcx), %ebx
+- cmovaw %eax, %ebx
+- cmovaw %rax, %rbx
+- cmovaw (%rcx), %ebx
+0f47d8 cmoval %eax, %ebx
+- cmoval %rax, %rbx
+0f4719 cmoval (%rcx), %ebx
+- cmovaq %eax, %ebx
+480f47d8 cmovaq %rax, %rbx
+- cmovaq (%rcx), %ebx
+0f48d8 cmovs %eax, %ebx
+480f48d8 cmovs %rax, %rbx
+0f4819 cmovs (%rcx), %ebx
+- cmovsb %eax, %ebx
+- cmovsb %rax, %rbx
+- cmovsb (%rcx), %ebx
+- cmovsw %eax, %ebx
+- cmovsw %rax, %rbx
+- cmovsw (%rcx), %ebx
+0f48d8 cmovsl %eax, %ebx
+- cmovsl %rax, %rbx
+0f4819 cmovsl (%rcx), %ebx
+- cmovsq %eax, %ebx
+480f48d8 cmovsq %rax, %rbx
+- cmovsq (%rcx), %ebx
+0f49d8 cmovns %eax, %ebx
+480f49d8 cmovns %rax, %rbx
+0f4919 cmovns (%rcx), %ebx
+- cmovnsb %eax, %ebx
+- cmovnsb %rax, %rbx
+- cmovnsb (%rcx), %ebx
+- cmovnsw %eax, %ebx
+- cmovnsw %rax, %rbx
+- cmovnsw (%rcx), %ebx
+0f49d8 cmovnsl %eax, %ebx
+- cmovnsl %rax, %rbx
+0f4919 cmovnsl (%rcx), %ebx
+- cmovnsq %eax, %ebx
+480f49d8 cmovnsq %rax, %rbx
+- cmovnsq (%rcx), %ebx
+0f4ad8 cmovp %eax, %ebx
+480f4ad8 cmovp %rax, %rbx
+0f4a19 cmovp (%rcx), %ebx
+- cmovpb %eax, %ebx
+- cmovpb %rax, %rbx
+- cmovpb (%rcx), %ebx
+- cmovpw %eax, %ebx
+- cmovpw %rax, %rbx
+- cmovpw (%rcx), %ebx
+0f4ad8 cmovpl %eax, %ebx
+- cmovpl %rax, %rbx
+0f4a19 cmovpl (%rcx), %ebx
+- cmovpq %eax, %ebx
+480f4ad8 cmovpq %rax, %rbx
+- cmovpq (%rcx), %ebx
+0f4bd8 cmovnp %eax, %ebx
+480f4bd8 cmovnp %rax, %rbx
+0f4b19 cmovnp (%rcx), %ebx
+- cmovnpb %eax, %ebx
+- cmovnpb %rax, %rbx
+- cmovnpb (%rcx), %ebx
+- cmovnpw %eax, %ebx
+- cmovnpw %rax, %rbx
+- cmovnpw (%rcx), %ebx
+0f4bd8 cmovnpl %eax, %ebx
+- cmovnpl %rax, %rbx
+0f4b19 cmovnpl (%rcx), %ebx
+- cmovnpq %eax, %ebx
+480f4bd8 cmovnpq %rax, %rbx
+- cmovnpq (%rcx), %ebx
+0f4cd8 cmovl %eax, %ebx
+480f4cd8 cmovl %rax, %rbx
+0f4c19 cmovl (%rcx), %ebx
+- cmovlb %eax, %ebx
+- cmovlb %rax, %rbx
+- cmovlb (%rcx), %ebx
+- cmovlw %eax, %ebx
+- cmovlw %rax, %rbx
+- cmovlw (%rcx), %ebx
+0f4cd8 cmovll %eax, %ebx
+- cmovll %rax, %rbx
+0f4c19 cmovll (%rcx), %ebx
+- cmovlq %eax, %ebx
+480f4cd8 cmovlq %rax, %rbx
+- cmovlq (%rcx), %ebx
+0f4dd8 cmovge %eax, %ebx
+480f4dd8 cmovge %rax, %rbx
+0f4d19 cmovge (%rcx), %ebx
+- cmovgeb %eax, %ebx
+- cmovgeb %rax, %rbx
+- cmovgeb (%rcx), %ebx
+- cmovgew %eax, %ebx
+- cmovgew %rax, %rbx
+- cmovgew (%rcx), %ebx
+0f4dd8 cmovgel %eax, %ebx
+- cmovgel %rax, %rbx
+0f4d19 cmovgel (%rcx), %ebx
+- cmovgeq %eax, %ebx
+480f4dd8 cmovgeq %rax, %rbx
+- cmovgeq (%rcx), %ebx
+0f4ed8 cmovle %eax, %ebx
+480f4ed8 cmovle %rax, %rbx
+0f4e19 cmovle (%rcx), %ebx
+- cmovleb %eax, %ebx
+- cmovleb %rax, %rbx
+- cmovleb (%rcx), %ebx
+- cmovlew %eax, %ebx
+- cmovlew %rax, %rbx
+- cmovlew (%rcx), %ebx
+0f4ed8 cmovlel %eax, %ebx
+- cmovlel %rax, %rbx
+0f4e19 cmovlel (%rcx), %ebx
+- cmovleq %eax, %ebx
+480f4ed8 cmovleq %rax, %rbx
+- cmovleq (%rcx), %ebx
+0f4fd8 cmovg %eax, %ebx
+480f4fd8 cmovg %rax, %rbx
+0f4f19 cmovg (%rcx), %ebx
+- cmovgb %eax, %ebx
+- cmovgb %rax, %rbx
+- cmovgb (%rcx), %ebx
+- cmovgw %eax, %ebx
+- cmovgw %rax, %rbx
+- cmovgw (%rcx), %ebx
+0f4fd8 cmovgl %eax, %ebx
+- cmovgl %rax, %rbx
+0f4f19 cmovgl (%rcx), %ebx
+- cmovgq %eax, %ebx
+480f4fd8 cmovgq %rax, %rbx
+- cmovgq (%rcx), %ebx
+0f44d8 cmovz %eax, %ebx
+480f44d8 cmovz %rax, %rbx
+0f4419 cmovz (%rcx), %ebx
+- cmovzb %eax, %ebx
+- cmovzb %rax, %rbx
+- cmovzb (%rcx), %ebx
+- cmovzw %eax, %ebx
+- cmovzw %rax, %rbx
+- cmovzw (%rcx), %ebx
+0f44d8 cmovzl %eax, %ebx
+- cmovzl %rax, %rbx
+0f4419 cmovzl (%rcx), %ebx
+- cmovzq %eax, %ebx
+480f44d8 cmovzq %rax, %rbx
+- cmovzq (%rcx), %ebx
+0f45d8 cmovnz %eax, %ebx
+480f45d8 cmovnz %rax, %rbx
+0f4519 cmovnz (%rcx), %ebx
+- cmovnzb %eax, %ebx
+- cmovnzb %rax, %rbx
+- cmovnzb (%rcx), %ebx
+- cmovnzw %eax, %ebx
+- cmovnzw %rax, %rbx
+- cmovnzw (%rcx), %ebx
+0f45d8 cmovnzl %eax, %ebx
+- cmovnzl %rax, %rbx
+0f4519 cmovnzl (%rcx), %ebx
+- cmovnzq %eax, %ebx
+480f45d8 cmovnzq %rax, %rbx
+- cmovnzq (%rcx), %ebx
+0f42d8 cmovc %eax, %ebx
+480f42d8 cmovc %rax, %rbx
+0f4219 cmovc (%rcx), %ebx
+- cmovcb %eax, %ebx
+- cmovcb %rax, %rbx
+- cmovcb (%rcx), %ebx
+- cmovcw %eax, %ebx
+- cmovcw %rax, %rbx
+- cmovcw (%rcx), %ebx
+0f42d8 cmovcl %eax, %ebx
+- cmovcl %rax, %rbx
+0f4219 cmovcl (%rcx), %ebx
+- cmovcq %eax, %ebx
+480f42d8 cmovcq %rax, %rbx
+- cmovcq (%rcx), %ebx
+0f43d8 cmovnc %eax, %ebx
+480f43d8 cmovnc %rax, %rbx
+0f4319 cmovnc (%rcx), %ebx
+- cmovncb %eax, %ebx
+- cmovncb %rax, %rbx
+- cmovncb (%rcx), %ebx
+- cmovncw %eax, %ebx
+- cmovncw %rax, %rbx
+- cmovncw (%rcx), %ebx
+0f43d8 cmovncl %eax, %ebx
+- cmovncl %rax, %rbx
+0f4319 cmovncl (%rcx), %ebx
+- cmovncq %eax, %ebx
+480f43d8 cmovncq %rax, %rbx
+- cmovncq (%rcx), %ebx
+0f42d8 cmovnae %eax, %ebx
+480f42d8 cmovnae %rax, %rbx
+0f4219 cmovnae (%rcx), %ebx
+- cmovnaeb %eax, %ebx
+- cmovnaeb %rax, %rbx
+- cmovnaeb (%rcx), %ebx
+- cmovnaew %eax, %ebx
+- cmovnaew %rax, %rbx
+- cmovnaew (%rcx), %ebx
+0f42d8 cmovnael %eax, %ebx
+- cmovnael %rax, %rbx
+0f4219 cmovnael (%rcx), %ebx
+- cmovnaeq %eax, %ebx
+480f42d8 cmovnaeq %rax, %rbx
+- cmovnaeq (%rcx), %ebx
+0f43d8 cmovnb %eax, %ebx
+480f43d8 cmovnb %rax, %rbx
+0f4319 cmovnb (%rcx), %ebx
+- cmovnbb %eax, %ebx
+- cmovnbb %rax, %rbx
+- cmovnbb (%rcx), %ebx
+- cmovnbw %eax, %ebx
+- cmovnbw %rax, %rbx
+- cmovnbw (%rcx), %ebx
+0f43d8 cmovnbl %eax, %ebx
+- cmovnbl %rax, %rbx
+0f4319 cmovnbl (%rcx), %ebx
+- cmovnbq %eax, %ebx
+480f43d8 cmovnbq %rax, %rbx
+- cmovnbq (%rcx), %ebx
+0f46d8 cmovna %eax, %ebx
+480f46d8 cmovna %rax, %rbx
+0f4619 cmovna (%rcx), %ebx
+- cmovnab %eax, %ebx
+- cmovnab %rax, %rbx
+- cmovnab (%rcx), %ebx
+- cmovnaw %eax, %ebx
+- cmovnaw %rax, %rbx
+- cmovnaw (%rcx), %ebx
+0f46d8 cmovnal %eax, %ebx
+- cmovnal %rax, %rbx
+0f4619 cmovnal (%rcx), %ebx
+- cmovnaq %eax, %ebx
+480f46d8 cmovnaq %rax, %rbx
+- cmovnaq (%rcx), %ebx
+0f47d8 cmovnbe %eax, %ebx
+480f47d8 cmovnbe %rax, %rbx
+0f4719 cmovnbe (%rcx), %ebx
+- cmovnbeb %eax, %ebx
+- cmovnbeb %rax, %rbx
+- cmovnbeb (%rcx), %ebx
+- cmovnbew %eax, %ebx
+- cmovnbew %rax, %rbx
+- cmovnbew (%rcx), %ebx
+0f47d8 cmovnbel %eax, %ebx
+- cmovnbel %rax, %rbx
+0f4719 cmovnbel (%rcx), %ebx
+- cmovnbeq %eax, %ebx
+480f47d8 cmovnbeq %rax, %rbx
+- cmovnbeq (%rcx), %ebx
+0f4cd8 cmovnge %eax, %ebx
+480f4cd8 cmovnge %rax, %rbx
+0f4c19 cmovnge (%rcx), %ebx
+- cmovngeb %eax, %ebx
+- cmovngeb %rax, %rbx
+- cmovngeb (%rcx), %ebx
+- cmovngew %eax, %ebx
+- cmovngew %rax, %rbx
+- cmovngew (%rcx), %ebx
+0f4cd8 cmovngel %eax, %ebx
+- cmovngel %rax, %rbx
+0f4c19 cmovngel (%rcx), %ebx
+- cmovngeq %eax, %ebx
+480f4cd8 cmovngeq %rax, %rbx
+- cmovngeq (%rcx), %ebx
+0f4dd8 cmovnl %eax, %ebx
+480f4dd8 cmovnl %rax, %rbx
+0f4d19 cmovnl (%rcx), %ebx
+- cmovnlb %eax, %ebx
+- cmovnlb %rax, %rbx
+- cmovnlb (%rcx), %ebx
+- cmovnlw %eax, %ebx
+- cmovnlw %rax, %rbx
+- cmovnlw (%rcx), %ebx
+0f4dd8 cmovnll %eax, %ebx
+- cmovnll %rax, %rbx
+0f4d19 cmovnll (%rcx), %ebx
+- cmovnlq %eax, %ebx
+480f4dd8 cmovnlq %rax, %rbx
+- cmovnlq (%rcx), %ebx
+0f4ed8 cmovng %eax, %ebx
+480f4ed8 cmovng %rax, %rbx
+0f4e19 cmovng (%rcx), %ebx
+- cmovngb %eax, %ebx
+- cmovngb %rax, %rbx
+- cmovngb (%rcx), %ebx
+- cmovngw %eax, %ebx
+- cmovngw %rax, %rbx
+- cmovngw (%rcx), %ebx
+0f4ed8 cmovngl %eax, %ebx
+- cmovngl %rax, %rbx
+0f4e19 cmovngl (%rcx), %ebx
+- cmovngq %eax, %ebx
+480f4ed8 cmovngq %rax, %rbx
+- cmovngq (%rcx), %ebx
+0f4fd8 cmovnle %eax, %ebx
+480f4fd8 cmovnle %rax, %rbx
+0f4f19 cmovnle (%rcx), %ebx
+- cmovnleb %eax, %ebx
+- cmovnleb %rax, %rbx
+- cmovnleb (%rcx), %ebx
+- cmovnlew %eax, %ebx
+- cmovnlew %rax, %rbx
+- cmovnlew (%rcx), %ebx
+0f4fd8 cmovnlel %eax, %ebx
+- cmovnlel %rax, %rbx
+0f4f19 cmovnlel (%rcx), %ebx
+- cmovnleq %eax, %ebx
+480f4fd8 cmovnleq %rax, %rbx
+- cmovnleq (%rcx), %ebx
+- cmovx %eax, %ebx
+- cmovx %rax, %rbx
+- cmovx (%rcx), %ebx
+- cmovxb %eax, %ebx
+- cmovxb %rax, %rbx
+- cmovxb (%rcx), %ebx
+- cmovxw %eax, %ebx
+- cmovxw %rax, %rbx
+- cmovxw (%rcx), %ebx
+- cmovxl %eax, %ebx
+- cmovxl %rax, %rbx
+- cmovxl (%rcx), %ebx
+- cmovxq %eax, %ebx
+- cmovxq %rax, %rbx
+- cmovxq (%rcx), %ebx
+- cmove %al, %bl
+660f44d8 cmove %ax, %bx
+- cmove %eax, (%rcx)
+- cmove $5, %ebx
+- cmove %ebx
+- cmoveb %al, %bl
+- cmoveb %ax, %bx
+- cmoveb %eax, (%rcx)
+- cmoveb $5, %ebx
+- cmoveb %ebx
+- cmovew %al, %bl
+660f44d8 cmovew %ax, %bx
+- cmovew %eax, (%rcx)
+- cmovew $5, %ebx
+- cmovew %ebx
+- cmovel %al, %bl
+- cmovel %ax, %bx
+- cmovel %eax, (%rcx)
+- cmovel $5, %ebx
+- cmovel %ebx
+- cmoveq %al, %bl
+- cmoveq %ax, %bx
+- cmoveq %eax, (%rcx)
+- cmoveq $5, %ebx
+- cmoveq %ebx
+e8fbffffff aqui: call aqui
+e87f000000 call aqui ; .zero 127 ; aqui:
+e880000000 call aqui ; .zero 128 ; aqui:
+ffd0 call *%rax
+- call *%eax
+ff11 call *(%rcx)
+- call %rax
+- call $5
+- call *%rax, *%rbx
+- call
+e8fbffffff aqui: callq aqui
+e87f000000 callq aqui ; .zero 127 ; aqui:
+e880000000 callq aqui ; .zero 128 ; aqui:
+ffd0 callq *%rax
+- callq *%eax
+ff11 callq *(%rcx)
+- callq %rax
+- callq $5
+- callq *%rax, *%rbx
+- callq
+ebfe aqui: jmp aqui
+eb7f jmp aqui ; .zero 127 ; aqui:
+e980000000 jmp aqui ; .zero 128 ; aqui:
+ffe0 jmp *%rax
+- jmp *%eax
+ff21 jmp *(%rcx)
+- jmp %rax
+- jmp $5
+- jmp *%rax, *%rbx
+- jmp
+- aqui: jmpq aqui
+- jmpq aqui ; .zero 127 ; aqui:
+- jmpq aqui ; .zero 128 ; aqui:
+ffe0 jmpq *%rax
+- jmpq *%eax
+ff21 jmpq *(%rcx)
+- jmpq %rax
+- jmpq $5
+- jmpq *%rax, *%rbx
+- jmpq
+- aqui: xe aqui
+- xe aqui ; .zero 127 ; aqui:
+- xe aqui ; .zero 128 ; aqui:
+- xe *%rax
+- xe *%eax
+- xe *(%rcx)
+- xe %rax
+- xe $5
+- xe *%rax, *%rbx
+- xe
+70fe aqui: jo aqui
+707f jo aqui ; .zero 127 ; aqui:
+0f8080000000 jo aqui ; .zero 128 ; aqui:
+- jo *%rax
+- jo *%eax
+- jo *(%rcx)
+- jo %rax
+- jo $5
+- jo *%rax, *%rbx
+- jo
+71fe aqui: jno aqui
+717f jno aqui ; .zero 127 ; aqui:
+0f8180000000 jno aqui ; .zero 128 ; aqui:
+- jno *%rax
+- jno *%eax
+- jno *(%rcx)
+- jno %rax
+- jno $5
+- jno *%rax, *%rbx
+- jno
+72fe aqui: jb aqui
+727f jb aqui ; .zero 127 ; aqui:
+0f8280000000 jb aqui ; .zero 128 ; aqui:
+- jb *%rax
+- jb *%eax
+- jb *(%rcx)
+- jb %rax
+- jb $5
+- jb *%rax, *%rbx
+- jb
+73fe aqui: jae aqui
+737f jae aqui ; .zero 127 ; aqui:
+0f8380000000 jae aqui ; .zero 128 ; aqui:
+- jae *%rax
+- jae *%eax
+- jae *(%rcx)
+- jae %rax
+- jae $5
+- jae *%rax, *%rbx
+- jae
+74fe aqui: je aqui
+747f je aqui ; .zero 127 ; aqui:
+0f8480000000 je aqui ; .zero 128 ; aqui:
+- je *%rax
+- je *%eax
+- je *(%rcx)
+- je %rax
+- je $5
+- je *%rax, *%rbx
+- je
+75fe aqui: jne aqui
+757f jne aqui ; .zero 127 ; aqui:
+0f8580000000 jne aqui ; .zero 128 ; aqui:
+- jne *%rax
+- jne *%eax
+- jne *(%rcx)
+- jne %rax
+- jne $5
+- jne *%rax, *%rbx
+- jne
+76fe aqui: jbe aqui
+767f jbe aqui ; .zero 127 ; aqui:
+0f8680000000 jbe aqui ; .zero 128 ; aqui:
+- jbe *%rax
+- jbe *%eax
+- jbe *(%rcx)
+- jbe %rax
+- jbe $5
+- jbe *%rax, *%rbx
+- jbe
+77fe aqui: ja aqui
+777f ja aqui ; .zero 127 ; aqui:
+0f8780000000 ja aqui ; .zero 128 ; aqui:
+- ja *%rax
+- ja *%eax
+- ja *(%rcx)
+- ja %rax
+- ja $5
+- ja *%rax, *%rbx
+- ja
+78fe aqui: js aqui
+787f js aqui ; .zero 127 ; aqui:
+0f8880000000 js aqui ; .zero 128 ; aqui:
+- js *%rax
+- js *%eax
+- js *(%rcx)
+- js %rax
+- js $5
+- js *%rax, *%rbx
+- js
+79fe aqui: jns aqui
+797f jns aqui ; .zero 127 ; aqui:
+0f8980000000 jns aqui ; .zero 128 ; aqui:
+- jns *%rax
+- jns *%eax
+- jns *(%rcx)
+- jns %rax
+- jns $5
+- jns *%rax, *%rbx
+- jns
+7afe aqui: jp aqui
+7a7f jp aqui ; .zero 127 ; aqui:
+0f8a80000000 jp aqui ; .zero 128 ; aqui:
+- jp *%rax
+- jp *%eax
+- jp *(%rcx)
+- jp %rax
+- jp $5
+- jp *%rax, *%rbx
+- jp
+7bfe aqui: jnp aqui
+7b7f jnp aqui ; .zero 127 ; aqui:
+0f8b80000000 jnp aqui ; .zero 128 ; aqui:
+- jnp *%rax
+- jnp *%eax
+- jnp *(%rcx)
+- jnp %rax
+- jnp $5
+- jnp *%rax, *%rbx
+- jnp
+7cfe aqui: jl aqui
+7c7f jl aqui ; .zero 127 ; aqui:
+0f8c80000000 jl aqui ; .zero 128 ; aqui:
+- jl *%rax
+- jl *%eax
+- jl *(%rcx)
+- jl %rax
+- jl $5
+- jl *%rax, *%rbx
+- jl
+7dfe aqui: jge aqui
+7d7f jge aqui ; .zero 127 ; aqui:
+0f8d80000000 jge aqui ; .zero 128 ; aqui:
+- jge *%rax
+- jge *%eax
+- jge *(%rcx)
+- jge %rax
+- jge $5
+- jge *%rax, *%rbx
+- jge
+7efe aqui: jle aqui
+7e7f jle aqui ; .zero 127 ; aqui:
+0f8e80000000 jle aqui ; .zero 128 ; aqui:
+- jle *%rax
+- jle *%eax
+- jle *(%rcx)
+- jle %rax
+- jle $5
+- jle *%rax, *%rbx
+- jle
+7ffe aqui: jg aqui
+7f7f jg aqui ; .zero 127 ; aqui:
+0f8f80000000 jg aqui ; .zero 128 ; aqui:
+- jg *%rax
+- jg *%eax
+- jg *(%rcx)
+- jg %rax
+- jg $5
+- jg *%rax, *%rbx
+- jg
+74fe aqui: jz aqui
+747f jz aqui ; .zero 127 ; aqui:
+0f8480000000 jz aqui ; .zero 128 ; aqui:
+- jz *%rax
+- jz *%eax
+- jz *(%rcx)
+- jz %rax
+- jz $5
+- jz *%rax, *%rbx
+- jz
+75fe aqui: jnz aqui
+757f jnz aqui ; .zero 127 ; aqui:
+0f8580000000 jnz aqui ; .zero 128 ; aqui:
+- jnz *%rax
+- jnz *%eax
+- jnz *(%rcx)
+- jnz %rax
+- jnz $5
+- jnz *%rax, *%rbx
+- jnz
+72fe aqui: jc aqui
+727f jc aqui ; .zero 127 ; aqui:
+0f8280000000 jc aqui ; .zero 128 ; aqui:
+- jc *%rax
+- jc *%eax
+- jc *(%rcx)
+- jc %rax
+- jc $5
+- jc *%rax, *%rbx
+- jc
+73fe aqui: jnc aqui
+737f jnc aqui ; .zero 127 ; aqui:
+0f8380000000 jnc aqui ; .zero 128 ; aqui:
+- jnc *%rax
+- jnc *%eax
+- jnc *(%rcx)
+- jnc %rax
+- jnc $5
+- jnc *%rax, *%rbx
+- jnc
+72fe aqui: jnae aqui
+727f jnae aqui ; .zero 127 ; aqui:
+0f8280000000 jnae aqui ; .zero 128 ; aqui:
+- jnae *%rax
+- jnae *%eax
+- jnae *(%rcx)
+- jnae %rax
+- jnae $5
+- jnae *%rax, *%rbx
+- jnae
+73fe aqui: jnb aqui
+737f jnb aqui ; .zero 127 ; aqui:
+0f8380000000 jnb aqui ; .zero 128 ; aqui:
+- jnb *%rax
+- jnb *%eax
+- jnb *(%rcx)
+- jnb %rax
+- jnb $5
+- jnb *%rax, *%rbx
+- jnb
+76fe aqui: jna aqui
+767f jna aqui ; .zero 127 ; aqui:
+0f8680000000 jna aqui ; .zero 128 ; aqui:
+- jna *%rax
+- jna *%eax
+- jna *(%rcx)
+- jna %rax
+- jna $5
+- jna *%rax, *%rbx
+- jna
+77fe aqui: jnbe aqui
+777f jnbe aqui ; .zero 127 ; aqui:
+0f8780000000 jnbe aqui ; .zero 128 ; aqui:
+- jnbe *%rax
+- jnbe *%eax
+- jnbe *(%rcx)
+- jnbe %rax
+- jnbe $5
+- jnbe *%rax, *%rbx
+- jnbe
+7cfe aqui: jnge aqui
+7c7f jnge aqui ; .zero 127 ; aqui:
+0f8c80000000 jnge aqui ; .zero 128 ; aqui:
+- jnge *%rax
+- jnge *%eax
+- jnge *(%rcx)
+- jnge %rax
+- jnge $5
+- jnge *%rax, *%rbx
+- jnge
+7dfe aqui: jnl aqui
+7d7f jnl aqui ; .zero 127 ; aqui:
+0f8d80000000 jnl aqui ; .zero 128 ; aqui:
+- jnl *%rax
+- jnl *%eax
+- jnl *(%rcx)
+- jnl %rax
+- jnl $5
+- jnl *%rax, *%rbx
+- jnl
+7efe aqui: jng aqui
+7e7f jng aqui ; .zero 127 ; aqui:
+0f8e80000000 jng aqui ; .zero 128 ; aqui:
+- jng *%rax
+- jng *%eax
+- jng *(%rcx)
+- jng %rax
+- jng $5
+- jng *%rax, *%rbx
+- jng
+7ffe aqui: jnle aqui
+7f7f jnle aqui ; .zero 127 ; aqui:
+0f8f80000000 jnle aqui ; .zero 128 ; aqui:
+- jnle *%rax
+- jnle *%eax
+- jnle *(%rcx)
+- jnle %rax
+- jnle $5
+- jnle *%rax, *%rbx
+- jnle
+- aqui: jx aqui
+- jx aqui ; .zero 127 ; aqui:
+- jx aqui ; .zero 128 ; aqui:
+- jx *%rax
+- jx *%eax
+- jx *(%rcx)
+- jx %rax
+- jx $5
+- jx *%rax, *%rbx
+- jx

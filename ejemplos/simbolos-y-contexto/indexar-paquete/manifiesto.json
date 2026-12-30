@@ -1,0 +1,41 @@
+{
+  "id": "simbolos-y-contexto/indexar-paquete",
+  "titulo": "Pedir un elemento de un paquete",
+  "determinista": true,
+  "archivos": [
+    "primero.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "GCC, con C++26",
+      "orden": "g++ -std=c++26 -Wall -Wextra primero.cpp -o primero && ./primero",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7 9.5"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Clang, con C++26",
+      "orden": "clang++ -std=c++26 -Wall -Wextra primero.cpp -o primero && ./primero",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7 9.5"
+        }
+      }
+    },
+    {
+      "id": "cpp23",
+      "titulo": "Clang, con C++23",
+      "orden": "clang++ -std=c++23 -c primero.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "is a C++2c extension"
+      }
+    }
+  ]
+}

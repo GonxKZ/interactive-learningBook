@@ -5,6 +5,7 @@
  * Una dirección puede llegar escrita a mano, cortada o manipulada. Leerla nunca falla: lo que no se
  * entiende se descarta y lo demás se conserva.
  */
+import type { IdRecurso } from '#dominio/compartido/identificadores.ts';
 import type { Intervalo } from '#dominio/hipergrafo/hipergrafo.ts';
 import { FACETAS, FILTRO_INICIAL, normalizar, normalizarTexto, ORDENES, porFaceta } from './filtro.ts';
 import type { Filtro, Universo } from './filtro.ts';
@@ -25,8 +26,11 @@ function decodificar(valor: string): string | null {
   }
 }
 
-/** La parte de la dirección que empieza en «?», o nada si el filtro es el inicial. */
-export function escribirDireccion(filtro: Filtro): string {
+/**
+ * La parte de la dirección que empieza en «?», o nada si el filtro es el inicial. `obra` es la que se está
+ * mirando en el mapa: no filtra nada, y por eso no es parte del filtro.
+ */
+export function escribirDireccion(filtro: Filtro, obra: IdRecurso | null = null): string {
   const texto = normalizarTexto(filtro.texto);
   const pares = [
     ...(texto === '' ? [] : [`q=${codificar(texto)}`]),
@@ -35,6 +39,7 @@ export function escribirDireccion(filtro: Filtro): string {
     ),
     ...(filtro.anios === null ? [] : [`desde=${filtro.anios.desde}`, `hasta=${filtro.anios.hasta}`]),
     ...(filtro.orden === FILTRO_INICIAL.orden ? [] : [`orden=${filtro.orden}`]),
+    ...(obra === null ? [] : [`obra=${codificar(obra)}`]),
   ];
   return pares.length === 0 ? '' : `?${pares.join('&')}`;
 }
@@ -55,6 +60,12 @@ function parametros(busqueda: string): ReadonlyMap<string, readonly string[]> {
     else suyos.push(valor);
   }
   return valores;
+}
+
+/** La obra que se está mirando en el mapa. Quien la pide comprueba si está en el catálogo. */
+export function leerObra(busqueda: string): IdRecurso | null {
+  const obra = parametros(busqueda).get('obra')?.at(-1) ?? '';
+  return obra === '' ? null : obra;
 }
 
 function anio(valor: string | undefined): number | null {

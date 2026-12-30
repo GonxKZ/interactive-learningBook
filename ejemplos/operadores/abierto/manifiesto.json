@@ -1,0 +1,30 @@
+{
+  "id": "operadores/abierto",
+  "titulo": "Preguntar si un archivo está abierto",
+  "archivos": [
+    "abierto.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con explicit y sin él",
+      "orden": "g++ -std=c++23 -Wall -Wextra abierto.cpp -o abierto && ./abierto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "solo está abierto el primero"
+        }
+      }
+    },
+    {
+      "id": "sumar",
+      "titulo": "Sumar dos con explicit",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -DSUMAR -c abierto.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no match for ‘operator+’"
+      }
+    }
+  ],
+  "determinista": true
+}

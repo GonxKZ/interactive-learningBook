@@ -1,0 +1,25 @@
+{
+  "id": "dibujar-menos/esferas",
+  "titulo": "Cien mil esferas contra seis planos",
+  "archivos": [
+    "esferas.cpp",
+    "contar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Con las esferas juntas y por columnas",
+      "orden": "bash contar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "17133"
+        }
+      },
+      "limites": {
+        "segundos": 400
+      }
+    }
+  ],
+  "determinista": true
+}

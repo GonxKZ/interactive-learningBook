@@ -1,0 +1,32 @@
+{
+  "id": "virtualizacion/paginas-iguales",
+  "titulo": "Dos invitados que comparten las páginas repetidas",
+  "archivos": [
+    "iguales.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -O2 iguales.c -o iguales && ./iguales",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1025 distintas"
+        }
+      }
+    },
+    {
+      "id": "ksm",
+      "titulo": "El KSM de esta máquina",
+      "orden": "grep . /sys/kernel/mm/ksm/run /sys/kernel/mm/ksm/pages_to_scan /sys/kernel/mm/ksm/sleep_millisecs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "run:0"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

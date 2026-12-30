@@ -1,0 +1,138 @@
+{
+  "id": "conceptos/ejercicios",
+  "huella": "eac87357fd5499dc7923d780f7cd38c1fd11adf3b8157ad17ae54f205f03bc64",
+  "huellas": {
+    "manifiesto": "abdcc6fd92901bc2b3d5f0f87781137c98a033ebc03e48687065f0aa6c22fe72",
+    "archivos": [
+      {
+        "nombre": "cumplen.cpp",
+        "huella": "c1b1c7d0a08b8337f0ade46e365c7554ba2dbb9d17484b75f706e992b095e89d"
+      },
+      {
+        "nombre": "par.cpp",
+        "huella": "04590def393cc9b7b28d3c9fdc6b91c3b61a06921d4bf7a3cf79975c7fe5e95d"
+      },
+      {
+        "nombre": "agenda.cpp",
+        "huella": "79c722bbb849dc9ca02e11a263e4f55ac9f21a1bc5b642e30c1992016f3a0380"
+      },
+      {
+        "nombre": "cerca.cpp",
+        "huella": "07fe6b62a38ed652df3c18298b0d84df13d4e8fc24f60b8aec153c765ab7556c"
+      },
+      {
+        "nombre": "mezclar.cpp",
+        "huella": "30bdf10f0dbf7e194ba0979785109a6a02395f0016543914e0451dc65ea71c77"
+      },
+      {
+        "nombre": "axioma.cpp",
+        "huella": "5f906996fc2a10a84987e0ababe7a58a799972b12104f9e81221cf8be00548d1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:10:06.700Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cumplen",
+      "orden": "g++ -std=c++23 -Wall -Wextra cumplen.cpp -o cumplen && ./cumplen",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "             A B C D E\nstring       1 1 0 1 1\nvector<int>  1 1 0 1 1\nint          0 0 0 0 0\n",
+      "errores": ""
+    },
+    {
+      "id": "cumplen-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cumplen.cpp -o cumplen && ./cumplen",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "             A B C D E\nstring       1 1 0 1 1\nvector<int>  1 1 0 1 1\nint          0 0 0 0 0\n",
+      "errores": ""
+    },
+    {
+      "id": "par",
+      "orden": "g++ -std=c++23 -Wall -Wextra par.cpp -o par && ./par",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true true false true\n",
+      "errores": ""
+    },
+    {
+      "id": "par-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra par.cpp -o par && ./par",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true true false true\n",
+      "errores": ""
+    },
+    {
+      "id": "agenda",
+      "orden": "g++ -std=c++23 -Wall -Wextra agenda.cpp -o agenda && ./agenda",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2\n",
+      "errores": ""
+    },
+    {
+      "id": "agenda-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra agenda.cpp -o agenda && ./agenda",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2\n",
+      "errores": ""
+    },
+    {
+      "id": "cerca",
+      "orden": "g++ -std=c++23 -Wall -Wextra cerca.cpp -o cerca && ./cerca",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[2, 5, 4, 3, 1]\ntrue true false\n",
+      "errores": ""
+    },
+    {
+      "id": "cerca-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cerca.cpp -o cerca && ./cerca",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[2, 5, 4, 3, 1]\ntrue true false\n",
+      "errores": ""
+    },
+    {
+      "id": "mezclar",
+      "orden": "g++ -std=c++23 -Wall -Wextra mezclar.cpp -o mezclar && ./mezclar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "12.5\n0.5 0 0.5\n",
+      "errores": ""
+    },
+    {
+      "id": "mezclar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mezclar.cpp -o mezclar && ./mezclar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "12.5\n0.5 0 0.5\n",
+      "errores": ""
+    },
+    {
+      "id": "axioma",
+      "orden": "g++ -std=c++23 -Wall -Wextra axioma.cpp -o axioma && ./axioma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a + (b - a) * t      falla 61 de 400\na * (1 - t) + b * t  falla 0 de 400\n0.8999999999999999\n",
+      "errores": ""
+    },
+    {
+      "id": "axioma-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra axioma.cpp -o axioma && ./axioma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a + (b - a) * t      falla 61 de 400\na * (1 - t) + b * t  falla 0 de 400\n0.8999999999999999\n",
+      "errores": ""
+    }
+  ]
+}

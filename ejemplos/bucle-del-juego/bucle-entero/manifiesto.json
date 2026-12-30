@@ -1,0 +1,21 @@
+{
+  "id": "bucle-del-juego/bucle-entero",
+  "titulo": "El bucle con acumulador, interpolación y el reloj de verdad",
+  "archivos": [
+    "bucle.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Sesenta imágenes con un atasco cada diez",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror bucle.cpp -o bucle && ./bucle",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la bola no ha pasado de 1.0 m"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

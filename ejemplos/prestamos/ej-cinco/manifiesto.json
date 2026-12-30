@@ -1,0 +1,59 @@
+{
+  "id": "prestamos/ej-cinco",
+  "titulo": "Cinco mensajes",
+  "archivos": [
+    "uno.rs",
+    "dos.rs",
+    "tres.rs",
+    "cuatro.rs",
+    "cinco.rs"
+  ],
+  "pasos": [
+    {
+      "id": "uno",
+      "titulo": "El primero",
+      "orden": "rustc --edition 2024 uno.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0506]"
+      }
+    },
+    {
+      "id": "dos",
+      "titulo": "El segundo",
+      "orden": "rustc --edition 2024 dos.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0597]"
+      }
+    },
+    {
+      "id": "tres",
+      "titulo": "El tercero",
+      "orden": "rustc --edition 2024 tres.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0499]"
+      }
+    },
+    {
+      "id": "cuatro",
+      "titulo": "El cuarto",
+      "orden": "rustc --edition 2024 cuatro.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0716]"
+      }
+    },
+    {
+      "id": "cinco",
+      "titulo": "El quinto",
+      "orden": "rustc --edition 2024 cinco.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0505]"
+      }
+    }
+  ],
+  "determinista": true
+}

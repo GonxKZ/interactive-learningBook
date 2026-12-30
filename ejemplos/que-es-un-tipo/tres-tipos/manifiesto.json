@@ -1,0 +1,62 @@
+{
+  "id": "que-es-un-tipo/tres-tipos",
+  "titulo": "Lo que ocupan y cómo se guardan un int, un double y un bool",
+  "archivos": [
+    "tres.cpp",
+    "dividir.cpp",
+    "resto.cpp",
+    "largos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Un 1 guardado con tres tipos",
+      "orden": "g++ -std=c++23 -Wall -Wextra tres.cpp -o tres && ./tres",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bool   1 bytes   01"
+        }
+      }
+    },
+    {
+      "id": "dividir",
+      "titulo": "El mismo signo con dos tipos",
+      "orden": "g++ -std=c++23 -Wall -Wextra dividir.cpp -o dividir && ./dividir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3\n3.5"
+        }
+      }
+    },
+    {
+      "id": "resto",
+      "titulo": "El resto de dos double",
+      "orden": "g++ -std=c++23 -Wall -Wextra resto.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid operands"
+      }
+    },
+    {
+      "id": "largos",
+      "titulo": "Un puntero a long long que apunta a un long",
+      "orden": "g++ -std=c++23 -Wall -Wextra largos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid conversion"
+      }
+    },
+    {
+      "id": "largos-clang",
+      "titulo": "Lo mismo con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra largos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot initialize"
+      }
+    }
+  ],
+  "determinista": true
+}

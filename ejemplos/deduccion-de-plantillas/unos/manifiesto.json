@@ -1,0 +1,50 @@
+{
+  "id": "deduccion-de-plantillas/unos",
+  "titulo": "Escribir unos y deducir los demás",
+  "determinista": true,
+  "archivos": [
+    "convertir.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "convertir",
+      "titulo": "En los dos órdenes, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra convertir.cpp -o convertir && ./convertir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Ana 7\n7"
+        }
+      }
+    },
+    {
+      "id": "convertir-clang",
+      "titulo": "En los dos órdenes, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra convertir.cpp -o convertir && ./convertir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Ana 7\n7"
+        }
+      }
+    },
+    {
+      "id": "uno",
+      "titulo": "El que falta es el que no se deduce, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DUNO convertir.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "couldn’t deduce template parameter ‘Destino’"
+      }
+    },
+    {
+      "id": "uno-clang",
+      "titulo": "El que falta es el que no se deduce, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DUNO convertir.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "couldn't infer template argument 'Destino'"
+      }
+    }
+  ]
+}

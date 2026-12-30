@@ -1,0 +1,29 @@
+{
+  "id": "tablas-hash/expulsar",
+  "huella": "e5eda29e0fed3fd58f86d8d3425424fb9fcf148aceb291cd5a10e71af49439ac",
+  "huellas": {
+    "manifiesto": "219a66b5a2766962df50ed29a8cb710c3e0a1554fae5b58bc2529dfe21ee8b8b",
+    "archivos": [
+      {
+        "nombre": "cuco.cpp",
+        "huella": "85adbd713eba53d7c9e83af2ca928a96d3a0e4e2269f846295d151d9288bca6e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:03:10.878Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 cuco.cpp -o cuco && ./cuco",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "entra la 11\n  tabla 1, casilla 1, vacía\nentra la 21\n  tabla 1, casilla 1: sale la 11\n  tabla 2, casilla 1, vacía\nentra la 12\n  tabla 1, casilla 2, vacía\nentra la 31\n  tabla 1, casilla 1: sale la 21\n  tabla 2, casilla 2, vacía\nentra la 22\n  tabla 1, casilla 2: sale la 12\n  tabla 2, casilla 1: sale la 11\n  tabla 1, casilla 1: sale la 31\n  tabla 2, casilla 3, vacía\nla 12 está\nentra la 32\n  tabla 1, casilla 2: sale la 22\n  tabla 2, casilla 2: sale la 21\n  tabla 1, casilla 1: sale la 11\n  tabla 2, casilla 1: sale la 12\n  tabla 1, casilla 2: sale la 32\n  tabla 2, casilla 3: sale la 31\n  tabla 1, casilla 1: sale la 21\n  tabla 2, casilla 2: sale la 22\n  tabla 1, casilla 2: sale la 12\n  tabla 2, casilla 1: sale la 11\n  tabla 1, casilla 1: sale la 31\n  tabla 2, casilla 3: sale la 32\n  doce expulsiones: hay que rehacer las tablas\n",
+      "errores": ""
+    }
+  ]
+}

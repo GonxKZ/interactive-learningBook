@@ -1,0 +1,63 @@
+{
+  "id": "genericos-en-java/ejercicios",
+  "huella": "cbb78dfdccaf63649e6d6851433c8471269d0579294d9cb90dae420297a1b415",
+  "huellas": {
+    "manifiesto": "14e2e759aae393c98dbcd5e4ef87649cd62b7ec90d4db9c8ea00706e58e82a4a",
+    "archivos": [
+      {
+        "nombre": "Mejor.java",
+        "huella": "34a47d86127a353732b6b7b75895eb9f65001be2757dd6f934b9fe155c736990"
+      },
+      {
+        "nombre": "PorLargo.java",
+        "huella": "19b4f3ceea4088fe194fe83b646c588ccbf523939836111fbcfee244a8e6d02e"
+      },
+      {
+        "nombre": "Tres.java",
+        "huella": "d3abdb17458e47abfeb8118ba0eefaf5c1e9f0230f6c2173b5db13fa58e7fa5c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:22:18.725Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "mejor",
+      "orden": "javac Mejor.java && javap -s -p Mejor | grep -A1 'T' && javap -c Mejor | grep -E 'checkcast|compareTo:'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "class Mejor<T extends java.lang.Number & java.lang.Comparable<T>> {\n  private T mejor;\n    descriptor: Ljava/lang/Number;\n--\n  void prueba(T);\n    descriptor: (Ljava/lang/Number;)V\n--\n  T dame();\n    descriptor: ()Ljava/lang/Number;\n       8: checkcast     #13                 // class java/lang/Comparable\n      15: invokeinterface #15,  2           // InterfaceMethod java/lang/Comparable.compareTo:(Ljava/lang/Object;)I\n",
+      "errores": ""
+    },
+    {
+      "id": "por-largo",
+      "orden": "javac PorLargo.java && javap PorLargo && javap -c PorLargo | sed -n '/compare(java.lang.Object/,$p' | grep checkcast",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Compiled from \"PorLargo.java\"\nclass PorLargo implements java.util.Comparator<java.lang.String> {\n  PorLargo();\n  public int compare(java.lang.String, java.lang.String);\n  public int compare(java.lang.Object, java.lang.Object);\n}\n       2: checkcast     #8                  // class java/lang/String\n       6: checkcast     #8                  // class java/lang/String\n",
+      "errores": ""
+    },
+    {
+      "id": "tres",
+      "orden": "javac Tres.java && java Tres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3\n1\n[1944, 1945, 1949]\n",
+      "errores": ""
+    },
+    {
+      "id": "max",
+      "orden": "javap -s java.util.Collections | grep -A1 ' max(java.util.Collection<. extends T>);'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  public static <T extends java.lang.Comparable<? super T>> T max(java.util.Collection<? extends T>);\n    descriptor: (Ljava/util/Collection;)Ljava/lang/Object;\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "esperar-y-avisar/patrones",
+  "huella": "65432a1a95756fe8967fe3222f82208e60d2795e5fb6bc967ff5b917255b2a60",
+  "huellas": {
+    "manifiesto": "906172c1258a2c12168a5c093cc9fd2234a4737705c5a9547b40119324bf381b",
+    "archivos": [
+      {
+        "nombre": "multiplex.cpp",
+        "huella": "e687098fad4ec46b87d7f9e8252e7607640e926e78fa65dcba35cfa18f5f3c10"
+      },
+      {
+        "nombre": "semaforo.cpp",
+        "huella": "1c5897e076899276696270b33a7b8d9415a8a23ef10244e2cc4c4a15ba447c37"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:06:52.469Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "multiplex",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra multiplex.cpp -o multiplex && ./multiplex",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a la vez, como mucho 3\n",
+      "errores": ""
+    },
+    {
+      "id": "semaforo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra semaforo.cpp -o semaforo && ./semaforo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "400000\n",
+      "errores": ""
+    }
+  ]
+}

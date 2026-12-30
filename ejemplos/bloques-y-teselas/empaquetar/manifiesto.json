@@ -1,0 +1,41 @@
+{
+  "id": "bloques-y-teselas/empaquetar",
+  "titulo": "La misma multiplicación de tres maneras",
+  "archivos": [
+    "gemm.c",
+    "contar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "comprobar",
+      "titulo": "Los tres resultados",
+      "orden": "gcc -std=c23 -Wall -Wextra -O3 -march=x86-64-v3 -ffp-contract=off gemm.c -o gemm && ./gemm filas && ./gemm teselas && ./gemm empaquetada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "empaquetada"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "contar",
+      "titulo": "Lo que pide cada una",
+      "orden": "gcc -std=c23 -Wall -Wextra -O3 -march=x86-64-v3 -ffp-contract=off gemm.c -o gemm && sh contar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "empaquetada"
+        }
+      },
+      "limites": {
+        "segundos": 1500,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

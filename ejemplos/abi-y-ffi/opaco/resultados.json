@@ -1,0 +1,49 @@
+{
+  "id": "abi-y-ffi/opaco",
+  "huella": "2651701811ccb48a846c3cc460744c87cb9d1b4b7fbaf7165dd1a2ea20c92f29",
+  "huellas": {
+    "manifiesto": "a9603fb3fe1c803d0eb25a8c969c93d3e8e64a150b5f167d7fc85979993d69f2",
+    "archivos": [
+      {
+        "nombre": "motor.h",
+        "huella": "483c091d441ce75a79bd5818325f36d1f0e38c95ef8ecd15e4cf92e98d015189"
+      },
+      {
+        "nombre": "motor-1.c",
+        "huella": "522bcb90e5b959a7f2892fd215cf2928ca53a98dca215b925ed74cf8ae1946e1"
+      },
+      {
+        "nombre": "motor-2.c",
+        "huella": "ddb5538a9b78d22799953a1408d24e1f1b10f3362c5f132fe88c7033a99c4089"
+      },
+      {
+        "nombre": "programa.c",
+        "huella": "4040a5c6d9f8b4b6fff739942bcc244a178a307f63441866d1b74a629dcc241d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:23:57.519Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cambia",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fpic -shared motor-1.c -o libmotor.so\ngcc -std=c23 -Wall -Wextra -O2 programa.c -L. -lmotor -Wl,-rpath,'$ORIGIN' -o programa\n./programa\ngcc -std=c23 -Wall -Wextra -O2 -fpic -shared motor-2.c -o libmotor.so\n./programa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en 2 s cae 19.60 m\nen 2 s cae 19.60 m\n",
+      "errores": ""
+    },
+    {
+      "id": "sizeof",
+      "orden": "echo '#include \"motor.h\"\nunsigned long mide = sizeof(struct motor);' > mide.c\ngcc -std=c23 -c mide.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "mide.c:2:29: error: invalid application of ‘sizeof’ to incomplete type ‘struct motor’\n    2 | unsigned long mide = sizeof(struct motor);\n      |                             ^~~~~~\n"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "rx-handle-caducado",
+  "titulo": "Buscar por un handle y comparar su generación",
+  "archivo": "busca.c",
+  "capas": [
+    {
+      "id": "x86-64",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2 -fcf-protection=none -masm=intel"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "uint32_t lugar = handle & 0xffff, generacion = handle >> 16;",
+      "texto": "Separa los dos números que viajan juntos."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "test\tesi, 65532",
+      "texto": "Mira de una vez si el lugar es 4 o más. 65532 tiene a uno todos los bits del lugar menos los dos últimos."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "movzx\tedx, WORD PTR 8[rdi]",
+      "texto": "La generación está al lado del nombre, en los mismos 16 bytes."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "cmp\tedx, esi",
+      "texto": "La generación del lugar con la que trae el handle."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "mov\trax, QWORD PTR [rdi]",
+      "texto": "Solo se llega aquí si coinciden."
+    }
+  ]
+}

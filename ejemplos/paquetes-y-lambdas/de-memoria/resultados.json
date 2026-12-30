@@ -1,0 +1,71 @@
+{
+  "id": "paquetes-y-lambdas/de-memoria",
+  "huella": "1cd0738c37332fa85b72db75255cb11c4a5cef28e6c0fb5d64ece66bdc84a415",
+  "huellas": {
+    "manifiesto": "46f9cef95291f6670be143fd6e3fa29ee48a386a84b29736239a702e9661b9b9",
+    "archivos": [
+      {
+        "nombre": "cuantas.cpp",
+        "huella": "f90a246fdae2f3323ce6eee67ea7dfaec89dace2daae4877afb924cb52238bc0"
+      },
+      {
+        "nombre": "tamanos.cpp",
+        "huella": "877b308fabc01591481c190c5a61574bd722382c901a8c8a23ce8cebba2881db"
+      },
+      {
+        "nombre": "encadenada.cpp",
+        "huella": "f3126b68206078d37593c52a8096b02748dbd8fc4473b6ea06e11fa52062a34c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:38:05.909Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "cuantas",
+      "orden": "g++ -std=c++23 -c cuantas.cpp && nm -C cuantas.o | grep -o \"void contar.*\" | LC_ALL=C sort",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "void contar<>()\nvoid contar<char, int>(char, int)\nvoid contar<int, char>(int, char)\nvoid contar<int>(int)\nvoid contar<long>(long)\n",
+      "errores": ""
+    },
+    {
+      "id": "tamanos",
+      "orden": "g++ -std=c++23 -Wall -Wextra tamanos.cpp -o tamanos && ./tamanos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4 16 1 16 8\n",
+      "errores": ""
+    },
+    {
+      "id": "tamanos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tamanos.cpp -o tamanos && ./tamanos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4 16 1 16 8\n",
+      "errores": ""
+    },
+    {
+      "id": "encadenada",
+      "orden": "g++ -std=c++23 -Wall -Wextra encadenada.cpp -o encadenada && ./encadenada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\n",
+      "errores": ""
+    },
+    {
+      "id": "encadenada-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c encadenada.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "encadenada.cpp:5:13: error: comparison in fold expression would evaluate to '(X == Y) == Z' which does not behave the same as a mathematical expression [-Wparentheses]\n    5 |     return (primero == ... == resto);\n      |             ^\nencadenada.cpp:8:33: note: in instantiation of function template specialization 'todos_iguales<int, int, int>' requested here\n    8 | int main() { std::println(\"{}\", todos_iguales(3, 3, 1)); }\n      |                                 ^\n1 error generated.\n"
+    }
+  ]
+}

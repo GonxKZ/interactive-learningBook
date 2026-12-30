@@ -1,0 +1,45 @@
+{
+  "id": "inferencia/nucleo",
+  "huella": "357473436a6484d0e00bd24fb89633146f630dc76359e0ecd3031719b28b4c99",
+  "huellas": {
+    "manifiesto": "e6bc7722e0425e27f05f48349f681d14624390fc00bf8c6529c4cc3e31ea2a56",
+    "archivos": [
+      {
+        "nombre": "nucleo.rs",
+        "huella": "d69094e47b755e84d2c54649d3061bac0e50081f360c21f6a3e265e23da284d4"
+      },
+      {
+        "nombre": "prueba.rs",
+        "huella": "fa94c99757552bd9c097341c705dd554987ca8b224da7fe545099fe864b0400e"
+      },
+      {
+        "nombre": "falso.rs",
+        "huella": "7319c792d578c60ff5772124ccc91421bb49ce268fdfd3c8d60c529a31586311"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:46:34.535Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "prueba",
+      "orden": "rustc --edition 2024 prueba.rs && ./prueba",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "teorema: p → p\ncon un dato que no encaja: nada\n",
+      "errores": ""
+    },
+    {
+      "id": "falso",
+      "orden": "rustc --edition 2024 falso.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0423]: cannot initialize a tuple struct which contains private fields\n  --> falso.rs:5:20\n   |\n 5 |     let regalado = Teorema(Formula::Letra('q'));\n   |                    ^^^^^^^\n   |\nnote: constructor is not visible here due to private fields\n  --> nucleo.rs:15:20\n   |\n15 | pub struct Teorema(Formula);\n   |                    ^^^^^^^ private field\nhelp: consider making the field publicly accessible\n  --> nucleo.rs:15:20\n   |\n15 | pub struct Teorema(pub Formula);\n   |                    +++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0423`.\n"
+    }
+  ]
+}

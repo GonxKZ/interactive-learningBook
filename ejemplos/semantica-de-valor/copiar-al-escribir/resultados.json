@@ -1,0 +1,64 @@
+{
+  "id": "semantica-de-valor/copiar-al-escribir",
+  "huella": "647bc92a0d40afc4d2bfdf188c64f843cf00ee345ae2b44c4e21d28fb948158d",
+  "huellas": {
+    "manifiesto": "0b4f235dc429d1c36ace161cce478aa676cb3268b5287232f7d318904a07f1a3",
+    "archivos": [
+      {
+        "nombre": "copiar.cpp",
+        "huella": "d5b9f9635a05ccfc8feffc480d29fe5d439177e7bbb7dc5d90028bb8c93f81c7"
+      },
+      {
+        "nombre": "puntero.cpp",
+        "huella": "a8c6d096a09f3d4d3ca3c687623c53d30a1ac09e34e34ed7d10872b0f102d317"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:55:34.030Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 28.85
+  },
+  "pasos": [
+    {
+      "id": "de-hoy",
+      "orden": "g++ -std=c++23 -Wall -Wextra copiar.cpp -o copiar && ./copiar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un std::string mide 32 bytes\ncopiar mil letras pide 1001 bytes\ncambiar una pide 0 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "la-antigua",
+      "orden": "g++ -std=c++23 -Wall -Wextra -D_GLIBCXX_USE_CXX11_ABI=0 copiar.cpp -o copiar && ./copiar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un std::string mide 8 bytes\ncopiar mil letras pide 0 bytes\ncambiar una pide 1025 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "puntero-hoy",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address puntero.cpp -o puntero && ./puntero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la primera letra es una x\n",
+      "errores": ""
+    },
+    {
+      "id": "puntero-antes",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address -D_GLIBCXX_USE_CXX11_ABI=0 puntero.cpp -o puntero && ./puntero",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "=================================================================\n==‹pid›==ERROR: AddressSanitizer: heap-use-after-free on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x10›\nREAD of size 1 at ‹A› thread T0\n    #0 ‹B-0x1› in main puntero.cpp:12\n    #1 ‹D› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #2 ‹D+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #3 ‹B-0x27f› in _start (puntero+0x23a4) (BuildId: 19654d4450908bd6c33f081775503285155aaa9d)\n\n‹A› is located 24 bytes inside of 1025-byte region [‹A-0x18›,‹A+0x3e9›)\nfreed by thread T0 here:\n    #0 ‹E› in operator delete(void*, unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:190\n    #1 ‹B+0x2251› in std::__new_allocator<char>::deallocate(char*, unsigned long) /usr/include/c++/15/bits/new_allocator.h:172\n    #2 ‹B+0x1312› in std::allocator<char>::deallocate(char*, unsigned long) /usr/include/c++/15/bits/allocator.h:215\n    #3 ‹B+0x1312› in std::string::_Rep::_M_destroy(std::allocator<char> const&) /usr/include/c++/15/bits/cow_string.h:3595\n    #4 ‹B+0xe77› in std::string::_Rep::_M_dispose(std::allocator<char> const&) /usr/include/c++/15/bits/cow_string.h:286\n    #5 ‹B+0x830› in std::basic_string<char, std::char_traits<char>, std::allocator<char> >::~basic_string() /usr/include/c++/15/bits/cow_string.h:759\n    #6 ‹B-0x49› in main puntero.cpp:11\n    #7 ‹D› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #8 ‹D+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #9 ‹B-0x27f› in _start (puntero+0x23a4) (BuildId: 19654d4450908bd6c33f081775503285155aaa9d)\n\npreviously allocated by thread T0 here:\n    #0 ‹E-0x1160› in operator new(unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:109\n    #1 ‹B+0x22a8› in std::__new_allocator<char>::allocate(unsigned long, void const*) /usr/include/c++/15/bits/new_allocator.h:151\n    #2 ‹B+0x17f2› in std::allocator<char>::allocate(unsigned long) /usr/include/c++/15/bits/allocator.h:203\n    #3 ‹B+0x17f2› in std::string::_Rep::_S_create(unsigned long, unsigned long, std::allocator<char> const&) /usr/include/c++/15/bits/cow_string.h:3766\n    #4 ‹B+0x103b› in std::string::_S_construct(unsigned long, char, std::allocator<char> const&) /usr/include/c++/15/bits/cow_string.h:3347\n    #5 ‹B+0x8e0› in std::basic_string<char, std::char_traits<char>, std::allocator<char> >::basic_string(unsigned long, char, std::allocator<char> const&) /usr/include/c++/15/bits/cow_string.h:613\n    #6 ‹B-0xe9› in main puntero.cpp:6\n    #7 ‹D› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #8 ‹D+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #9 ‹B-0x27f› in _start (puntero+0x23a4) (BuildId: 19654d4450908bd6c33f081775503285155aaa9d)\n\nSUMMARY: AddressSanitizer: heap-use-after-free puntero.cpp:12 in main\nShadow bytes around the buggy address:\n  ‹A-0x298›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x218›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x198›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x118›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x98›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n=>‹A-0x18›: fd fd fd[fd]fd fd fd fd fd fd fd fd fd fd fd fd\n  ‹A+0x68›: fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd\n  ‹A+0xe8›: fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd\n  ‹A+0x168›: fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd\n  ‹A+0x1e8›: fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd\n  ‹A+0x268›: fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==‹pid›==ABORTING\n"
+    }
+  ]
+}

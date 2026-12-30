@@ -4,6 +4,7 @@
  * mientras se lee ese capítulo.
  */
 import type { IdTermino } from '#dominio/compartido/identificadores.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
 import { alcanceObligatorio } from '../alcance.ts';
 import { responsableDe } from '../consultas.ts';
 import Responsable from '../en-linea/Responsable.astro';
@@ -22,7 +23,7 @@ const frase = /[.!?…]$/u.test(texto) ? texto : `${texto}.`;
 <aside class="ed-adelanto" aria-label="Lo imprescindible por ahora">
   <p class="ed-adelanto-titulo">Por ahora basta con esto</p>
   <p>
-    <strong>{nombre}</strong>: {frase}
+    <strong>{nombre}</strong>: <Marcado texto={frase} />
   </p>
   {responsable !== null && <Responsable verbo="Lo construye" capitulo={responsable} />}
 </aside>

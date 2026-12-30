@@ -1,0 +1,28 @@
+{
+  "id": "contenedores/cuantas-llamadas",
+  "huella": "395247126a27625f65feff4b68e1f33b9d8ed501f14a692d47185ccf4ae9a9de",
+  "huellas": {
+    "manifiesto": "30f0e8bf7466fc617b060935e47c4b4182c037e3ccceabd360f96db47b1ef153",
+    "archivos": [
+      {
+        "nombre": "contar.sh",
+        "huella": "986a17741986514875ddd8fc09e32fb129ca4a07a1351957fa2664494917435c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:22:13.006Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "sh contar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "385 llamadas en unistd_64.h\n",
+      "errores": ""
+    }
+  ]
+}

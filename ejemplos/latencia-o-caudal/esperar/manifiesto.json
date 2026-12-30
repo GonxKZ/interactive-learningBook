@@ -1,0 +1,33 @@
+{
+  "id": "latencia-o-caudal/esperar",
+  "titulo": "Lo que tarda en llegar un dato",
+  "archivos": [
+    "gpu.cu",
+    "cpu.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gpu",
+      "titulo": "En la GPU",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 gpu.cu -o gpu && ./gpu",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "262144 KiB"
+        }
+      }
+    },
+    {
+      "id": "cpu",
+      "titulo": "El recorrido de la CPU pasa por todas las casillas",
+      "orden": "g++ -std=c++20 -O2 -Wall -Wextra cpu.cpp -o cpu && ./cpu comprueba",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4194304 casillas"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

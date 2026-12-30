@@ -1,0 +1,41 @@
+{
+  "id": "operadores/categorias",
+  "huella": "1deaaa021c8f136021e15052e17d482fab52b5e9d74ce96af5daa47f48b2d767",
+  "huellas": {
+    "manifiesto": "2bfcc8d79a9d92f4ea26d06f2578529addb57eb330d9164602da38a8f9c94d40",
+    "archivos": [
+      {
+        "nombre": "categorias.cpp",
+        "huella": "e796c65ac13c4f6fd16939f61ce160f03b3143b3dfd356069c6934f480dfb72e"
+      },
+      {
+        "nombre": "apodo.cpp",
+        "huella": "1840e81fbf5d5904f5b9acafd53dec9c7420b342cbaab4b36f4c7c3b43a27f8d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:57:38.654Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra categorias.cpp -o categorias && ./categorias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int           strong_ordering\nstd::string   strong_ordering\nVersion       strong_ordering\ndouble        partial_ordering\nMedida        partial_ordering\n\nbuena < rota    false\nbuena > rota    false\nbuena == rota   false\nsin orden       true\n",
+      "errores": ""
+    },
+    {
+      "id": "apodo",
+      "orden": "g++ -std=c++23 -Wall -Wextra apodo.cpp -o apodo && ./apodo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a == b               true\nel mismo texto       false\n",
+      "errores": ""
+    }
+  ]
+}

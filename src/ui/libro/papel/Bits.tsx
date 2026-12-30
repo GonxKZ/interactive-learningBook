@@ -2,6 +2,9 @@
  * Una tira de bits, como un registro impreso: el 1 va entintado y el 0, en papel. Cada casilla es una pieza y dice
  * cuánto vale en su sitio. Si no cabe en un renglón, se dobla entre dos grupos, y un grupo muy largo, de ocho en ocho.
  * Ninguna casilla baja de 24 px: se tocan con el dedo.
+ *
+ * Una larga puede ser más alta que una página pequeña: el dibujo que la usa lleva `banco__desliza` y no pasa de
+ * `--alto-de-dibujo`.
  */
 import type { MouseEvent } from 'react';
 import type { AtributosDePieza } from '#ui/laboratorio/vista.ts';

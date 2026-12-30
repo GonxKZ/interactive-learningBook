@@ -1,0 +1,31 @@
+{
+  "id": "de-cpp20-a-cpp23/a-diario",
+  "titulo": "Una agenda pequeña",
+  "archivos": [
+    "diario.cpp",
+    "formato.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con -std=c++20",
+      "orden": "g++ -std=c++20 -Wall -Wextra diario.cpp -o diario && ./diario",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "por la tarde"
+        }
+      }
+    },
+    {
+      "id": "formato",
+      "titulo": "Un hueco sin valor",
+      "orden": "clang++ -std=c++20 -fno-caret-diagnostics -c formato.cpp 2>&1 | grep error:; exit 1",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is not a constant expression"
+      }
+    }
+  ],
+  "determinista": true
+}

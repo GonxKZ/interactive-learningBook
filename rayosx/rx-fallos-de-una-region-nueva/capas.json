@@ -1,0 +1,25 @@
+{"id":"rx-fallos-de-una-region-nueva","huella":"fda99645bc43552f522fb2470b4968466b4f1ef9cf340779309eb4fa8953c9c1","huellas":{"manifiesto":"e4a748dde747a5de654764f5c182a7c19777310e56c465aa1a82ee5e30857a6b","archivos":[{"nombre":"estrenar.c","huella":"ed6a764018523bf665543728290a82d86a974ab12c8adf2fdc55f201392673bc"}]},"generado":"2026-12-23T01:38:45.220Z","herramientas":{"clang":"Ubuntu clang version 21.1.8 (6ubuntu1)","gcc":"gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic","objdump":"GNU objdump (GNU Binutils for Ubuntu) 2.46"},"capas":[
+{"id":"ir-o2","profundidad":"intermedia","variante":"Clang 21.1 · -O2","gramatica":"llvm","procedencia":{"clase":"generada","orden":"clang -std=gnu23 -O2 -fno-discard-value-names -S -emit-llvm -o - estrenar.c"},"lineas":[
+{"texto":"define dso_local void @estrenar(ptr noundef writeonly captures(none) %p, i64 noundef %i) local_unnamed_addr {","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":31}]},
+{"texto":"entry:","origenes":[]},
+{"texto":"  %mul = shl nsw i64 %i, 12","origenes":[{"linea":2,"columna":7,"lineaFinal":2,"columnaFinal":15}]},
+{"texto":"  %arrayidx = getelementptr inbounds i8, ptr %p, i64 %mul","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":16}]},
+{"texto":"  store i8 1, ptr %arrayidx, align 1","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":20}]},
+{"texto":"  ret void","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":2}]},
+{"texto":"}","origenes":[]}
+]},
+{"id":"x86-o2","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O2","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=gnu23 -O2 -S -o - estrenar.c"},"lineas":[
+{"texto":"estrenar:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":31}]},
+{"texto":"\tendbr64","origenes":[{"linea":1,"columna":32,"lineaFinal":1,"columnaFinal":33}]},
+{"texto":"\tsalq\t$12, %rsi","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":20}]},
+{"texto":"\tmovb\t$1, (%rdi,%rsi)","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":20}]},
+{"texto":"\tret","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":2}]}
+]},
+{"id":"bytes-o2","profundidad":"bytes","variante":"x86-64 · GCC 15.2 · -O2","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=gnu23 -O2 -c -o estrenar.o estrenar.c && objdump -drw estrenar.o"},"lineas":[
+{"texto":"0000000000000000 <estrenar>:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":31}]},
+{"texto":"   0:\tf3 0f 1e fa          \tendbr64","origenes":[{"linea":1,"columna":32,"lineaFinal":1,"columnaFinal":33}]},
+{"texto":"   4:\t48 c1 e6 0c          \tshl    $0xc,%rsi","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":20}]},
+{"texto":"   8:\tc6 04 37 01          \tmovb   $0x1,(%rdi,%rsi,1)","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":20}]},
+{"texto":"   c:\tc3                   \tret","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":2}]}
+]}
+]}

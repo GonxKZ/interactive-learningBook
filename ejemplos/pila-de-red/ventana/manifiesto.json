@@ -1,0 +1,21 @@
+{
+  "id": "pila-de-red/ventana",
+  "titulo": "Un lector que no lee",
+  "archivos": [
+    "ventana.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Escribir sin que nadie lea, y leer después",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 ventana.c -o ventana && ./ventana",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ventana"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

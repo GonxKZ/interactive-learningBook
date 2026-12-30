@@ -1,0 +1,41 @@
+{
+  "id": "memoria-compartida-de-gpu/trasponer",
+  "huella": "d347e560e422f7963a40864ffabb270de86a25e5fe92c4eec200701d9ab01088",
+  "huellas": {
+    "manifiesto": "e8706652f200b930165e83e965f628cd850725c9a2c92fed081d8e510ce597fb",
+    "archivos": [
+      {
+        "nombre": "kernels.cu",
+        "huella": "2574105683bd3bfce58ab005b6393360b64d989101aa90376c7dd649d7131c11"
+      },
+      {
+        "nombre": "medir.cu",
+        "huella": "8bcbb15c0665c7e50f1e525aab0418514f818747e2b9b6338ca20e011f7d0589"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:29:54.168Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 70.41
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 medir.cu -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "              ms    teselas,  teselas,  teselas,\n   n     directa   sin mas   relleno   XOR\n 1024      0.100     0.036     0.019     0.019\n 1536      0.224     0.063     0.028     0.027\n 4096      1.001     0.579     0.590     0.591\n",
+      "errores": ""
+    }
+  ]
+}

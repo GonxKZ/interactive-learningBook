@@ -1,0 +1,29 @@
+{
+  "id": "cinco-arquitecturas/tamanos",
+  "huella": "85f6c60db1fe2d5db43e772c2c3087e137e3a92b614c678dd7a3c9350ba58711",
+  "huellas": {
+    "manifiesto": "4b955c6cc657a790489bf98de57d35973f32c0a35205cbbd43d61fcf788967aa",
+    "archivos": [
+      {
+        "nombre": "tamanos.cpp",
+        "huella": "68a23fa89b05ca9e4aeabacb6cf15d6843f2ee346968694ff4771259253725b5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:32:45.413Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tamanos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror tamanos.cpp -o tamanos && ./tamanos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bytes de datos                      20  28  36\nobjeto con función virtual          32  40  48\n  con el montón y su puntero        56  56  72\nclase y unión, en C                 40  40  40\nstd::variant                        40  40  40\nun array por campo                  20  28  36\nECS, con el número de entidad       24  32  40\n\nvariant con un jefe de 2000 bytes   2004\ny con el jefe aparte                  48\n",
+      "errores": ""
+    }
+  ]
+}

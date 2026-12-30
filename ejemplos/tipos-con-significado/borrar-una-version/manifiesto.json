@@ -1,0 +1,28 @@
+{
+  "id": "tipos-con-significado/borrar-una-version",
+  "titulo": "Una versión borrada con su motivo",
+  "determinista": true,
+  "archivos": [
+    "borrada.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++26 -c borrada.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "envuelve el número en un IdUsuario"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++26 -c borrada.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "envuelve el número en un IdUsuario"
+      }
+    }
+  ]
+}

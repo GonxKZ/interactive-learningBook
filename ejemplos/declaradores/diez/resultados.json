@@ -1,0 +1,38 @@
+{
+  "id": "declaradores/diez",
+  "huella": "b7e60914beb25d3e34ffaf80d90c3969f34bd4a9a923e89366548fe7c77ba151",
+  "huellas": {
+    "manifiesto": "d765b9d29667cfb81c77cb3ca529820f9ebbc749e24150a510b3af740d08a512",
+    "archivos": [
+      {
+        "nombre": "diez.cpp",
+        "huella": "130b4583b826fb5d930e24dc6fe1f78eea199f225dbe83b7e1a692cdf95aadd0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:26:19.601Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "comprobar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c diez.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "comprobar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c diez.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    }
+  ]
+}

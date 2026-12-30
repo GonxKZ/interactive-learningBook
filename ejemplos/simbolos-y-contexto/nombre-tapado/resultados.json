@@ -1,0 +1,38 @@
+{
+  "id": "simbolos-y-contexto/nombre-tapado",
+  "huella": "89522241b1598e5e7b631e2d32662d57721228845c9652df4f497aa55d556236",
+  "huellas": {
+    "manifiesto": "346afab8c5c1c968bda0c9635ae83eebc1e17eb81fd605cc6a2ead7316f24a8b",
+    "archivos": [
+      {
+        "nombre": "tapado.cpp",
+        "huella": "363f567d06721b10f4bcaac9b536fb4ca5046645f3718daccc02a7807903acba"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:42:55.378Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c tapado.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "tapado.cpp: In function ‘int main()’:\ntapado.cpp:11:10: error: expected ‘;’ before ‘b’\n   11 |     Punto b{3, 4};\n      |          ^~\n      |          ;\ntapado.cpp:11:5: warning: statement has no effect [-Wunused-value]\n   11 |     Punto b{3, 4};\n      |     ^~~~~\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c tapado.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "tapado.cpp:11:5: error: must use 'struct' tag to refer to type 'Punto' in this scope\n   11 |     Punto b{3, 4};\n      |     ^\n      |     struct \ntapado.cpp:9:9: note: struct 'Punto' is hidden by a non-type declaration of 'Punto' here\n    9 |     int Punto = 5;\n      |         ^\n1 error generated.\n"
+    }
+  ]
+}

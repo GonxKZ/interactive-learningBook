@@ -1,0 +1,37 @@
+{
+  "id": "clases/con-un-nulo",
+  "titulo": "Servir una ración que no existe",
+  "archivos": ["ninguna.cpp"],
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "titulo": "Sin optimizar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O0 ninguna.cpp -o ninguna && stdbuf -oL ./ninguna",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "con-o1",
+      "titulo": "Con -O1",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O1 ninguna.cpp -o ninguna && ./ninguna",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "servida"
+        }
+      }
+    },
+    {
+      "id": "con-o2",
+      "titulo": "Con -O2",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 ninguna.cpp -o ninguna && stdbuf -oL ./ninguna",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    }
+  ],
+  "determinista": true
+}

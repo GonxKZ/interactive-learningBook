@@ -1,0 +1,12 @@
+---
+/** Las tres escenas de la máquina virtual de L, como salen en su capítulo. */
+import { mesaDeLaMaquinaDeL } from '#dominio/instrumentos/ins-maquina-virtual-de-l/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-maquina-de-l">
+  <h2 id="muestra-maquina-de-l">La máquina virtual de L</h2>
+  {mesaDeLaMaquinaDeL.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeLaMaquinaDeL.ficha.id} escena={id} />
+  ))}
+</section>

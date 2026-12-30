@@ -1,0 +1,60 @@
+{
+  "id": "patrones-clasicos-de-comportamiento/estados",
+  "titulo": "El ratón que dibuja, escrito de cinco maneras",
+  "archivos": [
+    "contar.hpp",
+    "comun.hpp",
+    "con_switch.hpp",
+    "con_objetos.hpp",
+    "con_fijos.hpp",
+    "con_variant.hpp",
+    "comparar.cpp",
+    "pila.py",
+    "funciones.c"
+  ],
+  "pasos": [
+    {
+      "id": "comparar",
+      "titulo": "El mismo ratón con switch, con objetos y con variant",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror comparar.cpp -o comparar && ./comparar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "los cuatro iguales"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "pila",
+      "titulo": "Volver a la herramienta de antes",
+      "orden": "python3 pila.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cuentagotas"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "funciones",
+      "titulo": "Cada estado es una función de C",
+      "orden": "gcc -std=c23 -Wall -Wextra -Wpedantic -Werror funciones.c -o funciones && ./funciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8 bytes"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    }
+  ],
+  "determinista": true
+}

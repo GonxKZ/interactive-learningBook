@@ -1,0 +1,10 @@
+--- compilador.ts
++++ nan.ts
+@@ -177,4 +177,5 @@
+     this.expresion(b);
+-    this.emite(operacion(signo, tipo), sitio);
+-    if (signo === '!=') this.emite('NO', sitio);
++    const alReves = signo === '>=' ? '<' : signo === '<=' ? '>' : signo;
++    this.emite(operacion(alReves, tipo), sitio);
++    if (signo === '!=' || alReves !== signo) this.emite('NO', sitio);
+     return ['+', '-', '*', '/', '%', '++'].includes(signo) ? tipo : 'Bool';

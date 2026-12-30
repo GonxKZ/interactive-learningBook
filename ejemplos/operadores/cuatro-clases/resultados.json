@@ -1,0 +1,29 @@
+{
+  "id": "operadores/cuatro-clases",
+  "huella": "ab1380a29e68dd236b3910639a6aefe04db272f1fd38c9c7b2d7cb9973ec8906",
+  "huellas": {
+    "manifiesto": "2bb30d36e8d9dab0dbe2a3c2f26f11fd00fd97da47c1d0fcd220f24a425fd859",
+    "archivos": [
+      {
+        "nombre": "cuatro.cpp",
+        "huella": "47a942b0f50ef3b54fe98908df0d1af5048026eebf5137400c1aa7e1a7a687e7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:57:31.658Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuatro.cpp -o cuatro && ./cuatro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Fecha     strong_ordering\nCita      strong_ordering\nUsuario   weak_ordering\nLectura   partial_ordering\ntrue true\n",
+      "errores": ""
+    }
+  ]
+}

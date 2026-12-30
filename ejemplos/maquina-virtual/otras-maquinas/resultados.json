@@ -1,0 +1,76 @@
+{
+  "id": "maquina-virtual/otras-maquinas",
+  "huella": "3a3165f1105e9f1accce6876c935001af2d955af7638add483bd69c4ef53b918",
+  "huellas": {
+    "manifiesto": "dc7243d90dfe8e21dd871c94ce5808e68bccd839fc3fc84f32a1f86eda05ef8c",
+    "archivos": [
+      {
+        "nombre": "suma.py",
+        "huella": "5ecdf58b7acd71ceeb74935a000d800dbe913cd5f5c0dd648824e4910eec1ca8"
+      },
+      {
+        "nombre": "Suma.java",
+        "huella": "1fe1f55232ea99cd70327189a7ec6832aee9e0d8ea8c236c0b5e5b181fe57a1f"
+      },
+      {
+        "nombre": "suma.js",
+        "huella": "36ddedc7b44e14dfdcfed4f89b8d19b6caa1e4dc70e129229b5ae7356fff8ffb"
+      },
+      {
+        "nombre": "contador.py",
+        "huella": "11449d9b8162ca33a6a7f6df678da69c96b3cbb0cfdeea5a8f75fc8eaaa50dc3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:54:49.221Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "pyc",
+      "orden": "python3 -c 'import suma'\nls __pycache__",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "332833500\nsuma.cpython-314.pyc\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 -m dis suma.py | sed '1,/^Disassembly/d'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  1           RESUME                   0\n\n  2           LOAD_SMALL_INT           0\n              STORE_FAST               1 (s)\n\n  3           LOAD_GLOBAL              1 (range + NULL)\n              LOAD_FAST_BORROW         0 (n)\n              CALL                     1\n              GET_ITER\n      L1:     FOR_ITER                18 (to L2)\n              STORE_FAST               2 (i)\n\n  4           LOAD_FAST_BORROW_LOAD_FAST_BORROW 18 (s, i)\n              LOAD_FAST_BORROW         2 (i)\n              BINARY_OP                5 (*)\n              BINARY_OP                0 (+)\n              STORE_FAST               1 (s)\n              JUMP_BACKWARD           20 (to L1)\n\n  3   L2:     END_FOR\n              POP_ITER\n\n  5           LOAD_FAST_BORROW         1 (s)\n              RETURN_VALUE\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "javac Suma.java && javap -c Suma | sed -n '/long suma/,/lreturn/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  static long suma(long);\n    Code:\n       0: lconst_0\n       1: lstore_2\n       2: lconst_0\n       3: lstore        4\n       5: lload         4\n       7: lload_0\n       8: lcmp\n       9: ifge          29\n      12: lload_2\n      13: lload         4\n      15: lload         4\n      17: lmul\n      18: ladd\n      19: lstore_2\n      20: lload         4\n      22: lconst_1\n      23: ladd\n      24: lstore        4\n      26: goto          5\n      29: lload_2\n      30: lreturn\n",
+      "errores": ""
+    },
+    {
+      "id": "v8",
+      "orden": "node --print-bytecode --print-bytecode-filter=suma suma.js |\n  sed -nE 's/^.*0x[0-9a-f]+ @ +([0-9]+) : ([0-9a-f]{2} )+ +(.*)$/\\1\\t\\3/p' | sed -E 's/ \\(0x[0-9a-f]+ @ ([0-9]+)\\)/ a \\1/'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0\tLdaZero\n1\tStar0\n2\tLdaZero\n3\tStar1\n4\tLdar a0\n6\tTestLessThan r1, [0]\n9\tJumpIfFalse [20] a 29\n11\tLdar r1\n13\tMul r1, [2]\n16\tAdd r0, [1]\n19\tStar0\n20\tLdar r1\n22\tInc [3]\n24\tStar1\n25\tJumpLoop [21], [0], [4] a 4\n29\tLdar r0\n31\tReturn\n",
+      "errores": ""
+    },
+    {
+      "id": "python-celdas",
+      "orden": "python3 -m dis contador.py | sed '1,/^Disassembly/d' | grep -v '^$'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  --           MAKE_CELL                1 (n)\n   1           RESUME                   0\n   2           LOAD_SMALL_INT           0\n               STORE_DEREF              1 (n)\n   3           LOAD_FAST_BORROW         1 (n)\n               BUILD_TUPLE              1\n               LOAD_CONST               1 (<code object suma at ‹A›, file \"contador.py\", line 3>)\n               MAKE_FUNCTION\n               SET_FUNCTION_ATTRIBUTE   8 (closure)\n               STORE_FAST               0 (suma)\n   7           LOAD_FAST_BORROW         0 (suma)\n               RETURN_VALUE\nDisassembly of <code object suma at ‹A›, file \"contador.py\", line 3>:\n  --           COPY_FREE_VARS           1\n   3           RESUME                   0\n   5           LOAD_DEREF               0 (n)\n               LOAD_SMALL_INT           1\n               BINARY_OP                0 (+)\n               STORE_DEREF              0 (n)\n   6           LOAD_DEREF               0 (n)\n               RETURN_VALUE\n",
+      "errores": ""
+    }
+  ]
+}

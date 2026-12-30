@@ -1,0 +1,22 @@
+{
+  "id": "punteros-inteligentes/pedidas",
+  "titulo": "Cuántas veces se pide memoria",
+  "archivos": [
+    "pedir.hpp",
+    "pedidas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con new y con make_shared",
+      "orden": "g++ -std=c++23 -Wall -Wextra pedidas.cpp -o pedidas && ./pedidas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pide 32"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

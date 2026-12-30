@@ -1,0 +1,449 @@
+{
+  static int cuenta;
+    flags: (0x0008) ACC_STATIC
+  int suma;
+    flags: (0x0000)
+  Rincones();
+    flags: (0x0000)
+    Code:
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: return
+      LineNumberTable:
+        line 4: 0
+      CharacterRangeTable:
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   LRincones;
+  void apuntar(java.util.List<java.lang.Integer>, int[]);
+    flags: (0x0000)
+    Code:
+         0: aload_1
+         1: invokedynamic #7,  0              // InvokeDynamic #0:accept:()Ljava/util/function/Consumer;
+         6: invokeinterface #11,  2           // InterfaceMethod java/util/List.forEach:(Ljava/util/function/Consumer;)V
+        11: aload_1
+        12: aload_0
+        13: invokedynamic #17,  0             // InvokeDynamic #1:accept:(LRincones;)Ljava/util/function/Consumer;
+        18: invokeinterface #11,  2           // InterfaceMethod java/util/List.forEach:(Ljava/util/function/Consumer;)V
+        23: aload_1
+        24: aload_2
+        25: invokedynamic #20,  0             // InvokeDynamic #2:accept:([I)Ljava/util/function/Consumer;
+        30: invokeinterface #11,  2           // InterfaceMethod java/util/List.forEach:(Ljava/util/function/Consumer;)V
+        35: aload_1
+        36: aload_2
+        37: invokedynamic #23,  0             // InvokeDynamic #3:accept:([I)Ljava/util/function/Consumer;
+        42: invokeinterface #11,  2           // InterfaceMethod java/util/List.forEach:(Ljava/util/function/Consumer;)V
+        47: aload_0
+        48: invokedynamic #24,  0             // InvokeDynamic #4:getAsInt:(LRincones;)Ljava/util/function/IntSupplier;
+        53: astore_3
+        54: aload_3
+        55: invokeinterface #28,  1           // InterfaceMethod java/util/function/IntSupplier.getAsInt:()I
+        60: pop
+        61: return
+      LineNumberTable:
+        line 17: 0
+        line 18: 11
+        line 19: 23
+        line 20: 35
+        line 21: 47
+        line 22: 54
+        line 23: 61
+      CharacterRangeTable:
+             0, 10,   4409,   4429,    1        //  0, 10,   17:09,   17:41, statement
+            11, 22,    401,   4827,    1        // 11, 22,    1:01,   18:39, statement
+            23, 34,    401,   4c27,    1        // 23, 34,    1:01,   19:39, statement
+            35, 46,    401,   5026,    1        // 35, 46,    1:01,   20:38, statement
+            47, 53,    401,   5429,    1        // 47, 53,    1:01,   21:41, statement
+            54, 60,   5809,   5816,    1        // 54, 60,   22:09,   22:22, statement
+             0, 61,   4030,   5c06,    2        //  0, 61,   16:48,   23:06, block
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      62     0  this   LRincones;
+            0      62     1 notas   Ljava/util/List;
+            0      62     2     v   [I
+           54       8     3     s   Ljava/util/function/IntSupplier;
+      LocalVariableTypeTable:
+        Start  Length  Slot  Name   Signature
+            0      62     1 notas   Ljava/util/List<Ljava/lang/Integer;>;
+  static int vueltas(int);
+    flags: (0x0008) ACC_STATIC
+    Code:
+         0: iconst_0
+         1: istore_1
+         2: iload_1
+         3: iconst_1
+         4: iadd
+         5: i2b
+         6: istore_1
+         7: iconst_0
+         8: istore_2
+         9: iload_0
+        10: istore_3
+        11: iload_2
+        12: iload_3
+        13: if_icmpge     27
+        16: iload_1
+        17: iconst_1
+        18: iadd
+        19: i2b
+        20: istore_1
+        21: iinc          2, 1
+        24: goto          11
+        27: iload_1
+        28: iload_0
+        29: idiv
+        30: istore_2
+        31: getstatic     #33                 // Field cuenta:I
+        34: iconst_1
+        35: isub
+        36: putstatic     #33                 // Field cuenta:I
+        39: iload_2
+        40: ireturn
+        41: astore_2
+        42: iinc          0, 1
+        45: getstatic     #33                 // Field cuenta:I
+        48: iconst_1
+        49: isub
+        50: putstatic     #33                 // Field cuenta:I
+        53: goto          69
+        56: astore        4
+        58: getstatic     #33                 // Field cuenta:I
+        61: iconst_1
+        62: isub
+        63: putstatic     #33                 // Field cuenta:I
+        66: aload         4
+        68: athrow
+        69: goto          27
+      Exception table:
+         from    to  target type
+            27    31    41   Class java/lang/ArithmeticException
+            27    31    56   any
+            41    45    56   any
+            56    58    56   any
+      LineNumberTable:
+        line 26: 0
+        line 27: 2
+        line 28: 7
+        line 29: 27
+      CharacterRangeTable:
+             0,  1,   6809,   6814,    1        //  0,  1,   26:09,   26:20, statement
+             2,  6,   6c09,   6c0d,    1        //  2,  6,   27:09,   27:13, statement
+             7,  8,   700e,   7018,    1        //  7,  8,   28:14,   28:24, statement
+             9, 10,   700e,   701e,    1        //  9, 10,   28:14,   28:30, statement
+            11, 12,   7020,   7025,    8        // 11, 12,   28:32,   28:37, flow-controller
+            13, 15,   7020,   7025,  100        // 13, 15,   28:32,   28:37, branch-false
+            16, 20,   702c,   7033,   11        // 16, 20,   28:44,   28:51, statement, flow-target
+            21, 23,   7027,   702a,    1        // 21, 23,   28:39,   28:42, statement
+             7, 26,   7009,   7033,    1        //  7, 26,   28:09,   28:51, statement
+            31, 38,   7459,   7462,    1        // 31, 38,   29:89,   29:98, statement
+            31, 38,   7457,   7464,    2        // 31, 38,   29:87,   29:100, block
+            27, 40,   7418,   7425,    1        // 27, 40,   29:24,   29:37, statement
+            27, 40,   7416,   7427,    2        // 27, 40,   29:22,   29:39, block
+            42, 44,   7448,   744c,    1        // 42, 44,   29:72,   29:76, statement
+            42, 44,   7446,   744e,    2        // 42, 44,   29:70,   29:78, block
+            45, 52,   7459,   7462,    1        // 45, 52,   29:89,   29:98, statement
+            45, 52,   7457,   7464,    2        // 45, 52,   29:87,   29:100, block
+            58, 65,   7459,   7462,    1        // 58, 65,   29:89,   29:98, statement
+            58, 65,   7457,   7464,    2        // 58, 65,   29:87,   29:100, block
+            27, 68,   7412,   7464,   11        // 27, 68,   29:18,   29:100, statement, flow-target
+            27, 71,   7409,   7464,    1        // 27, 71,   29:09,   29:100, statement
+             0, 71,   641f,   7806,    2        //  0, 71,   25:31,   30:06, block
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            9      18     2     i   I
+           11      16     3     j   I
+           42       3     2     e   Ljava/lang/ArithmeticException;
+            0      72     0     n   I
+            2      70     1     b   B
+  private int lambda$apuntar$4();
+    flags: (0x1002) ACC_PRIVATE, ACC_SYNTHETIC
+    Code:
+         0: aload_0
+         1: dup
+         2: getfield      #41                 // Field suma:I
+         5: iconst_2
+         6: iadd
+         7: dup_x1
+         8: putfield      #41                 // Field suma:I
+        11: ireturn
+      LineNumberTable:
+        line 21: 0
+      CharacterRangeTable:
+             0, 11,   541f,   5428,    1        //  0, 11,   21:31,   21:40, statement
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      12     0  this   LRincones;
+  private static void lambda$apuntar$3(int[], java.lang.Integer);
+    flags: (0x100a) ACC_PRIVATE, ACC_STATIC, ACC_SYNTHETIC
+    Code:
+         0: aload_0
+         1: iconst_1
+         2: aload_1
+         3: invokevirtual #44                 // Method java/lang/Integer.intValue:()I
+         6: iastore
+         7: return
+      LineNumberTable:
+        line 20: 0
+      CharacterRangeTable:
+             0,  6,   501c,   5024,    1        //  0,  6,   20:28,   20:36, statement
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       8     0     v   [I
+            0       8     1     e   Ljava/lang/Integer;
+  private static void lambda$apuntar$2(int[], java.lang.Integer);
+    flags: (0x100a) ACC_PRIVATE, ACC_STATIC, ACC_SYNTHETIC
+    Code:
+         0: aload_0
+         1: iconst_0
+         2: dup2
+         3: iaload
+         4: aload_1
+         5: invokevirtual #44                 // Method java/lang/Integer.intValue:()I
+         8: iadd
+         9: iastore
+        10: return
+      LineNumberTable:
+        line 19: 0
+      CharacterRangeTable:
+             0,  9,   4c1c,   4c20,    1        //  0,  9,   19:28,   19:32, statement
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      11     0     v   [I
+            0      11     1     e   Ljava/lang/Integer;
+  private void lambda$apuntar$1(java.lang.Integer);
+    flags: (0x1002) ACC_PRIVATE, ACC_SYNTHETIC
+    Code:
+         0: aload_0
+         1: dup
+         2: getfield      #41                 // Field suma:I
+         5: aload_1
+         6: invokevirtual #44                 // Method java/lang/Integer.intValue:()I
+         9: iadd
+        10: putfield      #41                 // Field suma:I
+        13: return
+      LineNumberTable:
+        line 18: 0
+      CharacterRangeTable:
+             0, 12,   481c,   4820,    1        //  0, 12,   18:28,   18:32, statement
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      14     0  this   LRincones;
+            0      14     1     e   Ljava/lang/Integer;
+  private static void lambda$apuntar$0(java.lang.Integer);
+    flags: (0x100a) ACC_PRIVATE, ACC_STATIC, ACC_SYNTHETIC
+    Code:
+         0: getstatic     #33                 // Field cuenta:I
+         3: aload_0
+         4: invokevirtual #44                 // Method java/lang/Integer.intValue:()I
+         7: iadd
+         8: putstatic     #33                 // Field cuenta:I
+        11: return
+      LineNumberTable:
+        line 17: 0
+      CharacterRangeTable:
+             0, 10,   441c,   4422,    1        //  0, 10,   17:28,   17:34, statement
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      12     0     e   Ljava/lang/Integer;
+}
+{
+  public static final Rincones$Color ROJO;
+    flags: (0x4019) ACC_PUBLIC, ACC_STATIC, ACC_FINAL, ACC_ENUM
+  public static final Rincones$Color VERDE;
+    flags: (0x4019) ACC_PUBLIC, ACC_STATIC, ACC_FINAL, ACC_ENUM
+  public static final Rincones$Color AZUL;
+    flags: (0x4019) ACC_PUBLIC, ACC_STATIC, ACC_FINAL, ACC_ENUM
+  private final int cuanto;
+    flags: (0x0012) ACC_PRIVATE, ACC_FINAL
+  private static final Rincones$Color[] $VALUES;
+    flags: (0x101a) ACC_PRIVATE, ACC_STATIC, ACC_FINAL, ACC_SYNTHETIC
+  public static Rincones$Color[] values();
+    flags: (0x0009) ACC_PUBLIC, ACC_STATIC
+    Code:
+         0: getstatic     #13                 // Field $VALUES:[LRincones$Color;
+         3: invokevirtual #17                 // Method "[LRincones$Color;".clone:()Ljava/lang/Object;
+         6: checkcast     #18                 // class "[LRincones$Color;"
+         9: areturn
+      LineNumberTable:
+        line 8: 0
+      CharacterRangeTable:
+  public static Rincones$Color valueOf(java.lang.String);
+    flags: (0x0009) ACC_PUBLIC, ACC_STATIC
+    Code:
+         0: ldc           #1                  // class Rincones$Color
+         2: aload_0
+         3: invokestatic  #22                 // Method java/lang/Enum.valueOf:(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Enum;
+         6: checkcast     #1                  // class Rincones$Color
+         9: areturn
+      LineNumberTable:
+        line 8: 0
+      CharacterRangeTable:
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      10     0  name   Ljava/lang/String;
+  private Rincones$Color();
+    flags: (0x0002) ACC_PRIVATE
+    Code:
+         0: aload_0
+         1: aload_1
+         2: iload_2
+         3: iconst_0
+         4: invokespecial #28                 // Method "<init>":(Ljava/lang/String;II)V
+         7: return
+      LineNumberTable:
+        line 11: 0
+      CharacterRangeTable:
+             0,  6,   2c13,   2c1b,    1        //  0,  6,   11:19,   11:27, statement
+             0,  7,   2c11,   2c1d,    2        //  0,  7,   11:17,   11:29, block
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       8     0  this   LRincones$Color;
+  private Rincones$Color(int);
+    flags: (0x0002) ACC_PRIVATE
+    Code:
+         0: aload_0
+         1: aload_1
+         2: iload_2
+         3: invokespecial #32                 // Method java/lang/Enum."<init>":(Ljava/lang/String;I)V
+         6: aload_0
+         7: iload_3
+         8: putfield      #35                 // Field cuanto:I
+        11: return
+      LineNumberTable:
+        line 12: 0
+      CharacterRangeTable:
+             6, 10,   301d,   3032,    1        //  6, 10,   12:29,   12:50, statement
+             0, 11,   301b,   3034,    2        //  0, 11,   12:27,   12:52, block
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      12     0  this   LRincones$Color;
+            0      12     3 cuanto   I
+  int peso();
+    flags: (0x0000)
+    Code:
+         0: aload_0
+         1: getfield      #35                 // Field cuanto:I
+         4: ireturn
+      LineNumberTable:
+        line 13: 0
+      CharacterRangeTable:
+             0,  4,   3416,   3424,    1        //  0,  4,   13:22,   13:36, statement
+             0,  4,   3414,   3426,    2        //  0,  4,   13:20,   13:38, block
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   LRincones$Color;
+  private static Rincones$Color[] $values();
+    flags: (0x100a) ACC_PRIVATE, ACC_STATIC, ACC_SYNTHETIC
+    Code:
+         0: iconst_3
+         1: anewarray     #1                  // class Rincones$Color
+         4: dup
+         5: iconst_0
+         6: getstatic     #3                  // Field ROJO:LRincones$Color;
+         9: aastore
+        10: dup
+        11: iconst_1
+        12: getstatic     #7                  // Field VERDE:LRincones$Color;
+        15: aastore
+        16: dup
+        17: iconst_2
+        18: getstatic     #10                 // Field AZUL:LRincones$Color;
+        21: aastore
+        22: areturn
+      LineNumberTable:
+        line 8: 0
+      CharacterRangeTable:
+  static {};
+    flags: (0x0008) ACC_STATIC
+    Code:
+         0: new           #1                  // class Rincones$Color
+         3: dup
+         4: ldc           #39                 // String ROJO
+         6: iconst_0
+         7: iconst_1
+         8: invokespecial #28                 // Method "<init>":(Ljava/lang/String;II)V
+        11: putstatic     #3                  // Field ROJO:LRincones$Color;
+        14: new           #40                 // class Rincones$Color$1
+        17: dup
+        18: ldc           #42                 // String VERDE
+        20: iconst_1
+        21: iconst_2
+        22: invokespecial #43                 // Method Rincones$Color$1."<init>":(Ljava/lang/String;II)V
+        25: putstatic     #7                  // Field VERDE:LRincones$Color;
+        28: new           #44                 // class Rincones$Color$2
+        31: dup
+        32: ldc           #46                 // String AZUL
+        34: iconst_2
+        35: invokespecial #47                 // Method Rincones$Color$2."<init>":(Ljava/lang/String;I)V
+        38: putstatic     #10                 // Field AZUL:LRincones$Color;
+        41: invokestatic  #48                 // Method $values:()[LRincones$Color;
+        44: putstatic     #13                 // Field $VALUES:[LRincones$Color;
+        47: return
+      LineNumberTable:
+        line 9: 0
+        line 8: 41
+      CharacterRangeTable:
+             0, 13,   2005,   2410,    1        //  0, 13,    8:05,    9:16, statement
+            14, 27,   2005,   2437,    1        // 14, 27,    8:05,    9:55, statement
+            28, 40,   2005,   245a,    1        // 28, 40,    8:05,    9:90, statement
+}
+{
+  private Rincones$Color$1(java.lang.String, int, int);
+    flags: (0x0002) ACC_PRIVATE
+    Code:
+         0: aload_0
+         1: aload_1
+         2: iload_2
+         3: iload_3
+         4: invokespecial #1                  // Method Rincones$Color."<init>":(Ljava/lang/String;II)V
+         7: return
+      LineNumberTable:
+        line 9: 0
+      CharacterRangeTable:
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       8     0  this   LRincones$Color$1;
+            0       8     3 cuanto   I
+  int peso();
+    flags: (0x0000)
+    Code:
+         0: iconst_3
+         1: ireturn
+      LineNumberTable:
+        line 9: 0
+      CharacterRangeTable:
+             0,  1,   242a,   2433,    1        //  0,  1,    9:42,    9:51, statement
+             0,  1,   2428,   2435,    2        //  0,  1,    9:40,    9:53, block
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       2     0  this   LRincones$Color$1;
+}
+{
+  private Rincones$Color$2(java.lang.String, int);
+    flags: (0x0002) ACC_PRIVATE
+    Code:
+         0: aload_0
+         1: aload_1
+         2: iload_2
+         3: invokespecial #1                  // Method Rincones$Color."<init>":(Ljava/lang/String;I)V
+         6: return
+      LineNumberTable:
+        line 9: 0
+      CharacterRangeTable:
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       7     0  this   LRincones$Color$2;
+  int peso();
+    flags: (0x0000)
+    Code:
+         0: iconst_4
+         1: ireturn
+      LineNumberTable:
+        line 9: 0
+      CharacterRangeTable:
+             0,  1,   244d,   2456,    1        //  0,  1,    9:77,    9:86, statement
+             0,  1,   244b,   2458,    2        //  0,  1,    9:75,    9:88, block
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       2     0  this   LRincones$Color$2;
+}

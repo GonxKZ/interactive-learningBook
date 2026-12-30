@@ -1,0 +1,29 @@
+{
+  "id": "resiliencia-entre-servicios/plazos",
+  "huella": "37e01422522897de319b9d660708d4e991faf4b18531faded89e4b46f00cae91",
+  "huellas": {
+    "manifiesto": "c00941d686449debf976bd508224bfecc67d9e519a44d7667aad7c44e5a71586",
+    "archivos": [
+      {
+        "nombre": "plazos.py",
+        "huella": "c04f8bf92638af3dacc62270cd8571a82b0f6d559664a777ebd5912c16286283"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:48:50.938Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "plazos",
+      "orden": "python3 plazos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "A llama a B, y a los 10 s se marcha\ncon un plazo fijo de 20 s en B\n  B trabaja 1 s y acaba a los 8\n  B llama al siguiente y le da 20 s\n  C trabaja 4 s y acaba a los 17\npasando lo que queda\n  B trabaja 1 s y acaba a los 8\n  B llama al siguiente y le da 2 s\n  C la tira a los 13 s\n",
+      "errores": ""
+    }
+  ]
+}

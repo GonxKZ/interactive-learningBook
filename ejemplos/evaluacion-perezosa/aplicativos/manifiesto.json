@@ -1,0 +1,21 @@
+{
+  "id": "evaluacion-perezosa/aplicativos",
+  "titulo": "Un recorrido y dos maneras de juntar",
+  "archivos": [
+    "recorre.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Numerar y convertir",
+      "orden": "python3 recorre.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[3, -1, 4]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

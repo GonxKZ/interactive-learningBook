@@ -1,0 +1,30 @@
+{
+  "id": "de-dibujar-a-calcular/kernel",
+  "huella": "f12ff6373efd90d38d1fa0aab9a7b7d630a59a9381d0f076591b72306785f1c6",
+  "huellas": {
+    "manifiesto": "5e57a5c052be697cbd31ba2287495ed7b4e03e05a7c7ffd64fe52c7f779fd0f8",
+    "archivos": [
+      {
+        "nombre": "reparte.cu",
+        "huella": "e4a1de0295a67f72de7224db128c6c9cc7332ecbd79a13c53fe337ba095e30c8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:48:03.823Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "reparte",
+      "orden": "nvcc -std=c++20 -arch=sm_89 reparte.cu -o reparte && ./reparte",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el primero vale 575, que era el último. Fuera de sitio hay 0\n",
+      "errores": ""
+    }
+  ]
+}

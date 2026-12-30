@@ -1,0 +1,32 @@
+{
+  "id": "categorias-de-valor/otro-tipo",
+  "titulo": "Ligarse a otro tipo",
+  "archivos": [
+    "otro.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "largo",
+      "titulo": "Una const long& y un int",
+      "orden": "g++ -std=c++23 -Wall -Wextra otro.cpp -o otro && ./otro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3"
+        }
+      }
+    },
+    {
+      "id": "doble",
+      "titulo": "Una double&& y una variable",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DDOBLE otro.cpp -o otro && ./otro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 7.5"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

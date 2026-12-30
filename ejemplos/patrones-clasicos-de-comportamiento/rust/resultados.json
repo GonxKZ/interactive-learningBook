@@ -1,0 +1,41 @@
+{
+  "id": "patrones-clasicos-de-comportamiento/rust",
+  "huella": "f00c73621073bf3570be808bb7917529afb29e0c6e12c4a134caa71262217955",
+  "huellas": {
+    "manifiesto": "d37670e0b168d5434479753c60f51dbb38180199ad5367acd66fd49744d4be84",
+    "archivos": [
+      {
+        "nombre": "estados.rs",
+        "huella": "948b22d267004fcfe4ed9d6f194a1eb8063254544011039cd4f75b622e648220"
+      },
+      {
+        "nombre": "colgado.rs",
+        "huella": "22c17d2c035ed73dd73dcd94779aadbb71ef904555a7de6bb2c365a327bfc113"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:48:26.521Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "estados",
+      "orden": "rustc --edition 2024 -D warnings estados.rs && ./estados",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un punto, un trazo de 3\nel ratón ocupa 24 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "colgado",
+      "orden": "rustc --edition 2024 colgado.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0505]: cannot move out of `miniatura` because it is borrowed\n  --> colgado.rs:35:10\n   |\n31 |     let miniatura = Miniatura { pintados: Cell::new(0) };\n   |         --------- binding `miniatura` declared here\n32 |     let lienzo = Lienzo { observadores: vec![&miniatura] };\n   |                                              ---------- borrow of `miniatura` occurs here\n...\n35 |     drop(miniatura); // se cierra\n   |          ^^^^^^^^^ move out of `miniatura` occurs here\n36 |     lienzo.pinta(64);\n   |     ------ borrow later used here\n   |\nnote: if `Miniatura` implemented `Clone`, you could clone the value\n  --> colgado.rs:19:1\n   |\n19 | struct Miniatura {\n   | ^^^^^^^^^^^^^^^^ consider implementing `Clone` for this type\n...\n32 |     let lienzo = Lienzo { observadores: vec![&miniatura] };\n   |                                               --------- you could clone this value\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0505`.\n"
+    }
+  ]
+}

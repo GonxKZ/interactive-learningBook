@@ -1,0 +1,44 @@
+{
+  "id": "colas-de-prioridad/un-paso",
+  "titulo": "Sacar el menor de ocho",
+  "archivos": [
+    "sacar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Sacar uno y ver cómo queda",
+      "orden": "g++ -std=c++23 -Wall -Wextra sacar.cpp -o sacar && ./sacar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ha salido el 3, y quedan 7 9 12 18 31 40 60"
+        }
+      }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "cpp",
+    "preparar": "g++ -std=c++23 -g -O0 -DPASO_A_PASO sacar.cpp -o sacar",
+    "programa": "./sacar",
+    "comentarios": [
+      {
+        "en": "t[0] = t[--n];",
+        "texto": "El 3 ya está guardado. El último, el 31, va a ocupar su sitio, y el array se queda con uno menos."
+      },
+      {
+        "en": "int hijo = 2 * i + 1;",
+        "texto": "Los hijos de la casilla `i` están en la `2 * i + 1` y en la siguiente."
+      },
+      {
+        "en": "if (t[i] <= t[hijo]) break;",
+        "texto": "`hijo` es ya el menor de los dos. Si no es más pequeño que el que baja, se ha acabado."
+      },
+      {
+        "en": "i = hijo;",
+        "texto": "Han cambiado de sitio. Se repite desde la casilla en la que ha caído."
+      }
+    ]
+  }
+}

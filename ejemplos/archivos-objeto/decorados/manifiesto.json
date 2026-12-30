@@ -1,0 +1,77 @@
+{
+  "id": "archivos-objeto/decorados",
+  "titulo": "Los nombres de C++ en el objeto",
+  "archivos": [
+    "fisica.cpp",
+    "repetida.cpp",
+    "principal.c",
+    "sin-c.cpp",
+    "fisica.cppm",
+    "modulo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "nombres",
+      "titulo": "Tres funciones que se llaman igual",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -c fisica.cpp && nm fisica.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "_ZN6fisica6avanzaER9Particulaf"
+        }
+      }
+    },
+    {
+      "id": "traducidos",
+      "titulo": "Los mismos nombres con `-C`",
+      "orden": "nm -C fisica.o\necho _ZN6fisica6avanzaER9Particulaf | c++filt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fisica::avanza(Particula&, float)"
+        }
+      }
+    },
+    {
+      "id": "repetida",
+      "titulo": "Dos funciones de C con el mismo nombre",
+      "orden": "g++ -std=c++23 -c repetida.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "conflicting declaration of C function"
+      }
+    },
+    {
+      "id": "desde-c",
+      "titulo": "Llamar desde C",
+      "orden": "gcc -std=c23 -Wall -Wextra -c principal.c\ng++ -std=c++23 -Wall -Wextra -c sin-c.cpp\ngcc principal.o sin-c.o -o programa",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "undefined reference to `avanza'"
+      }
+    },
+    {
+      "id": "desde-c-nombres",
+      "titulo": "El nombre que se busca y el que hay",
+      "orden": "for o in principal sin-c; do echo \"$o.o:\"; nm $o.o; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "T _Z6avanzaf"
+        }
+      }
+    },
+    {
+      "id": "modulo",
+      "titulo": "El nombre de una función de un módulo",
+      "orden": "clang++ -std=c++23 --precompile fisica.cppm -o fisica.pcm\nclang++ -std=c++23 -fmodule-file=fisica=fisica.pcm -c modulo.cpp\nnm modulo.o; nm -C modulo.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "_ZW6fisica6avanzaRS_9Particulaf"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

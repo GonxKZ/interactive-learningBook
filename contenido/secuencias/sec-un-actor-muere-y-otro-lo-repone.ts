@@ -1,0 +1,126 @@
+import type { Secuencia } from '#dominio/explicaciones/secuencia.ts';
+
+const secuencia: Secuencia = {
+  id: 'sec-un-actor-muere-y-otro-lo-repone',
+  titulo: 'Cuatro sumas, una mala, y un supervisor',
+  unidadDeTiempo: null,
+  participantes: [
+    { id: 'quien-envia', nombre: 'Quien envía', queEs: 'Deja los mensajes y no espera a que nadie los lea.' },
+    {
+      id: 'contador',
+      nombre: 'Contador',
+      queEs: 'Un actor con una cuenta en su memoria. Empieza en 0.',
+      termino: 'actor',
+    },
+    {
+      id: 'supervisor',
+      nombre: 'Supervisor',
+      queEs: 'Otro actor. Su trabajo es enterarse de que el contador ha muerto.',
+      termino: 'arbol-de-supervision',
+    },
+    { id: 'pantalla', nombre: 'Pantalla', queEs: 'Escribe lo que le llega.', termino: 'actor' },
+  ],
+  intercambios: [
+    {
+      id: 'tres',
+      de: 'quien-envia',
+      a: 'contador',
+      sale: 1,
+      llega: 2,
+      texto: 'suma 3',
+      explicacion: 'La cuenta pasa a 3.',
+    },
+    {
+      id: 'cuatro',
+      de: 'quien-envia',
+      a: 'contador',
+      sale: 3,
+      llega: 4,
+      texto: 'suma 4',
+      explicacion: 'La cuenta pasa a 7. No hay copia de ese 7 en ningún otro sitio.',
+    },
+    {
+      id: 'cinco',
+      de: 'quien-envia',
+      a: 'contador',
+      sale: 5,
+      llega: 6,
+      texto: 'suma «cinco»',
+      explicacion: 'Un número y un texto no se pueden sumar. El contador no lo comprueba, y muere.',
+    },
+    {
+      id: 'aviso',
+      de: 'contador',
+      a: 'supervisor',
+      sale: 7,
+      llega: 8,
+      texto: 'ha muerto',
+      explicacion:
+        'No lo manda el contador, que ya no puede. Lo manda el sistema en su nombre, y llega al buzón como un mensaje más.',
+    },
+    {
+      id: 'crea',
+      de: 'supervisor',
+      a: 'contador',
+      sale: 9,
+      llega: 10,
+      texto: 'lo crea otra vez',
+      explicacion: 'Es un contador nuevo con el mismo nombre. Su cuenta empieza en 0.',
+    },
+    {
+      id: 'seis',
+      de: 'quien-envia',
+      a: 'contador',
+      sale: 11,
+      llega: 12,
+      texto: 'suma 6',
+      explicacion: 'Quien envía no se ha enterado de nada. La cuenta pasa a 6.',
+    },
+    {
+      id: 'cuanto',
+      de: 'quien-envia',
+      a: 'contador',
+      sale: 13,
+      llega: 14,
+      texto: '¿cuánto?',
+      explicacion: 'Lleva dentro a quién hay que contestar.',
+    },
+    {
+      id: 'van',
+      de: 'contador',
+      a: 'pantalla',
+      sale: 15,
+      llega: 16,
+      texto: 'van 6',
+      explicacion: 'Faltan los 7 de antes. Estaban en la memoria del que murió.',
+    },
+  ],
+  actividades: [
+    {
+      id: 'primero',
+      de: 'contador',
+      desde: 0,
+      hasta: 6,
+      texto: 'El primer contador',
+      explicacion: 'Llega a tener 7.',
+      espera: false,
+    },
+    {
+      id: 'segundo',
+      de: 'contador',
+      desde: 10,
+      hasta: 16,
+      texto: 'El segundo contador',
+      explicacion: 'No sabe que hubo otro.',
+      espera: false,
+    },
+  ],
+  citas: [
+    {
+      recurso: '09-2003-armstrong-making-reliable-distributed-systems-erlang-thesis',
+      lugar: 'pp. 104 y 105',
+    },
+  ],
+};
+
+export default secuencia;

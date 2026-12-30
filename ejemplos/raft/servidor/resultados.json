@@ -1,0 +1,113 @@
+{
+  "id": "raft/servidor",
+  "huella": "48409e0264f5c7b2b666f3f907cd7b13ae6c48568e70d2c49488bed1a6355ff3",
+  "huellas": {
+    "manifiesto": "91bc03f26eaff8f6deeb5366f7c12b886a34da09d034dc70c5dd105ea98ea255",
+    "archivos": [
+      {
+        "nombre": "servidor.py",
+        "huella": "be53a14191050ee14a4ea00d7940c68d891b5a646c2c7f8251ac9bbe831a78ef"
+      },
+      {
+        "nombre": "elecciones.py",
+        "huella": "cb51052459d0a5875c6548510218d51094b191588ca88b6a00fea0ad1c8f1e48"
+      },
+      {
+        "nombre": "figura7.py",
+        "huella": "4813ab7672e0271efc430949a07235e4de0eee2f66115f11b159c4dd909711b8"
+      },
+      {
+        "nombre": "figura8.py",
+        "huella": "5d2c2d33844afb3d19079c21e4f0a2ae7625e138efa4a3076243fc360827dae8"
+      },
+      {
+        "nombre": "olvidos.py",
+        "huella": "b045dd81ae30d30167f7d24e45638296fc29b5ad6bc50053c843a9a8df4b9d32"
+      },
+      {
+        "nombre": "lecturas.py",
+        "huella": "8585cf738715932b674a2612961a5ed9d0ff5532d2a88a7730cefa44c7051a30"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:44:10.052Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "plazos",
+      "orden": "python3 elecciones.py plazo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "            la mitad tarda                  gana el primero\nplazo             menos de    la que más     que se presenta\n150 a 150      más de 10 s    más de 10 s             0 %\n150 a 151      más de 10 s    más de 10 s             0 %\n150 a 155          1665 ms    más de 10 s             0 %\n150 a 175           165 ms        1402 ms            23 %\n150 a 200           150 ms         840 ms            52 %\n150 a 300           164 ms         563 ms            83 %\n",
+      "errores": ""
+    },
+    {
+      "id": "viajes",
+      "orden": "python3 elecciones.py viaje",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "            la mitad tarda                  gana el primero\nviaje             menos de    la que más     que se presenta\n1 a 2 ms            144 ms         404 ms            97 %\n5 a 10 ms           164 ms         563 ms            83 %\n25 a 50 ms          275 ms        1190 ms            30 %\n50 a 100 ms         584 ms        3087 ms             7 %\n100 a 200 ms       9920 ms    más de 10 s             0 %\n200 a 400 ms   más de 10 s    más de 10 s             0 %\n",
+      "errores": ""
+    },
+    {
+      "id": "reparar",
+      "orden": "python3 figura7.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "líder  11144556668\n                        de una en una   saltando   borra   queda\n  a    111445566               1             1       0   igual\n  b    1114                    6             1       0   igual\n  c    11144556666             0             0       1   igual\n  d    111445566677            0             0       2   igual\n  e    1114444                 5             2       2   igual\n  f    11122233333             7             2       8   igual\n",
+      "errores": ""
+    },
+    {
+      "id": "votos",
+      "orden": "python3 figura7.py votos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin el líder quedan seis de siete, y hacen falta cuatro votos\n  a  111445566    gana     le votan a b e f\n  b  1114         no gana  le votan b f\n  c  11144556666  gana     le votan a b c e f\n  d  111445566677 gana     le votan a b c d e f\n  e  1114444      no gana  le votan b e f\n  f  11122233333  no gana  le votan f\n",
+      "errores": ""
+    },
+    {
+      "id": "contando",
+      "orden": "python3 figura8.py contando",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "S1 manda en el mandato 2, y su entrada solo llega a S2\n   S1  1:a 2:b       líder\n   S2  1:a 2:b\n   S3  1:a\n   S4  1:a\n   S5  1:a\nS1 se apaga, y S5 gana el 3 con los votos de S3 y S4\n   S1  1:a 2:b\n   S2  1:a 2:b\n   S3  1:a\n   S4  1:a\n   S5  1:a 3:c       líder\nS5 se apaga, S1 gana el 4 y lleva su entrada a S3\n   S1  1:a 2:b       líder\n   S2  1:a 2:b\n   S3  1:a 2:b\n   S4  1:a\n   S5  1:a 3:c\n   S1 da por confirmada hasta la 2\nS1 se apaga, y S5 gana el 5 con 4 votos\n   S1  1:a 2:b\n   S2  1:a 3:c 5:e\n   S3  1:a 3:c 5:e\n   S4  1:a 3:c 5:e\n   S5  1:a 3:c 5:e   líder\n   S5 aplica «c» en la 2, y ya se había aplicado «b»\n",
+      "errores": ""
+    },
+    {
+      "id": "con-cuidado",
+      "orden": "python3 figura8.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "S1 manda en el mandato 2, y su entrada solo llega a S2\n   S1  1:a 2:b       líder\n   S2  1:a 2:b\n   S3  1:a\n   S4  1:a\n   S5  1:a\nS1 se apaga, y S5 gana el 3 con los votos de S3 y S4\n   S1  1:a 2:b\n   S2  1:a 2:b\n   S3  1:a\n   S4  1:a\n   S5  1:a 3:c       líder\nS5 se apaga, S1 gana el 4 y lleva su entrada a S3\n   S1  1:a 2:b       líder\n   S2  1:a 2:b\n   S3  1:a 2:b\n   S4  1:a\n   S5  1:a 3:c\n   S1 da por confirmada hasta la 0 (ninguna)\nS1 añade una de su mandato y la copia\n   S1  1:a 2:b 4:d   líder\n   S2  1:a 2:b 4:d\n   S3  1:a 2:b 4:d\n   S4  1:a\n   S5  1:a 3:c\n   S1 da por confirmada hasta la 3\nS1 se apaga. S5 se presenta al 5 y saca 2 votos de 5\n",
+      "errores": ""
+    },
+    {
+      "id": "olvidos",
+      "orden": "python3 olvidos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al volver olvida       estados\nnada                     84262   nunca\nvoto                       414   en 5 pasos, dos líderes en el mandato 1\nmandato                    429   en 5 pasos, dos líderes en el mandato 1\nregistro                 15169   en 9 pasos, dos órdenes aplicadas en la 1\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-registro",
+      "orden": "python3 olvidos.py registro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al volver olvida el registro\n  1  A se presenta al 1\n  2  A le pide el voto a B y manda en el 1\n  3  A apunta «A1» en la 1\n  4  A le copia su registro a B\n  5  A se apaga y vuelve\n  6  A se presenta al 2\n  7  A le pide el voto a C y manda en el 2\n  8  A apunta «A2» en la 1\n  9  A le copia su registro a B\n     dos órdenes aplicadas en la 1\n",
+      "errores": ""
+    },
+    {
+      "id": "lecturas",
+      "orden": "python3 lecturas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el líder viejo contesta      a los 100 ms    a los 250 ms\nde memoria                      saldo 100       saldo 100\nsi le siguen                         nada            nada\ncon un arrendamiento            saldo 100            nada\ny con el reloj a la mitad       saldo 100       saldo 100\ny es verdad que hay             saldo 100        saldo 30\n",
+      "errores": ""
+    }
+  ]
+}

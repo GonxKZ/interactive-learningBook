@@ -1,0 +1,78 @@
+{
+  "id": "deduccion-con-auto/llaves",
+  "huella": "9c4cbf2330b21a92d8fec8a883988638e750042715037ab9545b73c8281fd333",
+  "huellas": {
+    "manifiesto": "0046af31105232d6dfad1315ed37f7f3a240def897fddd6c8fa40e56e95e0577",
+    "archivos": [
+      {
+        "nombre": "llaves.cpp",
+        "huella": "8b5bf656b9561668e9eeacd51a91928fdbf100a41800b9c26ce1de75efec2bed"
+      },
+      {
+        "nombre": "prohibidas.cpp",
+        "huella": "cf441cedfe9e04cadf86c6c670491801771a80b03d173b4b0ab6b1bfc42bba6a"
+      },
+      {
+        "nombre": "en-2011.cpp",
+        "huella": "06a9114d64b03b385ca8ae02c66a13616c33a57a1f7aeac854a96e450babfbef"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:44:41.965Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "llaves",
+      "orden": "g++ -std=c++23 -Wall -Wextra llaves.cpp -o llaves && ./llaves",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "llaves-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra llaves.cpp -o llaves && ./llaves",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "prohibidas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c prohibidas.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "prohibidas.cpp:3:12: error: direct-list-initialization of ‘auto’ requires exactly one element [-fpermissive]\n    3 | auto a{1, 2};\n      |            ^\nprohibidas.cpp:3:12: note: for deduction to ‘std::initializer_list’, use copy-list-initialization (i.e. add ‘=’ before the ‘{’)\nprohibidas.cpp:4:17: error: unable to deduce ‘std::initializer_list<auto>’ from ‘{1, 2.5e+0}’\n    4 | auto b = {1, 2.5};\n      |                 ^\nprohibidas.cpp:4:17: note:   deduced conflicting types for parameter ‘auto’ (‘int’ and ‘double’)\nprohibidas.cpp: In function ‘void probar()’:\nprohibidas.cpp:7:20: error: no matching function for call to ‘ver(<brace-enclosed initializer list>)’\n    7 | void probar() { ver({1, 2}); }\n      |                 ~~~^~~~~~~~\nprohibidas.cpp:7:20: note: there is 1 candidate\nprohibidas.cpp:6:25: note: candidate 1: ‘template<class T> void ver(T)’\n    6 | template <class T> void ver(T);\n      |                         ^~~\nprohibidas.cpp:6:25: note: template argument deduction/substitution failed:\nprohibidas.cpp:7:20: note:   couldn’t deduce template parameter ‘T’\n    7 | void probar() { ver({1, 2}); }\n      |                 ~~~^~~~~~~~\n"
+    },
+    {
+      "id": "prohibidas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c prohibidas.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "prohibidas.cpp:3:11: error: initializer for variable 'a' with type 'auto' contains multiple expressions\n    3 | auto a{1, 2};\n      | ~~~~~~    ^\nprohibidas.cpp:4:10: error: deduced conflicting types ('int' vs 'double') for initializer list element type\n    4 | auto b = {1, 2.5};\n      |          ^~  ~~~\nprohibidas.cpp:7:17: error: no matching function for call to 'ver'\n    7 | void probar() { ver({1, 2}); }\n      |                 ^~~\nprohibidas.cpp:6:25: note: candidate template ignored: couldn't infer template argument 'T'\n    6 | template <class T> void ver(T);\n      |                         ^\n3 errors generated.\n"
+    },
+    {
+      "id": "en-2011",
+      "orden": "g++ -std=c++11 -Wall -Wextra en-2011.cpp -o en-2011 && ./en-2011",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "en-2011-clang",
+      "orden": "clang++ -std=c++11 -Wall -Wextra en-2011.cpp -o en-2011 && ./en-2011",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    }
+  ]
+}

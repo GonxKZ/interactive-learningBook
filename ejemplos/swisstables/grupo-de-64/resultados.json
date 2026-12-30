@@ -1,0 +1,29 @@
+{
+  "id": "swisstables/grupo-de-64",
+  "huella": "760cfdb3986ae48b04bf9ca7a6a4685a0c23c45f5ae9bab7aeda61bce3902380",
+  "huellas": {
+    "manifiesto": "91e7d644bc2f493f7dc662c55d6f969bc955e4e3e67d6db683a9e101af59c3f8",
+    "archivos": [
+      {
+        "nombre": "anchos.cpp",
+        "huella": "2b130ad481abc292b0a9bad79e951c0bdb3c1605aadfcaf7194585fb229c97ac"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:45:23.430Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -mavx512bw anchos.cpp -o anchos && ./anchos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una búsqueda que falla con la tabla a 12, 14 y 15 dieciseisavos\ngrupos de 16    1.26 grupos  0.12 claves    2.13 grupos  0.24 claves    4.02 grupos  0.48 claves\ngrupos de 64    1.02 grupos  0.38 claves    1.27 grupos  0.56 claves    2.09 grupos  0.99 claves\n",
+      "errores": ""
+    }
+  ]
+}

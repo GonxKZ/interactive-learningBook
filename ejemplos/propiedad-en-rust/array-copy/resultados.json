@@ -1,0 +1,29 @@
+{
+  "id": "propiedad-en-rust/array-copy",
+  "huella": "af284f7651dbe8819d4c993731afbbffe65db34eecfcdf8e692c13a851f52e1f",
+  "huellas": {
+    "manifiesto": "82a89d2d09aae3b6400518af6e8f6dfc4ade37ffcb9b0dc9dea9320bd2c07d1b",
+    "archivos": [
+      {
+        "nombre": "grande.rs",
+        "huella": "ccfc5b5deea171087d467739ec03b70e5ec4c343b7f8886202cff5c1a6fc609c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:54:35.749Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "grande",
+      "orden": "rustc --edition 2024 grande.rs && ./grande",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000000 1000000\nson dos\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "referencias/vueltas",
+  "huella": "2ed32c1a1b405e3551a387c2519d9b7d7354d1b62c0752a85588e9406d2e0bcf",
+  "huellas": {
+    "manifiesto": "05d463fb5068de2385e2ef74bfdaa0e7cd44390a0c7e6fa525f7056b4abaadca",
+    "archivos": [
+      {
+        "nombre": "vueltas.cpp",
+        "huella": "f4014fcd20ffbbb2ad6f50434157ec67abf498d7442b91eca4eb64c221c10fdf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:52:04.905Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra vueltas.cpp -o vueltas && ./vueltas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4 6 8\n5 7 9\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra vueltas.cpp -o vueltas && ./vueltas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4 6 8\n5 7 9\n",
+      "errores": "vueltas.cpp:6:14: warning: variable 'nota' set but not used [-Wunused-but-set-variable]\n    6 |     for (int nota : notas) nota += 1;\n      |              ^\n1 warning generated.\n"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "fisica-de-cuerpos-rigidos/suspension",
+  "huella": "34b9d112f01fa5e09708aa3663f1c341e966e3b0e9d66615ff3094303ae3cb04",
+  "huellas": {
+    "manifiesto": "71ed76c917823470eccfa7c3b288d60f61aab5cbda3d07d9f5c75b6b6fed4d8f",
+    "archivos": [
+      {
+        "nombre": "suspension.cpp",
+        "huella": "ef9e58f786cd4e21561475958d5be9a53b46de48c3c0ca19a58258cf9b670dd5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:51:38.567Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror suspension.cpp -o suspension && ./suspension",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "oscila a      muelle     blanda  implícito\n    1 Hz     0.989 m    0.989 m    0.989 m\n    5 Hz     0.744 m    0.801 m    0.801 m\n   15 Hz      1.47 m    0.348 m    0.348 m\n   20 Hz  6.71e+24 m    0.244 m    0.244 m\n   60 Hz  1.94e+95 m   0.0541 m   0.0541 m\n  600 Hz 7.08e+215 m  0.00342 m  0.00342 m\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+{
+  "id": "objetos-en-java/por-dentro",
+  "titulo": "Un objeto leído de la memoria",
+  "archivos": [
+    "Mira.java",
+    "Particula.java",
+    "Cabecera.java",
+    "Marca.java",
+    "Muda.java",
+    "Repetidos.java",
+    "Sitios.java"
+  ],
+  "pasos": [
+    {
+      "id": "compila",
+      "titulo": "Lo que dice javac de Unsafe",
+      "orden": "javac *.java 2>&1 | head -4",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "internal proprietary API"
+        }
+      }
+    },
+    {
+      "id": "cabecera",
+      "titulo": "Una partícula, byte a byte",
+      "orden": "java Cabecera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "01000a08"
+        }
+      }
+    },
+    {
+      "id": "marca",
+      "titulo": "La marca, antes y después de pedir el hash",
+      "orden": "java Marca",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6e0be858"
+        }
+      }
+    },
+    {
+      "id": "muda",
+      "titulo": "El objeto cambia de sitio",
+      "orden": "java -Xms1g -Xmx8g -XX:+UseSerialGC Muda",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la misma: true"
+        }
+      }
+    },
+    {
+      "id": "repetidos",
+      "titulo": "Un millón de objetos y sus hashes",
+      "orden": "java Repetidos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "distintos: 999768"
+        }
+      }
+    },
+    {
+      "id": "sitios",
+      "titulo": "Dónde está cada campo",
+      "orden": "java Sitios particula",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "id 12, x 16, viva 24, nombre 28"
+        }
+      }
+    },
+    {
+      "id": "clase-entera",
+      "titulo": "Con la clase en ocho bytes",
+      "orden": "java -XX:-UseCompressedClassPointers Sitios particula",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "x 16, id 24, viva 28, nombre 32"
+        }
+      }
+    },
+    {
+      "id": "referencia-entera",
+      "titulo": "Con las referencias en ocho bytes",
+      "orden": "java -XX:-UseCompressedOops Sitios particula",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "id 12, x 16, viva 24, nombre 32"
+        }
+      }
+    },
+    {
+      "id": "java-25",
+      "titulo": "En Java 25",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java --sun-misc-unsafe-memory-access=allow Sitios particula",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "id 12, x 16, viva 24, nombre 28"
+        }
+      }
+    },
+    {
+      "id": "compacta",
+      "titulo": "En Java 25, con cabeceras compactas",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java --sun-misc-unsafe-memory-access=allow -XX:+UseCompactObjectHeaders Sitios particula",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "x 8, id 16, viva 20, nombre 24"
+        }
+      }
+    },
+    {
+      "id": "cabecera-compacta",
+      "titulo": "La misma partícula con una cabecera de ocho bytes",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java --sun-misc-unsafe-memory-access=allow -XX:+UseCompactObjectHeaders Cabecera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0104040000000001"
+        }
+      }
+    },
+    {
+      "id": "aviso",
+      "titulo": "Lo que dice Java 25 de Unsafe",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java Sitios particula 2>&1 | grep -E 'will be removed'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "will be removed in a future release"
+        }
+      }
+    },
+    {
+      "id": "familia",
+      "titulo": "Los campos de una clase y los de su hija",
+      "orden": "java Sitios familia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ruedas 12, ejes 13, matricula 16, carga 24"
+        }
+      }
+    },
+    {
+      "id": "carta",
+      "titulo": "La carta del ejercicio",
+      "orden": "java Sitios carta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cabecera 0 a 11"
+        }
+      }
+    },
+    {
+      "id": "carta-compacta",
+      "titulo": "La carta, con cabeceras compactas",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java --sun-misc-unsafe-memory-access=allow -XX:+UseCompactObjectHeaders Sitios carta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cabecera 0 a 7"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

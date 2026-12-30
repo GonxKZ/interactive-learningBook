@@ -1,0 +1,29 @@
+{
+  "id": "algoritmos-de-cadenas/colisiones",
+  "huella": "a16937084692b884117330bd3fb3830c66a2825ffa80e8fbaccf948245dfef40",
+  "huellas": {
+    "manifiesto": "aefc2587c2b51871b948744c0f5abdea554144186a0aa8cf2f63ed436684a17d",
+    "archivos": [
+      {
+        "nombre": "morse.py",
+        "huella": "e950b7b49ca3dbe51882fd3f362ee4b2fff13cb38e3492caa692ff13adef68e4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:00:16.857Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "morse",
+      "orden": "python3 morse.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "letras que hacen falta para que coincidan módulo 2**64\n  base 31                      256\n  base 131                    1024\n  base 1000003                1024\n  base 8728546144972312545     256\nlos de 1024 letras, módulo 2**61 - 1 y con mil bases al azar: coinciden 0 veces\n",
+      "errores": ""
+    }
+  ]
+}

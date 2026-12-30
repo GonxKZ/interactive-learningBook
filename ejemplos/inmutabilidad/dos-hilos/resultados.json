@@ -1,0 +1,42 @@
+{
+  "id": "inmutabilidad/dos-hilos",
+  "huella": "ff9bf806be38dfe2452ecead3a443052574abea0668cb76e40f62a18ac0cbeb7",
+  "huellas": {
+    "manifiesto": "8636de61bb565b95b5f807232122d72d9194e8132a93c2f595070c0062caf33b",
+    "archivos": [
+      {
+        "nombre": "Marcador.java",
+        "huella": "ee09f80695a1bd04005b11fbdac6fc78fc4573d8256b7bb55d883b83d51f2694"
+      },
+      {
+        "nombre": "Goles.java",
+        "huella": "c2f9f00cdc8d1b584f404936c21aaa518f594499286c565fe488657ca3f019f7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:28:41.099Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "marcador",
+      "orden": "javac Marcador.java && java Marcador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el que cambia se ha visto descuadrado\nel fijo se ha visto descuadrado en veinte millones de lecturas: false\n",
+      "errores": ""
+    },
+    {
+      "id": "goles",
+      "orden": "javac Goles.java && java Goles",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "goles marcados: 2000000\ncon una variable: faltan\ncon updateAndGet: 2000000\n",
+      "errores": ""
+    }
+  ]
+}

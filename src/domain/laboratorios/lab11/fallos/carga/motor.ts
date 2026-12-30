@@ -571,8 +571,12 @@ function cumplir(estado: EstadoDeCarga, cita: Cita): EnMarcha {
         ? marcha
         : repartirHilos(llamar(marcha, { ...peticion, intento: peticion.intento + 1 }));
     }
-    case 'averia':
-      return cambiarSalud(marcha, cita.destino, cita.salud);
+    case 'averia': {
+      const { destino, salud } = cita;
+      return estado.destinos[destino].salud === salud
+        ? contar(marcha, { tipo: 'ya-estaba', destino, salud })
+        : cambiarSalud(marcha, destino, salud);
+    }
   }
 }
 

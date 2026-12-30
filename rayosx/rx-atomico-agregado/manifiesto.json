@@ -1,0 +1,19 @@
+{
+  "id": "rx-atomico-agregado",
+  "titulo": "Un `atomicAdd` de cada hilo que acaba siendo uno por warp",
+  "archivo": "sumar.cu",
+  "capas": [
+    {
+      "id": "ptx",
+      "genera": "ptx",
+      "arquitectura": "sm_89",
+      "opciones": "-std=c++20"
+    },
+    {
+      "id": "sass",
+      "genera": "sass",
+      "arquitectura": "sm_89",
+      "opciones": "-std=c++20"
+    }
+  ]
+}

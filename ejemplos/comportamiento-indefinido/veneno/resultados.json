@@ -1,0 +1,62 @@
+{
+  "id": "comportamiento-indefinido/veneno",
+  "huella": "c1ae244486209c0efbb9ed0ec0a7d9ce7488f344f60adab03b337c8aca10f967",
+  "huellas": {
+    "manifiesto": "3ea4c1ba6bcaa36f4b3d8f4d7313941e28ade136d0c4988f071062b4a2ffa000",
+    "archivos": [
+      {
+        "nombre": "area.c",
+        "huella": "2ffc5e68551fd0062b527ad478d7f3e7466007e3530a3b6424af09eff66eec7b"
+      },
+      {
+        "nombre": "dado.c",
+        "huella": "508315d98b7ec341665249ca364b10b99b189d0ba94a7961031f1d702e613450"
+      },
+      {
+        "nombre": "modo.c",
+        "huella": "6cb389e1feb3ed1f6c2c7ba903791ef662975a90bd4bc6676d420818783d32f2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:28:40.685Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "opt": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "area",
+      "orden": "clang -std=c23 -O1 -Xclang -disable-llvm-passes -S -emit-llvm area.c -o - |\n  opt -S -passes=\"sroa,loop-mssa(licm),simplifycfg\" | sed -n '/^define.*@area(/,/^}/p' | sed 's/ *; preds.*//; s/, !llvm.loop.*//; s/ #0 {/ {/; s/dso_local //'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "define i32 @area(i32 noundef %0, i32 noundef %1) {\n  %3 = mul nsw i32 %1, %1\n  br label %4\n\n4:\n  %.07 = phi i32 [ 0, %2 ], [ %7, %6 ]\n  %.0 = phi i32 [ 0, %2 ], [ %8, %6 ]\n  %5 = icmp slt i32 %.0, %0\n  br i1 %5, label %6, label %9\n\n6:\n  %7 = add nsw i32 %.07, %3\n  %8 = add nsw i32 %.0, 1\n  br label %4\n\n9:\n  %.07.lcssa = phi i32 [ %.07, %4 ]\n  ret i32 %.07.lcssa\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "dado",
+      "orden": "clang -std=c23 -w -O2 dado.c -o dado\n./dado | awk 'NR == 1; NR == 2 { print ($1 == $2) ? \"los dos números son iguales\" : \"los dos números son distintos\" }'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ha salido 3 o más\nlos dos números son distintos\n",
+      "errores": ""
+    },
+    {
+      "id": "dado-ir",
+      "orden": "clang -std=c23 -w -O1 -Xclang -disable-llvm-passes -S -emit-llvm dado.c -o - |\n  opt -S -passes=sroa | sed -n '/^define.*@main(/,/^}/p' | sed 's/ *; preds.*//; s/, !llvm.loop.*//; s/ #0 {/ {/; s/dso_local //'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "define i32 @main() {\n  %1 = icmp slt i32 undef, 3\n  br i1 %1, label %2, label %4\n\n2:\n  %3 = call i32 @puts(ptr noundef @.str)\n  br label %4\n\n4:\n  %5 = icmp sge i32 undef, 3\n  br i1 %5, label %6, label %8\n\n6:\n  %7 = call i32 @puts(ptr noundef @.str.1)\n  br label %8\n\n8:\n  %9 = call i32 (ptr, ...) @printf(ptr noundef @.str.2, i32 noundef undef, i32 noundef undef)\n  ret i32 0\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "freeze",
+      "orden": "clang -std=c23 -O1 -Xclang -disable-llvm-passes -S -emit-llvm modo.c -o - |\n  opt -S -passes=\"sroa,function(loop-rotate,loop-mssa(licm,simple-loop-unswitch<nontrivial>),simplifycfg)\" | sed -n '/^define.*@escena(/,/^}/p' | sed 's/ *; preds.*//; s/, !llvm.loop.*//; s/ #0 {/ {/; s/dso_local //'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "define void @escena(i32 noundef %0, i32 noundef %1, i32 noundef %2) {\n  %4 = icmp slt i32 0, %0\n  br i1 %4, label %.lr.ph, label %._crit_edge\n\n.lr.ph:\n  %5 = mul nsw i32 %1, %2\n  %6 = icmp sgt i32 %5, 100\n  %.fr = freeze i1 %6\n  br i1 %.fr, label %.lr.ph.split.us, label %.lr.ph.split\n\n.lr.ph.split.us:\n  %.05.us = phi i32 [ %7, %.lr.ph.split.us ], [ 0, %.lr.ph ]\n  call void @pinta()\n  call void @grita()\n  %7 = add nsw i32 %.05.us, 1\n  %8 = icmp slt i32 %7, %0\n  br i1 %8, label %.lr.ph.split.us, label %._crit_edge\n\n.lr.ph.split:\n  %.05 = phi i32 [ %9, %.lr.ph.split ], [ 0, %.lr.ph ]\n  call void @pinta()\n  call void @susurra()\n  %9 = add nsw i32 %.05, 1\n  %10 = icmp slt i32 %9, %0\n  br i1 %10, label %.lr.ph.split, label %._crit_edge\n\n._crit_edge:\n  ret void\n}\n",
+      "errores": ""
+    }
+  ]
+}

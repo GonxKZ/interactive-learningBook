@@ -1,0 +1,25 @@
+{
+  "id": "matrices/por-filas",
+  "titulo": "Dos llamadas a cuBLAS con matrices de C",
+  "archivos": [
+    "por-filas.cu"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Una de 3 × 7 por otra de 7 × 5",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 por-filas.cu -lcublas -o por-filas && ./por-filas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^B delante y A detras$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": true
+}

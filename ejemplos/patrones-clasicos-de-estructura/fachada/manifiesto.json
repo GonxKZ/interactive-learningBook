@@ -1,0 +1,10 @@
+{
+  "id": "patrones-clasicos-de-estructura/fachada",
+  "titulo": "Un módulo que enseña una función",
+  "archivos": ["partida.rs"],
+  "pasos": [
+    { "id": "usa", "titulo": "Guardar con la función que se exporta", "orden": "rustc --edition 2024 --check-cfg 'cfg(saltarse)' -D warnings partida.rs && ./partida", "espera": { "clase": "exito", "salida": { "contiene": "bytes" } }, "limites": { "segundos": 600 } },
+    { "id": "saltarse", "titulo": "Llamar a lo que el módulo no exporta", "orden": "rustc --edition 2024 --cfg saltarse partida.rs", "espera": { "clase": "no-compila", "diagnostico": "error[E0603]" }, "limites": { "segundos": 600 } }
+  ],
+  "determinista": true
+}

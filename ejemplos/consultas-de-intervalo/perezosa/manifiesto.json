@@ -1,0 +1,25 @@
+{
+  "id": "consultas-de-intervalo/perezosa",
+  "titulo": "Cambiar precios de un año entero",
+  "archivos": [
+    "perezosa.py"
+  ],
+  "pasos": [
+    {
+      "id": "perezosa",
+      "titulo": "Componer los cambios en un orden y en el otro",
+      "orden": "python3 perezosa.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2000 de 2000 bien"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

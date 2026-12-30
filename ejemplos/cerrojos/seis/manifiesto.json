@@ -1,0 +1,68 @@
+{
+  "id": "cerrojos/seis",
+  "titulo": "Los cerrojos del capítulo, con el mismo aspecto",
+  "archivos": [
+    "cerrojos.h",
+    "solo.cpp",
+    "un-procesador.cpp",
+    "compiten.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "dos",
+      "titulo": "Cuatro hilos en un procesador, con dos cerrojos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra un-procesador.cpp -o un && ./un dos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^std::mutex +1[0-2]\\d ms$"
+        }
+      }
+    },
+    {
+      "id": "solo",
+      "titulo": "Cerrar y abrir sin que nadie más quiera entrar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra solo.cpp -o solo && ./solo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^std::mutex +40 +[2-3]\\.\\d$"
+        }
+      }
+    },
+    {
+      "id": "compiten",
+      "titulo": "Ocho hilos queriendo entrar todo el rato",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra compiten.cpp -o compiten && ./compiten",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^MCS +1\\.\\d +0\\.00 +\\d+ % +\\d+ %$"
+        }
+      }
+    },
+    {
+      "id": "casi-nunca",
+      "titulo": "Lo mismo, con veinte mil vueltas fuera",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra compiten.cpp -o compiten && ./compiten 20000",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^MCS +[12]\\.\\d +0\\.00 +\\d+ % +\\d+ %$"
+        }
+      }
+    },
+    {
+      "id": "un-procesador",
+      "titulo": "Cuatro hilos en un procesador, con todos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra un-procesador.cpp -o un && ./un",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^duerme +1[0-2]\\d ms$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

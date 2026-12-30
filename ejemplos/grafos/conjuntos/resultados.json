@@ -1,0 +1,33 @@
+{
+  "id": "grafos/conjuntos",
+  "huella": "a760ef4c68f7a2b7ffd04882200db07dba14b1dffcc52e4fc1c128d3480aad21",
+  "huellas": {
+    "manifiesto": "37a70a957a52f170e73b506eff68128ecd0124dcb4bd567eb96da18f1dc3da34",
+    "archivos": [
+      {
+        "nombre": "conjuntos.hpp",
+        "huella": "ae2df76a7839d46cc5194181de6a0bc6322625569fecfeefb57355643caae3d8"
+      },
+      {
+        "nombre": "alturas.cpp",
+        "huella": "48f79c259d0d4f50845b7fd7414608d10fefc03605245737baf3d61db2aa376a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:21:02.067Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "alturas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 alturas.cpp -o alturas && ./alturas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "diez mil elementos, cuarenta mil parejas al azar\n                    enlaces por búsqueda   altura al final\nsin ningún cuidado                885.26              1808\npor rango                           1.79                 6\naplanando                           2.24                 4\nlas dos cosas                       0.94                 2\n\ndiez mil elementos, el primero con cada uno de los demás\n                    enlaces por búsqueda   altura al final\nsin ningún cuidado               2499.50              9999\npor rango                           0.50                 1\naplanando                           1.00              9998\nlas dos cosas                       0.50                 1\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "clausuras/avisos-debiles",
+  "huella": "da484c6bc02fa99391e493fc01bf4adac5849bbc7683e271eeabb695ba37cf3d",
+  "huellas": {
+    "manifiesto": "ad86b95be98edf9ab2e3d70a878929e665276f58a60c721b45bd978b77e08a49",
+    "archivos": [
+      {
+        "nombre": "debil.py",
+        "huella": "684b7c0c16c69dfff08f9a42f50bfcefa514ba4fb41b5eccb436d5cf6a27c9aa"
+      },
+      {
+        "nombre": "Debil.java",
+        "huella": "f89d41a7fbcba70e9f3626a6094bd326b81a91b7481eef0aa3e70062f092449c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:11:43.646Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "python",
+      "orden": "python3 debil.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ruido\n  el troll se despierta\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "javac Debil.java && java Debil",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un ruido\n  el orco se despierta\n  el troll se despierta\notro ruido, después de pasar el recolector\n  el troll se despierta\nel orco sigue vivo, y el troll también\n",
+      "errores": ""
+    }
+  ]
+}

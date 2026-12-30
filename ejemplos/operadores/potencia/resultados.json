@@ -1,0 +1,37 @@
+{
+  "id": "operadores/potencia",
+  "huella": "4fe629f3e3d45fe4a0e4d6c7add12f03c9f35173f4bb121d704f8abddf547406",
+  "huellas": {
+    "manifiesto": "ff79d7e4852cff3c870c5f61cb983e8976d1d667baf94bb5659c34c166a68004",
+    "archivos": [
+      {
+        "nombre": "potencia.cpp",
+        "huella": "79d45e8d98ee2361206b6c96bccf3463e3dd1152d33dde5bdce2e1fb255efdd8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:31:23.381Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -w potencia.cpp -o potencia && ./potencia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1/8\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -c potencia.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "potencia.cpp: In function ‘int main()’:\npotencia.cpp:20:34: warning: suggest parentheses around arithmetic in operand of ‘^’ [-Wparentheses]\n"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "rx-inicializacion-a-cero-en-bss",
+  "titulo": "Mil ceros y un uno con 999 ceros",
+  "archivo": "tablas.cpp",
+  "capas": [
+    {
+      "id": "ir",
+      "genera": "llvm-ir",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O0"
+    },
+    {
+      "id": "x86",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O0 -fcf-protection=none -masm=intel"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "ir",
+      "de": "int ceros[1000];",
+      "contiene": "zeroinitializer",
+      "texto": "Mil enteros a cero. Se dice con una palabra, y no hay ninguna lista de ceros."
+    },
+    {
+      "capa": "ir",
+      "de": "int datos[1000] = {1};",
+      "contiene": "i32 1",
+      "texto": "Clang lo parte en dos, un entero que vale 1 y otros 999 a cero."
+    },
+    {
+      "capa": "x86",
+      "de": "int ceros[1000];",
+      "contiene": ".zero",
+      "texto": "Solo se apunta cuánto mide. Va a `.bss`, que en el archivo no ocupa nada."
+    },
+    {
+      "capa": "x86",
+      "de": "int datos[1000] = {1};",
+      "contiene": ".long",
+      "texto": "Este 1 hay que guardarlo, y con él va el array entero a `.data`."
+    },
+    {
+      "capa": "x86",
+      "de": "int datos[1000] = {1};",
+      "contiene": ".zero",
+      "texto": "Los mismos ceros que arriba, y aquí sí están escritos en el archivo, uno detrás de otro."
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "id": "archivos-objeto/particulas",
+  "titulo": "El objeto de `fisica.c`, abierto con las herramientas",
+  "archivos": [
+    "particulas.h",
+    "fisica.c",
+    "principal.c"
+  ],
+  "pasos": [
+    {
+      "id": "no-se-ejecuta",
+      "titulo": "Darle permiso y ejecutarlo",
+      "orden": "clang -std=c23 -O2 -c fisica.c\nchmod +x fisica.o\n./fisica.o",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 126
+      }
+    },
+    {
+      "id": "comparados",
+      "titulo": "Las cabeceras de un objeto y de un ejecutable",
+      "orden": "clang -std=c23 -O2 principal.c fisica.o -lm -o particulas\nfor f in fisica.o particulas; do\n  echo \"$f:\"; readelf -h $f | grep -E 'Type|Entry|Number'; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "REL (Relocatable file)"
+        }
+      }
+    },
+    {
+      "id": "tipo",
+      "titulo": "Un ejecutable que dice ser un objeto",
+      "orden": "cp particulas otro\nprintf '\\1' | dd of=otro bs=1 seek=16 conv=notrunc status=none\n./otro",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 126
+      }
+    },
+    {
+      "id": "secciones",
+      "titulo": "La tabla de secciones, sin las columnas que no usamos",
+      "orden": "readelf -SW fisica.o | grep '^  \\[' | cut -c1-41,58-72,75-79",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": ".rodata.cst4"
+        }
+      }
+    },
+    {
+      "id": "reparto",
+      "titulo": "Cuánto ocupa el archivo",
+      "orden": "stat -c '%s bytes' fisica.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1600 bytes"
+        }
+      }
+    },
+    {
+      "id": "simbolos",
+      "titulo": "La tabla de símbolos",
+      "orden": "readelf -sW fisica.o | sed 1,2d",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pasos_dados"
+        }
+      }
+    },
+    {
+      "id": "entrada",
+      "titulo": "Los 24 bytes de `avanza` en la tabla",
+      "orden": "xxd -s 0x1a8 -l 24 -g 1 fisica.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7b 00 00 00 12 00 02 00"
+        }
+      }
+    },
+    {
+      "id": "notas",
+      "titulo": "Las relocalizaciones del código",
+      "orden": "readelf -rW fisica.o | sed -n '3,7p' | cut -c1-54,75-",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "R_X86_64_PLT32"
+        }
+      }
+    },
+    {
+      "id": "nota",
+      "titulo": "Los 24 bytes de la nota de `hypotf`",
+      "orden": "xxd -s 0x250 -l 24 -g 1 fisica.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "04 00 00 00 08 00 00 00"
+        }
+      }
+    },
+    {
+      "id": "huecos",
+      "titulo": "Las cuatro instrucciones con un hueco",
+      "orden": "objdump -d -w fisica.o | grep -E 'rip|jmp'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "e9 00 00 00 00"
+        }
+      }
+    },
+    {
+      "id": "sitios",
+      "titulo": "Dónde ha puesto el enlazador cada cosa",
+      "orden": "nm particulas | grep -E ' (avanza|rapidez|pasos_dados)$'\nobjdump -d particulas | grep '<hypotf@plt>:'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "<hypotf@plt>:"
+        }
+      }
+    },
+    {
+      "id": "rellenos",
+      "titulo": "Las mismas cuatro instrucciones en el ejecutable",
+      "orden": "objdump -d -w particulas | sed -n '/<avanza>:/,/^$/p; /<rapidez>:/,/^$/p' | grep -E 'rip|jmp'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "e9 11 fd ff ff"
+        }
+      }
+    },
+    {
+      "id": "printf",
+      "titulo": "La primera llamada a `printf`",
+      "orden": "objdump -d -w particulas | grep -m 1 'call.*printf@plt'\nobjdump -d particulas | grep '<printf@plt>:'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "<printf@plt>:"
+        }
+      }
+    },
+    {
+      "id": "idioma",
+      "titulo": "La misma línea en dos idiomas",
+      "orden": "for l in C es_ES.UTF-8; do LC_ALL=$l readelf -h fisica.o | grep REL; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Fichero reubicable"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

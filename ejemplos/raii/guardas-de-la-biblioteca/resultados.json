@@ -1,0 +1,29 @@
+{
+  "id": "raii/guardas-de-la-biblioteca",
+  "huella": "cb651702d7f18280869a7970a68a63eb2040fc89f2878f2fa398dee389a6ec3a",
+  "huellas": {
+    "manifiesto": "579ba6594b033c63ce514db19c3f12379b02248abad2b73e187a64af8d474fea",
+    "archivos": [
+      {
+        "nombre": "tres.cpp",
+        "huella": "65d4055a0186dc1efc5fb95baaf6828f1eb3cc0bcc1dbe77b6cba4f9e312b9c4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:12:20.606Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra tres.cpp -o tres && ./tres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin excepción\n  porque ha ido bien\n  al salir\ncon excepción\n  porque ha fallado\n  al salir\n",
+      "errores": ""
+    }
+  ]
+}

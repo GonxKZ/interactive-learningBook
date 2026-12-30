@@ -1,0 +1,263 @@
+{
+  "procesador": "AMD Ryzen 9 8945HS w/ Radeon 780M Graphics",
+  "compilador": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "rondas": 20000000,
+  "pruebas": [
+    {
+      "id": "sb",
+      "programas": ["x = 1; r1 = y", "y = 1; r2 = x"],
+      "finales": [
+        {
+          "valores": [0, 0],
+          "veces": 290751
+        },
+        {
+          "valores": [0, 1],
+          "veces": 18893591
+        },
+        {
+          "valores": [1, 0],
+          "veces": 805393
+        },
+        {
+          "valores": [1, 1],
+          "veces": 10265
+        }
+      ]
+    },
+    {
+      "id": "sb-mfence",
+      "programas": ["x = 1; mfence; r1 = y", "y = 1; mfence; r2 = x"],
+      "finales": [
+        {
+          "valores": [0, 1],
+          "veces": 17773158
+        },
+        {
+          "valores": [1, 0],
+          "veces": 12705
+        },
+        {
+          "valores": [1, 1],
+          "veces": 2214137
+        }
+      ]
+    },
+    {
+      "id": "sb-xchg",
+      "programas": ["xchg(x, 1); r1 = y", "xchg(y, 1); r2 = x"],
+      "finales": [
+        {
+          "valores": [0, 1],
+          "veces": 18693597
+        },
+        {
+          "valores": [1, 0],
+          "veces": 1292179
+        },
+        {
+          "valores": [1, 1],
+          "veces": 14224
+        }
+      ]
+    },
+    {
+      "id": "sb-un-xchg",
+      "programas": ["xchg(x, 1); r1 = y", "y = 1; r2 = x"],
+      "finales": [
+        {
+          "valores": [0, 0],
+          "veces": 3554
+        },
+        {
+          "valores": [0, 1],
+          "veces": 18700298
+        },
+        {
+          "valores": [1, 0],
+          "veces": 1281972
+        },
+        {
+          "valores": [1, 1],
+          "veces": 14176
+        }
+      ]
+    },
+    {
+      "id": "mp",
+      "programas": ["x = 1; y = 1", "r1 = y; r2 = x"],
+      "finales": [
+        {
+          "valores": [0, 0],
+          "veces": 1216665
+        },
+        {
+          "valores": [0, 1],
+          "veces": 49207
+        },
+        {
+          "valores": [1, 1],
+          "veces": 18734128
+        }
+      ]
+    },
+    {
+      "id": "lb",
+      "programas": ["r1 = x; y = 1", "r2 = y; x = 1"],
+      "finales": [
+        {
+          "valores": [0, 0],
+          "veces": 224941
+        },
+        {
+          "valores": [0, 1],
+          "veces": 18829006
+        },
+        {
+          "valores": [1, 0],
+          "veces": 946053
+        }
+      ]
+    },
+    {
+      "id": "transitiva",
+      "programas": ["x = 1", "r1 = x; y = 1", "r2 = y; r3 = x"],
+      "finales": [
+        {
+          "valores": [0, 0, 0],
+          "veces": 93263
+        },
+        {
+          "valores": [0, 0, 1],
+          "veces": 6060
+        },
+        {
+          "valores": [0, 1, 0],
+          "veces": 53679
+        },
+        {
+          "valores": [0, 1, 1],
+          "veces": 560502
+        },
+        {
+          "valores": [1, 0, 0],
+          "veces": 371283
+        },
+        {
+          "valores": [1, 0, 1],
+          "veces": 7823839
+        },
+        {
+          "valores": [1, 1, 1],
+          "veces": 11091374
+        }
+      ]
+    },
+    {
+      "id": "iriw",
+      "programas": ["x = 1", "y = 1", "r1 = x; r2 = y", "r3 = y; r4 = x"],
+      "finales": [
+        {
+          "valores": [0, 0, 0, 0],
+          "veces": 31866
+        },
+        {
+          "valores": [0, 0, 0, 1],
+          "veces": 80790
+        },
+        {
+          "valores": [0, 0, 1, 0],
+          "veces": 119
+        },
+        {
+          "valores": [0, 0, 1, 1],
+          "veces": 92433
+        },
+        {
+          "valores": [0, 1, 0, 0],
+          "veces": 755
+        },
+        {
+          "valores": [0, 1, 0, 1],
+          "veces": 20
+        },
+        {
+          "valores": [0, 1, 1, 0],
+          "veces": 663
+        },
+        {
+          "valores": [0, 1, 1, 1],
+          "veces": 3952
+        },
+        {
+          "valores": [1, 0, 0, 0],
+          "veces": 98631
+        },
+        {
+          "valores": [1, 0, 0, 1],
+          "veces": 5467910
+        },
+        {
+          "valores": [1, 0, 1, 1],
+          "veces": 2431431
+        },
+        {
+          "valores": [1, 1, 0, 0],
+          "veces": 185251
+        },
+        {
+          "valores": [1, 1, 0, 1],
+          "veces": 4179183
+        },
+        {
+          "valores": [1, 1, 1, 0],
+          "veces": 2850
+        },
+        {
+          "valores": [1, 1, 1, 1],
+          "veces": 7424146
+        }
+      ]
+    },
+    {
+      "id": "n6",
+      "programas": ["x = 1; r1 = x; r2 = y", "y = 2; x = 2"],
+      "finales": [
+        {
+          "valores": [1, 0, 1],
+          "veces": 232065
+        },
+        {
+          "valores": [1, 0, 2],
+          "veces": 18737186
+        },
+        {
+          "valores": [1, 2, 1],
+          "veces": 1009914
+        },
+        {
+          "valores": [1, 2, 2],
+          "veces": 20835
+        }
+      ]
+    },
+    {
+      "id": "n5",
+      "programas": ["x = 1; r1 = x", "x = 2; r2 = x"],
+      "finales": [
+        {
+          "valores": [1, 1],
+          "veces": 6
+        },
+        {
+          "valores": [1, 2],
+          "veces": 19999989
+        },
+        {
+          "valores": [2, 2],
+          "veces": 5
+        }
+      ]
+    }
+  ]
+}

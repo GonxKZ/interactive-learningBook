@@ -1,0 +1,598 @@
+Aquí tienes un programa entero. Son tres bytes de <T id="codigo-maquina">código máquina</T>, dos instrucciones.
+
+<Codigo ejemplo="virtualizacion/apagar-por-dentro" archivo="maquina.c" region="invitado" />
+
+A `cli` ya la conoces. En <C id="nucleo-y-privilegios" /> la escribiste en un programa corriente y Linux lo mató, porque apagar las <T id="interrupcion">interrupciones</T> es cosa del <T id="nucleo-del-sistema-operativo">núcleo</T>. La segunda instrucción es un salto a sí misma. Un procesador que obedeciera las dos se quedaría dando vueltas para siempre, y el reloj no podría sacarlo de ahí, porque el reloj avisa con una interrupción.
+
+El resto del archivo es un programa de C que mete esos tres bytes en una *máquina virtual*, la pone en marcha y le pide a Linux una señal para dentro de un segundo. Lo ejecuta un usuario normal, sin permisos de administrador, en el portátil donde se escribe este libro.
+
+<Predice
+  id="tres-bytes"
+  pregunta="¿Qué pasa al ejecutarlo?"
+  ejemplo="virtualizacion/apagar-por-dentro"
+  paso="ejecutar"
+>
+  <Opcion>Muere al momento con «violación de segmento»</Opcion>
+  <Opcion>Se cuelga, y con él uno de los núcleos del portátil</Opcion>
+  <Opcion correcta>Al cabo de un segundo vuelve, y dice que las interrupciones están apagadas</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="virtualizacion/apagar-por-dentro" paso="ejecutar" />
+
+La dirección 1 es la del salto, así que `cli` se ejecutó y el procesador pasó a la siguiente. El portátil no ha notado nada.
+
+  </Respuesta>
+</Predice>
+
+`cli` ha apagado las interrupciones, y a la vez la señal del reloj ha llegado puntual. Para que las dos cosas quepan en la misma máquina tiene que haber dos juegos de interrupciones, uno de verdad y otro que solo existe para esos tres bytes. En este capítulo vas a construir el segundo, y después lo mismo con la memoria, que da más trabajo.
+
+## Una máquina entera dentro de un proceso
+
+<Desarrolla tema="un-piso-mas-arriba" />
+
+Un <T id="proceso">proceso</T> cree que tiene el procesador para él solo y toda la memoria a su disposición, y es el sistema operativo quien sostiene ese engaño. Un sistema operativo, en cambio, cree que la máquina es suya, y hasta ahora era verdad. Apaga las interrupciones, escribe las <T id="tabla-de-paginas">tablas de páginas</T>, manda al disco. Si quieres ejecutar dos en el mismo ordenador, hace falta alguien que haga con ellos lo que ellos hacen con los procesos.
+
+Ese alguien se llama <Define id="hipervisor">hipervisor</Define>. Cada una de las máquinas que finge es una <Define id="maquina-virtual-de-sistema">máquina virtual</Define>. Al sistema que corre dentro se le llama *invitado* (*guest*), y a la máquina de verdad, con lo que se ejecuta en ella, *anfitrión* (*host*).
+
+En nuestro programa el hipervisor se reparte entre dos. Una parte es KVM, que viene con el núcleo de Linux y es la única que puede tocar el procesador. La otra es el programa de C, que decide cómo es la máquina. Se hablan por medio de un archivo especial, `/dev/kvm`, y de `ioctl`, una <T id="llamada-al-sistema">llamada al sistema</T> que sirve para mandar a un dispositivo órdenes que no son leer ni escribir. Lleva el descriptor, el número de la orden y un dato.
+
+<Codigo ejemplo="virtualizacion/apagar-por-dentro" archivo="maquina.c" region="crear" />
+
+`KVM_CREATE_VM` crea una máquina sin nada dentro y devuelve otro descriptor para hablar con ella. Después el programa pide una página corriente con `mmap`, como en <C id="memoria-virtual" />, y copia allí los tres bytes. La estructura `region` es la que convierte esa página en la RAM de la máquina nueva. Dice que lo que el invitado llame dirección física 0 (`guest_phys_addr`), y los 4096 bytes que siguen, están en `ram`. Por último, `KVM_CREATE_VCPU` le pone un procesador.
+
+No hay más. La memoria de una máquina virtual es memoria de un proceso, y su procesador es otro descriptor. Falta decir en qué estado arranca.
+
+<Codigo ejemplo="virtualizacion/apagar-por-dentro" archivo="maquina.c" region="registros" />
+
+Un x86-64 recién encendido está en un modo de 16 bits que viene del 8086, y así nace también el nuestro. En ese modo las direcciones se cuentan a partir de un registro, `cs`, que aquí se pone a cero. `rip` es el <T id="contador-de-programa">contador de programa</T>, y empieza donde están los tres bytes. En `rflags`, el número `0x202` deja encendido el bit 9, el de las interrupciones. (El bit 1 vale siempre 1 y no significa nada.) El invitado empieza con las interrupciones puestas.
+
+<Codigo ejemplo="virtualizacion/apagar-por-dentro" archivo="maquina.c" region="soltar" />
+
+`KVM_RUN` es donde ocurre todo. El hilo que la llama deja de ejecutar nuestro programa y el procesador se pone a ejecutar al invitado, con sus registros y su memoria. Son las mismas instrucciones, a la misma velocidad y sin que nadie las interprete. `ioctl` no vuelve hasta que hace falta alguien de fuera. En este caso, el portátil recibe la interrupción de su reloj, Linux ve que hay una señal pendiente para el hilo y lo saca de allí. Por eso el mensaje es «Interrupted system call». Después el programa lee los registros del invitado y mira el bit 9.
+
+Si te resulta familiar es porque es la <C id="nucleo-y-privilegios" a="el-núcleo-está-parado-mientras-corre-tu-programa">ejecución directa limitada</C>, un piso más arriba. Al que manda abajo se le deja ejecutar de verdad, y al que manda arriba le queda una manera segura de recuperar el procesador.
+
+<Comparativa titulo="El mismo truco en dos pisos">
+
+| | Un proceso dentro de Linux | Linux dentro de una máquina virtual |
+|---|---|---|
+| Quién manda encima | El núcleo | El hipervisor |
+| Qué cree tener | Un procesador y un espacio de direcciones | El procesador entero y la memoria física |
+| Con qué se le para | El reloj de la máquina | El mismo reloj, el de verdad |
+| Qué hay que guardar al cambiar de uno a otro | Los registros de un programa | Esos y los del núcleo invitado, como el que apunta a sus tablas |
+| Qué pasa cuando pide algo | Una llamada al sistema | No pide nada, porque no sabe que hay nadie |
+
+</Comparativa>
+
+La última fila es la que da trabajo. Un proceso sabe que hay un sistema operativo y lo llama. El invitado se escribió para una máquina desnuda y va a actuar como si lo fuera.
+
+La idea es más vieja que el sistema operativo que lleva tu ordenador. VM/370, de IBM, hacía creer a varios sistemas a la vez que cada uno tenía un System/370 entero <F id="03-paper-2002-waldspurger-esx-2002" en="§1" />. Volvió en 1997 con Disco, un trabajo de Stanford dirigido por Mendel Rosenblum, y del mismo grupo salió VMware <F id="03-libro-2023-ostep-b-vmm-intro" en="§B.1, pág. 2" />. Para entonces el motivo era otro. Las empresas tenían un servidor por cada servicio, casi todos parados casi siempre, y querían meterlos en menos cajas sin tener que mezclarlos.
+
+## Un reloj que miente
+
+<Desarrolla tema="atrapar-y-emular" />
+
+El invitado de antes no necesitaba nada. Este quiere saber en qué año estamos.
+
+<Codigo ejemplo="virtualizacion/un-reloj-que-miente" archivo="invitado.s" />
+
+Un PC tiene un reloj con pila que sigue en marcha cuando se apaga, y se le pregunta con dos instrucciones que no tocan la memoria. `out` manda un byte por un *puerto* de entrada y salida, que es un número aparte de las direcciones, y `in` recibe uno. Por el puerto `0x70` se dice qué se quiere saber y por el `0x71` llega la respuesta. <Epi c="implementacion">Los dos números, y que el año sea el 9, están en las cabeceras del propio Linux, en `mc146818rtc.h`, que lleva el nombre del chip que montaban los primeros.</Epi>
+
+Aquí no hay reloj. Nadie ha puesto ninguno. Cuando el invitado ejecuta `out`, el procesador se detiene, sale de la máquina virtual y `KVM_RUN` vuelve. El hipervisor tiene que averiguar qué quería y dárselo.
+
+<Codigo ejemplo="virtualizacion/un-reloj-que-miente" archivo="maquina.c" region="bucle" />
+
+`salida` es un trozo de memoria que comparten KVM y el programa, donde KVM apunta por qué ha vuelto. `exit_reason` es el motivo. Si es `KVM_EXIT_IO`, el invitado ha tocado un puerto, y en `io` está cuál y en qué sentido. El byte está en esa misma memoria, `data_offset` bytes más allá del principio. Si lo que quería era leer, basta con dejar ahí la respuesta y volver a llamar a `KVM_RUN`. El invitado sigue en la instrucción de después de su `in`, con un `0x62` en el registro.
+
+<Salida ejemplo="virtualizacion/un-reloj-que-miente" paso="ejecutar" />
+
+El invitado vive en 1962 y no tiene manera de sospecharlo. Preguntó como se pregunta en un PC y le contestaron como contesta un PC.
+
+Ese bucle es un hipervisor en pequeño. Deja correr al invitado hasta que hace algo que necesita la máquina de verdad, mira qué era, hace lo que habría hecho la máquina y lo deja seguir. Se llama *atrapar y emular* (*trap and emulate*). Los discos y las tarjetas de red de una máquina virtual son lo mismo con más casos. El invitado escribe en unos registros que no existen y alguien, fuera, abre un archivo o manda un paquete en su nombre.
+
+### Cuando el procesador no ayudaba
+
+Todo esto necesita que el procesador pare en cuanto el invitado se salga del guion. Durante décadas, los x86 no tuvieron nada pensado para ello, y los hipervisores se apañaron con lo que había. Si un programa sin permisos ejecuta una instrucción prohibida, el procesador salta al núcleo. Pues se ejecuta al sistema operativo invitado como si fuera un programa sin permisos, y todo lo que intente hacer con la máquina acabará en manos del hipervisor <F id="03-libro-2023-ostep-b-vmm-intro" en="§B.3, págs. 2-5" />.
+
+Sigue lo que tarda en llegar así una simple llamada al sistema. El programa y su sistema operativo están los dos dentro, los dos sin privilegios.
+
+<Secuencia id="sec-llamada-dentro-de-una-maquina" />
+
+En una máquina corriente había dos cambios de nivel, la ida y la vuelta. Aquí hay cuatro. El hipervisor no sabe atender un `read`, pero sabe quién sí, porque cuando el invitado arrancó quiso instalar sus manejadores, esa instrucción era de las prohibidas y quedó apuntado dónde estaban.
+
+Un ejercicio de <C id="nucleo-y-privilegios" /> era justo esto. El programa atendía su propia `SIGSEGV`, miraba qué instrucción la había causado y llevaba en una variable el estado que tendrían las interrupciones. Con esas mismas líneas haciendo de hipervisor, ponle un invitado de verdad. Es lo que hace un núcleo cuando no quiere que lo interrumpan mientras cambia un dato.
+
+<Codigo ejemplo="virtualizacion/sin-ayuda" archivo="nucleo.s" />
+
+`pushfq` guarda en la pila el registro de banderas y `popfq` lo devuelve. Entre medias hay un `cli`. No hace falta ningún `sti`, porque al recuperar las banderas de antes se recupera también el bit de las interrupciones.
+
+<Predice
+  id="se-escapa"
+  pregunta="El encargo empieza con las interrupciones encendidas. ¿Cómo cree el hipervisor que están al acabar?"
+  ejemplo="virtualizacion/sin-ayuda"
+  paso="ejecutar"
+>
+  <Opcion salida="después: encendidas = 1">Encendidas, como al principio</Opcion>
+  <Opcion salida="después: encendidas = 0">Apagadas</Opcion>
+  <Opcion>No llega a acabar</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="virtualizacion/sin-ayuda" paso="ejecutar" />
+
+`cli` falló, el hipervisor se enteró y apuntó el cambio. `popfq` no falla. En modo usuario carga casi todas las demás banderas, deja esa como estaba y no avisa a nadie <F id="intel-2026-sdm-vol3a" en="§2.3, pág. 2-10" />.
+
+  </Respuesta>
+</Predice>
+
+A partir de aquí el hipervisor cree que el invitado tiene las interrupciones apagadas y deja de entregarle las del reloj. El invitado, que hizo todo bien, se queda esperando una que no va a llegar. Para que atrapar y emular funcione, cada instrucción que consulte o cambie el estado de la máquina tiene que fallar cuando la ejecuta quien no debe. En los x86 de entonces, `popfq` y unas cuantas más no lo cumplían.
+
+Hubo tres maneras de salir del paso. VMware reescribía el código del invitado mientras se ejecutaba, y cambiaba las instrucciones que se escapan por otras que sí avisan. Lo cuentan Keith Adams y Ole Agesen, dos de sus ingenieros, en un artículo de 2006 <F id="03-libro-2023-ostep-b-vmm-intro" en="referencias, [AA06]" />. Otros cambiaron el sistema operativo invitado para que llamara al hipervisor en vez de hacerlo todo por su cuenta. A eso se le llama *paravirtualización*, y obliga a tener el código del invitado y ganas de tocarlo <F id="03-libro-2023-ostep-b-vmm-intro" en="§B.4, pág. 10" />. La tercera fue cambiar el procesador.
+
+### Un modo hecho para invitados
+
+Intel y AMD añadieron a sus procesadores un modo de funcionamiento para esto. En Intel se llama VMX y en AMD, SVM. Dentro de él está todo lo que un sistema operativo espera encontrar, con su nivel privilegiado, sus banderas y su registro de tablas. El `cli` de nuestro primer invitado ni siquiera falló. Cambió el bit 9 de unas banderas que son solo suyas, y las del portátil siguieron como estaban. Con `popfq` ocurre lo mismo, y el problema de antes desaparece.
+
+El procesador sale de ese modo por una lista de motivos que elige el hipervisor. Unos vienen de fuera, como la interrupción del reloj que nos devolvió el mando. Otros los provoca el invitado al tocar un puerto o dormirse con `hlt`. A cada una de esas veces se la llama *salida* (*VM exit*), y a la contraria, *entrada* (*VM entry*).
+
+Las salidas se pueden contar. KVM lleva la cuenta de cada procesador virtual, y el programa siguiente la lee al terminar con tres invitados distintos. El primero hace un millón de sumas. El segundo pregunta mil veces qué procesador tiene, con la instrucción `cpuid`. Del tercero hablaremos más abajo.
+
+<Codigo ejemplo="virtualizacion/cuantas-salidas" archivo="sumar.s" />
+
+<Codigo ejemplo="virtualizacion/cuantas-salidas" archivo="preguntar.s" />
+
+<Predice
+  id="cuantas-salidas"
+  pregunta="¿Cuántas salidas provoca cada uno de los dos primeros?"
+  ejemplo="virtualizacion/cuantas-salidas"
+  paso="ejecutar"
+>
+  <Opcion>Un millón largo el de las sumas y unas mil el de `cpuid`</Opcion>
+  <Opcion correcta>Menos de diez el de las sumas y unas mil el de `cpuid`</Opcion>
+  <Opcion>Menos de diez los dos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="virtualizacion/cuantas-salidas" paso="ejecutar" />
+
+El programa se ejecuta tres veces seguidas. Las cifras bailan un poco porque también cuentan las interrupciones que le lleguen al portátil en ese rato.
+
+  </Respuesta>
+</Predice>
+
+Un millón de vueltas de bucle, tres millones de instrucciones, y el hipervisor no se ha enterado de ninguna. Son sumas, y se hacen en el mismo circuito que las tuyas. `cpuid` sale siempre en este procesador porque KVM lo ha pedido así, para decidir qué se contesta. Si hay que mudar el invitado a otra máquina con un procesador más viejo, conviene que desde el principio crea que tiene el viejo.
+
+Lo que cuesta una máquina virtual son las salidas. En cada una hay que guardar el estado del invitado, cargar el del anfitrión, averiguar el motivo, atenderlo y deshacer el camino. Un programa que calcula apenas lo nota, y uno que pide algo a la máquina cada pocos microsegundos lo nota mucho.
+
+## Tres direcciones para la misma variable
+
+<Desarrolla tema="tres-clases-de-direcciones" />
+
+El invitado también quiere mandar en la memoria. Un sistema operativo espera encontrar una memoria física que empieza en cero y que es toda suya, para repartirla en <T id="marco-de-pagina">marcos</T> y escribir sus tablas de páginas. Si hay dos invitados, los dos esperan tener el marco 0.
+
+Así que lo que el invitado llama <T id="direccion-fisica">dirección física</T> tampoco puede ser física. Hace falta otra palabra, y la buena la puso la gente de Disco. La dirección de verdad, la que llega a los chips, se llama *dirección de máquina*. La que usa el invitado para su memoria se sigue llamando «física», y Carl Waldspurger, de VMware, la escribe entre comillas para que nadie se confíe <F id="03-paper-2002-waldspurger-esx-2002" en="§2" />. Aquí haremos lo mismo.
+
+<Comparativa titulo="Las tres clases de direcciones">
+
+| Dirección | Quién la usa | Quién la traduce a la siguiente |
+|---|---|---|
+| Virtual | Los programas del invitado y su núcleo | Las tablas de páginas que escribe el invitado |
+| «Física» | El núcleo invitado, al repartir la que cree su memoria | El hipervisor |
+| De máquina | Los chips de memoria | Nadie. Es la última |
+
+</Comparativa>
+
+Lo que traduce el hipervisor es un número de página «física» a un número de marco de máquina. Waldspurger llama *pmap* a la tabla donde está apuntado <F id="03-paper-2002-waldspurger-esx-2002" en="§2" />.
+
+Puedes ver las tres. En <C id="traducir-direcciones">Traducir una dirección a mano</C> bajaste desde `0x555555558010` por cuatro tablas con las líneas 170, 341, 170 y 344. Ahora esas tablas las tiene un invitado en su memoria.
+
+<Codigo ejemplo="virtualizacion/tres-direcciones" archivo="direcciones.c" region="tablas" />
+
+`maquina.h` hace lo que has visto en el primer programa y algo más. Pone el procesador en modo de 64 bits, con la primera tabla en `0x1000`. El invitado es un bucle de tres instrucciones que suma uno a la variable y se duerme.
+
+<Codigo ejemplo="virtualizacion/tres-direcciones" archivo="invitado.s" />
+
+`KVM_TRANSLATE` le pide a KVM que siga las tablas del invitado y diga en qué dirección «física» acaban. Como la RAM del invitado es el array `ram`, sumar esa dirección al principio del array dice dónde está el dato para nosotros.
+
+<Codigo ejemplo="virtualizacion/tres-direcciones" archivo="direcciones.c" region="seguir" />
+
+Lo que sale en la tercera línea es una dirección virtual de nuestro proceso, porque KVM deja que la memoria del invitado sea memoria de un programa. Debajo está la de máquina, y Linux no se la enseña a un usuario corriente.
+
+Ese paso de más tiene premio. El invitado está dormido y su variable vale 42. Mientras duerme, se le cambia el suelo.
+
+<Codigo ejemplo="virtualizacion/tres-direcciones" archivo="direcciones.c" region="mudar" />
+
+El programa pide una página nueva, copia allí la del invitado y la pone en el sitio de la vieja. `mremap` con `MREMAP_FIXED` cambia de sitio una proyección, y suelta el <T id="marco-de-pagina">marco</T> que había en el destino. La dirección «física» sigue siendo `0x9a010`. El marco es otro.
+
+<Salida ejemplo="virtualizacion/tres-direcciones" paso="ejecutar" />
+
+El invitado despierta, suma y sale 43. Sus tablas dicen lo mismo que antes y para él no ha pasado nada. El hipervisor puede mover la memoria, dejar una página sin marco hasta que haga falta o poner la misma debajo de dos invitados. En el resto del capítulo se hacen las tres cosas. Antes hay que ver quién hace esa segunda traducción, porque la MMU de los x86 solo sabía hacer una.
+
+## Una tabla hecha a escondidas
+
+<Desarrolla tema="tablas-en-sombra" />
+
+La <T id="mmu">MMU</T> sigue las tablas a las que apunta un registro del procesador, y las entradas que encuentra en ellas las toma por marcos de verdad. Si siguiera las del invitado, la entrada que dice `0x9a000` la llevaría al marco `0x9a` de la máquina, que será de otro.
+
+El hipervisor no puede cambiar lo que el invitado escribe en sus tablas, porque el invitado las lee. Puede hacer otras. Coge cada línea de la tabla del invitado, que va de página virtual a página «física», la junta con la del *pmap*, que va de «física» a máquina, y apunta el resultado en una tabla suya. Esta es una de ejemplo, con los números del libro de los Arpaci-Dusseau <F id="03-libro-2023-ostep-b-vmm-intro" en="§B.4, fig. B.4" />.
+
+<Comparativa titulo="Dos tablas hacen una tercera">
+
+| Página virtual | «Física», según el invitado | De máquina, según el hipervisor | Lo que se apunta en la tercera |
+|---|---|---|---|
+| 0 | 10 | 5 | 0 → 5 |
+| 2 | 3 | 6 | 2 → 6 |
+| 3 | 8 | 10 | 3 → 10 |
+
+</Comparativa>
+
+La tercera tabla es una *tabla en sombra* (*shadow page table*). Cuando el invitado intenta poner en marcha sus tablas, el hipervisor pone la sombra, y la MMU trabaja con ella sin saber de quién es <F id="03-libro-2023-ostep-b-vmm-intro" en="§B.4, pág. 9" />. En la <T id="tlb">TLB</T> queda la traducción completa, de virtual a máquina, así que una lectura cuesta lo mismo que sin máquina virtual.
+
+El problema llega cuando el invitado cambia una entrada. La sombra se queda vieja, y el invitado, que no sabe que existe, no va a avisar. El remedio es quitarle el permiso de escribir en sus propias tablas. Este programa lo hace con una tabla de un solo piso y 512 entradas, que ocupa una página.
+
+<Codigo ejemplo="virtualizacion/sombra" archivo="sombra.c" region="datos" />
+
+`del_invitado` está protegida contra escritura. Cuando el invitado escribe en ella llega un `SIGSEGV`, y con él la dirección que se quería tocar.
+
+<Codigo ejemplo="virtualizacion/sombra" archivo="sombra.c" region="vigilar" />
+
+El primer manejador apunta qué línea era y abre la página para que la escritura salga adelante. Pero hay que volver a cerrarla enseguida, y para eso enciende el bit 8 de las banderas, que vale `0x100`. Con ese bit puesto, el procesador ejecuta una instrucción y se para. Es el que usan los depuradores para ir paso a paso. El segundo manejador recibe esa parada, lee lo que acaba de escribir el invitado, actualiza la sombra y cierra la página otra vez.
+
+<Codigo ejemplo="virtualizacion/sombra" archivo="sombra.c" region="invitado" />
+
+<Predice
+  id="llenar-la-tabla"
+  pregunta="El invitado llena sus 512 entradas y después las lee todas. ¿Cuántas veces interrumpe al hipervisor cada bucle?"
+  ejemplo="virtualizacion/sombra"
+  paso="ejecutar"
+>
+  <Opcion>Una el primero y ninguna el segundo</Opcion>
+  <Opcion correcta>512 el primero y ninguna el segundo</Opcion>
+  <Opcion>512 cada uno</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="virtualizacion/sombra" paso="ejecutar" />
+
+Leer está permitido y no cuesta nada. Escribir interrumpe en cada entrada, y dentro de cada una hay dos paradas, la del fallo y la de la instrucción suelta.
+
+  </Respuesta>
+</Predice>
+
+Con 512 entradas se traducen 2 MiB. Un `fork` de un proceso que use 2 GiB, con páginas de 4 KiB, recorre medio millón, porque hay que marcarlas como de solo lectura en el padre y copiarlas para el hijo. Cada `mmap`, cada `munmap` y cada <T id="fallo-de-pagina">fallo de página</T> escribe alguna. Un hipervisor de verdad ahorra parte del trabajo juntando cambios, y aun así cada tabla que toca el invitado es trabajo para él. Además hay que guardar una sombra por cada proceso del invitado.
+
+Sale barato leer y caro cambiar. Para un programa que reserva su memoria al principio y ya no la toca, es un buen trato. Para un servidor que crea procesos sin parar, es muy malo.
+
+## Que la MMU recorra las dos
+
+<Desarrolla tema="traduccion-anidada" />
+
+La otra salida es enseñar a la MMU a seguir dos juegos de tablas. El invitado escribe las suyas como quiera. El hipervisor escribe otras, que van de «física» a máquina, y le dice al procesador dónde están. En cada acceso se aplican las dos, una detrás de otra. Es la <Define id="traduccion-anidada">traducción anidada</Define>. En Intel las segundas tablas se llaman EPT, de *extended page tables*, y tienen los mismos cuatro niveles que las corrientes <F id="03-especificacion-2017-intel-5level-wp" en="§1.3, pág. 14" />. En AMD, NPT. En la máquina de este libro KVM las está usando, y se puede preguntar:
+
+<Salida ejemplo="virtualizacion/cuantas-salidas" paso="npt" />
+
+Ahora vuelve al tercer invitado de antes. Escribe 512 entradas en una tabla suya, una por una, y después de cada una borra la traducción que hubiera en la TLB.
+
+<Codigo ejemplo="virtualizacion/cuantas-salidas" archivo="apuntar.s" />
+
+Salió seis o siete veces, igual que el de las sumas. Con la sombra fueron 512 interrupciones. La tabla del invitado vuelve a ser suya y el hipervisor no necesita vigilarla.
+
+Lo que se ahorra al escribir se paga al leer. Haz la cuenta de una traducción que no está en la TLB. Con cuatro niveles, la MMU lee cuatro entradas y después va al dato. Pero ahora el registro que apunta a la primera tabla tiene una dirección «física», y la MMU no puede ir a una dirección «física». Primero tiene que traducirla con las tablas del hipervisor, que tienen cuatro niveles. Y lo mismo con la segunda tabla, y con cada una de las que siguen. El documento de Intel lo dice expresamente: la traducción se aplica al resultado y también a las direcciones que se usan para llegar a las tablas del invitado <F id="03-especificacion-2017-intel-5level-wp" en="§1.3, pág. 14" />.
+
+<Predice id="veinticuatro" pregunta="Invitado y anfitrión tienen cuatro niveles cada uno. Si no hay nada guardado, ¿cuántas entradas hay que leer antes de llegar al dato?">
+  <Opcion>8</Opcion>
+  <Opcion>16</Opcion>
+  <Opcion correcta>24</Opcion>
+  <Respuesta>
+
+Para cada una de las cuatro tablas del invitado, cuatro lecturas en las del hipervisor y una en la propia tabla. Son 20. La última entrada da la dirección «física» del dato, que también hay que traducir. Otras cuatro.
+
+  </Respuesta>
+</Predice>
+
+Sale con lápiz y se generaliza sin esfuerzo.
+
+<Ecuacion id="ec-lecturas-de-un-recorrido-anidado" />
+
+Es fácil quedarse en 16, por multiplicar, o en 8, por sumar. En el instrumento puedes ver de dónde salen las que faltan. Cada fila es una lectura que quiere hacer el invitado, y las columnas son lo que hay que leer antes de poder hacerla. Avanza una a una y fíjate en que la última fila no tiene lectura del invitado.
+
+<Instrumento id="ins-recorrido-bidimensional" escena="veinticuatro" />
+
+Veinticuatro es el peor caso y casi nunca se llega. La TLB guarda la traducción completa, y si acierta no se recorre nada. Cuando falla, el procesador tiene guardadas partes del camino. Ya viste en <C id="tlb" /> que las entradas de los niveles de arriba se repiten de una página a otra, y aquí se repiten las del invitado y las del hipervisor. Un trabajo de 2008 propuso además una TLB pequeña solo para las traducciones de «física» a máquina, y cada acierto en ella se salta una fila entera de cuatro <F id="03-paper-2010-barr-pwc-2010" en="§8" />.
+
+Cambia de escena y compara la primera lectura con la de la página siguiente, que tiene casi todo el camino en común.
+
+<Instrumento id="ins-recorrido-bidimensional" escena="la-pagina-de-al-lado" />
+
+También por eso las <T id="pagina-enorme">páginas enormes</T> rinden más dentro de una máquina virtual que fuera. Con páginas de 2 MiB, el recorrido se queda en tres niveles. Fuera, ahorra una lectura de cuatro. Si las usan los dos, el invitado y el anfitrión, la fórmula da $(3 + 1)(3 + 1) - 1 = 15$, y se ahorran nueve de 24.
+
+<Instrumento id="ins-recorrido-bidimensional" escena="paginas-enormes-en-los-dos" />
+
+<Comparativa titulo="Sombra y traducción anidada, lado a lado">
+
+| | Tablas en sombra | Traducción anidada |
+|---|---|---|
+| Qué recorre la MMU | Una tabla, la del hipervisor | Dos, la del invitado y la del hipervisor |
+| Lecturas en un fallo de TLB, con cuatro niveles | 4 | Hasta 24 |
+| Cambiar una entrada del invitado | Una salida al hipervisor | Una escritura en memoria |
+| Tablas que mantiene el hipervisor | Una por cada proceso del invitado | Una por cada máquina virtual |
+| Qué hace falta del procesador | Nada especial | Que sepa recorrer dos |
+
+</Comparativa>
+
+## Un globo dentro del invitado
+
+<Desarrolla tema="globo" />
+
+A un sistema operativo se le dice al arrancar cuánta memoria tiene, y la usa toda. Lo que no necesitan los programas lo llena con la <T id="cache-de-paginas">caché de páginas</T>, y hace bien, porque la memoria vacía no sirve de nada. Con varios invitados en la misma máquina, cada uno hace lo mismo con la suya.
+
+Como las direcciones «físicas» no comprometen a nadie, el hipervisor puede prometer más memoria de la que hay. Cuatro invitados de 16 GiB en una máquina de 48 GiB funcionan mientras no la usen toda a la vez. El día que la usen, hay que quitarle memoria a alguno. ¿Qué páginas?
+
+El hipervisor no puede saberlo. Ve páginas que se tocan y páginas que no, y no sabe cuáles son del programa que atiende a los clientes y cuáles están ahí por si acaso. Si se pone a mandar páginas al disco por su cuenta, se equivocará. Y puede ocurrir algo peor. El hipervisor manda al disco una página que lleva mucho sin usarse. El invitado, que también anda justo, elige la misma por el mismo motivo y quiere escribirla en su propio disco. Para eso hay que traerla. Se lee del disco del hipervisor solo para escribirla en el del invitado <F id="03-paper-2002-waldspurger-esx-2002" en="§3.1" />.
+
+El único que sabe qué le sobra es el invitado. Y nadie se lo puede preguntar, porque no sabe que hay nadie. Tampoco lo dice sin querer. Este programa es un invitado con una lista de páginas, como la de cualquier núcleo, y al final hace algo que no debería.
+
+<Codigo ejemplo="virtualizacion/globo" archivo="invitado.c" region="invitado" />
+
+El invitado escribe en 48 MiB, que son 12 288 páginas, y después da por terminado un programa que tenía 40. Liberar es apuntarlo en la lista. Las funciones `escribir` y `leer` son las instrucciones `out` e `in` de antes, escritas desde C.
+
+<Diseccion id="dis-un-puerto-desde-c" />
+
+Fuera, el programa mira en `/proc/self/statm` cuánta memoria tiene de verdad, su <T id="memoria-residente">memoria residente</T>, cada vez que el invitado se duerme.
+
+<Predice
+  id="libera-cuarenta"
+  pregunta="Con el invitado usando 48 MiB, el proceso ocupa 50. ¿Cuánto ocupa después de que el invitado libere 40?"
+  ejemplo="virtualizacion/globo"
+  paso="ejecutar"
+>
+  <Opcion salida="  10 MiB, el invitado ha liberado 40">10 MiB</Opcion>
+  <Opcion salida="  50 MiB, el invitado ha liberado 40">50 MiB</Opcion>
+  <Opcion salida="  90 MiB, el invitado ha liberado 40">90 MiB</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="virtualizacion/globo" paso="ejecutar" />
+
+Mira las tres primeras líneas. El invitado ha cambiado unos bytes en una lista suya, y desde fuera eso no dice nada.
+
+  </Respuesta>
+</Predice>
+
+Carl Waldspurger lo resolvió en ESX, el hipervisor de VMware para servidores, y lo contó en <Hito id="ms-2002-waldspurger-virtualization-memory">un artículo de 2002</Hito>. Hay que meter a alguien dentro. En el invitado se instala un controlador de dispositivo, uno más, que habla con el hipervisor en secreto. Cuando hace falta memoria, el hipervisor le dice cuánta. El controlador se la pide al sistema operativo invitado como la pediría cualquiera, con la condición de que no se la quiten después. No la usa para nada. Le dice al hipervisor qué páginas «físicas» le han tocado, y el hipervisor se queda con los marcos que había debajo.
+
+Se llama *globo* (*balloon*). Al hincharse dentro del invitado le deja menos sitio, y el invitado hace lo que haría si tuviera menos memoria. Primero da páginas libres. Si no quedan, vacía la caché de páginas. Y si tampoco basta, manda al disco lo que menos le importa, que es una decisión que solo él podía tomar bien.
+
+<Codigo ejemplo="virtualizacion/globo" archivo="anfitrion.c" region="atender" />
+
+El controlador lee del puerto `0x90` cuántas páginas quiere el anfitrión, y por el `0x91` va diciendo cuáles cede. Por cada una, `madvise` con `MADV_DONTNEED` devuelve el marco a Linux. Los 32 MiB del globo son 8192 páginas, y la residente baja de 50 a 18.
+
+Mueve tú el globo. Lo que importa es el orden en que van cayendo las páginas del invitado según se hincha, y que el hipervisor no elige ninguna.
+
+<Lamina id="lam-globo-de-memoria" />
+
+Al final el programa hace una comprobación. Un invitado que cumple no toca las páginas del globo. El nuestro lee una y encuentra un cero. Linux ha visto un acceso a una página sin marco y ha puesto uno limpio, como con cualquier memoria nueva. En ESX ese caso significa que el invitado se ha reiniciado o se ha estropeado. El hipervisor da el globo por pinchado, pone un marco nuevo y espera a que el controlador vuelva a presentarse <F id="03-paper-2002-waldspurger-esx-2002" en="§3.2" />.
+
+El artículo midió lo que cuesta el engaño. Con un invitado Linux de 256 MB al que el globo le había quitado la mitad, un programa que imita a un servidor de archivos rendía un 4,4 % menos que en otro invitado con solo 128 MB desde el principio. Con el globo pequeño, dejándole 224 MB, la diferencia era del 1,4 % <F id="03-paper-2002-waldspurger-esx-2002" en="§3.2, fig. 2" />.
+
+El globo tiene límites. No funciona mientras el invitado arranca, ni si alguien desinstala el controlador, y no puede correr más que el propio invitado buscando páginas. Para esos casos ESX conserva lo otro, mandar páginas al disco sin preguntar. Las elige al azar, a propósito. Si imitara al invitado eligiendo la más vieja, caería una y otra vez en la escena de las dos lecturas <F id="03-paper-2002-waldspurger-esx-2002" en="§3.3" />.
+
+## A quién se le quita
+
+<Desarrolla tema="impuesto-a-la-memoria-ociosa" />
+
+Ya se puede quitar memoria. Falta decidir a quién.
+
+Lo justo parece repartir según lo que haya pagado cada uno. Se da a cada invitado un número de *participaciones*, y con ellas una parte de la memoria. Dos invitados con las mismas participaciones, la misma memoria. El artículo de ESX hace la prueba con dos de 256 MB en una máquina que tenía unos 360 para los dos. Uno era un Windows recién arrancado en el que nadie hacía nada. El otro, un Linux que no paraba. Cada uno recibió 179 MB <F id="03-paper-2002-waldspurger-esx-2002" en="§5.4, fig. 7" />. Es justo, y es un desperdicio.
+
+El *impuesto a la memoria ociosa* (*idle memory tax*) cobra más por una página que no se usa. Sigue habiendo participaciones, pero cada invitado las gasta en pagar sus páginas, y una ociosa cuesta como varias. Cuando hace falta memoria, sale del que está pagando menos por página.
+
+<Ecuacion id="ec-precio-de-una-pagina" />
+
+El tipo del impuesto dice qué parte de la memoria ociosa se le puede llegar a quitar a un invitado. Con un tipo del 0 % vuelve el reparto de antes, sin mirar el uso. ESX trae puesto el 75 %, y entonces cada página ociosa cuesta como cuatro. En la prueba, al subirlo del 0 al 75 % a mitad del experimento, la memoria pasó del Windows parado al Linux, que rindió más de un 30 % mejor <F id="03-paper-2002-waldspurger-esx-2002" en="§5.2 y §5.4" />. No se llega al 100 % para que al invitado que despierta le quede algo mientras recupera el resto.
+
+La fórmula necesita saber qué parte de su memoria usa cada invitado, y ya hemos visto que preguntárselo no se puede. Mirar el bit de <T id="entrada-de-tabla-de-paginas">accedida</T> de todas las páginas lleva tiempo, y son millones. Lo que hace ESX es elegir cien al azar, quitarles la traducción y ver a cuántas vuelve en los treinta segundos siguientes. Cada vuelta es un fallo pequeño que el hipervisor cuenta <F id="03-paper-2002-waldspurger-esx-2002" en="§5.3" />.
+
+<Codigo ejemplo="virtualizacion/muestreo" archivo="muestreo.c" region="medir" />
+
+`mprotect` deja sin permiso las cien páginas elegidas, y cada una que toque el invitado llega a un manejador como los de antes, que suma uno y la vuelve a abrir. La memoria tiene 65 536 páginas, que son 256 MiB. El programa hace que el invitado use una parte conocida, y repite la estimación cuatro veces.
+
+<Predice
+  id="cien-paginas"
+  pregunta="El invitado usa la mitad de sus 65 536 páginas y se miran cien. ¿Cómo quedan las cuatro estimaciones?"
+  ejemplo="virtualizacion/muestreo"
+  paso="ejecutar"
+>
+  <Opcion>Repartidas por cualquier sitio, entre el 20 y el 80 %</Opcion>
+  <Opcion correcta>Todas a cinco puntos o menos del 50 %</Opcion>
+  <Opcion>Clavadas en el 50 %</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="virtualizacion/muestreo" paso="ejecutar" />
+
+En la fila de la mitad salen 47, 45, 49 y 45. La que más se equivoca en toda la tabla lo hace por seis puntos.
+
+  </Respuesta>
+</Predice>
+
+Lo que decide el error es cuántas se miran, y el tamaño de la memoria no cuenta. Es la razón por la que una encuesta de mil personas sirve igual para una ciudad que para un país. Con $n$ páginas y una parte $f$ en uso, el error típico es $\sqrt{f(1-f)/n}$. Para la mitad y cien páginas son 0,05, cinco puntos. Con cien fallos cada treinta segundos el invitado no nota nada, y la cuenta vale lo mismo con 256 MiB que con 256 GiB.
+
+Una estimación suelta puede pillar un mal momento, así que ESX lleva tres medias a la vez, una que se mueve despacio, otra deprisa y otra que incluye el rato que se está midiendo. Se queda con la mayor <F id="03-paper-2002-waldspurger-esx-2002" en="§5.3" />. Cuando el invitado se pone a trabajar se nota enseguida, y cuando para, el hipervisor tarda en creérselo.
+
+## Páginas que ya están
+
+<Desarrolla tema="compartir-por-contenido" />
+
+Diez máquinas virtuales con el mismo sistema operativo tienen diez veces el mismo núcleo en la memoria, y las mismas bibliotecas. Dos procesos de Linux comparten el código de la biblioteca de C porque el núcleo sabe que viene del mismo archivo. El hipervisor no ve archivos. Ve páginas «físicas» llenas de bytes, y no sabe de dónde han salido.
+
+Pero puede mirar los bytes. Si dos páginas son iguales de principio a fin, basta con tener una, marcarla como de solo lectura para los dos invitados y hacer una copia el día que alguno escriba, con la <T id="copia-en-escritura">copia en escritura</T> de siempre. Comparar cada página con todas las demás es imposible, así que de cada una se calcula una *huella*, un número de 64 bits que sale de sus 4096 bytes, y solo se comparan las que coinciden.
+
+<Codigo ejemplo="virtualizacion/paginas-iguales" archivo="iguales.c" region="huella" />
+
+Dos páginas iguales tienen la misma huella. Al revés no está garantizado, y por eso antes de juntarlas hay que compararlas byte a byte. La función siguiente recibe una página de un invitado y la busca en un *estante*, donde hay una de cada contenido distinto.
+
+<Codigo ejemplo="virtualizacion/paginas-iguales" archivo="iguales.c" region="repasar" />
+
+La tabla se recorre a partir del sitio que le toca a la huella hasta dar con ella o con un hueco. Si es la primera vez que se ve ese contenido, se copia en el estante. Después se comprueba con `memcmp`, y `mmap` pone la página del estante en el lugar de la del invitado. `MAP_PRIVATE` es lo que pide la copia en escritura.
+
+El programa hace dos invitados de 4 MiB. Los dos han cargado el mismo programa, que ocupa 2 MiB, tienen 1 MiB de datos propios y el resto a ceros.
+
+<Salida ejemplo="virtualizacion/paginas-iguales" paso="ejecutar" />
+
+De 2048 páginas quedan 1025. Son 512 del programa, 256 de datos de cada invitado y una de ceros, que vale por las 512 que había. La memoria baja casi a la mitad. Cuando uno de los dos escribe un byte se gastan 4 KiB más, y el otro sigue leyendo lo suyo.
+
+En el artículo de ESX la cuenta sale parecida. Con diez invitados iguales, dos tercios de la memoria estaban compartidos y se recuperaba casi el 60 %. En tres empresas que lo usaban de verdad, con sistemas y programas distintos, fue el 32,9 %, el 18,7 % y el 7,2 % <F id="03-paper-2002-waldspurger-esx-2002" en="§4.3" />. Depende de cuánto se parezcan los vecinos.
+
+Linux tiene lo mismo desde la versión 2.6.32, con el nombre de KSM (*kernel samepage merging*), y se hizo pensando en KVM. Solo mira la memoria que un programa le haya señalado con `madvise` y `MADV_MERGEABLE`, y solo páginas anónimas <F id="03-especificacion-2025-kdoc-ksm" en="«Overview» y «Controlling KSM with madvise»" />. En la máquina de este libro está apagado, que es como viene, y encenderlo es cosa del administrador:
+
+<Salida ejemplo="virtualizacion/paginas-iguales" paso="ksm" />
+
+### Lo que cuesta buscarlas
+
+Las otras dos líneas dicen a qué ritmo iría. Mira 100 páginas y duerme 20 ms. Son unas 5000 páginas por segundo, 20 MiB. Con 32 GiB de memoria señalada tardaría cerca de media hora en darle una vuelta, y mientras tanto el contenido cambia. Se le puede pedir que corra más, a costa de un procesador que lee memoria sin parar. La documentación avisa de que algunas instalaciones lo apagan por eso <F id="03-especificacion-2025-kdoc-ksm" en="«Controlling KSM with madvise»" />.
+
+Hay otro precio, y este no lo paga la máquina. Escribir en una página compartida tarda más, porque antes hay que copiarla. Un invitado puede llenar una página suya con un contenido que le interese, esperar a que pase el buscador, escribir en ella y mirar el reloj. Si ha tardado mucho, alguien más tenía esa misma página. No ha leído nada de nadie, y sabe algo que no debería. Entre máquinas de clientes que no se conocen, es un motivo para no compartir.
+
+## Dónde acaba la mentira
+
+El invitado de este capítulo ha creído tener un procesador, un reloj, unas tablas y una memoria. Con cada una se ha hecho lo mismo. Alguien que está fuera se entera de lo que toca, y decide qué encuentra. Cuando el procesador sabe avisar, es barato. Cuando no, hay que vigilar.
+
+Que una máquina virtual esté aparte no quiere decir que sea una caja fuerte. El hipervisor es un programa, con sus dispositivos inventados y sus errores, y quien consiga engañarlo desde dentro sale al anfitrión con sus permisos. Los invitados comparten el procesador, las cachés y a veces, como acabas de ver, hasta las páginas.
+
+Y hay un gasto que ninguno de estos trucos quita. Cada máquina virtual lleva dentro un sistema operativo entero, que hay que arrancar, actualizar y tener en memoria. Si lo único que quieres es que dos programas no se vean el uno al otro, y a los dos les sirve el mismo Linux, sobra la máquina. Basta con que el núcleo le cuente a cada uno una versión distinta de lo que hay. Eso es un contenedor, y se cuenta en <C id="contenedores">Contenedores</C>.
+
+## Ejercicios
+
+<Ejercicio id="otros-niveles" titulo="Lecturas con otros niveles" tipo="lapiz">
+
+La TLB y las demás cachés de traducción están vacías. ¿Cuántas entradas hay que leer antes de llegar al dato en cada caso?
+
+1. El invitado usa cuatro niveles y el anfitrión, cinco.
+2. El invitado usa cuatro niveles con páginas de 4 KiB. El anfitrión, cuatro niveles con páginas de 2 MiB, que se quedan en el tercero.
+3. Al revés. El invitado usa páginas de 2 MiB y el anfitrión, de 4 KiB.
+4. Un hipervisor corre dentro de otro hipervisor, y el invitado está dentro del segundo. Los tres juegos de tablas tienen cuatro niveles. Supón una MMU que supiera recorrer los tres.
+
+<Pista>
+
+Para la cuarta, llama $r$ a las lecturas que cuesta llegar a una dirección del segundo hipervisor. Ese número ya lo sabes. ¿Cuántas veces hay que pagarlo?
+
+</Pista>
+
+<Solucion>
+
+1. $(4 + 1)(5 + 1) - 1 = 29$.
+2. El anfitrión lee tres entradas cada vez, y el invitado cuatro. $(4 + 1)(3 + 1) - 1 = 19$.
+3. $(3 + 1)(4 + 1) - 1 = 19$. Las mismas. A la fórmula le da igual quién de los dos usa las páginas grandes, y a la TLB no. Una traducción completa solo puede cubrir 2 MiB si los dos trozos son de 2 MiB seguidos, uno sobre otro.
+4. Cada dirección que da el invitado cuesta las 24 lecturas del caso normal, y hay cinco, las cuatro tablas y el dato. Más las cuatro lecturas de las propias tablas, $5 \cdot 24 + 4 = 124$. También sale como $5 \cdot 5 \cdot 5 - 1$. Los procesadores de hoy recorren dos, así que cuando hay un hipervisor dentro de otro, el de abajo junta dos de las tablas en una, con una sombra.
+
+El error corriente en la primera es sumar 5 lecturas a las 24. El nivel de más del anfitrión se paga en cada una de las cinco traducciones.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-guardar" titulo="Si solo pudieras guardar una cosa" tipo="instrumento">
+
+Abre el recorrido en la escena «Libre». Puedes elegir los niveles de cada lado y qué recuerda el procesador entre una traducción y la siguiente.
+
+1. Con cuatro y cuatro niveles, traduce dos páginas seguidas sin que se guarde nada. ¿Cuántas lecturas son?
+2. Enciende solo la caché de «física» a máquina y repite. Después enciende solo la de las entradas del invitado. ¿Cuál ahorra más en la segunda página? ¿Por qué?
+3. Con las dos encendidas, busca una segunda página que cueste todo lo posible.
+
+<Instrumento id="ins-recorrido-bidimensional" escena="libre" />
+
+<Pista>
+
+Las dos páginas seguidas pasan por las mismas cuatro tablas del invitado. Cuenta cuántas de las cinco traducciones de «física» a máquina son iguales las dos veces.
+
+</Pista>
+
+<Solucion>
+
+1. 48, dos veces 24.
+2. La segunda página cuesta 8 con la caché de «física» a máquina, y 9 con la de las entradas del invitado. Con la primera se siguen leyendo las cuatro entradas del invitado, y las cuatro direcciones de sus tablas ya están traducidas. Solo hay que traducir la del dato, que es otra. Son 4 + 4. Con la segunda se salta directamente a la última tabla del invitado, y hay que traducir su dirección, leerla y traducir la del dato, 4 + 1 + 4.
+3. La que no comparta ninguna tabla del invitado con la primera, o sea, la que caiga en otra línea de la PML4. Cuesta 24 menos lo que se ahorre en la raíz, que es la misma siempre. Son 20 lecturas.
+
+Las dos juntas dejan la segunda página en 5, y la mayoría de los programas usa páginas vecinas. Por eso los fallos de TLB dentro de una máquina virtual cuestan más que fuera, y casi nunca seis veces más.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="hola-desde-dentro" titulo="Un invitado que saluda" tipo="codigo">
+
+Coge `un-reloj-que-miente` y cambia el invitado para que escriba «hola desde dentro». En el PC de verdad tendría que hablar con una tarjeta gráfica o con un puerto serie. Tú mandas en los dos lados, así que ponte de acuerdo contigo: cada byte que salga por el puerto `0xe9` es una letra para la terminal.
+
+<Pista>
+
+En el invitado, `lodsb` lee en `al` el byte al que apunta `si` y avanza `si`. Una cadena de `.asciz` acaba en cero.
+
+</Pista>
+
+<Solucion>
+
+El invitado recorre el texto hasta el cero.
+
+<Codigo ejemplo="virtualizacion/hola-desde-dentro" archivo="invitado.s" />
+
+El anfitrión solo tiene que atender un puerto.
+
+<Codigo ejemplo="virtualizacion/hola-desde-dentro" archivo="maquina.c" region="bucle" />
+
+<Salida ejemplo="virtualizacion/hola-desde-dentro" paso="ejecutar" />
+
+Acabas de inventar un dispositivo que no ha existido nunca, y para el invitado es tan real como el reloj. `mensaje - inicio` es la distancia desde el principio, y vale como dirección porque el programa se carga en la 0. Olvidar los casos que no se esperan (otro puerto, otro motivo de salida) es el error habitual. El bucle vuelve a llamar a `KVM_RUN` sin haber hecho nada y el invitado sigue como si le hubieran contestado.
+
+Cada letra es una salida. Una tarjeta de red que avisara así de cada byte sería lentísima, y los dispositivos que se diseñan para máquinas virtuales dejan los datos en la memoria del invitado y avisan una vez por montón.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="reparto-con-impuesto" titulo="El reparto de los 360 MB" tipo="lapiz">
+
+Dos invitados tienen las mismas participaciones y están configurados con 256 MB cada uno. La máquina tiene 360 MB para los dos. El primero solo toca 20 MB, le den los que le den. El segundo usa todo lo que tiene.
+
+1. ¿Cuánto recibe cada uno sin impuesto?
+2. ¿Y con un tipo del 75 %? El reparto se para cuando los dos pagan lo mismo por página.
+3. ¿Qué cambia si el segundo está configurado con 512 MB?
+
+<Pista>
+
+Con las mismas participaciones, pagar lo mismo por página es que las dos memorias cuesten igual, contando cada página ociosa como $k$ de las usadas. Calcula primero $k$. ¿Cuántas ociosas tiene el primero si le dejan $P_1$ megabytes? Y antes de dar el resultado por bueno, mira si cabe.
+
+</Pista>
+
+<Solucion>
+
+1. 180 MB cada uno. (El experimento del artículo dio 179, porque la memoria libre no eran 360 justos.)
+2. Con un tipo del 0,75, $k = 1/(1 - 0{,}75) = 4$. Al primero le cuentan los 20 que usa y cuatro veces los $P_1 - 20$ que no, o sea $4P_1 - 60$. Al segundo, $P_2$. Tienen que ser iguales y entre los dos sumar 360. Sale $P_1 = 84$ y $P_2 = 276$. Pero el segundo está configurado con 256 y no puede usar más, así que se queda en 256 y el primero, en 104.
+3. Ya caben los 276, y el primero baja a 84.
+
+En el segundo apartado, lo que para el reparto es el tamaño del invitado y no el impuesto. Quedarse en 276 es contestar a la fórmula sin mirar la máquina.
+
+En el tercero se para solo. Con 180 MB, el primero usaba la novena parte de lo que tenía, y con 84 usa casi la cuarta. Cuanto más le quitan, menos ocioso está lo que le queda y menos paga por página, hasta que ya no sale a cuenta quitarle más.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="globo-sin-fondo" titulo="Un globo demasiado grande" tipo="diseno">
+
+Un invitado de 8 GiB tiene 5 de programas, 2 de caché de páginas y 1 libre. El hipervisor hincha el globo.
+
+1. ¿Qué pierde el invitado con un globo de 1 GiB? ¿Y con uno de 3? ¿Y con uno de 6?
+2. El invitado no tiene <T id="espacio-de-intercambio">espacio de intercambio</T>. ¿Qué pasa con el de 6?
+3. El hipervisor mira cuánta memoria libre dice tener el invitado y decide que con eso basta para saber qué quitarle. ¿Qué se le escapa?
+
+<Pista>
+
+Dentro del invitado, el globo es alguien que pide memoria y no la suelta. ¿Qué hace Linux cuando alguien pide y no queda?
+
+</Pista>
+
+<Solucion>
+
+1. Con 1 GiB, nada que se note. Con 3, además pierde la caché de páginas, así que las lecturas de archivos vuelven a ir al disco. Con 6 hay que sacar 3 GiB de los programas.
+2. Sus páginas no tienen adónde ir. Es el caso de <C id="fallos-de-pagina" /> en el que Linux termina procesos para conseguir memoria, y el invitado puede matar justo el programa por el que existe la máquina. El hipervisor solo ve que el globo se ha hinchado.
+3. Que la libre casi siempre es muy poca, aunque sobre. La caché de páginas ocupa lo que los programas dejan, como viste en <C id="medir-la-memoria" />. Este invitado podría dar 3 GiB sin tocar un programa y dice tener 1.
+
+</Solucion>
+
+</Ejercicio>

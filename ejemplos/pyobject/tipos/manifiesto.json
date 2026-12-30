@@ -1,0 +1,33 @@
+{
+  "id": "pyobject/tipos",
+  "titulo": "El tipo es otro objeto",
+  "archivos": [
+    "cadena.py",
+    "largo.py"
+  ],
+  "pasos": [
+    {
+      "id": "cadena",
+      "titulo": "El tipo del tipo",
+      "orden": "python3 cadena.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "<class '__main__.Particula'>\n<class 'type'>\n<class 'type'>"
+        }
+      }
+    },
+    {
+      "id": "largo",
+      "titulo": "Un __len__ en el objeto",
+      "orden": "python3 largo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "100\n3"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -10,13 +10,11 @@
   "notas": [
     {
       "capa": "x86-o2",
-      "de": "return 0.0;",
       "contiene": "pxor",
       "texto": "Un registro combinado consigo mismo con «o exclusivo» queda a cero. No hace falta leer nada de la memoria."
     },
     {
       "capa": "x86-o2",
-      "de": "return -0.0;",
       "contiene": "movsd",
       "texto": "El −0 tiene un 1 en el bit del signo, así que el compilador lo deja escrito entre los datos del programa y lo trae de allí."
     },

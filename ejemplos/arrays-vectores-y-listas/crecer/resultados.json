@@ -1,0 +1,29 @@
+{
+  "id": "arrays-vectores-y-listas/crecer",
+  "huella": "091b906b3b5d673a51ae49a48ae99448c4f1a3ab643d29346e40736de27a7b79",
+  "huellas": {
+    "manifiesto": "8ef7ae641e067ae83a6fdd85d72a0440a353032adbe3edc712a98df7b0941fee",
+    "archivos": [
+      {
+        "nombre": "crecer.cpp",
+        "huella": "635bb1630f0a35397af66021839a63d2216148d167e360b0bb92557d67acace4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:52:20.191Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 crecer.cpp -o crecer && ./crecer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "        n        m + 1000      m * 1,5        m * 2\n     1000               1         2137         1023\n    10000           45010        24284        16383\n   100000         4950100       276521       131071\n  1000000       499501000      2099753      1048575\n 10000000     49995010000     23917332     16777215\nmudanzas para diez millones: 10000, 40 y 24\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "historia-de-cpp/que-edicion",
+  "titulo": "El número de cada edición",
+  "archivos": [
+    "ediciones.sh"
+  ],
+  "pasos": [
+    {
+      "id": "numeros",
+      "titulo": "Lo que vale __cplusplus en los dos",
+      "orden": "bash ediciones.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "202400L"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

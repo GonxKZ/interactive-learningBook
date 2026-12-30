@@ -1,0 +1,37 @@
+{
+  "id": "categorias-de-valor/dos-f",
+  "huella": "e9350616a7acdf06f57555d85c509307ddc1642818c03925922eeb524723e692",
+  "huellas": {
+    "manifiesto": "6908820d2dbd50b69d3340a8440eeb806e3d0d5c7a720d4c65cda370c793ea05",
+    "archivos": [
+      {
+        "nombre": "llamar.cpp",
+        "huella": "01b4195e46ae487c6b6ab0a175c4e44cc5206a27b8a5bf56a8a2b3b9ce3ed586"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:27:31.452Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra llamar.cpp -o llamar && ./llamar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "f(int&)\n",
+      "errores": ""
+    },
+    {
+      "id": "todas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DTODAS llamar.cpp -o llamar && ./llamar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "f(int&)\nf(int&&)\nf(int&&)\n",
+      "errores": ""
+    }
+  ]
+}

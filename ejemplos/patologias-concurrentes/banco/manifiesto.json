@@ -1,0 +1,100 @@
+{
+  "id": "patologias-concurrentes/banco",
+  "titulo": "Dos cuentas y dos cerrojos",
+  "archivos": [
+    "banco.cpp",
+    "pilas.sh",
+    "pilas.gdb",
+    "por-turno.cpp",
+    "cuatro.cpp",
+    "espia.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "parado",
+      "titulo": "El programa, con tres segundos para acabar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra banco.cpp -o banco && timeout 3 ./banco; echo \"código de salida: $?\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "código de salida: 124"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "una",
+      "titulo": "Con una transferencia por hilo, dos mil veces",
+      "orden": "sed 's/1.000.000/1/' banco.cpp > una.cpp && g++ -std=c++23 -O2 -Wall -Wextra una.cpp -o una && for i in $(seq 2000); do timeout 1 ./una > /dev/null || echo; done | wc -l | sed 's/^/de 2000 veces, paradas: /'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "paradas: [1-9]"
+        }
+      },
+      "limites": {
+        "segundos": 500,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "pilas",
+      "titulo": "Por dónde va cada hilo",
+      "orden": "sh pilas.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "de\\.cerrojo, del (\\d+)\\. a\\.cerrojo, del (\\d+)\\.[\\s\\S]*de\\.cerrojo, del \\2\\. a\\.cerrojo, del \\1\\."
+        }
+      },
+      "limites": {
+        "segundos": 90,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "vigilado",
+      "titulo": "Una detrás de otra, con el detector",
+      "orden": "set -o pipefail; g++ -std=c++23 -O1 -g -fsanitize=thread por-turno.cpp -o turno && ./turno 2>&1 >/dev/null | grep -E 'WARNING|Cycle|acquired here|por-turno.cpp:' | sed -E 's/ \\(pid=.*//; s/ \\(turno\\+0x.*//; s/ \\(0x[0-9a-f]*\\)//g; s|/[^ ]*/||' >&2",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "thread",
+        "aviso": "lock-order-inversion"
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "curado",
+      "titulo": "Un millón de transferencias en cada sentido",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra cuatro.cpp -o cuatro && ./cuatro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "por orden +1000 y 1000\\n.*1000 y 1000\\n.*1000 y 1000\\n.*1000 y 1000\\nscoped_lock +1000 y 1000"
+        }
+      },
+      "limites": {
+        "segundos": 90,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "scoped",
+      "titulo": "Lo que hace scoped_lock cuando el segundo está cogido",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra espia.cpp -o espia && ./espia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "a\\.lock\\(\\)\\nb\\.try_lock\\(\\): false\\na\\.unlock\\(\\)\\nb\\.lock\\(\\)\\na\\.try_lock\\(\\): true\\nlos dos"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

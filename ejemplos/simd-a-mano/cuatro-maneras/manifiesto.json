@@ -1,0 +1,119 @@
+{
+  "id": "simd-a-mano/cuatro-maneras",
+  "titulo": "La misma suma, escrita de cuatro maneras",
+  "archivos": [
+    "intrinsecas.cpp",
+    "highway.cpp",
+    "agner.cpp",
+    "std-simd.cpp",
+    "principal.cpp",
+    "medir.hpp",
+    "medir.sh",
+    "coste.sh"
+  ],
+  "pasos": [
+    {
+      "id": "intrinsecas",
+      "titulo": "Con funciones intrínsecas",
+      "orden": "g++ -std=c++23 -O2 -march=x86-64-v4 intrinsecas.cpp principal.cpp -o suma && ./suma v4 intrinsecas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "intrinsecas +0\\.[12]\\d ciclos"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "instrucciones",
+      "titulo": "El bucle que sale",
+      "orden": "g++ -std=c++23 -O2 -march=x86-64-v4 -c intrinsecas.cpp && objdump -d --no-show-raw-insn --no-addresses -M intel intrinsecas.o |\n  grep -A5 -m1 'vaddps zmm0,zmm0,ZMMWORD'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vaddps"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "sin-avx512",
+      "titulo": "Para un procesador sin AVX-512",
+      "orden": "g++ -std=c++23 -O2 -march=x86-64-v3 -Wno-psabi -c intrinsecas.cpp 2>&1 | grep -m2 'error\\|note: called' | sed 's/.*avx512[a-z]*intrin.h:[0-9:]* //'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "target specific option mismatch"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "ciclos",
+      "titulo": "En tres niveles",
+      "orden": "sh medir.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "v3 +highway +0\\.[34]\\d(.|\\n)*v4 +intrinsecas +0\\.[12]\\d(.|\\n)*v4 +std-simd +0\\.[12]\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "sin-aes",
+      "titulo": "Highway, sin las instrucciones de cifrado",
+      "orden": "for mas in \"\" \"-maes -mpclmul\"; do\n  g++ -std=c++23 -O2 -march=x86-64-v4 $mas highway.cpp principal.cpp -o suma $(vectores) && ./suma v4 \"${mas:-sin -maes}\"\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "sin -maes +0\\.7\\d(.|\\n)*-mpclmul *0\\.[12]\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "coste",
+      "titulo": "Lo que ocupa y lo que tarda en compilarse",
+      "orden": "bash coste.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "highway +\\d+ +\\d+ +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "ciclos",
+    "pregunta": "¿Va igual de deprisa la misma suma con cada herramienta?",
+    "magnitud": "Ciclos por número",
+    "unidad": "ciclos",
+    "variable": "La herramienta y el nivel de instrucciones",
+    "amenazas": [
+      "Se cuentan ciclos del núcleo, no segundos. La frecuencia a la que iba no cambia el resultado mientras los datos estén en la caché.",
+      "Había otros programas en marcha. En el otro hilo del núcleo no entra ninguno mientras se mide. Cada función se repite hasta que sale veinte veces a solas, o durante un segundo, y se apunta la más corta.",
+      "El tiempo de compilar es del procesador entero y sí depende de lo que hubiera en marcha. Se da en proporción al de la primera versión, y se toma el menor de tres."
+    ]
+  }
+}

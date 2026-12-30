@@ -1,0 +1,29 @@
+{
+  "id": "genericos-en-java/formas",
+  "huella": "a9b125a8491e4c0d6bfffdc5c43011f3d6b09a459c8efd9de0e5858b4a2fc14e",
+  "huellas": {
+    "manifiesto": "2913984617227facb386de7628ef5dd8f5b12c99b01f9edaae8bcc7a3cb9e4bd",
+    "archivos": [
+      {
+        "nombre": "Formas.java",
+        "huella": "3b8ae1f9239dd82d1268ffa3967583185b91d314904b43910d0e3df4a8769887"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:31:26.001Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "formas",
+      "orden": "javac -Xlint:unchecked Formas.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Formas.java:10: warning: [unchecked] unchecked call to add(E) as a member of the raw type List\n        cruda.add(1944);\n                 ^\n  where E is a type-variable:\n    E extends Object declared in interface List\nFormas.java:13: error: incompatible types: int cannot be converted to CAP#1\n        dudosa.add(1944);\n                   ^\n  where CAP#1 is a fresh type-variable:\n    CAP#1 extends Object from capture of ?\nFormas.java:15: error: incompatible types: List<String> cannot be converted to List<Object>\n        List<Object> ancha = titulos;\n                             ^\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to get full output\n2 errors\n1 warning\n"
+    }
+  ]
+}

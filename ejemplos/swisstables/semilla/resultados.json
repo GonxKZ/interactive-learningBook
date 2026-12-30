@@ -1,0 +1,29 @@
+{
+  "id": "swisstables/semilla",
+  "huella": "68404539e9981bd21f3c0b19a2cfe090ea7415a4bb06e99c15d86e241948eed8",
+  "huellas": {
+    "manifiesto": "6f0b8281db8522388169ed33172b21b6a82d12bcdd827290b4b078ff123a6522",
+    "archivos": [
+      {
+        "nombre": "semilla.rs",
+        "huella": "626564ec5aa2f9df50355bbe963a8eea19ceafb629ce46fd4ce777b8743c0d5a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:45:24.479Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "rustc --edition 2024 -O semilla.rs -o semilla && ./semilla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dos tablas corrientes:  hashes distintos\ndos tablas sin semilla: el mismo hash\n",
+      "errores": ""
+    }
+  ]
+}

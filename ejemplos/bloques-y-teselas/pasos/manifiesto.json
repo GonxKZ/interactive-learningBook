@@ -1,0 +1,42 @@
+{
+  "id": "bloques-y-teselas/pasos",
+  "titulo": "Recorrer a saltos de 256 y de 257",
+  "archivos": [
+    "pasos.c",
+    "contar.sh",
+    "repartir.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Lo que falla con cada paso",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 pasos.c -o pasos && sh contar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "272"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "repartir",
+      "titulo": "En cuántos conjuntos caen",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra repartir.cpp -o repartir && ./repartir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "272"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

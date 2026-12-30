@@ -1,0 +1,49 @@
+{
+  "id": "arboles-equilibrados/formas",
+  "huella": "98321576d2fd0e1ee1671d757906937f5a32020300bd22aafa8aa0b03a76e6b1",
+  "huellas": {
+    "manifiesto": "faa135a892cd2dd8a66c37cbd909d834de83a10ec8ad0ca5bc26bbea13b9086e",
+    "archivos": [
+      {
+        "nombre": "nodo.hpp",
+        "huella": "1d43edccfb2d3879e60cc5f79b6584affa8ce9041ff074334ebc36ac68addfc6"
+      },
+      {
+        "nombre": "arboles.hpp",
+        "huella": "a46267cd875e27a8790457fb88464d9b5e3abd95be2455725e2ab6f10df92c86"
+      },
+      {
+        "nombre": "comparar.cpp",
+        "huella": "01db6526547296defe694cf03169502aefd21961723ff8c37993825f6e4a3131"
+      },
+      {
+        "nombre": "comprobar.cpp",
+        "huella": "36b23a568621eed7e70de63ddcc74c0a49215cd8fde2dfbb642bb5b5ef6976ae"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:41:13.899Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "comparar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 comparar.cpp -o comparar && ./comparar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un millón de claves, log2 = 19.9\n\nen un orden cualquiera\n            altura     media   giros por inserción\nsimple           48     25.30\nAVL              24     19.34        0.70\nrojinegro        24     19.43        0.58\nLLRB             29     19.59        1.19\ntreap            49     24.98        2.00\n\nde menor a mayor\n            altura     media   giros por inserción\nAVL              20     18.95        1.00\nrojinegro        37     19.33        1.00\nLLRB             20     18.95        1.00\ntreap            45     24.75        1.00\n",
+      "errores": ""
+    },
+    {
+      "id": "comprobar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 comprobar.cpp -o comprobar && ./comprobar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2000 juegos de claves al azar, con todas las reglas comprobadas tras cada inserción\n",
+      "errores": ""
+    }
+  ]
+}

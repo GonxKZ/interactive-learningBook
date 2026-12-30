@@ -1,0 +1,83 @@
+{
+  "id": "unidades-de-traduccion/construccion",
+  "huella": "86d50c7c58af75fe726b08e2b6db07daa07f2eac13e46ea68d9b355f848a9ad0",
+  "huellas": {
+    "manifiesto": "fd881a23ac5e8e83e377f3f0e05184755689275b9ebb89b8f1714a5eccb4d82e",
+    "archivos": [
+      {
+        "nombre": "build.ninja",
+        "huella": "9edf345c4ba5c277abbb91a04f6889da3a1a6271208d7c88832a38d4bc48a566"
+      },
+      {
+        "nombre": "CMakeLists.txt",
+        "huella": "8ffab4ea847bb2ca3c66fd91c5f8762c356abec891b71a56858ab53fbaaa4839"
+      },
+      {
+        "nombre": "meson.build",
+        "huella": "e0b1057736f6f9700e73a8cb9a9ac4f968f3858ec9c057416b682423db2d995c"
+      },
+      {
+        "nombre": "particulas.h",
+        "huella": "accea61fb6f5cf22ccb997a46179e20372221edeb4c5924418fedccee97a90f6"
+      },
+      {
+        "nombre": "fisica.c",
+        "huella": "97054c64889a737ff139a6d6480b0212b75d31691d191b4e9fea4a73844f29cc"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "c5937b5bfc44d1a0e34605de3f51ff3130f35b12dcae67f64fe053cc299306d4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:47:48.900Z",
+  "herramientas": {
+    "cmake": "cmake version 4.2.3",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "make": "GNU Make 4.4.1",
+    "ninja": "1.13.2"
+  },
+  "pasos": [
+    {
+      "id": "ninja",
+      "orden": "ninja -j1 -v\nninja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[1/3] gcc -std=c23 -MMD -MF principal.o.d -c principal.c -o principal.o\n[2/3] gcc -std=c23 -MMD -MF fisica.o.d -c fisica.c -o fisica.o\n[3/3] gcc principal.o fisica.o -lm -o particulas\nninja: no work to do.\n",
+      "errores": ""
+    },
+    {
+      "id": "ninja-cabecera",
+      "orden": "touch particulas.h\nninja -j1 -d explain 2>&1 | sed -E 's/ \\([0-9]+ vs [0-9]+\\)//' | grep -v dirty",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ninja explain: output principal.o older than most recent input particulas.h\n[1/3] gcc -std=c23 -MMD -MF principal.o.d -c principal.c -o principal.o\nninja explain: output fisica.o older than most recent input particulas.h\n[2/3] gcc -std=c23 -MMD -MF fisica.o.d -c fisica.c -o fisica.o\n[3/3] gcc principal.o fisica.o -lm -o particulas\n",
+      "errores": ""
+    },
+    {
+      "id": "cmake",
+      "orden": "cmake -G Ninja -B con-cmake > /dev/null\nwc -l CMakeLists.txt con-cmake/build.ninja | sed '$d'\nninja -j1 -C con-cmake",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    5 CMakeLists.txt\n  151 con-cmake/build.ninja\nninja: Entering directory `con-cmake'\n[1/3] Building C object CMakeFiles/particulas.dir/principal.c.o\n[2/3] Building C object CMakeFiles/particulas.dir/fisica.c.o\n[3/3] Linking C executable particulas\n",
+      "errores": ""
+    },
+    {
+      "id": "meson",
+      "orden": "meson setup con-meson &> /dev/null\nwc -l meson.build con-meson/build.ninja | sed '$d'\nninja -j1 -C con-meson",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   4 meson.build\n 121 con-meson/build.ninja\nninja: Entering directory `con-meson'\n[1/3] Compiling C object particulas.p/principal.c.o\n[2/3] Compiling C object particulas.p/fisica.c.o\n[3/3] Linking target particulas\n",
+      "errores": ""
+    },
+    {
+      "id": "cmake-make",
+      "orden": "cmake -G \"Unix Makefiles\" -B con-make > /dev/null\nmake -C con-make | sed \"s|$PWD/||\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "make: Entering directory 'con-make'\n[ 33%] Building C object CMakeFiles/particulas.dir/principal.c.o\n[ 66%] Building C object CMakeFiles/particulas.dir/fisica.c.o\n[100%] Linking C executable particulas\n[100%] Built target particulas\nmake: Leaving directory 'con-make'\n",
+      "errores": ""
+    }
+  ]
+}

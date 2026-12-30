@@ -1,0 +1,39 @@
+{
+  "id": "dibujar-menos/malla",
+  "titulo": "Una roca que se deshace arista a arista",
+  "archivos": [
+    "progresiva.hpp",
+    "progresiva.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "errores",
+      "titulo": "Quitar la que menos estropea o una al azar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror progresiva.cpp -o progresiva && ./progresiva errores",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2560"
+        }
+      },
+      "limites": {
+        "segundos": 400
+      }
+    },
+    {
+      "id": "volver",
+      "titulo": "Rehacerla entera",
+      "orden": "./progresiva volver",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "igual bit a bit"
+        }
+      },
+      "limites": {
+        "segundos": 200
+      }
+    }
+  ],
+  "determinista": true
+}

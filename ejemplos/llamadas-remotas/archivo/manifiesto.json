@@ -1,0 +1,33 @@
+{
+  "id": "llamadas-remotas/archivo",
+  "titulo": "Dónde se comprueba que un archivo ha llegado bien",
+  "archivos": [
+    "archivo.py",
+    "extremos.py"
+  ],
+  "pasos": [
+    {
+      "id": "archivo",
+      "titulo": "Copiar por una pasarela averiada",
+      "orden": "python3 archivo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "comprobando los extremos: 0 estropeados"
+        }
+      }
+    },
+    {
+      "id": "extremos",
+      "titulo": "Repetir el archivo o el paquete",
+      "orden": "python3 extremos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cada paquete"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

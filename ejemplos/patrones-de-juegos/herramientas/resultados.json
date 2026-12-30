@@ -1,0 +1,65 @@
+{
+  "id": "patrones-de-juegos/herramientas",
+  "huella": "ed6ae90cea4004d524039b7c1c524cb3351616deb4e92b3e7984dbd7045416c6",
+  "huellas": {
+    "manifiesto": "035910b8c00d00a37b52bd7e7736c8fdcdb96b1313d0985029b4e49ab1d2d840",
+    "archivos": [
+      {
+        "nombre": "herramienta.hpp",
+        "huella": "0edc329c2ab4e3b4c0957bef9248082911cbde2b0e986c55f3eeccd99e71678a"
+      },
+      {
+        "nombre": "herramienta.cpp",
+        "huella": "0dc7362e676232630a36e5d3dca917ce2a0499ff4e97fcebc509d927bd6a01d7"
+      },
+      {
+        "nombre": "iman.cpp",
+        "huella": "60f406b42c3987a9c57b9939f58b7bd765caea178dd04f3095d2309d047eacf8"
+      },
+      {
+        "nombre": "bola.cpp",
+        "huella": "7a9dc3fca41cbc3589069113a6a2e87d00d509f252f90293047ef41109807047"
+      },
+      {
+        "nombre": "soplete.cpp",
+        "huella": "be27515b5536e31d0a21ca4418088101223235eb02ef01816b6c1dbae08661e8"
+      },
+      {
+        "nombre": "suelta.cpp",
+        "huella": "70a4fcd6185f642f52cd5a2b5e28f4c0e966bdfc9828b25ba64cf8a5343b7199"
+      },
+      {
+        "nombre": "grafico.hpp",
+        "huella": "34ace9f9c3bd9c2764086e0734db6e002e4f360cb8882b5c6f032fc846687cbd"
+      },
+      {
+        "nombre": "sonido.hpp",
+        "huella": "c5709ccf52c230e1c5f80b01bdb946da99959788ac6f860f83ef91fd67b4cd47"
+      },
+      {
+        "nombre": "mundo.hpp",
+        "huella": "d25479456fb7360a0f3e59e82c0995e130c6bd7017185fbbfd3b37c331b8762d"
+      },
+      {
+        "nombre": "depende.sh",
+        "huella": "a1477009c6d43e2a69eaef1031442a29197245aafe1c2969a694f2597e1fd1b9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:40:22.786Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "depende",
+      "orden": "bash depende.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sonido.hpp       herramienta suelta\ngrafico.hpp      herramienta suelta\nmundo.hpp        herramienta suelta\nherramienta.hpp  bola herramienta iman soplete\n",
+      "errores": ""
+    }
+  ]
+}

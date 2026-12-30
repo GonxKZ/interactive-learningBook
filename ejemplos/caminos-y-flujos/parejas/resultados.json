@@ -1,0 +1,53 @@
+{
+  "id": "caminos-y-flujos/parejas",
+  "huella": "2b2fc862ac1493fb50b1bd0729940c10efee5485b617dcf9a231055400aa361b",
+  "huellas": {
+    "manifiesto": "771abd3f11188c8fd2abe373dae727aa861918779e793c509efc77c196c4e3f6",
+    "archivos": [
+      {
+        "nombre": "red.hpp",
+        "huella": "15b8f093f092cab32c920e8e6703fc261720d646be0010215d6806b6d5e9cc24"
+      },
+      {
+        "nombre": "dinic.hpp",
+        "huella": "7a266f6232e9ea0cb840b0718f5314c4b30144570112df428a335d0af31e3843"
+      },
+      {
+        "nombre": "parejas.hpp",
+        "huella": "cb712f1521cbfee9ce3bc97071ba71f3be82d06a8e7116f4f5e4bb57d38f7662"
+      },
+      {
+        "nombre": "turnos.cpp",
+        "huella": "9e580bf267e5584d380b50e5c474984aac5eedf7c37975a9356241a9f74b5975"
+      },
+      {
+        "nombre": "probar.cpp",
+        "huella": "54dd8962dd80ffa471e6fd439079e72b788be5e83af90b774f2b11e65149bc54"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:20:26.767Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "turnos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 turnos.cpp -o turnos && ./turnos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ana   lunes\nBea   miércoles\nCiro  martes\nDora  jueves\nEloy  sin turno\n\nno hay más porque Ana Ciro Eloy solo pueden lunes martes\n",
+      "errores": ""
+    },
+    {
+      "id": "probar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -O1 -fsanitize=address,undefined probar.cpp -o probar && ./probar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3000 repartos y 6800 parejas, y nunca cabían más\n",
+      "errores": ""
+    }
+  ]
+}

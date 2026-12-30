@@ -1,0 +1,30 @@
+{
+  "id": "punteros-inteligentes/apoyo",
+  "titulo": "owner y not_null, en pequeño",
+  "archivos": [
+    "apoyo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Pasar un puntero que puede ser nulo",
+      "orden": "g++ -std=c++23 -Wall -Wextra apoyo.cpp -o apoyo && ./apoyo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un not_null no puede ser nulo"
+        }
+      }
+    },
+    {
+      "id": "nulo",
+      "titulo": "Pasar un nulo a la vista",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -DNULO -c apoyo.cpp 2>&1 | grep error; exit 1",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of deleted function"
+      }
+    }
+  ],
+  "determinista": true
+}

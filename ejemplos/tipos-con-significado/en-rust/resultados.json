@@ -1,0 +1,29 @@
+{
+  "id": "tipos-con-significado/en-rust",
+  "huella": "d540633c6a682729ec5e17c6b970396c29c6bc01fa403b968e55bce0f6dc968c",
+  "huellas": {
+    "manifiesto": "a3a8d0f4283b93590c96fdbae566d1f9b26bd19a2ec3494941419416d12e5d9f",
+    "archivos": [
+      {
+        "nombre": "ids.rs",
+        "huella": "b9bfb22362f2c4185fe0e93f50fd6890fbba58e5c081953ea543345188455083"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:50:43.455Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "rustc",
+      "orden": "rustc --edition 2024 ids.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0308]: mismatched types\n  --> ids.rs:10:22\n   |\n10 |     eliminar_usuario(proyecto);\n   |     ---------------- ^^^^^^^^ expected `IdUsuario`, found `IdProyecto`\n   |     |\n   |     arguments to this function are incorrect\n   |\nnote: function defined here\n  --> ids.rs:4:4\n   |\n 4 | fn eliminar_usuario(usuario: IdUsuario) {\n   |    ^^^^^^^^^^^^^^^^ ------------------\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0308`.\n"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "id": "c-frente-a-cpp/sin-decir-struct",
+  "titulo": "Usar una struct sin la palabra struct",
+  "archivos": [
+    "punto.c",
+    "typedef.c",
+    "tapa.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Como C, en GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra -c punto.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "unknown type name ‘punto’"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Como C, en Clang",
+      "orden": "clang -std=c23 -Wall -Wextra -c punto.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "must use 'struct' tag to refer to type 'punto'"
+      }
+    },
+    {
+      "id": "cpp",
+      "titulo": "Como C++, en los dos",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra -x c++ -c punto.c && echo \"$c lo acepta\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "g++ lo acepta\nclang++ lo acepta"
+        }
+      }
+    },
+    {
+      "id": "typedef",
+      "titulo": "Con typedef, en los cuatro",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra -c typedef.c && echo \"$c lo acepta\"; done; for c in g++ clang++; do $c -std=c++23 -Wall -Wextra -x c++ -c typedef.c && echo \"$c lo acepta\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gcc lo acepta\nclang lo acepta\ng++ lo acepta\nclang++ lo acepta"
+        }
+      }
+    },
+    {
+      "id": "tapa-c",
+      "titulo": "Una struct dentro de otra, como C",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra -c tapa.c && echo \"$c lo acepta\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gcc lo acepta\nclang lo acepta"
+        }
+      }
+    },
+    {
+      "id": "tapa-cpp",
+      "titulo": "Una struct dentro de otra, como C++",
+      "orden": "g++ -std=c++23 -Wall -Wextra -x c++ -c tapa.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "has initializer but incomplete type"
+      }
+    }
+  ],
+  "determinista": true
+}

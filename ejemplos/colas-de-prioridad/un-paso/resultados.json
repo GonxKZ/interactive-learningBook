@@ -1,0 +1,29 @@
+{
+  "id": "colas-de-prioridad/un-paso",
+  "huella": "3c36bae229e70264dc85bda33dadca3bf19b95937b18a21b1d3b735922602902",
+  "huellas": {
+    "manifiesto": "70c9f7646e17a91b60564c54954dfc1ec6c2cce4cfa6e390dde6e3f9a99af53d",
+    "archivos": [
+      {
+        "nombre": "sacar.cpp",
+        "huella": "a35427edd281810a4674348f1e0a6ea2c9723287fd19549ff922bf8e588e6ff3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:10:47.207Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra sacar.cpp -o sacar && ./sacar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ha salido el 3, y quedan 7 9 12 18 31 40 60\n",
+      "errores": ""
+    }
+  ]
+}

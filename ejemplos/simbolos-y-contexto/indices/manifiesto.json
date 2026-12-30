@@ -1,0 +1,48 @@
+{
+  "id": "simbolos-y-contexto/indices",
+  "titulo": "Dos índices separados por una coma",
+  "determinista": true,
+  "archivos": [
+    "coma.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cpp17",
+      "titulo": "Con C++17",
+      "orden": "g++ -std=c++17 coma.cpp -o coma && ./coma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1"
+        }
+      }
+    },
+    {
+      "id": "cpp20",
+      "titulo": "Con C++20",
+      "orden": "g++ -std=c++20 -c coma.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "is deprecated"
+      }
+    },
+    {
+      "id": "cpp23",
+      "titulo": "Con C++23 y Clang",
+      "orden": "clang++ -std=c++23 -c coma.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "does not provide a subscript operator"
+      }
+    },
+    {
+      "id": "cpp23-gcc",
+      "titulo": "Con C++23 y GCC",
+      "orden": "g++ -std=c++23 coma.cpp -o coma && ./coma",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "changed meaning"
+      }
+    }
+  ]
+}

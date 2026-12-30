@@ -1,0 +1,58 @@
+{
+  "id": "leer-cualquier-linea/siete",
+  "huella": "289be5f2357bb1beaee098365d8921394546d33ac61887d0b711c97b592bb0f6",
+  "huellas": {
+    "manifiesto": "cb1df3719af269980d2fef7df83099e765085abc52ae037080c9078e0aa183b6",
+    "archivos": [
+      {
+        "nombre": "siete.cpp",
+        "huella": "c8b98433f62f6c7f8a22fcc499529b615b387293edf599696e049c6b656ea5bd"
+      },
+      {
+        "nombre": "seis.cpp",
+        "huella": "bfb9099a6f908cfce6197807f6ef1bb06b9b348c9cde84e0078437d21457cea0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-24T18:25:56.417Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "siete",
+      "orden": "g++ -std=c++23 -Wall -Wextra siete.cpp -o siete && ./siete",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1. 11\n2. 2\n3. true\n4. 195\n5. 5\n6. 4\n7. se puede cambiar\n",
+      "errores": ""
+    },
+    {
+      "id": "siete-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra siete.cpp -o siete && ./siete",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1. 11\n2. 2\n3. true\n4. 195\n5. 5\n6. 4\n7. se puede cambiar\n",
+      "errores": ""
+    },
+    {
+      "id": "cola",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c seis.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "seis.cpp: In instantiation of ‘void medir(const T&) [with T = Cola]’:\nseis.cpp:12:19:   required from here\n   12 | int main() { medir(Cola{}); }\n      |              ~~~~~^~~~~~~~\nseis.cpp:5:54: error: passing ‘const Cola’ as ‘this’ argument discards qualifiers [-fpermissive]\n    5 | void medir(T const& x) { std::println(\"6. {}\", x.size()); }\n      |                                                ~~~~~~^~\nseis.cpp:9:9: note:   in call to ‘int Cola::size()’\n    9 |     int size() { return cuantos; }\n      |         ^~~~\n"
+    },
+    {
+      "id": "cola-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c seis.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "seis.cpp:5:48: error: 'this' argument to member function 'size' has type 'const Cola', but function is not marked const\n    5 | void medir(T const& x) { std::println(\"6. {}\", x.size()); }\n      |                                                ^\nseis.cpp:12:14: note: in instantiation of function template specialization 'medir<Cola>' requested here\n   12 | int main() { medir(Cola{}); }\n      |              ^\nseis.cpp:9:9: note: 'size' declared here\n    9 |     int size() { return cuantos; }\n      |         ^\n1 error generated.\n"
+    }
+  ]
+}

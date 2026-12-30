@@ -418,6 +418,21 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
     (el === null ? [] : recortesDe(el))
       .filter(({ desplazable }) => desplazable)
       .map(({ elemento, caja }) => ({ elemento: registrar(elemento), caja }));
+  /**
+   * Por dónde se ven a la vez dos elementos: las cajas de lo que se desplaza con uno y no con el otro. Lo que va
+   * dentro de lo mismo se desplaza junto, y se compara aunque ahora no se vea.
+   */
+  const dondeSeVenLosDos = (uno: Element, otro: Element): readonly Caja[] =>
+    (
+      [
+        [uno, otro],
+        [otro, uno],
+      ] as const
+    ).flatMap(([suyo, ajeno]) =>
+      recortesDe(suyo)
+        .filter(({ desplazable, elemento }) => desplazable && !elemento.contains(ajeno))
+        .map(({ caja }) => caja),
+    );
 
   // ---------------------------------------------------------------------------------------------
   // Letra: tamaño real en pantalla y tinta
@@ -700,6 +715,17 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
       // Lo que queda oculto del todo por algo que no se desplaza suele estar escondido a propósito. Se
       // apunta aparte: si otra línea del mismo bloque asoma por el mismo sitio, el párrafo está cortado.
       const fijos = cadena.filter((r) => !r.desplazable);
+      /**
+       * Lo que le llega de la línea a algo que no se desliza: lo que dejan ver los trozos que sí se deslizan dentro de
+       * él. `null` si no le llega nada. La cadena va de fuera adentro.
+       */
+      const loQueLeLlega = (este: Recorte): Caja | null =>
+        cadena
+          .slice(cadena.indexOf(este) + 1)
+          .reduce<Caja | null>(
+            (queda, otro) => (queda !== null && otro.desplazable ? interseccion(queda, otro.caja) : queda),
+            tinta,
+          );
       const grupo = grupoDe(el, base);
       let alVista: Caja = tinta;
       let escondePor: (typeof fijos)[number] | null = null;
@@ -712,8 +738,10 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
         alVista = queda;
       }
       if (escondePor !== null) {
-        // Lo que esconden unos puntos suspensivos ya cuenta en la elipsis.
-        if (!escondePor.elipsis && escondidos.length < MAXIMO_DE_ESCONDIDOS) {
+        // Lo que esconden unos puntos suspensivos ya cuenta en la elipsis, y a lo que esconde un trozo que se desliza
+        // se llega deslizándolo.
+        const loEscondeEl = !escondePor.elipsis && loQueLeLlega(escondePor) !== null;
+        if (loEscondeEl && escondidos.length < MAXIMO_DE_ESCONDIDOS) {
           escondidos.push({
             elemento: registrar(el),
             grupo,
@@ -752,7 +780,10 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
         contenedor: contenedor === null ? null : registrar(contenedor),
         recortes: fijos
           .filter((r) => !r.elipsis)
-          .map((r) => ({ elemento: registrar(r.elemento), caja: r.caja })),
+          .flatMap((r) => {
+            const llega = loQueLeLlega(r);
+            return llega === null ? [] : [{ elemento: registrar(r.elemento), caja: r.caja, llega }];
+          }),
         deshabilitado,
         fijo,
         enCapaSuperior: capa,
@@ -764,7 +795,26 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
     }
   }
 
-  // Los campos de formulario pintan su texto por dentro: se mide la caja de contenido entera.
+  /**
+   * Los campos de formulario pintan su texto por dentro, y no hay nodo que preguntar. En los de una línea va centrado en
+   * la caja de contenido. En los demás empieza por arriba, y vale la caja entera.
+   */
+  const tintaDeCampo = (campo: Element, texto: string, contenido: DOMRect): DOMRect => {
+    if (campo instanceof HTMLTextAreaElement) return contenido;
+    prepararPincel(estilo(campo));
+    const letra = pincel.measureText(texto.trim());
+    const escala = escalaHtml(campo);
+    const base =
+      contenido.top +
+      contenido.height / 2 +
+      ((letra.fontBoundingBoxAscent - letra.fontBoundingBoxDescent) / 2) * escala;
+    return new DOMRect(
+      contenido.left,
+      base - letra.actualBoundingBoxAscent * escala,
+      contenido.width,
+      (letra.actualBoundingBoxAscent + letra.actualBoundingBoxDescent) * escala,
+    );
+  };
   for (const campo of document.querySelectorAll('input, textarea, select')) {
     if (!(
       campo instanceof HTMLInputElement ||
@@ -795,13 +845,21 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
     );
     const fijo = esFijo(campo);
     const caja = enDocumento(contenido, fijo);
+    const tinta = enDocumento(tintaDeCampo(campo, texto, contenido), fijo);
+    // Si está dentro de algo que se desliza, lo que se ve ahora es lo que cabe en su ventana, como en el resto del texto.
+    const aLaVista = recortesDe(campo)
+      .filter(({ desplazable }) => desplazable)
+      .reduce<Caja | null>(
+        (queda, { caja: ventana }) => (queda === null ? null : interseccion(queda, ventana)),
+        tinta,
+      );
     const color = aRgba(cssColor);
     textos.push({
       elemento: registrar(campo),
       grupo: idDeGrupo(campo),
       caja,
-      tinta: caja,
-      visible: caja,
+      tinta,
+      visible: aLaVista,
       texto,
       tamano: numero(cs.fontSize) * escalaHtml(campo),
       negrita: numero(cs.fontWeight, 400) >= 700,
@@ -1194,6 +1252,13 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
     for (const { svg, caja: cajaSvg } of svgs) {
       if (svg !== propio && (textoSvg !== null || conFondo)) continue;
       if (interseccion(tinta, cajaSvg) === null) continue;
+      const zonas = dondeSeVenLosDos(svg, el);
+      const aLaVista = puntos.filter((p) =>
+        zonas.every(
+          (zona) => p.x >= zona.x && p.x <= zona.x + zona.ancho && p.y >= zona.y && p.y <= zona.y + zona.alto,
+        ),
+      );
+      if (aLaVista.length === 0) continue;
       const todas = formas(svg);
       for (const forma of todas) {
         if (interseccion(tinta, forma.caja) === null) continue;
@@ -1211,7 +1276,7 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
         let enRelleno = 0;
         let enMarcador = 0;
         let validos = 0;
-        for (const p of puntos) {
+        for (const p of aLaVista) {
           const vx = p.x - window.scrollX;
           const vy = p.y - window.scrollY;
           const tapadoEntre = entre.some((o) => {
@@ -1303,6 +1368,8 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
       fijos.push({ elemento: registrar(el), zonas: zonasQuePinta(el), desde: 0, hasta: null });
       continue;
     }
+    // Se pega a lo que se desplaza por dentro, y no a la ventana: una cabecera, a su tabla.
+    if (recortesDe(el).some((r) => r.desplazable && r.elemento !== el)) continue;
     // Pegajoso: dónde estaría sin pegarse, y entre qué desplazamientos se pega.
     if (!(el instanceof HTMLElement)) continue;
     const previo = el.style.getPropertyValue('position');

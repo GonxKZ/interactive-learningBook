@@ -1,0 +1,33 @@
+{
+  "id": "historia-de-c/incrustar",
+  "titulo": "Un archivo dentro del programa",
+  "archivos": [
+    "firma.c",
+    "datos.bin"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "En los dos",
+      "orden": "gcc -std=c23 -Wall -Wextra firma.c -o firma && ./firma && clang -std=c23 -Wall -Wextra firma.c -o firma && ./firma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4 bytes: 65 66 67 68"
+        }
+      }
+    },
+    {
+      "id": "objeto",
+      "titulo": "Los bytes, en el archivo objeto",
+      "orden": "gcc -std=c23 -c firma.c && objdump -s -j .rodata firma.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "41424344"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

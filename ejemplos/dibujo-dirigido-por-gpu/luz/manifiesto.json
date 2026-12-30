@@ -1,0 +1,39 @@
+{
+  "id": "dibujo-dirigido-por-gpu/luz",
+  "titulo": "La luz que se guarda y los rayos que se reparten",
+  "archivos": [
+    "cache.cpp",
+    "sondas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cache",
+      "titulo": "Qué trozos se rehacen en cada fotograma",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cache.cpp -o cache && ./cache",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "por turno"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "sondas",
+      "titulo": "Un rayo por píxel o una sonda cada 16",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror sondas.cpp -o sondas && ./sondas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "64 en cada sonda"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    }
+  ],
+  "determinista": true
+}

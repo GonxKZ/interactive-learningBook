@@ -1,0 +1,23 @@
+{
+  "id": "openssl-2025-news-3-5-0",
+  "title": "OpenSSL 3.5.0: NEWS",
+  "authors": ["The OpenSSL Project"],
+  "year": 2025,
+  "first_year": 2025,
+  "edition": "notas de la versión 3.5.0",
+  "opened": "2026-12-23",
+  "chapters": ["pila-de-red"],
+  "category": "especificacion",
+  "topic_folder": "03_sistema_operativo_y_memoria_virtual",
+  "subtopics": ["red", "cifrado"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://github.com/openssl/openssl/blob/refs/tags/openssl-3.5.0/NEWS.md",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "Apache License 2.0",
+  "license_family": "Apache-2.0",
+  "related_ids": [],
+  "why_essential": "Dice qué claves manda OpenSSL en el primer mensaje de TLS 1.3 si nadie le pide otra cosa.",
+  "web_ready_summary": "Lista de cambios de OpenSSL 3.5, la primera que ofrece X25519MLKEM768 sin configurar nada."
+}

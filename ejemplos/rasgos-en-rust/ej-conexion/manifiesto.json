@@ -1,0 +1,43 @@
+{
+  "id": "rasgos-en-rust/ej-conexion",
+  "titulo": "Una conexión que hay que identificar",
+  "archivos": [
+    "tipos.rs",
+    "lista.rs",
+    "con-enum.rs"
+  ],
+  "pasos": [
+    {
+      "id": "tipos",
+      "titulo": "El estado en el tipo",
+      "orden": "rustc --edition 2024 tipos.rs && ./tipos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ada envía «hola» a correo"
+        }
+      }
+    },
+    {
+      "id": "lista",
+      "titulo": "Dos estados en un vector",
+      "orden": "rustc --edition 2024 lista.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0308]"
+      }
+    },
+    {
+      "id": "con-enum",
+      "titulo": "Con un enum",
+      "orden": "rustc --edition 2024 con-enum.rs && ./con-enum",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "correo: falta identificarse"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

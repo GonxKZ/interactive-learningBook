@@ -1,0 +1,29 @@
+{
+  "id": "objetos/tarifa",
+  "huella": "495be6cbb26434167d6862fad78b0b37463aa5365db1a94350e0582aaecefa58",
+  "huellas": {
+    "manifiesto": "39bf107e04abd148f8e95324f0d756ce76d65f9c93aa48390dfb09111c79c610",
+    "archivos": [
+      {
+        "nombre": "tarifa.cpp",
+        "huella": "4b52a38037e8fc89e75b0946acd6edd941532dbb4c564a6c42d3edc8e6b51f86"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:27:47.123Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra tarifa.cpp -o tarifa && ./tarifa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuota 2, tarifa 9\n",
+      "errores": ""
+    }
+  ]
+}

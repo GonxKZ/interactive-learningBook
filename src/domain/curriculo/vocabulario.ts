@@ -57,9 +57,17 @@ export function crearVocabulario(terminos: Iterable<NombresDeTermino>): (prosa: 
     }
   }
 
+  /** El libro tiene dos millones de palabras y unas decenas de miles distintas: cada una se mira una vez. */
+  const vistas = new Map<string, readonly string[]>();
+  const formasDe = (palabra: string): readonly string[] => {
+    const formas = vistas.get(palabra) ?? singulares(normalizar(palabra));
+    vistas.set(palabra, formas);
+    return formas;
+  };
+
   return ({ texto, linea }) => {
     const halladas = Array.from(texto.matchAll(PALABRA), (hallada) => ({
-      formas: singulares(normalizar(hallada[0])),
+      formas: formasDe(hallada[0]),
       desde: hallada.index,
       hasta: hallada.index + hallada[0].length,
     }));

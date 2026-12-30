@@ -1,0 +1,58 @@
+{
+  "id": "simbolos-y-contexto/using-y-using",
+  "huella": "9892cb3124433cb8185cf2e0fe95327c1c5d572d760821c0c24969ac96b84b0a",
+  "huellas": {
+    "manifiesto": "042bcdb5b4e1a5a700d68b8d4fad905e71f716b91886ca9209b9ea15d90a4078",
+    "archivos": [
+      {
+        "nombre": "declaracion.cpp",
+        "huella": "0abc739e8e68fa7bee014df64a4db3ffe7c9e3fe991d76bc3eeb39c4f2b12177"
+      },
+      {
+        "nombre": "directiva.cpp",
+        "huella": "d1f64e0096920c61b743816b038b2f2de12831c4e130cdb2f05662ab2f0f1e19"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:43:46.543Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "declaracion",
+      "orden": "g++ -std=c++23 -Wall -Wextra declaracion.cpp -o declaracion && ./declaracion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "60\n",
+      "errores": ""
+    },
+    {
+      "id": "declaracion-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra declaracion.cpp -o declaracion && ./declaracion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "60\n",
+      "errores": ""
+    },
+    {
+      "id": "directiva",
+      "orden": "g++ -std=c++23 -c directiva.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "directiva.cpp: In function ‘int main()’:\ndirectiva.cpp:13:24: error: reference to ‘pasos’ is ambiguous\n   13 |     std::println(\"{}\", pasos);\n      |                        ^~~~~\ndirectiva.cpp:8:5: note: candidates are: ‘int pasos’\n    8 | int pasos = 1000;\n      |     ^~~~~\ndirectiva.cpp:4:9: note:                 ‘int fisica::pasos’\n    4 |     int pasos = 60;\n      |         ^~~~~\n"
+    },
+    {
+      "id": "directiva-clang",
+      "orden": "clang++ -std=c++23 -c directiva.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "directiva.cpp:13:24: error: reference to 'pasos' is ambiguous\n   13 |     std::println(\"{}\", pasos);\n      |                        ^\ndirectiva.cpp:8:5: note: candidate found by name lookup is 'pasos'\n    8 | int pasos = 1000;\n      |     ^\ndirectiva.cpp:4:9: note: candidate found by name lookup is 'fisica::pasos'\n    4 |     int pasos = 60;\n      |         ^\n1 error generated.\n"
+    }
+  ]
+}

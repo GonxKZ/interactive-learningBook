@@ -1,0 +1,29 @@
+{
+  "id": "reflexion/ejercicios",
+  "huella": "873c8495681626f210fe0149dea1968ae0025e18a3b24f9e5441c7df91173569",
+  "huellas": {
+    "manifiesto": "038f98fb209094a4ea73f22f4b1ca23ea770b8e9ba72bc11196c9627ce379834",
+    "archivos": [
+      {
+        "nombre": "campos.cpp",
+        "huella": "4f5be625b1a5c047909fbf7a04131c566f44764d351abffc688126dd7154d246"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:50:16.344Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra campos.cpp -o campos && ./campos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "float x = 1\nfloat y = 2.5\nint vecinas = 7\ndouble masa = 0.25\n",
+      "errores": ""
+    }
+  ]
+}

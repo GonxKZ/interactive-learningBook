@@ -1,0 +1,37 @@
+{
+  "id": "patrones-clasicos-de-estructura/remoto",
+  "huella": "46536b995e0dc95bc839fbd7b4b5b1c605de3c64127bf84a90bfa5efbc90d4a9",
+  "huellas": {
+    "manifiesto": "64e4941ca560291e574b3bda52cfac4f9c478f5d2478be2e726ffce7203cfffb",
+    "archivos": [
+      {
+        "nombre": "tienda.py",
+        "huella": "c07fca03ceb1cf2cd3c240bb18838f00cb4ded1d7a713025a9eff9ca3c6b188f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:42:47.205Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "catalogo",
+      "orden": "python3 tienda.py catalogo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en otro ordenador, precio a precio   201 viajes   6030 ms\nen otro ordenador, todos juntos        1 viajes     30 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "compra",
+      "orden": "python3 tienda.py compra",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en este ordenador quedan 93 monedas\nen el otro quedan        86\ny con un recibo          93\n",
+      "errores": ""
+    }
+  ]
+}

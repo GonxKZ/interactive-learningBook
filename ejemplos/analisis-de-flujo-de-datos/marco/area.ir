@@ -1,0 +1,23 @@
+area(n, k)
+entrada:
+  t = mul_e n, k
+  i.cuenta = copia 0
+  i.limite = copia k
+  salta para.1.mira
+para.1.mira:
+  %5 = menor_e i.cuenta, i.limite
+  si %5, para.1.vuelta, para.1.fin
+para.1.vuelta:
+  gasta
+  i = copia i.cuenta
+  %7 = mayor_e i, 2
+  si %7, si.1.cierto, si.1.fin
+si.1.cierto:
+  %8 = mul_e n, k
+  t = suma_e t, %8
+  salta si.1.fin
+si.1.fin:
+  i.cuenta = suma_e i.cuenta, 1
+  salta para.1.mira
+para.1.fin:
+  devuelve t

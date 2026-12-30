@@ -1,0 +1,25 @@
+{
+  "id": "perfilar/dos-hilos",
+  "titulo": "Acelerar de verdad y perdonar tiempo",
+  "archivos": [
+    "dos-hilos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Dos hilos que se esperan",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -pthread dos-hilos.cpp -o dos-hilos && ./dos-hilos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "perdonados"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

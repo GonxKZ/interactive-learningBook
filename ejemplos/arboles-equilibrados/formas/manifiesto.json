@@ -1,0 +1,35 @@
+{
+  "id": "arboles-equilibrados/formas",
+  "titulo": "Cinco árboles con las mismas claves",
+  "archivos": [
+    "nodo.hpp",
+    "arboles.hpp",
+    "comparar.cpp",
+    "comprobar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "comparar",
+      "titulo": "Un millón de claves",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 comparar.cpp -o comparar && ./comparar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "rojinegro        37     19.33"
+        }
+      }
+    },
+    {
+      "id": "comprobar",
+      "titulo": "Las reglas de cada árbol, tras cada inserción",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 comprobar.cpp -o comprobar && ./comprobar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2000 juegos de claves al azar"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

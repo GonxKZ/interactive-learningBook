@@ -1,0 +1,50 @@
+{
+  "id": "analisis-sintactico/cuentas",
+  "titulo": "La misma cuenta en tres programas",
+  "archivos": ["cuenta.bc", "cuenta.js", "cuenta.py"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "python",
+      "titulo": "Python",
+      "orden": "python3 cuenta.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-4"
+        }
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "bc",
+      "titulo": "bc",
+      "orden": "bc cuenta.bc",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4"
+        }
+      },
+      "limites": {
+        "segundos": 20
+      }
+    },
+    {
+      "id": "node",
+      "titulo": "JavaScript",
+      "orden": "node cuenta.js 2>&1 | grep SyntaxError",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Unary"
+        }
+      },
+      "limites": {
+        "segundos": 20
+      }
+    }
+  ]
+}

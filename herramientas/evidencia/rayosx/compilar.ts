@@ -22,6 +22,7 @@ import { basesDe, guionDeEnlace, leerListado, MARCA, marcar, sinNumerar, sinSitu
 import type { LineaDeListado } from './listado.ts';
 import { contenidoDe, leerObjeto } from './objeto.ts';
 import type { LineaDeObjeto } from './objeto.ts';
+import { comoSinInformacion, SITUAR_EN_RUST } from './rust.ts';
 
 /** Lo que ha ido mal al generar una capa, dicho para el autor. */
 export class NoSePuedeRadiografiar extends Error {
@@ -42,7 +43,10 @@ const LINEAS_DE_ERROR = 12;
 /** Ejecuta un guion dentro del aislamiento con una carpeta de trabajo y devuelve lo que haya que leer de ella. */
 export async function enElTaller<T>(
   { entorno, carpeta }: Taller,
-  usar: (ejecutar: (guion: string, que: string) => Promise<void>, ruta: (nombre: string) => string) => Promise<T>,
+  usar: (
+    ejecutar: (guion: string, que: string) => Promise<void>,
+    ruta: (nombre: string) => string,
+  ) => Promise<T>,
 ): Promise<T> {
   const taller = await mkdtemp(join(tmpdir(), 'estratos-rayosx-'));
   const ejecutar = async (guion: string, que: string): Promise<void> => {
@@ -57,14 +61,56 @@ export async function enElTaller<T>(
     if (cortado !== null) throw new NoSePuedeRadiografiar(`${que} se ha pasado de ${cortado}`);
     if (codigo === 0) return;
     const lineas = errores.trim().split('\n');
-    const mas = lineas.length > LINEAS_DE_ERROR ? '\n…' : '';
-    throw new NoSePuedeRadiografiar(`${que} ha fallado:\n${lineas.slice(0, LINEAS_DE_ERROR).join('\n')}${mas}`);
+    // Si no caben todas, los avisos que haya delante del primer error sobran.
+    const primero =
+      lineas.length > LINEAS_DE_ERROR ? lineas.findIndex((linea) => /\berror\b/iu.test(linea)) : 0;
+    const suyas = lineas.slice(Math.max(primero, 0));
+    const mas = suyas.length > LINEAS_DE_ERROR ? '\n…' : '';
+    throw new NoSePuedeRadiografiar(
+      `${que} ha fallado:\n${suyas.slice(0, LINEAS_DE_ERROR).join('\n')}${mas}`,
+    );
   };
   try {
     return await usar(ejecutar, (nombre) => join(taller, nombre));
   } finally {
     await rm(taller, { recursive: true, force: true });
   }
+}
+
+/** Cómo se le pide cada cosa a un compilador. */
+interface Mandos {
+  /** Escribe el ensamblador en un archivo; con `situado`, dice además de dónde sale cada instrucción. */
+  readonly ensamblador: (salida: string, situado: boolean) => string;
+  readonly objeto: (salida: string) => string;
+  /** Quita del ensamblador situado lo que el compilador añade solo por llevar información. */
+  readonly retocar: (situado: string, limpio: string) => string;
+  /** Convierte un ensamblador en un objeto. */
+  readonly ensamblar: (entrada: string, salida: string) => string;
+}
+
+/**
+ * Si el compilador no sabe de dónde sale una instrucción, no lo dice, y parece que sale de donde la anterior. A LLVM se
+ * le puede pedir que lo diga. A GCC, que enseñe cada instrucción por dentro.
+ */
+function mandosDe(compilador: string, archivo: string): Mandos {
+  if (compilador.startsWith('rustc')) {
+    const queLoDiga = `${SITUAR_EN_RUST} -C llvm-args=-use-unknown-locations=Enable `;
+    return {
+      ensamblador: (salida, situado) =>
+        `${compilador} ${situado ? queLoDiga : ''}--emit=asm -o ${salida} ${archivo}`,
+      objeto: (salida) => `${compilador} --emit=obj -o ${salida} ${archivo}`,
+      retocar: comoSinInformacion,
+      ensamblar: (entrada, salida) => `clang -c -o ${salida} ${entrada}`,
+    };
+  }
+  const queLoDiga = compilador.startsWith('clang') ? ' -mllvm -use-unknown-locations=Enable' : '';
+  return {
+    ensamblador: (salida, situado) =>
+      `${compilador}${situado ? ` -g${queLoDiga}` : ''} -S -o ${salida} ${archivo}`,
+    objeto: (salida) => `${compilador} -c -o ${salida} ${archivo}`,
+    retocar: (situado) => situado,
+    ensamblar: (entrada, salida) => `${compilador} -c -o ${salida} ${entrada}`,
+  };
 }
 
 export interface Compilacion {
@@ -122,23 +168,22 @@ export function compilar(taller: Taller, compilacion: Compilacion): Promise<Comp
   const { compilador, archivo, desensamblador } = compilacion;
   return enElTaller(taller, async (ejecutar, ruta) => {
     const leer = (nombre: string): Promise<string> => readFile(ruta(nombre), 'utf8');
-    // Si el compilador no sabe de dónde sale una instrucción, no lo dice, y parece que sale de donde la anterior.
-    // A Clang se le puede pedir que lo diga. A GCC, que enseñe cada instrucción por dentro.
-    const deClang = compilador.startsWith('clang');
-    const queLoDiga = deClang ? ' -mllvm -use-unknown-locations=Enable' : '';
+    const deLlvm = !compilador.startsWith('g');
+    const mandos = mandosDe(compilador, archivo);
     await ejecutar(
       [
-        `${compilador} -S -o $T/limpio.s ${archivo}`,
-        `${compilador} -g${queLoDiga} -S -o $T/depurado.s ${archivo} 2>/dev/null`,
-        ...(deClang ? [] : [`${compilador} -g -dP -S -o $T/por-dentro.s ${archivo} 2>/dev/null`]),
-        `${compilador} -c -o $T/limpio.o ${archivo} 2>/dev/null`,
+        mandos.ensamblador('$T/limpio.s', false),
+        `${mandos.ensamblador('$T/depurado.s', true)} 2>/dev/null`,
+        ...(deLlvm ? [] : [`${compilador} -g -dP -S -o $T/por-dentro.s ${archivo} 2>/dev/null`]),
+        `${mandos.objeto('$T/limpio.o')} 2>/dev/null`,
         `${desensamblador} $T/limpio.o > $T/limpio.txt`,
       ].join('\n'),
-      `«${compilador} -S ${archivo}»`,
+      `«${mandos.ensamblador('-', false)}»`,
     );
-    const depurado = await leer('depurado.s');
-    const [limpio, conDepuracion] = [leerListado(await leer('limpio.s')), leerListado(depurado)];
-    const situadas = deClang ? conDepuracion.lineas : sinSituar(await leer('por-dentro.s'));
+    const textoLimpio = await leer('limpio.s');
+    const depurado = mandos.retocar(await leer('depurado.s'), textoLimpio);
+    const [limpio, conDepuracion] = [leerListado(textoLimpio), leerListado(depurado)];
+    const situadas = deLlvm ? conDepuracion.lineas : sinSituar(await leer('por-dentro.s'));
     const cambia =
       iguales(sinNumerar(limpio), sinNumerar(conDepuracion)) ??
       iguales(sinNumerar(limpio), sinNumerar({ lineas: situadas }));
@@ -151,7 +196,7 @@ export function compilar(taller: Taller, compilacion: Compilacion): Promise<Comp
     await writeFile(ruta('guion.ld'), guionDeEnlace(conDepuracion.conCodigo));
     await ejecutar(
       [
-        `${compilador} -c -o $T/marcado.o $T/marcado.s`,
+        mandos.ensamblar('$T/marcado.s', '$T/marcado.o'),
         `${desensamblador} $T/marcado.o > $T/marcado.txt`,
         `ld.lld -T $T/guion.ld -e 0 --unresolved-symbols=ignore-all --noinhibit-exec --no-relax --no-gc-sections -o $T/marcado.elf $T/marcado.o`,
         `llvm-nm --defined-only $T/marcado.elf | awk '$3 ~ /^${MARCA}/ {print "0x" $1, $3}' > $T/marcas.txt`,

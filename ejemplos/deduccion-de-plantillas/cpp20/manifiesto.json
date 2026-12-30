@@ -1,0 +1,44 @@
+{
+  "id": "deduccion-de-plantillas/cpp20",
+  "titulo": "Un agregado y otro nombre de `std::vector`",
+  "determinista": true,
+  "archivos": [
+    "cpp20.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cpp20",
+      "titulo": "Con C++23, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra cpp20.cpp -o cpp20 && ./cpp20",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "cpp20-clang",
+      "titulo": "Con C++23, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cpp20.cpp -o cpp20 && ./cpp20",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "cpp17",
+      "titulo": "Con GCC y C++17",
+      "orden": "g++ -std=c++17 -c cpp20.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "alias template deduction only available with"
+      }
+    },
+    {
+      "id": "cpp17-clang",
+      "titulo": "Con Clang y C++17",
+      "orden": "clang++ -std=c++17 -c cpp20.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no viable constructor or deduction guide for deduction of template arguments of 'Par'"
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "propiedad-en-rust/array-copy",
+  "titulo": "Un millón de bytes que se copian solos",
+  "archivos": [
+    "grande.rs"
+  ],
+  "pasos": [
+    {
+      "id": "grande",
+      "titulo": "Una estructura Copy con un array dentro",
+      "orden": "rustc --edition 2024 grande.rs && ./grande",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1000000 1000000\nson dos"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

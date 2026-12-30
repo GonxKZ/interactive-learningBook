@@ -1,0 +1,118 @@
+{
+  "id": "referencias/colgantes",
+  "huella": "9fdc524989d720aa72bb57b8aa5260357e78a4458fd73880a3e092e39789348e",
+  "huellas": {
+    "manifiesto": "ab2cc4eb6df8ad5428187fb9238588ac8ca0a7804f87919eb3735d52a83209ff",
+    "archivos": [
+      {
+        "nombre": "local.cpp",
+        "huella": "1756bdcf3fc914b9c2238c8b7fe40589cda64ed4281c2f89586b63d0b5bf27eb"
+      },
+      {
+        "nombre": "crece.cpp",
+        "huella": "cc08f5eab2769b18b002da215c676e76269aaf1fb6706ed7e1885a3b1ca82b49"
+      },
+      {
+        "nombre": "devuelto.cpp",
+        "huella": "4fc537c05519b43d1275c186c801faa5ca08eb710b622c8893e50cb5ef561f60"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:58:21.974Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "local-20",
+      "orden": "g++ -std=c++20 -Wall -c local.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "local.cpp: In function ‘int& peor()’:\nlocal.cpp:3:12: warning: reference to local variable ‘nota’ returned [-Wreturn-local-addr]\n    3 |     return nota;\n      |            ^~~~\nlocal.cpp:2:9: note: declared here\n    2 |     int nota = 3;\n      |         ^~~~\n"
+    },
+    {
+      "id": "local-20-clang",
+      "orden": "clang++ -std=c++20 -Wall -c local.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "local.cpp:3:12: warning: reference to stack memory associated with local variable 'nota' returned [-Wreturn-stack-address]\n    3 |     return nota;\n      |            ^~~~\n1 warning generated.\n"
+    },
+    {
+      "id": "local-23",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c local.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "local.cpp: In function ‘int& peor()’:\nlocal.cpp:3:12: error: cannot bind non-const lvalue reference of type ‘int&’ to an rvalue of type ‘int’\n    3 |     return nota;\n      |            ^~~~\n"
+    },
+    {
+      "id": "local-23-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c local.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "local.cpp:3:12: error: non-const lvalue reference to type 'int' cannot bind to a temporary of type 'int'\n    3 |     return nota;\n      |            ^~~~\n1 error generated.\n"
+    },
+    {
+      "id": "crece",
+      "orden": "g++ -std=c++23 -g -fsanitize=address crece.cpp -o crece && ./crece",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "=================================================================\n==‹pid›==ERROR: AddressSanitizer: heap-use-after-free on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x10›\nREAD of size 4 at ‹A› thread T0\n    #0 ‹B-0x1› in std::basic_format_arg<std::basic_format_context<std::__format::_Sink_iter<char>, char> >::basic_format_arg<int>(int&) /usr/include/c++/15/format:3984\n    #1 ‹B-0x112c› in std::__format::_Arg_value<std::basic_format_context<std::__format::_Sink_iter<char>, char> > std::__format::_Arg_store<std::basic_format_context<std::__format::_Sink_iter<char>, char>, int>::_S_make_elt<int>(int&) /usr/include/c++/15/format:4279\n    #2 ‹B-0x5051› in std::__format::_Arg_store<std::basic_format_context<std::__format::_Sink_iter<char>, char>, int>::_Arg_store<int>(int&) /usr/include/c++/15/format:4290\n    #3 ‹B-0x5051› in auto std::make_format_args<std::basic_format_context<std::__format::_Sink_iter<char>, char>, int>(int&) /usr/include/c++/15/format:4340\n    #4 ‹B-0x5051› in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > std::format<int&>(std::basic_format_string<char, std::type_identity<int&>::type>, int&) /usr/include/c++/15/format:4893\n    #5 ‹B-0x9047› in void std::println<int&>(_IO_FILE*, std::basic_format_string<char, std::type_identity<int&>::type>, int&) /usr/include/c++/15/print:125\n    #6 ‹D› in void std::println<int&>(std::basic_format_string<char, std::type_identity<int&>::type>, int&) /usr/include/c++/15/print:131\n    #7 ‹D-0x9a03› in main crece.cpp:8\n    #8 ‹E› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #9 ‹E+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #10 ‹D-0x9d0b› in _start (crece+0x6a44) (BuildId: fbaeb7216bd4a2c211584445fe943e1ede4d3d45)\n\n‹A› is located 0 bytes inside of 12-byte region [‹A›,‹A+0xc›)\nfreed by thread T0 here:\n    #0 ‹F› in operator delete(void*, unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:190\n    #1 ‹B-0x14de› in std::__new_allocator<int>::deallocate(int*, unsigned long) /usr/include/c++/15/bits/new_allocator.h:172\n    #2 ‹D+0x78c7› in std::allocator<int>::deallocate(int*, unsigned long) /usr/include/c++/15/bits/allocator.h:215\n    #3 ‹D+0x78c7› in std::allocator_traits<std::allocator<int> >::deallocate(std::allocator<int>&, int*, unsigned long) /usr/include/c++/15/bits/alloc_traits.h:649\n    #4 ‹D+0x78c7› in std::_Vector_base<int, std::allocator<int> >::_M_deallocate(int*, unsigned long) /usr/include/c++/15/bits/stl_vector.h:396\n    #5 ‹B-0x300a› in std::vector<int, std::allocator<int> >::_Guard_alloc::~_Guard_alloc() /usr/include/c++/15/bits/stl_vector.h:1883\n    #6 ‹B-0x55d8› in void std::vector<int, std::allocator<int> >::_M_realloc_append<int>(int&&) /usr/include/c++/15/bits/vector.tcc:640\n    #7 ‹D+0x7c8d› in int& std::vector<int, std::allocator<int> >::emplace_back<int>(int&&) /usr/include/c++/15/bits/vector.tcc:123\n    #8 ‹D-0x115› in std::vector<int, std::allocator<int> >::push_back(int&&) /usr/include/c++/15/bits/stl_vector.h:1434\n    #9 ‹D-0x9abf› in main crece.cpp:7\n    #10 ‹E› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #11 ‹E+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #12 ‹D-0x9d0b› in _start (crece+0x6a44) (BuildId: fbaeb7216bd4a2c211584445fe943e1ede4d3d45)\n\npreviously allocated by thread T0 here:\n    #0 ‹F-0x1160› in operator new(unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:109\n    #1 ‹D-0x1ea› in std::__new_allocator<int>::allocate(unsigned long, void const*) /usr/include/c++/15/bits/new_allocator.h:151\n    #2 ‹D-0x5edf› in std::allocator<int>::allocate(unsigned long) /usr/include/c++/15/bits/allocator.h:203\n    #3 ‹D-0x5edf› in std::allocator_traits<std::allocator<int> >::allocate(std::allocator<int>&, unsigned long) /usr/include/c++/15/bits/alloc_traits.h:614\n    #4 ‹D-0x5edf› in std::_Vector_base<int, std::allocator<int> >::_M_allocate(unsigned long) /usr/include/c++/15/bits/stl_vector.h:387\n    #5 ‹D-0x65e4› in void std::vector<int, std::allocator<int> >::_M_range_initialize_n<int const*, int const*>(int const*, int const*, unsigned long) /usr/include/c++/15/bits/stl_vector.h:1985\n    #6 ‹D-0x6945› in std::vector<int, std::allocator<int> >::vector(std::initializer_list<int>, std::allocator<int> const&) /usr/include/c++/15/bits/stl_vector.h:712\n    #7 ‹D-0x9b52› in main crece.cpp:5\n    #8 ‹E› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #9 ‹E+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #10 ‹D-0x9d0b› in _start (crece+0x6a44) (BuildId: fbaeb7216bd4a2c211584445fe943e1ede4d3d45)\n\nSUMMARY: AddressSanitizer: heap-use-after-free crece.cpp:8 in main\nShadow bytes around the buggy address:\n  ‹A-0x290›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x210›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x190›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x110›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x90›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>‹A-0x10›: fa fa[fd]fd fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x70›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0xf0›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x170›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x1f0›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x270›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==‹pid›==ABORTING\n"
+    },
+    {
+      "id": "crece-avisos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c crece.cpp && echo \"GCC no dice nada\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "GCC no dice nada\n",
+      "errores": ""
+    },
+    {
+      "id": "crece-avisos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c crece.cpp && echo \"Clang no dice nada\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Clang no dice nada\n",
+      "errores": ""
+    },
+    {
+      "id": "devuelto-23",
+      "orden": "g++ -std=c++23 -Wall -c devuelto.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "devuelto.cpp: In function ‘const std::string& saludo()’:\ndevuelto.cpp:3:38: warning: returning reference to temporary [-Wreturn-local-addr]\n    3 | std::string const& saludo() { return \"hola\"; }\n      |                                      ^~~~~~\n"
+    },
+    {
+      "id": "devuelto-23-clang",
+      "orden": "clang++ -std=c++23 -Wall -c devuelto.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "devuelto.cpp:3:38: warning: returning reference to local temporary object [-Wreturn-stack-address]\n    3 | std::string const& saludo() { return \"hola\"; }\n      |                                      ^~~~~~\n1 warning generated.\n"
+    },
+    {
+      "id": "devuelto-26",
+      "orden": "g++ -std=c++26 -Wall -c devuelto.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "devuelto.cpp: In function ‘const std::string& saludo()’:\ndevuelto.cpp:3:38: error: returning reference to temporary [-Wreturn-local-addr]\n    3 | std::string const& saludo() { return \"hola\"; }\n      |                                      ^~~~~~\n"
+    },
+    {
+      "id": "devuelto-26-clang",
+      "orden": "clang++ -std=c++26 -Wall -c devuelto.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "devuelto.cpp:3:38: error: returning reference to local temporary object\n    3 | std::string const& saludo() { return \"hola\"; }\n      |                                      ^~~~~~\n1 error generated.\n"
+    }
+  ]
+}

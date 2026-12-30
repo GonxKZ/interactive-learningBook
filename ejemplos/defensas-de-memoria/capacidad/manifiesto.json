@@ -1,0 +1,32 @@
+{
+  "id": "defensas-de-memoria/capacidad",
+  "titulo": "Una máquina de juguete con capacidades",
+  "archivos": [
+    "capacidad.c"
+  ],
+  "pasos": [
+    {
+      "id": "espacio",
+      "titulo": "Leer, escribir, ensanchar y pisar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra capacidad.c -o capacidad && ./capacidad",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin permiso"
+        }
+      }
+    },
+    {
+      "id": "tiempo",
+      "titulo": "Liberar y revocar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra capacidad.c -o capacidad && ./capacidad tiempo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "anuladas: 3"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

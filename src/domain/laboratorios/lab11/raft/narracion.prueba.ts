@@ -252,11 +252,11 @@ describe('lo que hace quien recibe', () => {
     );
   });
 
-  it('y si no tiene nada en su registro, no compara nada', () => {
+  it('y si no tenía nada cuando escribió, no compara nada', () => {
     expect(
       contar(llega({ tipo: 'sabe-que-coincide', con: 's1', posicion: 0, avanza: false, aplicadas: [] })),
     ).toBe(
-      'S2 recibe la respuesta de S1. Como en su propio registro no hay nada, tampoco hay nada que comparar.',
+      'S2 recibe la respuesta de S1. Cuando le escribió, S2 no tenía nada en su registro, así que no hay nada que comparar.',
     );
   });
 });

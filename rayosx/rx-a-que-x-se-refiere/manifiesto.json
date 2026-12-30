@@ -1,0 +1,56 @@
+{
+  "id": "rx-a-que-x-se-refiere",
+  "titulo": "Tres variables que se llaman igual",
+  "archivo": "sombra.c",
+  "capas": [
+    {
+      "id": "arbol",
+      "genera": "arbol-clang",
+      "opciones": "-std=c23"
+    },
+    {
+      "id": "x86-o0",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O0 -fcf-protection=none"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "arbol",
+      "de": "int x = 1;",
+      "contiene": "VarDecl",
+      "texto": "La de fuera. Su dirección es la que lleva el uso de `antes = x`."
+    },
+    {
+      "capa": "arbol",
+      "de": "int x = n;",
+      "contiene": "VarDecl",
+      "texto": "La segunda. Es otro nodo, con otra dirección, y la usa la última línea."
+    },
+    {
+      "capa": "arbol",
+      "de": "int x = 100;",
+      "contiene": "VarDecl",
+      "texto": "La tercera solo se usa en `n = x`."
+    },
+    {
+      "capa": "x86-o0",
+      "de": "int antes = x;",
+      "contiene": "x(%rip)",
+      "texto": "La única que conserva su nombre. Es global, y otro archivo podría usarla."
+    },
+    {
+      "capa": "x86-o0",
+      "de": "int x = n;",
+      "contiene": "-8(%rbp)",
+      "texto": "Un sitio de la pila. Esta `x` ya no se llama de ninguna manera."
+    },
+    {
+      "capa": "x86-o0",
+      "de": "int x = 100;",
+      "contiene": "-4(%rbp)",
+      "texto": "Otro sitio, cuatro bytes más allá."
+    }
+  ]
+}

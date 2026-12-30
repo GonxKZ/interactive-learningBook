@@ -1,0 +1,21 @@
+{
+  "id": "punteros-inteligentes/camara",
+  "titulo": "Una cámara que sigue a una partícula",
+  "archivos": [
+    "camara.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Antes y después de que muera",
+      "orden": "g++ -std=c++23 -Wall -Wextra camara.cpp -o camara && ./camara",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ya no hay a quién seguir"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

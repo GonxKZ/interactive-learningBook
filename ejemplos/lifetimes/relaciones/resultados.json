@@ -1,0 +1,65 @@
+{
+  "id": "lifetimes/relaciones",
+  "huella": "30c48fd41c1008f2c761a7028e708cd7f3fcf62d5820930010a12656154a3187",
+  "huellas": {
+    "manifiesto": "fcb2b4cf740f6765e7f0896e8f78889c0ad224eb72581f1230eb8dcd1912183e",
+    "archivos": [
+      {
+        "nombre": "falta.rs",
+        "huella": "73ce4da49957ce8bc223f9f4920a0c745f71ffeead0853c26c60f84c2e969a53"
+      },
+      {
+        "nombre": "dicha.rs",
+        "huella": "b5d4c4cb2bc6bf439582d129d6dcbc012b853440e38ab54b2c982d98da3956f2"
+      },
+      {
+        "nombre": "caja.rs",
+        "huella": "d56637822dd9b1092cc2b323e8b8a4bbc9ad251141c012f051b811a17373c47c"
+      },
+      {
+        "nombre": "caja-bien.rs",
+        "huella": "4ed33daf9aa8afa17c7c349a52367b0be33401e486233ba2c572f0bb2b9ffe88"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:54:33.426Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "falta",
+      "orden": "rustc --edition 2024 falta.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error: lifetime may not live long enough\n --> falta.rs:2:40\n  |\n1 | fn la_larga<'a, 'b>(a: &'a str, b: &'b str) -> &'a str {\n  |             --  -- lifetime `'b` defined here\n  |             |\n  |             lifetime `'a` defined here\n2 |     if a.len() >= b.len() { a } else { b }\n  |                                        ^ function was supposed to return data with lifetime `'a` but it is returning data with lifetime `'b`\n  |\n  = help: consider adding the following bound: `'b: 'a`\n\nerror: aborting due to 1 previous error\n\n"
+    },
+    {
+      "id": "dicha",
+      "orden": "rustc --edition 2024 dicha.rs && ./dicha",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cinco\n",
+      "errores": ""
+    },
+    {
+      "id": "caja",
+      "orden": "rustc --edition 2024 caja.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0309]: the parameter type `T` may not live long enough\n --> caja.rs:4:5\n  |\n3 | fn guardar<'a, T: Display>(cosa: T) -> Box<dyn Display + 'a> {\n  |            -- the parameter type `T` must be valid for the lifetime `'a` as defined here...\n4 |     Box::new(cosa)\n  |     ^^^^^^^^^^^^^^ ...so that the type `T` will meet its required lifetime bounds\n  |\nhelp: consider adding an explicit lifetime bound\n  |\n3 | fn guardar<'a, T: Display + 'a>(cosa: T) -> Box<dyn Display + 'a> {\n  |                           ++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0309`.\n"
+    },
+    {
+      "id": "caja-bien",
+      "orden": "rustc --edition 2024 caja-bien.rs && ./caja-bien",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n",
+      "errores": ""
+    }
+  ]
+}

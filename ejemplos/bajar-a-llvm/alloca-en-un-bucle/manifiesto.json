@@ -1,0 +1,30 @@
+{
+  "id": "bajar-a-llvm/alloca-en-un-bucle",
+  "titulo": "Una variable que se crea en cada vuelta",
+  "archivos": [
+    "dentro.ll"
+  ],
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "titulo": "Un millón de vueltas",
+      "orden": "clang -w -O0 dentro.ll -o dentro\n./dentro",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "mem2reg",
+      "titulo": "Lo que deja mem2reg",
+      "orden": "opt -S -passes=mem2reg dentro.ll | sed -n '/^vuelta:/,/^$/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "alloca"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

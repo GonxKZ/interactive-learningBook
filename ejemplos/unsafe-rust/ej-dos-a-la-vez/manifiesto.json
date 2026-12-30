@@ -1,0 +1,32 @@
+{
+  "id": "unsafe-rust/ej-dos-a-la-vez",
+  "titulo": "Dos elementos de la misma porción, para escribir",
+  "archivos": [
+    "dos.rs"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "rustc --edition 2024 dos.rs -o d && ./d",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[4, 7, 9, 5] None None"
+        }
+      }
+    },
+    {
+      "id": "miri",
+      "titulo": "Con Miri",
+      "orden": "miri dos.rs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[11, 7, 9, 5]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,21 @@
+{
+  "id": "construir-y-destruir/medio-construido",
+  "titulo": "Un reloj que se queda a medias",
+  "archivos": [
+    "medio.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Construir dos relojes",
+      "orden": "g++ -std=c++23 -Wall -Wextra medio.cpp -o medio && ./medio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no hay reloj"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

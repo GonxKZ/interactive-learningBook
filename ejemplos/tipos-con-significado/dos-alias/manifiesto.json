@@ -1,0 +1,31 @@
+{
+  "id": "tipos-con-significado/dos-alias",
+  "titulo": "Dos nombres para int",
+  "determinista": true,
+  "archivos": [
+    "alias.cpp",
+    "repetida.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con GCC y con Clang",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra alias.cpp -o alias && ./alias; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "eliminado el usuario 10\neliminado el usuario 10"
+        }
+      }
+    },
+    {
+      "id": "repetida",
+      "titulo": "La misma función dos veces",
+      "orden": "g++ -std=c++23 repetida.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "redefinition of"
+      }
+    }
+  ]
+}

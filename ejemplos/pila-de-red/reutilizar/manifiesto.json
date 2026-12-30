@@ -1,0 +1,21 @@
+{
+  "id": "pila-de-red/reutilizar",
+  "titulo": "Veinte peticiones, contadas en segmentos",
+  "archivos": [
+    "reutilizar.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con veinte conexiones y con una",
+      "orden": "python3 reutilizar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "una conexión para todas"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

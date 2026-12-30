@@ -1,0 +1,100 @@
+{
+  "id": "type-id-y-const/doble-puntero",
+  "huella": "83361e1b5722a976847c9a63f85d1bb77baf9af08d7ec8f8d20bbaa5a27dc545",
+  "huellas": {
+    "manifiesto": "195f8fda89082c7bd57cbc86373ad4f3d58cf5c80974e7c8b3a5341c2946a52d",
+    "archivos": [
+      {
+        "nombre": "cinco.cpp",
+        "huella": "c78ad59db75a0e0ea1b9b456e4c496a6ee2ccef0711214d857b47cb7ebb472da"
+      },
+      {
+        "nombre": "forzado.cpp",
+        "huella": "92838ac8c9e9ba7de4cc08bc992a3bf580c9dc6a2032239e0d808e94c468347d"
+      },
+      {
+        "nombre": "seguro.cpp",
+        "huella": "1e9c2eef822a7c4b50088c3d6a9bd231c1dab240096a6c9a861ed61d7f177221"
+      },
+      {
+        "nombre": "seguro.c",
+        "huella": "f3d0d54d5c86313860d308741e1141f81967f10cc08165aae5a65938e9c59f0a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:29:42.764Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cinco",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c cinco.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cinco.cpp: In function ‘int main()’:\ncinco.cpp:4:24: error: invalid conversion from ‘char**’ to ‘const char**’ [-fpermissive]\n    4 |     const char** pcc = &pc;\n      |                        ^~~\n      |                        |\n      |                        char**\n"
+    },
+    {
+      "id": "cinco-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c cinco.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cinco.cpp:4:18: error: cannot initialize a variable of type 'const char **' with an rvalue of type 'char **'\n    4 |     const char** pcc = &pc;\n      |                  ^     ~~~\n1 error generated.\n"
+    },
+    {
+      "id": "forzado",
+      "orden": "g++ -std=c++23 -Wall -Wextra forzado.cpp -o forzado && ./forzado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "c C\n",
+      "errores": ""
+    },
+    {
+      "id": "forzado-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra forzado.cpp -o forzado && ./forzado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "c C\n",
+      "errores": ""
+    },
+    {
+      "id": "seguro",
+      "orden": "g++ -std=c++23 -Wall -Wextra seguro.cpp -o seguro && ./seguro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola\n",
+      "errores": ""
+    },
+    {
+      "id": "seguro-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra seguro.cpp -o seguro && ./seguro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola\n",
+      "errores": ""
+    },
+    {
+      "id": "en-c",
+      "orden": "gcc -std=c23 -c seguro.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "seguro.c: In function ‘main’:\nseguro.c:6:30: error: initialization of ‘const char * const*’ from incompatible pointer type ‘char **’ [-Wincompatible-pointer-types]\n    6 |     const char *const *pcc = &pc;\n      |                              ^\n"
+    },
+    {
+      "id": "en-c-clang",
+      "orden": "clang -std=c23 -c seguro.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "seguro.c:6:24: warning: initializing 'const char *const *' with an expression of type 'char **' discards qualifiers in nested pointer types [-Wincompatible-pointer-types-discards-qualifiers]\n    6 |     const char *const *pcc = &pc;\n      |                        ^     ~~~\n1 warning generated.\n"
+    }
+  ]
+}

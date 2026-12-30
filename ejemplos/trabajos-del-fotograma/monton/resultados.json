@@ -1,0 +1,33 @@
+{
+  "id": "trabajos-del-fotograma/monton",
+  "huella": "7eed6140a9992c3d9800e9e819355ed5ad739382ad7a2d1d24ba196ecae15e7d",
+  "huellas": {
+    "manifiesto": "b0a92f821d5623b946a465e90ce0e4adf60274f5a4729904854c2bf0bcd48cce",
+    "archivos": [
+      {
+        "nombre": "monton.hpp",
+        "huella": "27f2d8ed85433b118f366e8f0e1cbf4e0aa56fabfa17066f9b9bca1eb7c8d9b2"
+      },
+      {
+        "nombre": "contar.cpp",
+        "huella": "b06b016e0ca9dd19de11a3a6155df87fb4d8d27448e679fd1893b1c126d46a53"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:37:00.937Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror contar.cpp -o contar && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fotograma   pedido      bloques   ocupados en total\n    1        26.4 MiB      18          18 (36 MiB)\n    2        25.9 MiB      18          36 (72 MiB)\n    3        26.0 MiB      18          54 (108 MiB)\n    4        26.2 MiB      18          54 (108 MiB)\n    5        26.0 MiB      18          54 (108 MiB)\n    6        26.0 MiB      18          54 (108 MiB)\n180000 peticiones, 111 veces el cerrojo\n",
+      "errores": ""
+    }
+  ]
+}

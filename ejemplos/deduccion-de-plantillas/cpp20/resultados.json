@@ -1,0 +1,54 @@
+{
+  "id": "deduccion-de-plantillas/cpp20",
+  "huella": "ade54d55f8c5c01f6498796a33a3ddb05af39540b50b53f7afc7bccac7bf877f",
+  "huellas": {
+    "manifiesto": "cfa6fd09fd6c614af22fb1a7f683264157306b5cc06e9b3138c6adef0ca7887b",
+    "archivos": [
+      {
+        "nombre": "cpp20.cpp",
+        "huella": "0eb92fe7db9c744d923100e513a0062cb4141dfe730e6ce9e98f397e885b18cb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:14:03.184Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cpp20",
+      "orden": "g++ -std=c++23 -Wall -Wextra cpp20.cpp -o cpp20 && ./cpp20",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "cpp20-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cpp20.cpp -o cpp20 && ./cpp20",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "cpp17",
+      "orden": "g++ -std=c++17 -c cpp20.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cpp20.cpp: In function ‘int main()’:\ncpp20.cpp:12:17: error: class template argument deduction failed:\n   12 |     Par par{1, 2};\n      |                 ^\ncpp20.cpp:12:17: error: no matching function for call to ‘Par(int, int)’\ncpp20.cpp:12:17: note: there are 2 candidates\ncpp20.cpp:4:8: note: candidate 1: ‘template<class T> Par() -> Par<T>’\n    4 | struct Par {\n      |        ^~~\ncpp20.cpp:4:8: note: candidate expects 0 arguments, 2 provided\ncpp20.cpp:4:8: note: candidate 2: ‘template<class T> Par(Par<T>) -> Par<T>’\ncpp20.cpp:4:8: note: candidate expects 1 argument, 2 provided\ncpp20.cpp:13:24: error: alias template deduction only available with ‘-std=c++20’ or ‘-std=gnu++20’\n   13 |     Lista lista{7, 9, 4};\n      |                        ^\n"
+    },
+    {
+      "id": "cpp17-clang",
+      "orden": "clang++ -std=c++17 -c cpp20.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cpp20.cpp:12:9: error: no viable constructor or deduction guide for deduction of template arguments of 'Par'\n   12 |     Par par{1, 2};\n      |         ^\ncpp20.cpp:4:8: note: candidate function template not viable: requires 1 argument, but 2 were provided\n    4 | struct Par {\n      |        ^~~\ncpp20.cpp:4:8: note: implicit deduction guide declared as 'template <typename T> Par(Par<T>) -> Par<T>'\ncpp20.cpp:4:8: note: candidate function template not viable: requires 0 arguments, but 2 were provided\ncpp20.cpp:4:8: note: implicit deduction guide declared as 'template <typename T> Par() -> Par<T>'\ncpp20.cpp:13:11: warning: class template argument deduction for alias templates is a C++20 extension [-Wc++20-extensions]\n   13 |     Lista lista{7, 9, 4};\n      |           ^\n1 warning and 1 error generated.\n"
+    }
+  ]
+}

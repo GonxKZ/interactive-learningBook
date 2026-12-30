@@ -1,0 +1,38 @@
+{
+  "id": "simbolos-y-contexto/if-con-inicio",
+  "huella": "a3cc1a9c1a89efff2266361494dc87d4ee705c79e3a1866b002a9a479f5dee6f",
+  "huellas": {
+    "manifiesto": "f3360583656bec650013ead4bc57287d943cb21de4687b44103890fb61f3b464",
+    "archivos": [
+      {
+        "nombre": "inicio.cpp",
+        "huella": "6dec7fe7372410356643ba2f8b0cbe436407aad36320fb5a563f8fb4b793012f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:41:43.273Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra inicio.cpp -o inicio && ./inicio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuesta 120\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra inicio.cpp -o inicio && ./inicio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuesta 120\n",
+      "errores": ""
+    }
+  ]
+}

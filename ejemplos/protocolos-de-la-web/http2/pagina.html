@@ -1,0 +1,50 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><title>captura</title>
+<script>
+const espera = (ms) => new Promise((s) => setTimeout(s, ms));
+const canal = () => new Promise((listo) => {
+  const ws = new WebSocket(`ws://${location.host}/ws`);
+  ws.binaryType = 'arraybuffer';
+  let faltan = 4;
+  ws.onopen = () => {
+    ws.send('hola');
+    ws.send(new Uint8Array(20).map((_, i) => i));
+    ws.send('x'.repeat(200));
+    ws.send('y'.repeat(70000));
+  };
+  ws.onmessage = () => { if (--faltan === 0) { ws.close(1000, 'adios'); } };
+  ws.onclose = listo;
+});
+const datos = async () => {
+  const a = new RTCPeerConnection(), b = new RTCPeerConnection();
+  a.onicecandidate = (e) => e.candidate && b.addIceCandidate(e.candidate);
+  b.onicecandidate = (e) => e.candidate && a.addIceCandidate(e.candidate);
+  const uno = a.createDataChannel('chat');
+  const dos = a.createDataChannel('raton', { ordered: false, maxRetransmits: 0 });
+  const abiertos = [uno, dos].map((c) => new Promise((s) => (c.onopen = s)));
+  await a.setLocalDescription();
+  await b.setRemoteDescription(a.localDescription);
+  await b.setLocalDescription();
+  await a.setRemoteDescription(b.localDescription);
+  await Promise.all(abiertos);
+  uno.send('hola');
+  dos.send('hola');
+  dos.send(new Uint8Array(20).map((_, i) => i));
+  uno.send('z'.repeat(3000));
+  await espera(300);
+  dos.send('tarde');
+  await espera(500);
+  return a.localDescription.sdp;
+};
+(async () => {
+  await espera(12000);
+  await Promise.all(Array.from({ length: 8 }, (_, i) => fetch(`/pieza/${i + 1}`).then((r) => r.text())));
+  await fetch('/apunta?piezas');
+  if (location.protocol === 'http:') {
+    await canal();
+    await fetch('/apunta?canal');
+    try { const sdp = await datos(); await fetch('/apunta?datos', { method: 'POST', body: sdp }); }
+    catch (e) { await fetch('/apunta?error', { method: 'POST', body: String(e) }); }
+  }
+  await fetch('/fin');
+})();
+</script>

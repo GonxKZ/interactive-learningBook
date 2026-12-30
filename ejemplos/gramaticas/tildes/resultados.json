@@ -1,0 +1,63 @@
+{
+  "id": "gramaticas/tildes",
+  "huella": "feac8c8156d43510871553d6f454b9d44a9aaba8368fdd7135ecbc136c7acc0d",
+  "huellas": {
+    "manifiesto": "21e5ebdb789f9527ea03099ae4e2a4f64b029e1b3c16f9c0f404b6b0194df740",
+    "archivos": [
+      {
+        "nombre": "Arboles.java",
+        "huella": "f5de5988f61134f4f1f39f7449ce56af1b055a9b7b451d71059450907c6bcfe0"
+      },
+      {
+        "nombre": "arboles.py",
+        "huella": "5ae07a3ac8942f30d8120705a86a6e8fd6181b505c985c16c8a0ddac302d8aa6"
+      },
+      {
+        "nombre": "arboles.rs",
+        "huella": "9cd819c3342c6a90f31ee550f03b1b08281087b25ceb91dbb831ca227fa7ac75"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:44:47.044Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "java",
+      "orden": "java Arboles.java",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 2\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 arboles.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 2\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc -A warnings arboles.rs\n./arboles",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 2\n",
+      "errores": ""
+    },
+    {
+      "id": "bytes",
+      "orden": "head -2 arboles.py | xxd -g1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000000: 61 cc 81 72 62 6f 6c 20 3d 20 31 0a c3 a1 72 62  a..rbol = 1...rb\n00000010: 6f 6c 20 3d 20 32 0a                             ol = 2.\n",
+      "errores": ""
+    }
+  ]
+}

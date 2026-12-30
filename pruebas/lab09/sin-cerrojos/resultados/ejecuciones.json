@@ -1,0 +1,259 @@
+{
+  "compilador": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "biblioteca": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+  "procesador": "AMD Ryzen 9 8945HS w/ Radeon 780M Graphics",
+  "hilos": 4,
+  "operacionesPedidas": 1000000,
+  "operacionesConComprobador": 50000,
+  "estructuras": [
+    {
+      "estructura": "pila",
+      "recuperacion": "contador",
+      "operaciones": 2000000,
+      "perdidos": 0,
+      "dobles": 0,
+      "inventados": 0,
+      "desordenados": 0,
+      "repetidos": 26601,
+      "avisaAddressSanitizer": false,
+      "avisaThreadSanitizer": false
+    },
+    {
+      "estructura": "pila",
+      "recuperacion": "peligro",
+      "operaciones": 2000000,
+      "perdidos": 0,
+      "dobles": 0,
+      "inventados": 0,
+      "desordenados": 0,
+      "repetidos": 10617,
+      "avisaAddressSanitizer": false,
+      "avisaThreadSanitizer": false
+    },
+    {
+      "estructura": "pila",
+      "recuperacion": "epocas",
+      "operaciones": 2000000,
+      "perdidos": 0,
+      "dobles": 0,
+      "inventados": 0,
+      "desordenados": 0,
+      "repetidos": 9272,
+      "avisaAddressSanitizer": false,
+      "avisaThreadSanitizer": false
+    },
+    {
+      "estructura": "pila",
+      "recuperacion": "rcu",
+      "operaciones": 2000000,
+      "perdidos": 0,
+      "dobles": 0,
+      "inventados": 0,
+      "desordenados": 0,
+      "repetidos": 7275,
+      "avisaAddressSanitizer": false,
+      "avisaThreadSanitizer": false
+    },
+    {
+      "estructura": "cola",
+      "recuperacion": "contador",
+      "operaciones": 2000000,
+      "perdidos": 0,
+      "dobles": 0,
+      "inventados": 0,
+      "desordenados": 0,
+      "repetidos": 8695,
+      "avisaAddressSanitizer": false,
+      "avisaThreadSanitizer": false
+    },
+    {
+      "estructura": "cola",
+      "recuperacion": "peligro",
+      "operaciones": 2000000,
+      "perdidos": 0,
+      "dobles": 0,
+      "inventados": 0,
+      "desordenados": 0,
+      "repetidos": 10256,
+      "avisaAddressSanitizer": false,
+      "avisaThreadSanitizer": false
+    },
+    {
+      "estructura": "cola",
+      "recuperacion": "epocas",
+      "operaciones": 2000000,
+      "perdidos": 0,
+      "dobles": 0,
+      "inventados": 0,
+      "desordenados": 0,
+      "repetidos": 16471,
+      "avisaAddressSanitizer": false,
+      "avisaThreadSanitizer": false
+    },
+    {
+      "estructura": "cola",
+      "recuperacion": "rcu",
+      "operaciones": 2000000,
+      "perdidos": 0,
+      "dobles": 0,
+      "inventados": 0,
+      "desordenados": 0,
+      "repetidos": 3082,
+      "avisaAddressSanitizer": false,
+      "avisaThreadSanitizer": false
+    },
+    {
+      "estructura": "publicado",
+      "recuperacion": "peligro",
+      "operaciones": 1000000,
+      "rotas": 0,
+      "haciaAtras": 0,
+      "avisaAddressSanitizer": false,
+      "avisaThreadSanitizer": false
+    },
+    {
+      "estructura": "publicado",
+      "recuperacion": "epocas",
+      "operaciones": 1000000,
+      "rotas": 0,
+      "haciaAtras": 0,
+      "avisaAddressSanitizer": false,
+      "avisaThreadSanitizer": false
+    },
+    {
+      "estructura": "publicado",
+      "recuperacion": "rcu",
+      "operaciones": 1000000,
+      "rotas": 0,
+      "haciaAtras": 0,
+      "avisaAddressSanitizer": false,
+      "avisaThreadSanitizer": false
+    }
+  ],
+  "inmediata": [
+    {
+      "estructura": "pila",
+      "avisaAddressSanitizer": true,
+      "intentos": 1
+    },
+    {
+      "estructura": "cola",
+      "avisaAddressSanitizer": true,
+      "intentos": 1
+    },
+    {
+      "estructura": "publicado",
+      "avisaAddressSanitizer": true,
+      "intentos": 1
+    }
+  ],
+  "todoPareceIgual": {
+    "mismaDireccion": true,
+    "elCasAcierta": true,
+    "laCabezaQuedaEnUnoLiberado": true
+  },
+  "codigoDeLaMesa": [
+    {
+      "estructura": "pila",
+      "recuperacion": "nunca",
+      "bienDeUnaEnUna": true,
+      "mal": 0
+    },
+    {
+      "estructura": "pila",
+      "recuperacion": "inmediata",
+      "bienDeUnaEnUna": true,
+      "mal": 0
+    },
+    {
+      "estructura": "pila",
+      "recuperacion": "contador",
+      "bienDeUnaEnUna": true,
+      "mal": 0
+    },
+    {
+      "estructura": "pila",
+      "recuperacion": "peligro",
+      "bienDeUnaEnUna": true,
+      "mal": 0
+    },
+    {
+      "estructura": "pila",
+      "recuperacion": "epocas",
+      "bienDeUnaEnUna": true,
+      "mal": 0
+    },
+    {
+      "estructura": "pila",
+      "recuperacion": "rcu",
+      "bienDeUnaEnUna": true,
+      "mal": 0
+    },
+    {
+      "estructura": "cola",
+      "recuperacion": "nunca",
+      "bienDeUnaEnUna": true,
+      "mal": 0
+    },
+    {
+      "estructura": "cola",
+      "recuperacion": "inmediata",
+      "bienDeUnaEnUna": true,
+      "mal": 0
+    },
+    {
+      "estructura": "cola",
+      "recuperacion": "contador",
+      "bienDeUnaEnUna": true,
+      "mal": 0
+    },
+    {
+      "estructura": "cola",
+      "recuperacion": "peligro",
+      "bienDeUnaEnUna": true,
+      "mal": 0
+    },
+    {
+      "estructura": "cola",
+      "recuperacion": "epocas",
+      "bienDeUnaEnUna": true,
+      "mal": 0
+    },
+    {
+      "estructura": "cola",
+      "recuperacion": "rcu",
+      "bienDeUnaEnUna": true,
+      "mal": 0
+    },
+    {
+      "estructura": "publicado",
+      "recuperacion": "nunca",
+      "bienDeUnaEnUna": true,
+      "mal": 0
+    },
+    {
+      "estructura": "publicado",
+      "recuperacion": "inmediata",
+      "bienDeUnaEnUna": true,
+      "mal": 0
+    },
+    {
+      "estructura": "publicado",
+      "recuperacion": "peligro",
+      "bienDeUnaEnUna": true,
+      "mal": 0
+    },
+    {
+      "estructura": "publicado",
+      "recuperacion": "epocas",
+      "bienDeUnaEnUna": true,
+      "mal": 0
+    },
+    {
+      "estructura": "publicado",
+      "recuperacion": "rcu",
+      "bienDeUnaEnUna": true,
+      "mal": 0
+    }
+  ]
+}

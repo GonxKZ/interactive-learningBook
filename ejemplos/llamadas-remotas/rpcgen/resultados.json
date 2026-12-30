@@ -1,0 +1,36 @@
+{
+  "id": "llamadas-remotas/rpcgen",
+  "huella": "c1b7c245424bb69339e93448f4d8ae296ff9e78d66606e8455771eca7be86b91",
+  "huellas": {
+    "manifiesto": "72c39a46947f238181667b0c28e3fd8d7957f9d3abef51c58998ce7e259abb16",
+    "archivos": [
+      {
+        "nombre": "taquilla.x",
+        "huella": "4f1aa93c7ebb87853462518cb48dc3ac80abac87a57ae650a0913008906996f6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:57:39.215Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cliente",
+      "orden": "rpcgen -l taquilla.x | sed -n '/^compra_1/,/^}/p' | expand -t4",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compra_1(persona *argp, CLIENT *clnt)\n{\n    static int clnt_res;\n\n    memset((char *)&clnt_res, 0, sizeof(clnt_res));\n    if (clnt_call (clnt, COMPRA,\n        (xdrproc_t) xdr_persona, (caddr_t) argp,\n        (xdrproc_t) xdr_int, (caddr_t) &clnt_res,\n        TIMEOUT) != RPC_SUCCESS) {\n        return (NULL);\n    }\n    return (&clnt_res);\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "todo",
+      "orden": "rpcgen -a taquilla.x && wc -l taquilla.x taquilla.h taquilla_clnt.c taquilla_svc.c taquilla_xdr.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  11 taquilla.x\n  58 taquilla.h\n  40 taquilla_clnt.c\n  97 taquilla_svc.c\n  16 taquilla_xdr.c\n 222 total\n",
+      "errores": ""
+    }
+  ]
+}

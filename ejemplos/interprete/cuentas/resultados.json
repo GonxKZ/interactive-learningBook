@@ -1,0 +1,41 @@
+{
+  "id": "interprete/cuentas",
+  "huella": "0105410a87dd87136d5b153423cbfde21d2efba9d6333ea0b8a437b97c3ee61d",
+  "huellas": {
+    "manifiesto": "de233b044b25a7717c1e15d4c68e2a0631b60939440004b8466b41a40bef4341",
+    "archivos": [
+      {
+        "nombre": "cuentas.ts",
+        "huella": "4d0e0bc247d8aad2f537c0a57a7c98cddc1c9dd3a18cf6c33162352a728461d6"
+      },
+      {
+        "nombre": "traza.ts",
+        "huella": "1f111a20f77201712a6b800a9dc5a0afb99b6c7d3f0c51ff01bbc79df42301ea"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:52:17.292Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "node cuentas.ts",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 9\n",
+      "errores": ""
+    },
+    {
+      "id": "traza",
+      "orden": "node traza.ts",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma\n  numero -> 1\n  producto\n    numero -> 2\n    numero -> 3\n  producto -> 6\nsuma -> 7\n",
+      "errores": ""
+    }
+  ]
+}

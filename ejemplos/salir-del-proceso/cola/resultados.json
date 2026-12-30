@@ -1,0 +1,29 @@
+{
+  "id": "salir-del-proceso/cola",
+  "huella": "c9cb5ee00b367f41525e6d83fa6f3c6b09bc7b42574f4c35cdaf6793e10051a6",
+  "huellas": {
+    "manifiesto": "881c808e42486e900a3af3da4686553d3344d7eb4cd9cf8d804aff5addb6dd97",
+    "archivos": [
+      {
+        "nombre": "cola.c",
+        "huella": "5b3e8a02f6b5744a3d2efe81991be97c91a9ab2eef208378d560e52745b2b512"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:59:02.150Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 cola.c -o cola && ./cola",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cliente 1: conectado, y ha mandado 4 bytes\ncliente 2: conectado, y ha mandado 4 bytes\ncliente 3: conectado, y ha mandado 4 bytes\ncliente 4: sigue esperando\ncliente 5: sigue esperando\ncliente 6: sigue esperando\n3 conectados y ningún accept\n",
+      "errores": ""
+    }
+  ]
+}

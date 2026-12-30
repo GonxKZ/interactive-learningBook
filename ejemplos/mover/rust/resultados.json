@@ -1,0 +1,54 @@
+{
+  "id": "mover/rust",
+  "huella": "8cecd5fe18278cd976d8f245a87701cc1d852b3f28475325faaf572b5bec2d3f",
+  "huellas": {
+    "manifiesto": "aa7343fbf04a85f6c748d6cf7ce3630617e297b2d16e387af7afc0bbb33ffcf7",
+    "archivos": [
+      {
+        "nombre": "mover.rs",
+        "huella": "7b59b874f1e64fe37a21c34782538472ea0b529eb3305960cfa3fc3f91d46535"
+      },
+      {
+        "nombre": "soltar.rs",
+        "huella": "73fab2aa1bda0e6a9603f93e79da1c22b6dd22382b4a12fbf1d599d796eaa7c5"
+      },
+      {
+        "nombre": "mover.cpp",
+        "huella": "bae72f53bad4859306947fbe6303e441d63a269cb8c002dbc16a83226ab968d4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:03:04.740Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 mover.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0382]: borrow of moved value: `a`\n --> mover.rs:6:16\n  |\n3 |     let a = String::from(\"Ada\");\n  |         - move occurs because `a` has type `String`, which does not implement the `Copy` trait\n4 |     let b = a;\n  |             - value moved here\n5 |     println!(\"{b}\");\n6 |     println!(\"{a}\");\n  |                ^ value borrowed here after move\n  |\nhelp: consider cloning the value if the performance cost is acceptable\n  |\n4 |     let b = a.clone();\n  |              ++++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0382`.\n"
+    },
+    {
+      "id": "soltar",
+      "orden": "rustc --edition 2024 soltar.rs && ./soltar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la tiene b: la memoria\nse suelta la memoria\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra mover.cpp -o mover && ./mover",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ada\n\n",
+      "errores": ""
+    }
+  ]
+}

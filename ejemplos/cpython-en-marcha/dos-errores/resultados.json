@@ -1,0 +1,41 @@
+{
+  "id": "cpython-en-marcha/dos-errores",
+  "huella": "94ceddd8aba183630619228bde351997292262da732925b7a16a5c414000c5d6",
+  "huellas": {
+    "manifiesto": "0e2f51e4d49576f68c9fccf7c23b79f794d1e599166f62d0dba4d5ec84c419fa",
+    "archivos": [
+      {
+        "nombre": "sintaxis.py",
+        "huella": "1e72476735036940406e39b7adaf29d57a3a5acafe81f97a2cfb130b15f2f58a"
+      },
+      {
+        "nombre": "nombre.py",
+        "huella": "4ba247aae97ac7e1410cb77a4d972da0adaf91954b8864c308aa0edb0bd858cc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:18:58.233Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "sintaxis",
+      "orden": "python3 sintaxis.py",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "  File \"sintaxis.py\", line 3\n    if True\n           ^\nSyntaxError: expected ':'\n"
+    },
+    {
+      "id": "nombre",
+      "orden": "python3 nombre.py",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "hola\n",
+      "errores": "Traceback (most recent call last):\n  File \"nombre.py\", line 4, in <module>\n    print(adios)\n          ^^^^^\nNameError: name 'adios' is not defined\n"
+    }
+  ]
+}

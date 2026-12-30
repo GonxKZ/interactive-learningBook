@@ -1,0 +1,48 @@
+{
+  "id": "construir-y-destruir/mudanza",
+  "huella": "0bec6afd2289f8e208218384c20b8e89fd98e7ddbecd033c4c913293c9188114",
+  "huellas": {
+    "manifiesto": "4ef51b5f17db7526c1515798ab8ff494c625dc363f0fe9092b8dbc0e7c482e7a",
+    "archivos": [
+      {
+        "nombre": "bytes.cpp",
+        "huella": "9223a3c2ccd9795cb4f1044a6c8c674fde1a987fcc65f66b0e72ceee26f58f4b"
+      },
+      {
+        "nombre": "objetos.cpp",
+        "huella": "5c2965d56a6f830b760e68c24335071ca8f5fb25008ac87b2a304349efe3779c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:27:49.713Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 40.36
+  },
+  "pasos": [
+    {
+      "id": "bytes",
+      "orden": "g++ -std=c++23 -w -g -fsanitize=address bytes.cpp -o bytes && ./bytes",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "=================================================================\n==‹pid›==ERROR: AddressSanitizer: heap-use-after-free on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x10›\nREAD of size 1 at ‹A› thread T0\n    #0 ‹B-0x1› in main bytes.cpp:14\n    #1 ‹D› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #2 ‹D+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #3 ‹B-0x27e› in _start (bytes+0x6a64) (BuildId: 1ade4a746404a98d78c7cba6c4013eb4858fad9e)\n\n‹A› is located 16 bytes inside of 32-byte region [‹A-0x10›,‹A+0x10›)\nfreed by thread T0 here:\n    #0 ‹E› in operator delete(void*) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:177\n    #1 ‹B-0x5d› in main bytes.cpp:12\n    #2 ‹D› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #3 ‹D+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #4 ‹B-0x27e› in _start (bytes+0x6a64) (BuildId: 1ade4a746404a98d78c7cba6c4013eb4858fad9e)\n\npreviously allocated by thread T0 here:\n    #0 ‹E-0xbd0› in operator new(unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:109\n    #1 ‹B-0x10d› in main bytes.cpp:7\n    #2 ‹D› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #3 ‹D+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #4 ‹B-0x27e› in _start (bytes+0x6a64) (BuildId: 1ade4a746404a98d78c7cba6c4013eb4858fad9e)\n\nSUMMARY: AddressSanitizer: heap-use-after-free bytes.cpp:14 in main\nShadow bytes around the buggy address:\n  ‹A-0x2d0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x250›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x1d0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x150›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0xd0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>‹A-0x50›: fa fa 00 00 00 fa fa fa fd fd[fd]fd fa fa 00 00\n  ‹A+0x30›: 00 00 fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0xb0›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x130›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x1b0›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x230›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==‹pid›==ABORTING\n"
+    },
+    {
+      "id": "objetos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address objetos.cpp -o objetos && ./objetos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "empieza por h\n",
+      "errores": ""
+    }
+  ]
+}

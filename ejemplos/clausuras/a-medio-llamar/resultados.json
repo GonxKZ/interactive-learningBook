@@ -1,0 +1,43 @@
+{
+  "id": "clausuras/a-medio-llamar",
+  "huella": "163460ede56bcf70c05032c0d0ea80a08f752ca344b31e59706be2378b40de0f",
+  "huellas": {
+    "manifiesto": "785ec8ffcc32051bd5dfa7e29c62d0680c71feb06dae6405676f0909b17d7634",
+    "archivos": [
+      {
+        "nombre": "medio.py",
+        "huella": "48f538318aa2448bcc85ae83aacaded6d4e7dc41e6f0513954d89e1a13d0e982"
+      },
+      {
+        "nombre": "Medio.java",
+        "huella": "ab9887e55ca75df0e49b6f4e182a73a7aaac0cbf6d6038cfbf4c5d214679d52a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:31:01.021Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "python",
+      "orden": "python3 medio.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "11.5 11.5 11.5\nun_paso guarda la función mueve y los argumentos (3, 0.5)\nbytes de un_paso: 160\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "javac Medio.java && java Medio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "11.5\ndar v y dt pide 56 bytes cada vez\n",
+      "errores": ""
+    }
+  ]
+}

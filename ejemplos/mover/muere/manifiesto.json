@@ -1,0 +1,21 @@
+{
+  "id": "mover/muere",
+  "titulo": "El destructor de un objeto movido",
+  "archivos": [
+    "muere.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Dos fichas y un solo entero",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fsanitize=address muere.cpp -o muere && ./muere",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no tenía nada que soltar"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

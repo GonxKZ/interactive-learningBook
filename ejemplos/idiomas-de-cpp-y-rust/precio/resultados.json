@@ -1,0 +1,57 @@
+{
+  "id": "idiomas-de-cpp-y-rust/precio",
+  "huella": "0b8e4b4eff385f0ff0ff0a1e8c4cee16030ab837388146a161fa430c1833f8c4",
+  "huellas": {
+    "manifiesto": "d8ba231f92adad3ff69c4eafc37166baa277f13e7e96a499f9570bba03f4e27d",
+    "archivos": [
+      {
+        "nombre": "contar.hpp",
+        "huella": "85f537181dbb69091b55772d829460950a868f8d918df2a2c8bc2c9c0ce45a25"
+      },
+      {
+        "nombre": "chispa.hpp",
+        "huella": "842393eae1aa3a8aa4b227a4390946bc077b53a32d7662bd4789e97e9d93aa13"
+      },
+      {
+        "nombre": "chispa.cpp",
+        "huella": "fad0b0c0c0373261f5375608769e71f333554409a435bd0a2e7d774a4590b1d1"
+      },
+      {
+        "nombre": "suma.cpp",
+        "huella": "0a3e2811e4d57bcbd88102bdc07cd1bedf99d3845c6d02a16f6eb98d208de58d"
+      },
+      {
+        "nombre": "cuesta.sh",
+        "huella": "d1d550e443f0a051e62711b9e36bfbae2d5f23dd8ba4b1df70194cbc4905105b"
+      },
+      {
+        "nombre": "disposicion.sh",
+        "huella": "aaaca2c96edbbc483f37cb41a477dcb4ae326278eaff6b083e7a2b14a9baf4e3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:09:34.012Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "disposicion",
+      "orden": "bash disposicion.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "struct EnOtroArchivo {\nprivate:\n\tfloat                      x;                    /*     0     4 */\n\tfloat                      y;                    /*     4     4 */\n\tfloat                      vx;                   /*     8     4 */\n\tfloat                      vy;                   /*    12     4 */\n\tfloat                      le_queda;             /*    16     4 */\n\t/* size: 20, cachelines: 1, members: 5 */\n\t/* last cacheline: 20 bytes */\n};\nstruct ConPuntero {\nprivate:\n\tclass unique_ptr<ConPuntero::Dentro, std::default_delete<ConPuntero::Dentro> > d; /*     0     8 */\n\t/* size: 8, cachelines: 1, members: 1 */\n\t/* last cacheline: 8 bytes */\n};\n",
+      "errores": ""
+    },
+    {
+      "id": "cuesta",
+      "orden": "bash cuesta.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                       sizeof   bytes  peticiones  instrucciones  líneas\na la vista                 20    20,0           1            2,5    0,31\nfunción en otro sitio     20    20,0           1           11,0    0,31\ncon un puntero              8    40,0      100001           12,0    0,63\nlo mismo, barajadas         8    40,0      100001           12,0    1,12\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "arboles-para-la-cache/s-arbol",
+  "titulo": "Un árbol B sin punteros, con comparaciones de dieciséis en dieciséis",
+  "archivos": [
+    "s-arbol.hpp",
+    "probar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "probar",
+      "titulo": "Mil arrays al azar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -mavx512f -mpopcnt probar.cpp -o probar && ./probar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "siempre lo mismo que lower_bound"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

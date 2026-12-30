@@ -1,0 +1,19 @@
+{
+  "id": "clausuras/nombres-de-una-clase",
+  "titulo": "El cuerpo de una clase no rodea a sus métodos",
+  "archivos": [
+    "nave.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Un método que busca un nombre de su clase",
+      "orden": "python3 nave.py",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    }
+  ],
+  "determinista": true
+}

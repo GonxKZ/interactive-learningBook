@@ -1,0 +1,21 @@
+{
+  "id": "prediccion-de-saltos/predictores",
+  "titulo": "Dos predictores escritos en C",
+  "archivos": [
+    "predictores.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y contar los fallos",
+      "orden": "gcc -std=c23 -Wall -O2 predictores.c -o predictores && ./predictores",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "bucle de 4 vueltas +250 +0\\n"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

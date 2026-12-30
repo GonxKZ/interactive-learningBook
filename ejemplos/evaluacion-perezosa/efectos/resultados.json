@@ -1,0 +1,45 @@
+{
+  "id": "evaluacion-perezosa/efectos",
+  "huella": "58ca7d16ae6331aa577c167aed11ffd4a6ab675b3b1c575d1185964612687884",
+  "huellas": {
+    "manifiesto": "29f967567d0502227426bf80c1a91cd427e7e9b2e472e895f072451bf1809155",
+    "archivos": [
+      {
+        "nombre": "archivo.py",
+        "huella": "42e26a7b41e8b395b3e848a3cdca4cc0b1c6c1580f3f28b636304dd0c28af7a0"
+      },
+      {
+        "nombre": "arreglado.py",
+        "huella": "daec5d65cdae747ccaa396457013e38bf0e775dd1262f63b3fd59389dde55749"
+      },
+      {
+        "nombre": "notas.txt",
+        "huella": "28b00bd48b7ec52f74b1f1dae2184b106e1886642a74959df9c50136ee57cb62"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:04:38.481Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "archivo",
+      "orden": "python3 archivo.py",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Traceback (most recent call last):\n  File \"archivo.py\", line 5, in <module>\n    print(list(lineas(\"notas.txt\")))\n          ~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"archivo.py\", line 3, in <genexpr>\n    return (linea.strip() for linea in archivo)\n                                       ^^^^^^^\nValueError: I/O operation on closed file.\n"
+    },
+    {
+      "id": "arreglado",
+      "orden": "python3 arreglado.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "['leche', 'pan']\n",
+      "errores": ""
+    }
+  ]
+}

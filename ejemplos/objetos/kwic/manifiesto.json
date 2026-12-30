@@ -1,0 +1,46 @@
+{
+  "id": "objetos/kwic",
+  "titulo": "Un índice dividido de dos maneras",
+  "archivos": [
+    "por_pasos.py",
+    "por_decisiones.py",
+    "lineas_en_tira.py",
+    "lineas_en_listas.py"
+  ],
+  "pasos": [
+    {
+      "id": "pasos",
+      "titulo": "Dividido en pasos",
+      "orden": "python3 por_pasos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "difícil contar es"
+        }
+      }
+    },
+    {
+      "id": "tira",
+      "titulo": "Dividido en decisiones, con las líneas en una tira",
+      "orden": "python3 por_decisiones.py lineas_en_tira",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "difícil contar es"
+        }
+      }
+    },
+    {
+      "id": "listas",
+      "titulo": "Lo mismo, con las líneas en listas",
+      "orden": "python3 por_decisiones.py lineas_en_listas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "difícil contar es"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,21 @@
+{
+  "id": "dificultar-el-ataque/mismos-hijos",
+  "titulo": "Lo que heredan los hijos",
+  "archivos": [
+    "hijos.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Dos ejecuciones",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra hijos.c -o hijos && ./hijos && echo && ./hijos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hijo 3"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

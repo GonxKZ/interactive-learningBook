@@ -1,0 +1,95 @@
+{
+  "id": "recoleccion-concurrente/pausas",
+  "huella": "9e0bc4dffd4636e1fb63161dc238700b240bf51fcb40202aa47ceb91a4fa02c7",
+  "huellas": {
+    "manifiesto": "2534fc3f9828d4296190c2b8f70877b76f2a5ae8181077d651615de6f96e50f0",
+    "archivos": [
+      {
+        "nombre": "Cache.java",
+        "huella": "b2cc958c0b19a7677f0a4522ef405f93bbaa128e9fc76dbf895c58571699864e"
+      },
+      {
+        "nombre": "cada.sh",
+        "huella": "17baca683db507b761c5076206a0e43c2f0b8974519aac29e2987f868e356fd8"
+      },
+      {
+        "nombre": "resume.py",
+        "huella": "6a99c154dcce6bf240901fd2f1f363293b0e8e1f777ab066adeb0a435c1a7e40"
+      },
+      {
+        "nombre": "medir.py",
+        "huella": "8800f006aed3ae831bec9f45a7590dfae2f709871746074a7013f3d6d0175313"
+      },
+      {
+        "nombre": "cuatro.txt",
+        "huella": "f719d0301e0615caa88ad13fdc2c9f510965104cf5583e11b4f558340b0fde7d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:59:23.900Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 47.03
+  },
+  "pasos": [
+    {
+      "id": "tamanos",
+      "orden": "javac Cache.java && for n in 50000 150000 450000; do bash cada.sh $n 256m Parallel G1 Shenandoah Z | grep -v dentro; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "50000 páginas, 256m\nParallel     8 pausas, la de en medio 20.50 ms y la mayor 33.79 ms\nG1           5 pausas, la de en medio 20.61 ms y la mayor 50.53 ms\nShenandoah  19 pausas, la de en medio 0.04 ms y la mayor 11.91 ms\nZ           30 pausas, la de en medio 0.03 ms y la mayor 0.05 ms\n150000 páginas, 256m\nParallel     9 pausas, la de en medio 44.09 ms y la mayor 68.73 ms\nG1           9 pausas, la de en medio 54.85 ms y la mayor 74.72 ms\nShenandoah  26 pausas, la de en medio 0.05 ms y la mayor 5.57 ms\nZ           42 pausas, la de en medio 0.03 ms y la mayor 0.06 ms\n450000 páginas, 256m\nParallel    11 pausas, la de en medio 75.37 ms y la mayor 339.18 ms\nG1          29 pausas, la de en medio 43.74 ms y la mayor 112.73 ms\nShenandoah  36 pausas, la de en medio 0.07 ms y la mayor 7.85 ms\nZ           32 pausas, la de en medio 0.03 ms y la mayor 0.05 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "dentro",
+      "orden": "javac Cache.java && bash cada.sh 300000 256m Parallel G1 Shenandoah Z",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "300000 páginas, 256m\nParallel    11 pausas, la de en medio 108.45 ms y la mayor 439.74 ms\n           dentro, la vuelta más larga, 440.1 ms\nG1          21 pausas, la de en medio 74.39 ms y la mayor 139.56 ms\n           dentro, la vuelta más larga, 146.6 ms\nShenandoah  32 pausas, la de en medio 0.06 ms y la mayor 5.94 ms\n           dentro, la vuelta más larga, 17.3 ms\nZ           43 pausas, la de en medio 0.03 ms y la mayor 0.06 ms\n           dentro, la vuelta más larga, 29.9 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "apretado",
+      "orden": "javac Cache.java && bash cada.sh 900000 256m G1 Shenandoah Z",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "900000 páginas, 256m\nG1          33 pausas, la de en medio 46.53 ms y la mayor 577.10 ms\n           dentro, la vuelta más larga, 641.6 ms\nShenandoah  51 pausas, la de en medio 0.05 ms y la mayor 4.88 ms\n           dentro, la vuelta más larga, 46.2 ms\nZ          129 pausas, la de en medio 0.04 ms y la mayor 0.24 ms\n           dentro, 20 esperas por falta de sitio, y la mayor 1570.0 ms\n           dentro, la vuelta más larga, 1570.1 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "gasto",
+      "orden": "javac Cache.java && python3 medir.py 3 < cuatro.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                            programa   núcleo     memoria   fallos de página\nParallel                      3.61 s   0.61 s     272 MiB              67214\nG1                            4.59 s   0.65 s     295 MiB              70995\nShenandoah                    3.33 s   0.48 s     223 MiB              54213\nZGC                           4.84 s   1.07 s     251 MiB              66138\n",
+      "errores": ""
+    },
+    {
+      "id": "g1",
+      "orden": "javac Cache.java && java -XX:+UseG1GC -Xmx256m \"-Xlog:gc,gc+task:file=r:tags\" Cache 450000 > n; grep \"GC(0)\" r; grep -m 3 -E \"marking|Concurrent Mark Cycle\" r",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[gc,task] GC(0) Using 6 workers of 13 for evacuation\n[gc     ] GC(0) Pause Young (Normal) (G1 Evacuation Pause) 29M->26M(256M) 121.628ms\n[gc     ] GC(8) Concurrent Mark Cycle\n[gc,task] GC(8) Using 3 workers of 3 for marking\n[gc     ] GC(8) Concurrent Mark Cycle 915.960ms\n",
+      "errores": ""
+    },
+    {
+      "id": "z",
+      "orden": "javac Cache.java && java -XX:+UseZGC -XX:+ZGenerational -Xmx256m -Xlog:gc+phases:file=r:tags Cache 450000 > n; grep \"GC(0) Y: [PC]\" r | grep -vE \"Free|Reset\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[gc,phases] GC(0) Y: Pause Mark Start (Major) 0.033ms\n[gc,phases] GC(0) Y: Concurrent Mark 83.963ms\n[gc,phases] GC(0) Y: Pause Mark End 0.036ms\n[gc,phases] GC(0) Y: Concurrent Select Relocation Set 39.119ms\n[gc,phases] GC(0) Y: Pause Relocate Start 0.030ms\n[gc,phases] GC(0) Y: Concurrent Relocate 9.678ms\n",
+      "errores": ""
+    }
+  ]
+}

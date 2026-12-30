@@ -1,0 +1,20 @@
+{
+  "id": "raii/puntero-suelto",
+  "titulo": "Un new sin dueño y una excepción",
+  "archivos": [
+    "puntero.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con LeakSanitizer",
+      "orden": "g++ -std=c++23 -g -fsanitize=leak puntero.cpp -o puntero && stdbuf -oL ./puntero",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "leak",
+        "aviso": "detected memory leaks"
+      }
+    }
+  ],
+  "determinista": false
+}

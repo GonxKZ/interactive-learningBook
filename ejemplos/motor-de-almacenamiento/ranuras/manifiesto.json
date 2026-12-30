@@ -1,0 +1,34 @@
+{
+  "id": "motor-de-almacenamiento/ranuras",
+  "titulo": "Una página con ranuras",
+  "archivos": [
+    "pagina.py",
+    "llenar.py",
+    "reutilizar.py"
+  ],
+  "pasos": [
+    {
+      "id": "llenar",
+      "titulo": "Llenar, borrar y compactar",
+      "orden": "python3 llenar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1637"
+        }
+      }
+    },
+    {
+      "id": "reutilizar",
+      "titulo": "Volver a usar las ranuras",
+      "orden": "python3 reutilizar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Irene Lara"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

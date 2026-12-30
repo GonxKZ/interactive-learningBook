@@ -1,0 +1,29 @@
+{
+  "id": "asignadores-multinucleo/mesh",
+  "huella": "155f64aae9ab70c574b64b67cce18e29baa91545f6f43b7f8072dab11aa445b2",
+  "huellas": {
+    "manifiesto": "bb0a984b80246dee8b020c8f9795f033dfa51e86e09e81eac872caf5fd1b1749",
+    "archivos": [
+      {
+        "nombre": "mesh.c",
+        "huella": "da2cc76adf2e647d47cbfa4ea70d9859c1a3787b4dc37e4129f026c1764ecace"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T06:55:44.316Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "juntar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 mesh.c -o mesh && ./mesh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes:   Ana Eva Leo Sol   8 KiB\ndespués: Ana Eva Leo Sol   4 KiB\nleo sigue en la misma dirección: sí\nescribo «Lea» con el puntero de siempre, y en la otra página se lee «Lea»\n",
+      "errores": ""
+    }
+  ]
+}

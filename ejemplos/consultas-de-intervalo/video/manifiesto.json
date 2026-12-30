@@ -1,0 +1,25 @@
+{
+  "id": "consultas-de-intervalo/video",
+  "titulo": "Sumar uno a un tramo entero",
+  "archivos": [
+    "video.py"
+  ],
+  "pasos": [
+    {
+      "id": "video",
+      "titulo": "Cuánta gente ha visto cada segundo",
+      "orden": "python3 video.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "coincide en los 5400 segundos"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,53 @@
+{
+  "id": "mutabilidad-interior/estaciones",
+  "huella": "8d768cfbd2c0f11eca19062222907fd67c7648b3aad38cedfbb048ae3746f881",
+  "huellas": {
+    "manifiesto": "23a2f23e82ee2ef62114db59e159be39dadccb8825ffedf18476d0cd057e57b2",
+    "archivos": [
+      {
+        "nombre": "prestadas.rs",
+        "huella": "638b93da4277e71f4b6b1c9d87e6b8bfabcd9e254d812f4d154a0e9393802cbd"
+      },
+      {
+        "nombre": "con-celda.rs",
+        "huella": "d89eaabd22d596b29617324a6381aad622a40004ce1883ae623b46653fdab45a"
+      },
+      {
+        "nombre": "numeradas.rs",
+        "huella": "e9b47a39829167dbfdbd128abf8b869f5dcc0e9e28282c87f63e0db621477ecc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:02:41.960Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "prestadas",
+      "orden": "rustc --edition 2024 prestadas.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0502]: cannot borrow `opera.vecinas` as mutable because it is also borrowed as immutable\n  --> prestadas.rs:10:5\n   |\n 9 |     sol.vecinas.push(&opera);\n   |                      ------ immutable borrow occurs here\n10 |     opera.vecinas.push(&sol);\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^ mutable borrow occurs here\n11 |     println!(\"de {} a {}\", sol.nombre, sol.vecinas[0].nombre);\n   |                            ---------- immutable borrow later used here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0502`.\n"
+    },
+    {
+      "id": "con-celda",
+      "orden": "rustc --edition 2024 con-celda.rs && ./con-celda",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Sol Ópera Sol Ópera \n",
+      "errores": ""
+    },
+    {
+      "id": "numeradas",
+      "orden": "rustc --edition 2024 numeradas.rs && ./numeradas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de Sol a Ópera (en obras)\n",
+      "errores": ""
+    }
+  ]
+}

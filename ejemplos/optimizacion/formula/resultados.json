@@ -1,0 +1,46 @@
+{
+  "id": "optimizacion/formula",
+  "huella": "fc51b73470f31563d5344a2ebf6f37c65b77b0c6e0535c21dc9fb4ea1b92b879",
+  "huellas": {
+    "manifiesto": "ded4fd5ff409b6dfc0caa6486c183d207d85a882a8e3d426ec6e150ce6ea18c2",
+    "archivos": [
+      {
+        "nombre": "comprueba.c",
+        "huella": "4dc29697e20420e481b9e71e36899f5fdfe3bdc501306ff0b0034d5b8b24a437"
+      },
+      {
+        "nombre": "suma.c",
+        "huella": "e4f50cb0825678f9a12b74a8629963746682ba17cebc4fc51af04e88bd1b3a70"
+      },
+      {
+        "nombre": "volatil.c",
+        "huella": "0606a0e56b78f9e948a535bad2b83e2282fc34e77b579642dbd1d9f9f322cb52"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:49:12.311Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "todos",
+      "orden": "clang -std=c23 -O2 -c suma.c\ngcc -std=c23 -O2 -Wall -Wextra comprueba.c suma.o -o comprueba\n./comprueba",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma(92682) = 4294930221\nsuma(92683) = 55607\nprobados todos los n, distintas: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "volatil",
+      "orden": "clang -O2 -std=c23 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - volatil.c | grep -v '^\\s*\\.[a-z]\\|^\\s*#\\|^.Lfunc' | sed 's/ *#.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma:\n\tmov\tdword ptr [rsp - 4], 0\n\tmov\tecx, dword ptr [rsp - 4]\n\txor\teax, eax\n\tcmp\tecx, edi\n\tjae\t.LBB0_3\n\txor\teax, eax\n.LBB0_2:\n\tadd\teax, dword ptr [rsp - 4]\n\tinc\tdword ptr [rsp - 4]\n\tmov\tecx, dword ptr [rsp - 4]\n\tcmp\tecx, edi\n\tjb\t.LBB0_2\n.LBB0_3:\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

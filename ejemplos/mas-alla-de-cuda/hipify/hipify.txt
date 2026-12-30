@@ -1,0 +1,14 @@
+
+[HIPIFY] info: file 'sumar.cu' statistics:
+  CONVERTED refs count: 13
+  TOTAL lines of code: 28
+  WARNINGS: 0
+[HIPIFY] info: CONVERTED refs by names:
+  __shfl_xor_sync => __shfl_xor_sync: 1
+  atomicAdd => atomicAdd: 1
+  cudaFree => hipFree: 2
+  cudaMalloc => hipMalloc: 2
+  cudaMemcpy => hipMemcpy: 2
+  cudaMemcpyDeviceToHost => hipMemcpyDeviceToHost: 1
+  cudaMemcpyHostToDevice => hipMemcpyHostToDevice: 1
+  cudaMemset => hipMemset: 1

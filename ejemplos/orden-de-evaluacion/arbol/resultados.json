@@ -1,0 +1,40 @@
+{
+  "id": "orden-de-evaluacion/arbol",
+  "huella": "c4a700ff48dcfb1ba59b04e3b50052e8032200310d72a1b4250d2d31a818c9bc",
+  "huellas": {
+    "manifiesto": "207d739e171dd837862ac9e8f39a7648c654be334fb1859efa779e342f321ede",
+    "archivos": [
+      {
+        "nombre": "numeros.cpp",
+        "huella": "7e919cfd29c464380c8acfa675706704584764c37984f2b5c8212b094e352d3b"
+      },
+      {
+        "nombre": "enteros.cpp",
+        "huella": "0386b2c39a80e0c4d1ca691836783e2885e2192019633e975c1b281636133f4a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:48:24.457Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "numeros",
+      "orden": "for c in g++ clang++; do $c -std=c++23 numeros.cpp -o p && echo \"$c: $(./p)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++: c b a = 14\nclang++: a b c = 14\n",
+      "errores": ""
+    },
+    {
+      "id": "enteros",
+      "orden": "for c in g++ clang++; do $c -std=c++23 enteros.cpp -o p && echo \"$c: $(./p)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++: a b c = 14\nclang++: a b c = 14\n",
+      "errores": ""
+    }
+  ]
+}

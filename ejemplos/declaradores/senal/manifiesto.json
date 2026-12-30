@@ -1,0 +1,32 @@
+{
+  "id": "declaradores/senal",
+  "titulo": "Quién atendía antes la señal",
+  "determinista": true,
+  "archivos": [
+    "senal.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra senal.c -o senal && ./senal",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "estaba avisar"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang -std=c23 -Wall -Wextra senal.c -o senal && ./senal",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "estaba avisar"
+        }
+      }
+    }
+  ]
+}

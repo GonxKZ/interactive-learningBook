@@ -1,0 +1,32 @@
+{
+  "id": "del-triangulo-al-pixel/esqueleto",
+  "titulo": "Un brazo de dos huesos",
+  "archivos": [
+    "brazo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "retorcer",
+      "titulo": "El codo al retorcer el antebrazo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror brazo.cpp -o brazo && ./brazo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "radio de 0.00"
+        }
+      }
+    },
+    {
+      "id": "doblar",
+      "titulo": "El codo al doblarlo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror brazo.cpp -o brazo && ./brazo doblar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "doblado 120 grados"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

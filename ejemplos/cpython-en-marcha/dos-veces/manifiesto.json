@@ -1,0 +1,21 @@
+{
+  "id": "cpython-en-marcha/dos-veces",
+  "titulo": "Una función que cambia al usarla",
+  "archivos": [
+    "suma.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Antes y después",
+      "orden": "python3 suma.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "recién hecha:   8000 5701 2c00"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

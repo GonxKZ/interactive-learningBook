@@ -1,0 +1,10 @@
+{
+  "id": "patrones-funcionales/validar",
+  "titulo": "Una inscripción con cuatro errores",
+  "archivos": ["validos.hpp", "formulario.cpp", "viajes.cpp"],
+  "pasos": [
+    {"id": "formulario", "titulo": "Atar las comprobaciones o juntarlas", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror formulario.cpp -o formulario && ./formulario", "espera": {"clase": "exito", "salida": {"contiene": "le sobran o le faltan"}}, "limites": {"segundos": 300}},
+    {"id": "viajes", "titulo": "Dos preguntas, en uno o en dos viajes", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror viajes.cpp -o viajes && ./viajes", "espera": {"clase": "exito", "salida": {"contiene": "viaje 3: en espera"}}, "limites": {"segundos": 300}}
+  ],
+  "determinista": true
+}

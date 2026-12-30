@@ -1,0 +1,41 @@
+{
+  "id": "orden-de-evaluacion/frase",
+  "titulo": "El ejemplo que estaba en un libro",
+  "archivos": [
+    "frase.cpp",
+    "pasos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "La frase",
+      "orden": "g++ -std=c++23 -Wall -Wextra frase.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "I have heard it works only if you believe in it"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "La frase, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra frase.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "I have heard it works only if you believe in it"
+        }
+      }
+    },
+    {
+      "id": "pasos",
+      "titulo": "Si las posiciones se buscan antes",
+      "orden": "g++ -std=c++23 -Wall -Wextra pasos.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ],
+  "determinista": true
+}

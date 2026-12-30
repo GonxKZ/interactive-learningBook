@@ -1,0 +1,161 @@
+{
+  "id": "objetos-en-java/medidas",
+  "titulo": "Cuántos bytes pide cada cosa",
+  "archivos": [
+    "Medida.java",
+    "Tamanos.java",
+    "Lista.java",
+    "Cajas.java",
+    "Enjambre.java",
+    "Censo.java",
+    "Tablas.java",
+    "Textos.java",
+    "Calles.java"
+  ],
+  "pasos": [
+    {
+      "id": "tamanos",
+      "titulo": "Cinco objetos pequeños",
+      "orden": "javac *.java && java Tamanos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "Integer +16\\nLong +24"
+        }
+      }
+    },
+    {
+      "id": "lista-31",
+      "titulo": "Un millón de nodos, con un montón de 31 GB",
+      "orden": "java -Xmx31g Lista",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "24000000 bytes"
+        }
+      }
+    },
+    {
+      "id": "lista-33",
+      "titulo": "Los mismos nodos, con uno de 33 GB",
+      "orden": "java -Xmx33g Lista",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "32000000 bytes"
+        }
+      }
+    },
+    {
+      "id": "lista-16",
+      "titulo": "33 GB con los objetos de 16 en 16",
+      "orden": "java -Xmx33g -XX:ObjectAlignmentInBytes=16 Lista",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "32000000 bytes"
+        }
+      }
+    },
+    {
+      "id": "cajas",
+      "titulo": "Un millón de números, sueltos y en cajas",
+      "orden": "java Cajas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "19997992"
+        }
+      }
+    },
+    {
+      "id": "enjambre",
+      "titulo": "Cien mil partículas de dos maneras",
+      "orden": "java Enjambre",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3600016"
+        }
+      }
+    },
+    {
+      "id": "censo",
+      "titulo": "Lo que cuenta jcmd",
+      "orden": "java Censo | grep -E 'class name|Particula'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3200000"
+        }
+      }
+    },
+    {
+      "id": "tablas",
+      "titulo": "Dos mil enteros repartidos de tres maneras",
+      "orden": "java Tablas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "28016"
+        }
+      }
+    },
+    {
+      "id": "textos",
+      "titulo": "Un String de una letra y otro de mil",
+      "orden": "java Textos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1040"
+        }
+      }
+    },
+    {
+      "id": "tamanos-compactas",
+      "titulo": "Los cinco objetos con cabeceras compactas",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java -XX:+UseCompactObjectHeaders Tamanos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "Integer +16\\nLong +16"
+        }
+      }
+    },
+    {
+      "id": "enjambre-compactas",
+      "titulo": "Las partículas con cabeceras compactas",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java -XX:+UseCompactObjectHeaders Enjambre",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3600016"
+        }
+      }
+    },
+    {
+      "id": "calles",
+      "titulo": "Un millón de calles de dos maneras",
+      "orden": "java Calles",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "13000096"
+        }
+      }
+    },
+    {
+      "id": "calles-compactas",
+      "titulo": "Las calles con cabeceras compactas",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java -XX:+UseCompactObjectHeaders Calles",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "28000016"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

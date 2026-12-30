@@ -1,0 +1,55 @@
+{
+  "id": "rasgos-en-rust/derivar",
+  "titulo": "Los rasgos de siempre",
+  "archivos": [
+    "punto.rs",
+    "punto.cpp",
+    "decimal.rs",
+    "nan.rs"
+  ],
+  "pasos": [
+    {
+      "id": "punto",
+      "titulo": "Con derive",
+      "orden": "rustc --edition 2024 punto.rs && ./punto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true Punto { x: 0, y: 0 }\n2"
+        }
+      }
+    },
+    {
+      "id": "cpp",
+      "titulo": "Lo mismo en C++",
+      "orden": "g++ -std=c++23 punto.cpp -o punto-cpp && ./punto-cpp",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 2"
+        }
+      }
+    },
+    {
+      "id": "decimal",
+      "titulo": "Con decimales",
+      "orden": "rustc --edition 2024 decimal.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0277]"
+      }
+    },
+    {
+      "id": "nan",
+      "titulo": "Un número que no es igual a sí mismo",
+      "orden": "rustc --edition 2024 nan.rs && ./nan",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false None"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

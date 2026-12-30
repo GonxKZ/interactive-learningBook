@@ -1,0 +1,21 @@
+{
+  "id": "operadores/direccion",
+  "titulo": "Un & que miente",
+  "archivos": [
+    "direccion.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Pedir la dirección de dos maneras",
+      "orden": "g++ -std=c++23 -Wall -Wextra direccion.cpp -o direccion && ./direccion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true false 7"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

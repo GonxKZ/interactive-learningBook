@@ -1,0 +1,10 @@
+---
+/** `<Medicion>` con las mediciones del libro: una serie que se dobla en cada paso y dos que se comparan. */
+import { evidenciaDePrueba } from '../../../pruebas/visores/evidencia.ts';
+import Medicion from './Medicion.astro';
+
+const evidencia = evidenciaDePrueba();
+---
+
+<Medicion evidencia={evidencia} id="cache/de-16-en-16" />
+<Medicion evidencia={evidencia} id="cache/cuantos-vecinos" />

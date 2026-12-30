@@ -1,0 +1,29 @@
+{
+  "id": "semantica-de-valor/cadena-corta",
+  "huella": "e0ac761ff5b6789ad9208cd15bec8dfcbd2186c24c21cdcddf840fa7e56534f7",
+  "huellas": {
+    "manifiesto": "f8afe3e8830e98cd2b7a6624c38ab52dfc0d5dba33ba6e424f18a8606be34a63",
+    "archivos": [
+      {
+        "nombre": "medir.cpp",
+        "huella": "1a04c685c10d63aedce939f5c4fb5d9b188ac9117479bd64eea06373191867f4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:54:56.372Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra medir.cpp -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un std::string mide 32 bytes\ncopiar    0 letras pide    0 bytes, y están dentro del objeto\ncopiar    5 letras pide    0 bytes, y están dentro del objeto\ncopiar   15 letras pide    0 bytes, y están dentro del objeto\ncopiar   16 letras pide   17 bytes, y están fuera\ncopiar 1000 letras pide 1001 bytes, y están fuera\n",
+      "errores": ""
+    }
+  ]
+}

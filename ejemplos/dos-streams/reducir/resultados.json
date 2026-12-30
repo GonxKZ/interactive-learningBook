@@ -1,0 +1,75 @@
+{
+  "id": "dos-streams/reducir",
+  "huella": "42a27e4ff60068d7e8f84845b55ca1198f6cd2a071ddf5a2aff630ba96beab15",
+  "huellas": {
+    "manifiesto": "f1f1e6b446923bc86f6ab68f37bac25c6ff43dd80659a032d66a561925125727",
+    "archivos": [
+      {
+        "nombre": "Resta.java",
+        "huella": "b1d6bfb67b2c3add302870a45d7d770797a2c7f5dc4aabb49765ba2d6de440d0"
+      },
+      {
+        "nombre": "Principio.java",
+        "huella": "8983af41b7e0a60f54ddd5ba741e97bada860d90a41330ca5bff7005b4d26d66"
+      },
+      {
+        "nombre": "Cuatro.java",
+        "huella": "a668fd1d643cfbfd203386f583cc947c9276a93aef5cc255a226b0fc522c816d"
+      },
+      {
+        "nombre": "Dobles.java",
+        "huella": "9af05b8b6ee98a5ef7c31ff121a3916361f131519a31dd3f722899e0d0789c2d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:08:50.754Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "resta",
+      "orden": "javac Resta.java && java -Djava.util.concurrent.ForkJoinPool.common.parallelism=3 Resta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-36\n0\n",
+      "errores": ""
+    },
+    {
+      "id": "principio",
+      "orden": "javac Principio.java && java -Djava.util.concurrent.ForkJoinPool.common.parallelism=3 Principio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "136\n836\n",
+      "errores": ""
+    },
+    {
+      "id": "cuatro",
+      "orden": "javac Cuatro.java && java -Djava.util.concurrent.ForkJoinPool.common.parallelism=3 Cuatro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1.0\n0.0\n1.0\n",
+      "errores": ""
+    },
+    {
+      "id": "dobles",
+      "orden": "javac Dobles.java && for otros in 3 15; do echo \"con $otros hilos además del que llama\"; java -Djava.util.concurrent.ForkJoinPool.common.parallelism=$otros Dobles; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con 3 hilos además del que llama\nseguida    500096.51949162007\nrepartida  500096.5194916043\notra vez   500096.5194916043\nsum()      500096.51949160366\ncon 15 hilos además del que llama\nseguida    500096.51949162007\nrepartida  500096.5194916037\notra vez   500096.5194916037\nsum()      500096.51949160366\n",
+      "errores": ""
+    },
+    {
+      "id": "compensa",
+      "orden": "javap -c -p java.util.stream.DoublePipeline | grep -o 'Collectors.sumWithCompensation' | sort -u",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Collectors.sumWithCompensation\n",
+      "errores": ""
+    }
+  ]
+}

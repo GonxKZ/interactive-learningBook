@@ -1,0 +1,45 @@
+{
+  "id": "cerrojos/partir",
+  "titulo": "Un cerrojo o muchos",
+  "archivos": [
+    "tabla.cpp",
+    "contador.cpp",
+    "lista.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tabla",
+      "titulo": "Una tabla repartida entre varios cerrojos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^256 cerrojos: cogido +\\d\\.\\d de cada 100$"
+        }
+      }
+    },
+    {
+      "id": "contador",
+      "titulo": "Un contador que se apunta de vez en cuando",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra contador.cpp -o contador && ./contador",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  1024 +3904 +3997696 +2304$"
+        }
+      }
+    },
+    {
+      "id": "lista",
+      "titulo": "De nodo en nodo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra lista.cpp -o lista && ./lista",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^está: sí, cerrojos cogidos: 1000$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

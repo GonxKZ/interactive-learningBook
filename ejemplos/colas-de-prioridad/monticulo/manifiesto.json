@@ -1,0 +1,45 @@
+{
+  "id": "colas-de-prioridad/monticulo",
+  "titulo": "Un montículo dentro de un array",
+  "archivos": [
+    "monticulo.hpp",
+    "ver.cpp",
+    "comprobar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "meter",
+      "titulo": "Llegan doce números",
+      "orden": "g++ -std=c++23 -Wall -Wextra ver.cpp -o ver && ./ver",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "llega el 50   3 | 7 12 | 18 9 40 60 | 31 45 25 22 50"
+        }
+      }
+    },
+    {
+      "id": "sacar",
+      "titulo": "Salen los cuatro menores",
+      "orden": "g++ -std=c++23 -Wall -Wextra ver.cpp -o ver && ./ver sacar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sale el 12    18 | 22 25 | 31 45 40 60 | 50"
+        }
+      }
+    },
+    {
+      "id": "comprobar",
+      "titulo": "Doscientas mil operaciones al azar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -O1 -fsanitize=address,undefined comprobar.cpp -o comprobar && ./comprobar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ha salido el menor"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

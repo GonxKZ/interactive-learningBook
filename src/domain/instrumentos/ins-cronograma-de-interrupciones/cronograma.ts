@@ -37,6 +37,14 @@ export interface Configuracion {
   readonly ahorra: boolean;
 }
 
+export interface Peticion {
+  readonly desde: number;
+  /** Cuándo empezó su manejador; `null` si no ha empezado. */
+  readonly entra: number | null;
+  /** Llegó con la anterior sin atender. */
+  readonly perdida: boolean;
+}
+
 export interface FuenteViva extends Fuente {
   /** Desde cuándo tiene una petición sin atender; `null` si no tiene ninguna. */
   readonly pendienteDesde: number | null;
@@ -46,6 +54,8 @@ export interface FuenteViva extends Fuente {
   readonly perdidas: number;
   /** Lo más que ha pasado entre una petición suya y el principio del manejador. */
   readonly peorEspera: number;
+  /** Todas las que ha hecho, también las perdidas. En el chip no queda esta lista: es para dibujarla. */
+  readonly peticiones: readonly Peticion[];
 }
 
 /** Un manejador empezado y sin terminar. */
@@ -147,6 +157,7 @@ export const iniciar = ({ fuentes, seccion, ahorra }: Configuracion): Estado => 
     atendidas: 0,
     perdidas: 0,
     peorEspera: 0,
+    peticiones: [],
   })),
   seccion: seccion === null ? null : { desde: entero(seccion.desde, 1), dura: entero(seccion.dura, 1) },
   ahorra,
@@ -245,6 +256,7 @@ function pedir(estado: Estado, fuente: number, viva: FuenteViva): Paso {
         ...viva,
         pendienteDesde: viva.pendienteDesde ?? ahora,
         perdidas: viva.perdidas + (seguia ? 1 : 0),
+        peticiones: [...viva.peticiones, { desde: ahora, entra: null, perdida: seguia }],
       }),
     },
     sucesos: [{ tipo: seguia ? 'se-pierde' : 'pide', quien: quien(estado, fuente), ahora }],
@@ -280,6 +292,9 @@ function empezar(estado: Estado, fuente: number, fase: Exclude<Fase, { tipo: 'co
         pendienteDesde: null,
         atendidas: viva.atendidas + 1,
         peorEspera: Math.max(viva.peorEspera, espera),
+        peticiones: viva.peticiones.map((peticion) =>
+          peticion.entra === null && !peticion.perdida ? { ...peticion, entra: estado.ahora } : peticion,
+        ),
       }),
     },
     sucesos: [

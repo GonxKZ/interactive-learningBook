@@ -1,0 +1,41 @@
+{
+  "id": "evaluar-al-compilar/cpp26",
+  "huella": "9a0ff89516332ef61b4453540238fb64109e92d391f629dd36bc738c12fe3322",
+  "huellas": {
+    "manifiesto": "a773391a80d6f378f5091c47193dfe6737eec30070bb7d2e8720319aa2c9e835",
+    "archivos": [
+      {
+        "nombre": "colocar.cpp",
+        "huella": "a0c4c339c46c8656f49bf50d406b3afe5e52dc33dc241b90808373e4bc240208"
+      },
+      {
+        "nombre": "sin_tipo.cpp",
+        "huella": "dd58a933bbd6bfd0a680296eedfcd667384f4c720eb86e6754522621f4d5c8af"
+      },
+      {
+        "nombre": "lanzar.cpp",
+        "huella": "75827f1dcc6f8c4c7adb32aa173d95db6c140b4b797f608e097f66855a304a80"
+      },
+      {
+        "nombre": "probar.sh",
+        "huella": "14e9f0b44c498b00a52a7b54078e09e0bf8ed00cac297d0477125967c9752c3e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:34:59.137Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "bash probar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "            GCC 23    GCC 26    Clang 23  Clang 26\ncolocar       no        sí        no        sí     \nsin_tipo      no        sí        no        sí     \nlanzar        no        no        no        no     \n",
+      "errores": ""
+    }
+  ]
+}

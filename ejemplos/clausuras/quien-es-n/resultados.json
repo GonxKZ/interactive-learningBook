@@ -1,0 +1,41 @@
+{
+  "id": "clausuras/quien-es-n",
+  "huella": "25b6dc87ac0b6a655e4c33726467a1e5d4ca2b3646440ebf104208926a36bd0b",
+  "huellas": {
+    "manifiesto": "43886c59f22c15d0476458571090cf5dadb656f2d78875c311090e004374d715",
+    "archivos": [
+      {
+        "nombre": "nombres.py",
+        "huella": "58f95bec2405ddba10d1ee0ecaafb0bae0fb3a1776c31711ff3a78aff397478e"
+      },
+      {
+        "nombre": "sin-declarar.py",
+        "huella": "b302f301b8c2c069993b84e47ca3c23fb243637fb1a048a14313a949073ac57d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:33:36.412Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "nombres",
+      "orden": "python3 nombres.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fuera   dentro  local\nfuera   paso    local\nfuera   total   local\ndentro  cuenta  global\ndentro  paso    libre\ndentro  total   libre\ndentro  x       local\ndentro  y       local\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-declarar",
+      "orden": "python3 sin-declarar.py",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Traceback (most recent call last):\n  File \"sin-declarar.py\", line 8, in <module>\n    contador()()\n    ~~~~~~~~~~^^\n  File \"sin-declarar.py\", line 4, in suma\n    n = n + 1\n        ^\nUnboundLocalError: cannot access local variable 'n' where it is not associated with a value\n"
+    }
+  ]
+}

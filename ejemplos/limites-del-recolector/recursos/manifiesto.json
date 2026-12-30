@@ -1,0 +1,70 @@
+{
+  "id": "limites-del-recolector/recursos",
+  "titulo": "Lo que el recolector no cuenta",
+  "archivos": [
+    "Numeros.java",
+    "Pesa.java",
+    "Insiste.java",
+    "Cerrojo.java",
+    "Copia.java",
+    "saludo.txt"
+  ],
+  "pasos": [
+    {
+      "id": "numeros",
+      "titulo": "Los descriptores que tiene ocupados un programa de Java",
+      "orden": "javac Numeros.java && java Numeros > escrito.txt 2> errores.txt < /dev/null; cat escrito.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "saludo.txt"
+        }
+      }
+    },
+    {
+      "id": "pesa",
+      "titulo": "Lo que ocupa cada archivo abierto, y lo que cabe antes de que pase el recolector",
+      "orden": "javac Pesa.java && java Pesa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bytes del montón"
+        }
+      }
+    },
+    {
+      "id": "insiste",
+      "titulo": "Recoger solo cuando no se puede abrir",
+      "orden": "javac Insiste.java && ulimit -n 256 && java Insiste",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "después de 10 recogidas"
+        }
+      }
+    },
+    {
+      "id": "cerrojo",
+      "titulo": "Un cerrojo que se queda echado",
+      "orden": "javac Cerrojo.java && java Cerrojo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Locked by thread caja"
+        }
+      }
+    },
+    {
+      "id": "copia",
+      "titulo": "Copiar un archivo a un disco lleno",
+      "orden": "javac Copia.java && java Copia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "No space left on device"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,25 @@
+{
+  "id": "memoria-global-de-gpu/enganos",
+  "titulo": "El mismo kernel mil veces, con dos relojes",
+  "archivos": [
+    "relojes.cu"
+  ],
+  "pasos": [
+    {
+      "id": "relojes",
+      "titulo": "Con eventos de la GPU y con el reloj de la CPU",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 relojes.cu -o relojes && ./relojes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^la del medio +0\\."
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

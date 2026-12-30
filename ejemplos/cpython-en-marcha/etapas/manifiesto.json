@@ -1,0 +1,70 @@
+{
+  "id": "cpython-en-marcha/etapas",
+  "titulo": "Del texto al bytecode",
+  "archivos": [
+    "mitad.py",
+    "piezas.py",
+    "arbol.py",
+    "secuencia.py",
+    "bytecode.py",
+    "guardado.py"
+  ],
+  "pasos": [
+    {
+      "id": "piezas",
+      "titulo": "Las piezas",
+      "orden": "python3 piezas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "['if', 'x', '>', '2', '*', '3', ':']"
+        }
+      }
+    },
+    {
+      "id": "arbol",
+      "titulo": "El árbol de la condición",
+      "orden": "python3 arbol.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "op=Mult()"
+        }
+      }
+    },
+    {
+      "id": "secuencia",
+      "titulo": "La primera secuencia",
+      "orden": "python3 secuencia.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "POP_JUMP_IF_FALSE"
+        }
+      }
+    },
+    {
+      "id": "bytecode",
+      "titulo": "El bytecode",
+      "orden": "python3 bytecode.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "LOAD_SMALL_INT           6"
+        }
+      }
+    },
+    {
+      "id": "guardado",
+      "titulo": "Lo que queda en el disco",
+      "orden": "python3 guardado.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "['mitad.cpython-314.pyc']"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

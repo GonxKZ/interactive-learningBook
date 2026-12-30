@@ -1,0 +1,29 @@
+{
+  "id": "inmutabilidad/versiones",
+  "huella": "7acbccf7ff6d87ebc172a488522bf6e428e069df88a5ead193a9cd8e1509d97f",
+  "huellas": {
+    "manifiesto": "8d999c589630a9f76d87bbe3906af728daf4faf2c05492f994a37542afdea452",
+    "archivos": [
+      {
+        "nombre": "versiones.py",
+        "huella": "2be8b0c11f3c992252bedeccec3fecb1111e80f5ecf68864167f866edf35d548"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:28:44.408Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 versiones.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una versión: 1023 nodos\nciento una versiones: 2123 nodos\nsolo una de las nuevas: 1024 nodos\nninguna: 0\n",
+      "errores": ""
+    }
+  ]
+}

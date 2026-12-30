@@ -1,0 +1,14 @@
+{
+  "id": "de-cpl-a-c/celdas",
+  "titulo": "Una memoria en la que todo es una palabra",
+  "archivos": ["celdas.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Un vector que se mueve y una palabra leída de cuatro maneras",
+      "orden": "gcc -std=c23 -Wall -Wextra celdas.c -o celdas && ./celdas",
+      "espera": { "clase": "exito", "salida": { "contiene": "como letras: HI" } }
+    }
+  ],
+  "determinista": true
+}

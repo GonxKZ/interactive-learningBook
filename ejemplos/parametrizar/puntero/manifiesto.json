@@ -1,0 +1,55 @@
+{
+  "id": "parametrizar/puntero",
+  "titulo": "Las dos primeras salidas",
+  "determinista": true,
+  "archivos": [
+    "copias.cpp",
+    "puntero.c"
+  ],
+  "pasos": [
+    {
+      "id": "copias",
+      "titulo": "Una función para cada tipo, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra copias.cpp -o copias && ./copias",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7 2.5 Zoe"
+        }
+      }
+    },
+    {
+      "id": "copias-clang",
+      "titulo": "Una función para cada tipo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra copias.cpp -o copias && ./copias",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7 2.5 Zoe"
+        }
+      }
+    },
+    {
+      "id": "puntero",
+      "titulo": "Una función para todos, con GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra puntero.c -o puntero && ./puntero",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "entre 3 y 7, 7\nentre 7 y 9.0, 7"
+        }
+      }
+    },
+    {
+      "id": "puntero-clang",
+      "titulo": "Una función para todos, con Clang",
+      "orden": "clang -std=c23 -Wall -Wextra puntero.c -o puntero && ./puntero",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "entre 3 y 7, 7\nentre 7 y 9.0, 7"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "transacciones/con-sqlite",
+  "titulo": "Los médicos de guardia, en SQLite",
+  "archivos": [
+    "guardia.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Dos conexiones a la vez",
+      "orden": "python3 guardia.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "SQLITE_BUSY_SNAPSHOT"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

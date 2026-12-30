@@ -1,0 +1,56 @@
+{
+  "id": "luz-y-materiales/material",
+  "titulo": "Lo que hace una superficie con la luz",
+  "archivos": [
+    "luz.hpp",
+    "bola.cpp",
+    "horno.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "terminos",
+      "titulo": "Una bola, término a término",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror bola.cpp -o bola && ./bola",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "y con el brillo"
+        }
+      }
+    },
+    {
+      "id": "rugosidad",
+      "titulo": "La misma bola, cada vez más lijada",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror bola.cpp -o bola && ./bola rugosidad",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en el centro, 56.09"
+        }
+      }
+    },
+    {
+      "id": "pared",
+      "titulo": "Una pared blanca en un horno",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror horno.cpp -o horno && ./horno",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "una pared blanca, sin dividir entre pi   3.142"
+        }
+      }
+    },
+    {
+      "id": "horno",
+      "titulo": "Un metal en el mismo horno",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror horno.cpp -o horno && ./horno metal",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un metal que no absorbe nada"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

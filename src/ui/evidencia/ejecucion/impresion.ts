@@ -281,6 +281,14 @@ export function acabaEnSalto(linea: Linea): boolean {
   return ultima?.texto.endsWith('\n') === true;
 }
 
+/** Lo que escribe una línea que no acaba en un salto, si se sabe entero. `null` si no escribe nada o no se sabe. */
+export function loQueEspera(linea: Linea): string | null {
+  if (!linea.seguida || vaAOtroSitio(linea)) return null;
+  const piezas = unidadesDe(linea)?.flat() ?? [];
+  const texto = piezas.map((pieza) => pieza?.texto).join('');
+  return piezas.includes(null) || texto === '' || texto.includes('\n') ? null : texto;
+}
+
 /** Con bucles o condiciones no se sabe qué es lo último que se escribe, pero sí que todo acaba en un salto. */
 function siempreAcabaEnSalto({ simbolos }: Linea): boolean {
   const finales = simbolos.flatMap(({ clase, texto }, lugar): readonly boolean[] => {

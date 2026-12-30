@@ -1,0 +1,21 @@
+{
+  "id": "clases/nacer",
+  "titulo": "Cuatro maneras de pedir una fracción",
+  "archivos": [
+    "nacer.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Crear cuatro fracciones",
+      "orden": "g++ -std=c++23 -Wall -Wextra nacer.cpp -o nacer && ./nacer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no hay d"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

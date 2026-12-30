@@ -5,7 +5,7 @@
  */
 import { nombreDeLaBiblioteca } from './biblioteca.ts';
 import { esDelOtro } from './lexico.ts';
-import type { Lenguaje } from './lexico.ts';
+import type { ErrorDeAnalisis, Lenguaje } from './lexico.ts';
 
 const EN_C: Readonly<Record<string, string>> = {
   class: 'En C se escribe `struct`, y dentro solo hay datos.',
@@ -50,6 +50,9 @@ const TRAS_LOS_PARAMETROS: ReadonlySet<string> = new Set([
   'override',
   'final',
 ]);
+
+/** ¿Lo que dice el analizador es que él no lo lee? Entonces no se sabe si está mal. */
+export const noSeLee = ({ limite }: Pick<ErrorDeAnalisis, 'limite'>): boolean => limite === true;
 
 export function consejoDe(palabra: string, lenguaje: Lenguaje): string | null {
   const deVerdad = DE_LOS_COMPILADORES[palabra];

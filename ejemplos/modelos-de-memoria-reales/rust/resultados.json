@@ -1,0 +1,46 @@
+{
+  "id": "modelos-de-memoria-reales/rust",
+  "huella": "45ba27055bbac285dae2a7a69b7e45e3758588abc2eccbbcc17ef35d4d64cc9d",
+  "huellas": {
+    "manifiesto": "03aa00c04e05dd631f4338bba77ac98e3b2297ec50a1c23f931f9297ec94d4b1",
+    "archivos": [
+      {
+        "nombre": "cerrojo.rs",
+        "huella": "e41fb7e055d7938245e4140203a1e4070b164f88b08eb3096aef36d25c7897b5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:13:54.912Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "x86",
+      "orden": "rustc -O --crate-type=lib --emit=asm cerrojo.rs -o cerrojo.s && cat cerrojo.s | grep -vE '^\\s+\\.|^\\.L(func|tmp)|^\\s*(#|//|$)' | sed -E 's/\\s*(#|\\/\\/) .*//; s/\\t/    /; s/\\t/ /'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "echa:\n.LBB0_1:\n    movb $1, %al\n    xchgb %al, (%rdi)\n    testb %al, %al\n    jne .LBB0_1\n    retq\nsuelta:\n    movb $0, (%rdi)\n    retq\n",
+      "errores": ""
+    },
+    {
+      "id": "intermedio",
+      "orden": "rustc -O --crate-type=lib --emit=llvm-ir cerrojo.rs -o cerrojo.ll && grep -E 'atomic' cerrojo.ll",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  %_2 = atomicrmw xchg ptr %cerrado, i8 1 acquire, align 1\n  store atomic i8 0, ptr %cerrado release, align 1\n",
+      "errores": ""
+    },
+    {
+      "id": "arm",
+      "orden": "rustc -O --crate-type=lib --emit=llvm-ir cerrojo.rs -o cerrojo.ll && sed -i -E '/^target /d; s/\"target-cpu\"=\"[^\"]*\"//' cerrojo.ll && clang -Wno-override-module --target=aarch64-linux-gnu -O2 -S -o - cerrojo.ll | grep -vE '^\\s+\\.|^\\.L(func|tmp)|^\\s*(#|//|$)' | sed -E 's/\\s*(#|\\/\\/) .*//; s/\\t/    /; s/\\t/ /'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "echa:\n    mov w8, #1\n.LBB0_1:\n    ldaxrb w9, [x0]\n    stxrb w10, w8, [x0]\n    cmp w10, #0\n    ccmp w9, #0, #0, eq\n    b.ne .LBB0_1\n    ret\nsuelta:\n    stlrb wzr, [x0]\n    ret\n",
+      "errores": ""
+    }
+  ]
+}

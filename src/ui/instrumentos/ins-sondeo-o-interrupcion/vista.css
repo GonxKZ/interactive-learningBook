@@ -1,0 +1,494 @@
+/*
+ * De arriba abajo: el sitio de los programas, el del núcleo, la tarjeta con su cable y la regla del tiempo. Los renglones
+ * miden lo que dicen sus variables, y con ellas se sabe lo que tiene que andar la ficha y hasta dónde llega el hilo de la
+ * campana.
+ */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .avisos {
+    --parte: clamp(0, var(--paso, var(--este-paso)) - var(--este-paso) + 1, 1);
+    --alto: var(--alto-de-dibujo, 28rem);
+    --letra: clamp(0.6875rem, 0.5rem + 1.1cqi, 0.875rem);
+    /* Lo que miden el sitio de cada uno, una bandeja, lo que las separa y los renglones de debajo. */
+    --fila: clamp(2.625rem, (var(--alto) - 14.5rem) / 3, 4.25rem);
+    --muro: 0.375rem;
+    --caja: clamp(1.625rem, (var(--alto) - 13rem) / 8, 2.25rem);
+    --sube: 0.875rem;
+    --pie: 1.5rem;
+    --cable: 1rem;
+    --renglon: calc(1.25 * var(--letra));
+    /* Por donde sube el hilo de la campana. */
+    --canal: 0.875rem;
+    --sobre: min(0.8rem, 4.2cqi);
+    --suelo: color-mix(in oklab, var(--tinta) 9%, var(--papel-elevado));
+
+    display: grid;
+    grid-template:
+      '. arriba programas .' var(--fila)
+      '. . . .' var(--muro)
+      '. abajo nucleo .' var(--fila)
+      '. manera manera .' var(--pie)
+      '. cola cola .' var(--caja)
+      '. sube sube .' var(--sube)
+      'tarjeta tarjeta tarjeta tarjeta' auto
+      '. . . .' 0.375rem
+      'regla regla regla regla' auto
+      / var(--canal) minmax(0, 1.2fr) minmax(0, 1fr) 0.375rem;
+    font-size: var(--letra);
+    line-height: 1.25;
+  }
+
+  .avisos,
+  .avisos * {
+    box-sizing: border-box;
+  }
+
+  .avisos :where(b, i, p, strong) {
+    margin: 0;
+    font-size: inherit;
+    font-style: normal;
+  }
+
+  .avisos :where(b, strong) {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .avisos svg {
+    fill: none;
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* — Los dos sitios y la ficha ————————————————————————————————————————————————————————— */
+
+  /* El núcleo empieza en la raya. */
+  .avisos__suelo {
+    grid-area: 3 / 1 / 6 / -1;
+    margin-block-end: -0.25rem;
+    border-block-start: 2.5px solid var(--tinta);
+    background: var(--suelo);
+    print-color-adjust: exact;
+  }
+
+  .avisos__quien {
+    display: grid;
+    align-content: center;
+    padding-inline-start: 0.5rem;
+  }
+
+  .avisos__quien[data-es='programas'] {
+    grid-area: programas;
+  }
+
+  .avisos__quien[data-es='nucleo'] {
+    grid-area: nucleo;
+  }
+
+  .avisos__quien > :last-child {
+    color: var(--tinta-secundaria);
+  }
+
+  .avisos__quien > [data-espera] {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .avisos__hueco,
+  .avisos__procesador {
+    grid-area: abajo;
+    margin-block: 0.375rem;
+  }
+
+  .avisos__hueco[data-de='programas'],
+  .avisos__procesador[data-en='programas'] {
+    grid-area: arriba;
+  }
+
+  .avisos__hueco {
+    border: 1.5px dashed var(--linea-firme);
+    border-radius: 3px;
+  }
+
+  .avisos__hueco[data-encendida] {
+    border-color: var(--acento);
+  }
+
+  .avisos__procesador {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    align-content: center;
+    border-radius: 3px;
+    padding-inline: 0.375rem;
+    background: var(--tinta);
+    color: var(--papel);
+    line-height: 1.2;
+    white-space: nowrap;
+    print-color-adjust: exact;
+    /* Sale del hueco en el que estaba, y llega al suyo al principio del paso. */
+    translate: 0 calc(var(--venia) * (1 - clamp(0, var(--parte) / 0.35, 1)) * (var(--fila) + var(--muro)));
+  }
+
+  /* Las patillas. */
+  .avisos__procesador::before,
+  .avisos__procesador::after {
+    position: absolute;
+    inset-inline: 5px;
+    block-size: 4px;
+    background: repeating-linear-gradient(90deg, var(--tinta) 0 3px, transparent 3px 8px);
+    content: '';
+    print-color-adjust: exact;
+  }
+
+  .avisos__procesador::before {
+    inset-block-start: -4px;
+  }
+
+  .avisos__procesador::after {
+    inset-block-end: -4px;
+  }
+
+  .avisos .avisos__procesador [data-valor] {
+    color: inherit;
+  }
+
+  .avisos__manera {
+    grid-area: manera;
+  }
+
+  .avisos__manera > span {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--pie);
+  }
+
+  /* — Las bandejas ———————————————————————————————————————————————————————————————————————— */
+
+  .avisos__bandeja {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    block-size: var(--caja);
+    border: 1.5px solid var(--tinta);
+    border-radius: 2px;
+    background: var(--papel-hundido);
+    font: max(11px, 0.9375em) / 1 var(--letra-codigo);
+    letter-spacing: -0.04em;
+    print-color-adjust: exact;
+  }
+
+  .avisos__bandeja[data-de='nucleo'] {
+    grid-area: cola;
+  }
+
+  .avisos__bandeja > span {
+    display: grid;
+    margin: 2px 1px;
+    border: 1px dotted var(--linea-firme);
+  }
+
+  .avisos__bandeja b {
+    display: grid;
+    place-items: center;
+    margin: -1px;
+    border: 1px solid var(--tinta);
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    opacity: clamp(0, (var(--parte) - var(--desde) + 0.002) * 500, 1);
+    print-color-adjust: exact;
+  }
+
+  /* De la tarjeta al núcleo se sube por aquí. */
+  .avisos__subida {
+    grid-area: sube;
+    place-self: center;
+    inline-size: 1.5rem;
+    block-size: 0.5rem;
+    margin-block-start: 0.25rem;
+    background: var(--linea-firme);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    print-color-adjust: exact;
+  }
+
+  .avisos__subida:is([data-suben], [data-encendida]) {
+    background: var(--acento);
+  }
+
+  /* — La tarjeta —————————————————————————————————————————————————————————————————————————— */
+
+  .avisos__tarjeta {
+    grid-area: tarjeta;
+    display: grid;
+    padding-inline: var(--canal) 0.375rem;
+  }
+
+  .avisos__placa {
+    border: 1.5px solid var(--tinta);
+    border-block-end-width: 4px;
+    border-radius: 3px;
+    background: var(--papel-elevado);
+    margin-inline: -3px;
+    padding: 1.5px 1.5px 0;
+  }
+
+  .avisos__pie {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 0.125rem;
+    block-size: var(--pie);
+    white-space: nowrap;
+  }
+
+  .avisos__campana {
+    display: inline-flex;
+    gap: 0.25rem;
+    align-items: center;
+    min-block-size: var(--pie);
+  }
+
+  .avisos__campana > svg {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    stroke: var(--tinta);
+  }
+
+  .avisos__campana[data-como='avisa'] {
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .avisos__campana[data-como='avisa'] > svg {
+    fill: var(--acento-suave);
+    rotate: calc(sin(var(--parte) * 18.85) * (1 - var(--parte)) * 14deg);
+    stroke: var(--acento);
+    stroke-width: 1.7;
+  }
+
+  .avisos__campana:is([data-como='callados'], [data-como='apagados']) {
+    color: var(--tinta-secundaria);
+  }
+
+  .avisos__perdidos {
+    display: inline-flex;
+    gap: 0.25rem;
+    align-items: center;
+    color: var(--tinta-secundaria);
+  }
+
+  .avisos__perdidos > svg {
+    display: none;
+    inline-size: 0.75rem;
+    rotate: 24deg;
+    stroke: var(--tinta);
+  }
+
+  .avisos__perdidos[data-hay] {
+    color: var(--tinta);
+  }
+
+  .avisos__perdidos[data-hay] > svg {
+    display: block;
+  }
+
+  /* Viene de fuera, desde la izquierda, y al final sube a la tarjeta. */
+  .avisos__cable {
+    position: relative;
+    display: block;
+    overflow: clip;
+    block-size: var(--cable);
+    margin-inline-start: calc(-1 * var(--canal));
+  }
+
+  .avisos__cable::before,
+  .avisos__cable::after {
+    position: absolute;
+    border: 0 solid var(--tinta-secundaria);
+    content: '';
+  }
+
+  .avisos__cable::before {
+    inset: 50% 0.5rem auto 0;
+    border-block-start-width: 1.5px;
+  }
+
+  .avisos__cable::after {
+    inset: 0 0 auto auto;
+    inline-size: 0.5rem;
+    block-size: calc(50% + 1.5px);
+    border-block-end-width: 1.5px;
+    border-inline-end-width: 1.5px;
+    border-end-end-radius: 0.375rem;
+  }
+
+  .avisos__cable > svg {
+    --donde: calc(var(--antes) + (var(--lejos) - var(--antes)) * var(--parte));
+
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 50%;
+    inset-inline-end: calc(0.375rem + (100% - 0.375rem - var(--sobre)) * var(--donde));
+    inline-size: var(--sobre);
+    block-size: calc(0.75 * var(--sobre));
+    fill: var(--papel-elevado);
+    opacity: clamp(0, var(--donde) * 500, 1);
+    stroke: var(--tinta);
+    translate: 0 -50%;
+  }
+
+  .avisos__ritmo {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.5rem;
+    justify-content: space-between;
+  }
+
+  /* — El hilo de la campana ———————————————————————————————————————————————————————————————— */
+
+  /* De la campana al hueco en el que está la ficha. Se ve siempre, y cuando avisa se enciende. */
+  .avisos__hilo {
+    grid-area: 3 / 1 / 8 / 2;
+    position: relative;
+    inline-size: calc(var(--canal) - 5px);
+    margin-block: calc(var(--fila) / 2) calc(1.25em + var(--cable) + 5px + var(--pie) / 2);
+    margin-inline-start: 4px;
+    border: 1.5px dotted var(--linea-firme);
+    border-inline-end: 0;
+    border-start-start-radius: 4px;
+    border-end-start-radius: 4px;
+    pointer-events: none;
+  }
+
+  .avisos__hilo[data-en='programas'] {
+    grid-row-start: 1;
+  }
+
+  .avisos__hilo:not([aria-hidden]) {
+    border: 2.5px solid var(--acento);
+    border-inline-end: 0;
+  }
+
+  .avisos__hilo:not([aria-hidden])::after {
+    position: absolute;
+    inset: -6.25px -2px auto auto;
+    inline-size: 7px;
+    block-size: 10px;
+    background: var(--acento);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    content: '';
+    print-color-adjust: exact;
+  }
+
+  /* — La regla ———————————————————————————————————————————————————————————————————————————— */
+
+  .avisos__regla {
+    display: grid;
+    grid-area: regla;
+    gap: 0.1875rem;
+  }
+
+  .avisos__tiempo {
+    position: relative;
+    block-size: 1.125rem;
+    border: 1.5px solid var(--tinta);
+    background:
+      repeating-linear-gradient(90deg, var(--linea-firme) 0 1px, transparent 1px 12.5%) 0 100% / 100% 30%
+        no-repeat,
+      var(--papel-elevado);
+  }
+
+  .avisos__tiempo > span {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(
+      100% * (var(--desde-antes) + (var(--desde) - var(--desde-antes)) * var(--parte))
+    );
+    inline-size: calc(100% * (var(--mide-antes) + (var(--mide) - var(--mide-antes)) * var(--parte)));
+    border-inline: 1px solid var(--tinta);
+    print-color-adjust: exact;
+  }
+
+  .avisos__tiempo > [data-nada] {
+    border: 0;
+  }
+
+  .avisos__regla [data-tarea='calcular'] {
+    border-inline-end: 2.5px solid var(--acento);
+    background: var(--acento-suave);
+  }
+
+  /* Entrar y salir no sirve de nada: negro. Preguntar, a rayas. Tratar, que es para lo que está, a puntos. */
+  .avisos__regla [data-tarea='entrar'] {
+    background: var(--tinta);
+  }
+
+  .avisos__regla [data-tarea='preguntar'] {
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--tinta-secundaria) 0 1.5px,
+      var(--papel-elevado) 1.5px 4px
+    );
+  }
+
+  .avisos__regla [data-tarea='tratar'] {
+    background: radial-gradient(var(--tinta-secundaria) 0 1px, var(--papel-elevado) 1.4px) 0 0 / 4px 4px;
+  }
+
+  .avisos__clave {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 0.5rem;
+    white-space: nowrap;
+  }
+
+  .avisos__clave i {
+    display: inline-block;
+    inline-size: 0.8em;
+    block-size: 0.8em;
+    border: 1px solid var(--tinta);
+    print-color-adjust: exact;
+  }
+
+  /* La página entera es ancha: las cuatro cuentas van en un renglón. */
+  @container vista (min-width: 26rem) {
+    .avisos__clave {
+      grid-template-columns: repeat(4, auto);
+      justify-content: space-between;
+    }
+  }
+
+  /* Con la letra al doble en un teléfono, el dibujo crece menos que la letra y se desliza hacia los lados. */
+  @container vista (max-width: 12rem) {
+    .avisos {
+      min-inline-size: 300px;
+      --letra: 16px;
+      --fila: 68px;
+      --muro: 6px;
+      --caja: 34px;
+      --sube: 14px;
+      --pie: 28px;
+      --cable: 18px;
+      --canal: 16px;
+      --sobre: 11px;
+    }
+
+    .avisos__quien {
+      padding-inline-start: 8px;
+    }
+
+    .avisos__tiempo {
+      block-size: 20px;
+    }
+
+    .avisos__campana > svg {
+      inline-size: 20px;
+      block-size: 20px;
+    }
+
+    .avisos__perdidos > svg {
+      inline-size: 13px;
+    }
+  }
+}

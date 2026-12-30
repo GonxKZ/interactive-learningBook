@@ -1,0 +1,38 @@
+{
+  "id": "conceptos/axiomas",
+  "huella": "7ca630b5ee810b6cc5e9ecdf7d44714ffc0a7b2b9d019494b96f55b0903a4a64",
+  "huellas": {
+    "manifiesto": "e4cd9c91ad79efa106fbc27a8c6e4792f70290f792ee6bc76728d5a72f56eafd",
+    "archivos": [
+      {
+        "nombre": "axiomas.cpp",
+        "huella": "90e4add43445756e546622a4972c97667454491454f40d99aade1c7f8bbe07d7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:37:34.857Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "axiomas",
+      "orden": "g++ -std=c++23 -Wall -Wextra axiomas.cpp -o axiomas && ./axiomas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<  con int: ningún fallo\n<= con int: 1 va antes que 1\n<  con NaN: empatan 1 y nan, y nan y 2, pero no 1 y 2\n",
+      "errores": ""
+    },
+    {
+      "id": "axiomas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra axiomas.cpp -o axiomas && ./axiomas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<  con int: ningún fallo\n<= con int: 1 va antes que 1\n<  con NaN: empatan 1 y nan, y nan y 2, pero no 1 y 2\n",
+      "errores": ""
+    }
+  ]
+}

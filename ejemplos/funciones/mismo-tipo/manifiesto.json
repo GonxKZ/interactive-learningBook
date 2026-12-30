@@ -1,0 +1,44 @@
+{
+  "id": "funciones/mismo-tipo",
+  "titulo": "Qué piezas cambian el tipo de una función",
+  "archivos": [
+    "comparar.cpp",
+    "sumar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "En GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra comparar.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "seria      otro"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "En Clang",
+      "orden": "clang++ -std=c++23 comparar.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "seria      otro"
+        }
+      }
+    },
+    {
+      "id": "sumar",
+      "titulo": "El tipo de sumar, comprobado al compilar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sumar.cpp && clang++ -std=c++23 -Wall -Wextra -c sumar.cpp && echo \"se cumple\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se cumple"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

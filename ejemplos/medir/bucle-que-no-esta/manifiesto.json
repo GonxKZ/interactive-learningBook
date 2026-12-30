@@ -1,0 +1,26 @@
+{
+  "id": "medir/bucle-que-no-esta",
+  "titulo": "Cronometrar una suma de cuadrados",
+  "archivos": [
+    "cuadrados.cpp",
+    "medir.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ciclos según las vueltas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra cuadrados.cpp -o cuadrados && ./cuadrados",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en cada vuelta"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

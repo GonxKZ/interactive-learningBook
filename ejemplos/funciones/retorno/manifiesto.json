@@ -1,0 +1,63 @@
+{
+  "id": "funciones/retorno",
+  "titulo": "El tipo que devuelve, delante y detrás",
+  "archivos": [
+    "delante.cpp",
+    "detras.cpp",
+    "area-delante.cpp",
+    "area.cpp",
+    "sin-definir.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "delante",
+      "titulo": "Fila todavía no se ha presentado",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c delante.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "unknown type name 'Fila'"
+      }
+    },
+    {
+      "id": "detras",
+      "titulo": "Con el tipo detrás",
+      "orden": "g++ -std=c++23 -Wall -Wextra detras.cpp -o p && ./p && clang++ -std=c++23 -Wall -Wextra detras.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6"
+        }
+      }
+    },
+    {
+      "id": "area-delante",
+      "titulo": "Los parámetros, antes de tiempo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c area-delante.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "‘ancho’ was not declared in this scope"
+      }
+    },
+    {
+      "id": "area",
+      "titulo": "Con el tipo detrás",
+      "orden": "g++ -std=c++23 -Wall -Wextra area.cpp -o p && ./p && clang++ -std=c++23 -Wall -Wextra area.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7.5"
+        }
+      }
+    },
+    {
+      "id": "sin-definir",
+      "titulo": "Llamar antes de que se sepa",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin-definir.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of ‘auto doble(int)’ before deduction of ‘auto’"
+      }
+    }
+  ],
+  "determinista": true
+}

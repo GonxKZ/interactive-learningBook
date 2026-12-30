@@ -85,7 +85,7 @@ El núcleo 0 termina lo que tiene a medias (18 accesos a la RAM)
   La TLB grande del núcleo 0 no sabe dónde está la página de 0x2012345678.
   El núcleo 0 tampoco recuerda ninguna tabla del camino: hay que empezar por la primera.
   La línea 128 de la tabla de nivel 2 lleva a una página de 1 GiB, en el marco 0x40000. Con el desplazamiento detrás, la dirección física es 0x52345678. La TLB lo apunta para la próxima vez. [cuentas, tabla-1000/linea-128]
-  El núcleo 0 lee lo que hay en 0x52345678. Antes ha tenido que leer 1 línea de las tablas. [cuentas]
+  El núcleo 0 lee lo que hay en 0x52345678: «página de 1 GiB». Antes ha tenido que leer 1 línea de las tablas. [cuentas]
 
 direccion · Dirección virtual: 0x2012345678
   La dirección que usa el programa. En RISC-V con Sv39 se usan 39 de sus 64 bits, partidos en 3 índices y un desplazamiento.
@@ -99,7 +99,7 @@ direccion · Dirección virtual: 0x2012345678
     Bits 21 a 29. La página es tan grande que el recorrido acaba antes de llegar aquí: estos bits forman parte del desplazamiento.
   direccion/indice-2 · Índice en la tabla de nivel 0: 325
     Bits 12 a 20. La página es tan grande que el recorrido acaba antes de llegar aquí: estos bits forman parte del desplazamiento.
-  direccion/desplazamiento · Desplazamiento: 1656
+  direccion/desplazamiento · Desplazamiento: 1656 (0x678)
     Bits 0 a 11. Dice qué byte de la página es. No se traduce: pasa tal cual a la dirección física. Son doce bits, y por eso la página mide 4096 bytes.
 nucleo-0 · Núcleo 0: Corre el proceso A
   Cada vez que una instrucción usa una dirección, el núcleo tiene que averiguar a qué sitio de la RAM corresponde.
@@ -154,14 +154,6 @@ tabla-1000 · Tabla de nivel 2 de A: En el marco 0x1000, con 2 líneas escritas 
   tabla-1000/linea-72 · Línea 72 del marco 0x1000: Tabla en el marco 0x1001 (0x400401)
     Son 64 bits en la dirección física 0x1000240, y valen para 1 GiB de direcciones.
     apunta → tabla-1001: Es la tabla en la que sigue el recorrido.
-    tabla-1000/linea-72/bit-v · Bit V, de válida, en la línea 72 del marco 0x1000: 1
-      Bit 0. La línea vale.
-    tabla-1000/linea-72/bit-r · Bit R, de lectura, en la línea 72 del marco 0x1000: 0
-      Bit 1. No se puede leer. Si W y X también están a cero, la línea lleva a otra tabla.
-    tabla-1000/linea-72/bit-w · Bit W, de escritura, en la línea 72 del marco 0x1000: 0
-      Bit 2. No se puede escribir.
-    tabla-1000/linea-72/bit-x · Bit X, de ejecución, en la línea 72 del marco 0x1000: 0
-      Bit 3. No se puede ejecutar.
   tabla-1000/linea-128 · Línea 128 del marco 0x1000: Página en el marco 0x40000, para leer y escribir (0x10000057)
     Son 64 bits en la dirección física 0x1000400, y valen para 1 GiB de direcciones.
     apunta → ram/marco-40000: Es la página que se buscaba.
@@ -175,105 +167,16 @@ tabla-1000 · Tabla de nivel 2 de A: En el marco 0x1000, con 2 líneas escritas 
       Bit 3. No se puede ejecutar.
     tabla-1000/linea-128/bit-u · Bit U, de usuario, en la línea 128 del marco 0x1000: 1
       Bit 4. Es una página de los programas.
-    tabla-1000/linea-128/bit-g · Bit G, de global, en la línea 128 del marco 0x1000: 0
-      Bit 5. La traducción es de un solo proceso.
     tabla-1000/linea-128/bit-a · Bit A, de acceso, en la línea 128 del marco 0x1000: 1
       Bit 6. Se ha usado la página pasando por esta línea.
     tabla-1000/linea-128/bit-d · Bit D, de modificada, en la línea 128 del marco 0x1000: 0
       Bit 7. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
 tabla-1001 · Tabla de nivel 1: En el marco 0x1001, con 1 línea escrita de 512
-  Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 2 MiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
+  Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 2 MiB de direcciones. Está cerrada porque la dirección que se está mirando no pasa por ella.
   (03-especificacion-2021-riscv-priv, §4.3.2 y §4.4)
-  tabla-1001/linea-418 · Línea 418 del marco 0x1001: Tabla en el marco 0x1002 (0x400801)
-    Son 64 bits en la dirección física 0x1001d10, y valen para 2 MiB de direcciones.
-    apunta → tabla-1002: Es la tabla en la que sigue el recorrido.
-    tabla-1001/linea-418/bit-v · Bit V, de válida, en la línea 418 del marco 0x1001: 1
-      Bit 0. La línea vale.
-    tabla-1001/linea-418/bit-r · Bit R, de lectura, en la línea 418 del marco 0x1001: 0
-      Bit 1. No se puede leer. Si W y X también están a cero, la línea lleva a otra tabla.
-    tabla-1001/linea-418/bit-w · Bit W, de escritura, en la línea 418 del marco 0x1001: 0
-      Bit 2. No se puede escribir.
-    tabla-1001/linea-418/bit-x · Bit X, de ejecución, en la línea 418 del marco 0x1001: 0
-      Bit 3. No se puede ejecutar.
 tabla-1002 · Tabla de nivel 0: En el marco 0x1002, con 4 líneas escritas de 512
-  Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 4 KiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
+  Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 4 KiB de direcciones. Está cerrada porque la dirección que se está mirando no pasa por ella.
   (03-especificacion-2021-riscv-priv, §4.3.2 y §4.4)
-  tabla-1002/linea-359 · Línea 359 del marco 0x1002: Página en el marco 0xabc, para leer y escribir (0x2af0d7)
-    Son 64 bits en la dirección física 0x1002b38, y valen para 4 KiB de direcciones.
-    apunta → ram/marco-abc: Es la página que se buscaba.
-    tabla-1002/linea-359/bit-v · Bit V, de válida, en la línea 359 del marco 0x1002: 1
-      Bit 0. La línea vale.
-    tabla-1002/linea-359/bit-r · Bit R, de lectura, en la línea 359 del marco 0x1002: 1
-      Bit 1. Se puede leer.
-    tabla-1002/linea-359/bit-w · Bit W, de escritura, en la línea 359 del marco 0x1002: 1
-      Bit 2. Se puede escribir.
-    tabla-1002/linea-359/bit-x · Bit X, de ejecución, en la línea 359 del marco 0x1002: 0
-      Bit 3. No se puede ejecutar.
-    tabla-1002/linea-359/bit-u · Bit U, de usuario, en la línea 359 del marco 0x1002: 1
-      Bit 4. Es una página de los programas.
-    tabla-1002/linea-359/bit-g · Bit G, de global, en la línea 359 del marco 0x1002: 0
-      Bit 5. La traducción es de un solo proceso.
-    tabla-1002/linea-359/bit-a · Bit A, de acceso, en la línea 359 del marco 0x1002: 1
-      Bit 6. Se ha usado la página pasando por esta línea.
-    tabla-1002/linea-359/bit-d · Bit D, de modificada, en la línea 359 del marco 0x1002: 1
-      Bit 7. Se ha escrito en la página pasando por esta línea.
-  tabla-1002/linea-360 · Línea 360 del marco 0x1002: Página en el marco 0xabd, para leer (0x2af413)
-    Son 64 bits en la dirección física 0x1002b40, y valen para 4 KiB de direcciones.
-    apunta → ram/marco-abd: Es la página que se buscaba.
-    tabla-1002/linea-360/bit-v · Bit V, de válida, en la línea 360 del marco 0x1002: 1
-      Bit 0. La línea vale.
-    tabla-1002/linea-360/bit-r · Bit R, de lectura, en la línea 360 del marco 0x1002: 1
-      Bit 1. Se puede leer.
-    tabla-1002/linea-360/bit-w · Bit W, de escritura, en la línea 360 del marco 0x1002: 0
-      Bit 2. No se puede escribir.
-    tabla-1002/linea-360/bit-x · Bit X, de ejecución, en la línea 360 del marco 0x1002: 0
-      Bit 3. No se puede ejecutar.
-    tabla-1002/linea-360/bit-u · Bit U, de usuario, en la línea 360 del marco 0x1002: 1
-      Bit 4. Es una página de los programas.
-    tabla-1002/linea-360/bit-g · Bit G, de global, en la línea 360 del marco 0x1002: 0
-      Bit 5. La traducción es de un solo proceso.
-    tabla-1002/linea-360/bit-a · Bit A, de acceso, en la línea 360 del marco 0x1002: 0
-      Bit 6. El procesador no lo ha encendido desde que se apagó.
-    tabla-1002/linea-360/bit-d · Bit D, de modificada, en la línea 360 del marco 0x1002: 0
-      Bit 7. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
-  tabla-1002/linea-361 · Línea 361 del marco 0x1002: Página en el marco 0xabe, para leer y escribir, solo el sistema operativo (0x2af8c7)
-    Son 64 bits en la dirección física 0x1002b48, y valen para 4 KiB de direcciones.
-    apunta → ram/marco-abe: Es la página que se buscaba.
-    tabla-1002/linea-361/bit-v · Bit V, de válida, en la línea 361 del marco 0x1002: 1
-      Bit 0. La línea vale.
-    tabla-1002/linea-361/bit-r · Bit R, de lectura, en la línea 361 del marco 0x1002: 1
-      Bit 1. Se puede leer.
-    tabla-1002/linea-361/bit-w · Bit W, de escritura, en la línea 361 del marco 0x1002: 1
-      Bit 2. Se puede escribir.
-    tabla-1002/linea-361/bit-x · Bit X, de ejecución, en la línea 361 del marco 0x1002: 0
-      Bit 3. No se puede ejecutar.
-    tabla-1002/linea-361/bit-u · Bit U, de usuario, en la línea 361 del marco 0x1002: 0
-      Bit 4. Es una página del sistema operativo.
-    tabla-1002/linea-361/bit-g · Bit G, de global, en la línea 361 del marco 0x1002: 0
-      Bit 5. La traducción es de un solo proceso.
-    tabla-1002/linea-361/bit-a · Bit A, de acceso, en la línea 361 del marco 0x1002: 1
-      Bit 6. Se ha usado la página pasando por esta línea.
-    tabla-1002/linea-361/bit-d · Bit D, de modificada, en la línea 361 del marco 0x1002: 1
-      Bit 7. Se ha escrito en la página pasando por esta línea.
-  tabla-1002/linea-362 · Línea 362 del marco 0x1002: Página en el marco 0xabf, para leer y ejecutar (0x2afc5b)
-    Son 64 bits en la dirección física 0x1002b50, y valen para 4 KiB de direcciones.
-    apunta → ram/marco-abf: Es la página que se buscaba.
-    tabla-1002/linea-362/bit-v · Bit V, de válida, en la línea 362 del marco 0x1002: 1
-      Bit 0. La línea vale.
-    tabla-1002/linea-362/bit-r · Bit R, de lectura, en la línea 362 del marco 0x1002: 1
-      Bit 1. Se puede leer.
-    tabla-1002/linea-362/bit-w · Bit W, de escritura, en la línea 362 del marco 0x1002: 0
-      Bit 2. No se puede escribir.
-    tabla-1002/linea-362/bit-x · Bit X, de ejecución, en la línea 362 del marco 0x1002: 1
-      Bit 3. Se puede ejecutar.
-    tabla-1002/linea-362/bit-u · Bit U, de usuario, en la línea 362 del marco 0x1002: 1
-      Bit 4. Es una página de los programas.
-    tabla-1002/linea-362/bit-g · Bit G, de global, en la línea 362 del marco 0x1002: 0
-      Bit 5. La traducción es de un solo proceso.
-    tabla-1002/linea-362/bit-a · Bit A, de acceso, en la línea 362 del marco 0x1002: 1
-      Bit 6. Se ha usado la página pasando por esta línea.
-    tabla-1002/linea-362/bit-d · Bit D, de modificada, en la línea 362 del marco 0x1002: 0
-      Bit 7. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
 ram · Marcos con datos: 5 marcos, 0 libres
   La parte de la RAM donde están las páginas de los procesos. Las tablas también están en la RAM, en otros marcos.
   ram/marco-abc · Marco 0xabc: «x = 42», de A
@@ -290,6 +193,7 @@ cuentas · Cuentas: 12 líneas de tablas leídas para llegar a 6 datos
   Las tablas están en la RAM: leer una línea cuesta lo mismo que leer un dato, salvo que esté en una caché.
   Accesos pedidos: 13
   Líneas de tablas leídas: 12
+  Líneas que no ha hecho falta leer: 20
   Datos leídos o escritos: 6
   Aciertos en la TLB pequeña: 0
   Aciertos en la TLB grande: 0

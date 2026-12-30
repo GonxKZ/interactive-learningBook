@@ -1,6 +1,6 @@
 /** Cómo se cuenta lo que hace el planificador. */
 import type { Narracion } from '#dominio/laboratorios/nucleo/motor.ts';
-import { idDeTarea } from './piezas.ts';
+import { idDeTarea } from './piezas-de-la-historia.ts';
 import { elegida, proximo, type Accion, type Estado, type Quien, type Suceso } from './planificador.ts';
 
 const juntar = (nombres: readonly Quien[]): string => {

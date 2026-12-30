@@ -1,0 +1,19 @@
+{
+  "id": "rx-ondas-de-bloques",
+  "titulo": "Un warp que apunta en qué SM está, cuándo entra y cuándo sale",
+  "archivo": "ondas.cu",
+  "capas": [
+    {
+      "id": "ptx",
+      "genera": "ptx",
+      "arquitectura": "sm_89",
+      "opciones": "-std=c++20"
+    },
+    {
+      "id": "sass",
+      "genera": "sass",
+      "arquitectura": "sm_89",
+      "opciones": "-std=c++20"
+    }
+  ]
+}

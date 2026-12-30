@@ -1,0 +1,48 @@
+{
+  "id": "viaje-de-una-suma/vuelta",
+  "huella": "de0b1b223ff0f8745de94513532aec3fd00e9b526df19d28468fdcef1ed31875",
+  "huellas": {
+    "manifiesto": "f2fdf8bda308a8e15b948d0bd9c3622fda91523734abc954b3121e8d924c5fbe",
+    "archivos": [
+      {
+        "nombre": "vuelta.c",
+        "huella": "3b4276216e7354b1a5e034da96111a6a98d23ce754a923d7b20c922e74ceddaa"
+      },
+      {
+        "nombre": "sitio.c",
+        "huella": "9e4456096b638ae33f366a9482ffb4173bcb9a265ccf6781848e9c8e6737b26b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:32:17.468Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 49.4
+  },
+  "pasos": [
+    {
+      "id": "vuelta",
+      "orden": "gcc -std=c23 -O2 -Wall vuelta.c -o vuelta && ./vuelta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x[9999999]\n  había   5001632.0      4a98a340\n  llega   0.1904636621   3e4308e8\n  queda   5001632.0      4a98a340\nx[10000000]\n  había   5001632.0      4a98a340\n  llega   0.8132982850   3f503451\n  queda   5001633.0      4a98a342\nveces que el total no se ha movido: 2794380\n",
+      "errores": ""
+    },
+    {
+      "id": "sitio",
+      "orden": "gcc -std=c23 -O1 -Wall sitio.c -o sitio && ./sitio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fallos de página al escribir la lista: 16384\nx[10000000] está en el byte 2576 de su página y en el 16 de su línea\n",
+      "errores": ""
+    }
+  ]
+}

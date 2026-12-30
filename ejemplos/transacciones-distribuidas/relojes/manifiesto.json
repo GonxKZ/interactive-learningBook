@@ -1,0 +1,73 @@
+{
+  "id": "transacciones-distribuidas/relojes",
+  "titulo": "La hora de varias máquinas",
+  "archivos": [
+    "espera.py",
+    "hibrido.py",
+    "incertidumbre.py",
+    "auditor.py"
+  ],
+  "pasos": [
+    {
+      "id": "espera",
+      "titulo": "Dos transacciones seguidas",
+      "orden": "python3 espera.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8.0 ms"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "hibrido",
+      "titulo": "Una marca que va de mano en mano",
+      "orden": "python3 hibrido.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1040 2"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "incertidumbre",
+      "titulo": "Lo dudoso y lo atrasado",
+      "orden": "python3 incertidumbre.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "500 ms"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "auditor",
+      "titulo": "La suma de dos cuentas",
+      "orden": "python3 auditor.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "100 200"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    }
+  ],
+  "determinista": true
+}

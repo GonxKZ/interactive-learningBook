@@ -1,0 +1,29 @@
+{
+  "id": "raii/orden-de-los-guardianes",
+  "huella": "95402a413bdd1934958c432227c5c874eb26e7d83a1e148e4c64eb349ae51434",
+  "huellas": {
+    "manifiesto": "9adb15a4659be354e866481d93011e764c440999c2df7f2c026c30b02cdd89a6",
+    "archivos": [
+      {
+        "nombre": "orden.cpp",
+        "huella": "c94f4643b59ee3b42c487cf75fe3dd97b9e2931233ff39172242180e592c9803"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:12:31.687Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra orden.cpp -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "libera el búfer\ncierra el archivo\nabre el cerrojo\n",
+      "errores": ""
+    }
+  ]
+}

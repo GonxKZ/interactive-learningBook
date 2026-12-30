@@ -1,0 +1,21 @@
+{
+  "id": "recoleccion-generacional/ejercicios",
+  "titulo": "Los ejercicios",
+  "archivos": [
+    "tres.py"
+  ],
+  "pasos": [
+    {
+      "id": "tres",
+      "titulo": "Quién queda apuntado",
+      "orden": "python3 tres.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "['a', 'c']"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

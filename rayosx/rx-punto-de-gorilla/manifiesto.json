@@ -1,0 +1,45 @@
+{
+  "id": "rx-punto-de-gorilla",
+  "titulo": "Lo que cuesta comparar una medida con la anterior",
+  "archivo": "punto.c",
+  "capas": [
+    {
+      "id": "sitios",
+      "genera": "disposicion",
+      "opciones": "-std=gnu23"
+    },
+    {
+      "id": "x86-64",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=gnu23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "sitios",
+      "contiene": "24 |   uint8_t ceros",
+      "texto": "Con un byte basta para contar hasta 64. Los dos caben detrás de la medida, y sobran seis."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "cmpq\t%rdx, %rcx",
+      "texto": "Para saber si la medida se repite no hace falta el XOR. El compilador compara los 64 bits, y si son iguales ya tiene el 1 en `%eax`."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "xorq\t%rdx, %rcx",
+      "texto": "Aquí quedan a uno los bits que han cambiado."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "bsrq\t%rcx, %rax",
+      "texto": "El sitio del primer uno. Con el `xorl $63` de debajo pasa a ser cuántos ceros tiene delante."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "bsfq\t%rcx, %rcx",
+      "texto": "Y los que tiene detrás. Contarlos cuesta lo mismo sea cual sea el número."
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "limites-de-lo-distribuido/detector",
+  "huella": "834467b2b0503da5455c57b4657784a675cc5a73d9810383c7a7ce3c80462991",
+  "huellas": {
+    "manifiesto": "cff0a111b619b2c60fb7380880321dee2c742c56707977b6f0339797b5c1ba02",
+    "archivos": [
+      {
+        "nombre": "detector.py",
+        "huella": "36d25e10421b24b5f1d64adb792e84789806ff0fb4fcb75bc152579ec3d3e6ff"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:04:31.012Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "plazos",
+      "orden": "python3 detector.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  plazo   la da por muerta    si muere de verdad,\n              estando viva    se entera en\n 120 ms                295        120 ms\n 150 ms                  8        150 ms\n 300 ms                  7        300 ms\n1000 ms                  7       1000 ms\n2000 ms                  4       2000 ms\n5000 ms                  0       5000 ms\nempezando en 120 y doblando tras cada error: 5 errores, y acaba en 3840 ms\n",
+      "errores": ""
+    }
+  ]
+}

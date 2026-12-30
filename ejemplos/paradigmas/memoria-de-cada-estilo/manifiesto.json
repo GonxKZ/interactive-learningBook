@@ -1,0 +1,44 @@
+{
+  "id": "paradigmas/memoria-de-cada-estilo",
+  "titulo": "Lo que pide cada estilo al ejecutarse",
+  "archivos": [
+    "bucle.c",
+    "Pedidos.java"
+  ],
+  "pasos": [
+    {
+      "id": "c",
+      "titulo": "El bucle en C",
+      "orden": "gcc -std=c23 -Wall -O2 bucle.c -o bucle && ./bucle",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 bytes"
+        }
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "Cuatro estilos en Java",
+      "orden": "javac Pedidos.java && java Pedidos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1000000 de velocidades"
+        }
+      }
+    },
+    {
+      "id": "java-caliente",
+      "titulo": "Lo mismo, cuando el programa ya lleva un rato",
+      "orden": "java -Xbatch Pedidos despues",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tras 60000 llamadas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,29 @@
+{
+  "id": "inicializacion/fabricas",
+  "huella": "a97127c882c068948eeb466abb84641cc66696f1566a6ea7a9c240e54290759d",
+  "huellas": {
+    "manifiesto": "aae6ae2024572e546a28464b24db9518d83f4a3ef65d4b9256143c58fe11dc6a",
+    "archivos": [
+      {
+        "nombre": "fabricas.cpp",
+        "huella": "ff45d63bca40959c2c276af585311f4dfd1902966e3e157f12391b1cda57430b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:17:11.379Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra fabricas.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[7, 7, 7]\n[[7, 7, 7], [3, 7]]\n",
+      "errores": ""
+    }
+  ]
+}

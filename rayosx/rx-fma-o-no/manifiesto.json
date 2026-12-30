@@ -1,0 +1,11 @@
+{
+  "id": "rx-fma-o-no",
+  "titulo": "La misma fuerza con la opción de siempre y con `--fmad=false`",
+  "archivo": "fuerza.cu",
+  "capas": [
+    { "id": "de-serie", "genera": "ptx", "arquitectura": "sm_89", "opciones": "-std=c++20" },
+    { "id": "sin-juntar", "genera": "ptx", "arquitectura": "sm_89", "opciones": "-std=c++20 --fmad=false" },
+    { "id": "sass-de-serie", "genera": "sass", "arquitectura": "sm_89", "opciones": "-std=c++20" },
+    { "id": "sass-sin-juntar", "genera": "sass", "arquitectura": "sm_89", "opciones": "-std=c++20 --fmad=false" }
+  ]
+}

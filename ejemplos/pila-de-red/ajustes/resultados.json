@@ -1,0 +1,49 @@
+{
+  "id": "pila-de-red/ajustes",
+  "huella": "211425b287802ca2a279e4e80f733bb59fd149f5d3047b1ec8aa0849c3ec888b",
+  "huellas": {
+    "manifiesto": "be0c5d94a2ee01fe794965f2eb234bd02e76d45168ab70ab53bc54a4fddccdb6",
+    "archivos": [
+      {
+        "nombre": "ver.sh",
+        "huella": "58bdf13cd0d583623168c089c6b68370b65b3129b02ce161728ba9211a022c42"
+      },
+      {
+        "nombre": "abierta.py",
+        "huella": "d466fed96d13e3d9e5bc6f83b06332f2b8cf2f708eb20d4a1c48413611feeff0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:41:00.202Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 59.05
+  },
+  "pasos": [
+    {
+      "id": "ajustes",
+      "orden": "bash ver.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tcp_congestion_control = cubic\ntcp_window_scaling = 1\ntcp_slow_start_after_idle = 1\ntcp_fastopen = 1\ntcp_rmem = 4096\t131072\t33554432\n",
+      "errores": ""
+    },
+    {
+      "id": "ss",
+      "orden": "python3 abierta.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ESTAB 0      0      127.0.0.1:7777 127.0.0.1:48354\n\t cubic wscale:10,10 rto:201 rtt:0.499/0.766 mss:65483 pmtu:65535 rcvmss:536 advmss:65483 cwnd:21 bytes_sent:1048576 bytes_acked:1048576 segs_out:22 segs_in:12 data_segs_out:22 send 22Gbps lastsnd:37 lastrcv:46 lastack:37 pacing_rate 44.1Gbps delivery_rate 22.3Gbps delivered:23 busy:6ms rwnd_limited:6ms(100.0%) rcv_space:65483 rcv_ssthresh:65483 minrtt:0.036 snd_wnd:548864 rcv_wnd:65536\n",
+      "errores": ""
+    }
+  ]
+}

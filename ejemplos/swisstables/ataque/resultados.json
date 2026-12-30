@@ -1,0 +1,53 @@
+{
+  "id": "swisstables/ataque",
+  "huella": "16d45c99189f84c97042d3481c8572c502ed64915d1975891f04b801d3f1f0d5",
+  "huellas": {
+    "manifiesto": "9782d1e8f82c0ff4e69cb58a36891be62bc9d7e84ebc2195ac9dcbf01c1cac6f",
+    "archivos": [
+      {
+        "nombre": "suiza.hpp",
+        "huella": "91f926cf8de9a0025cbf362c7d4af60a1143f8b492ed133423cfee61eaf921c1"
+      },
+      {
+        "nombre": "ataque.cpp",
+        "huella": "b7172c3782c8299d152e2f008e265528a895a2a8aec6b47fdb0fe93a249d9959"
+      },
+      {
+        "nombre": "ataque.rs",
+        "huella": "5357d426e09d4080f76f6d2c519bafee83dc23ca96433d039207016827ea386c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:45:15.004Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 38.88
+  },
+  "pasos": [
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 ataque.cpp -o ataque && ./ataque",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "claves   unordered_map, 1, 2, 3…   unordered_map, elegidas   suiza, elegidas\n  5000                 0.51 ms                   72.1 ms           46.0 ms\n 10000                 0.83 ms                  275.9 ms          137.2 ms\n 20000                 1.02 ms                 1072.2 ms          593.0 ms\n 40000                 2.89 ms                 4268.0 ms         2632.9 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 -O ataque.rs -o ataque-rust && ./ataque-rust",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "claves   HashMap de Rust, las mismas claves elegidas\n  5000               0.28 ms   (5000 dentro)\n 10000               0.56 ms   (10000 dentro)\n 20000               1.15 ms   (20000 dentro)\n 40000               2.38 ms   (40000 dentro)\n",
+      "errores": ""
+    }
+  ]
+}

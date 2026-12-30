@@ -175,6 +175,21 @@ describe('quitar varias piezas a la vez', () => {
     expect(caidasSin(cadena, ['nucleo'])).toEqual(new Map([['l1', { tipo: 'parte', de: 'nucleo' }]]));
   });
 
+  it('las partes de lo que cae caen a la vez que él, antes que lo que venga detrás', () => {
+    const conPartes = indexarAnatomia(
+      anatomia(
+        [pieza('fuente'), pieza('placa'), pieza('chip', 'placa'), pieza('banco', 'chip'), pieza('dato')],
+        [necesita('dato', 'placa'), necesita('placa', 'fuente'), necesita('chip', 'fuente')],
+      ),
+    );
+    expect([...caidasSin(conPartes, ['fuente'])]).toEqual([
+      ['placa', { tipo: 'necesita', de: 'fuente', relacion: necesita('placa', 'fuente') }],
+      ['chip', { tipo: 'parte', de: 'placa' }],
+      ['banco', { tipo: 'parte', de: 'chip' }],
+      ['dato', { tipo: 'necesita', de: 'placa', relacion: necesita('dato', 'placa') }],
+    ]);
+  });
+
   it('recibir datos de algo no es necesitarlo', () => {
     expect(caidasSin(cadena, ['l2']).size).toBe(0);
   });

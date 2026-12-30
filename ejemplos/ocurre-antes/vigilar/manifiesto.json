@@ -1,0 +1,44 @@
+{
+  "id": "ocurre-antes/vigilar",
+  "titulo": "Buscar carreras mientras se ejecuta",
+  "archivos": [
+    "mensaje.cpp",
+    "escapa.cpp",
+    "cien.sh"
+  ],
+  "pasos": [
+    {
+      "id": "relajado",
+      "titulo": "El aviso con relaxed, vigilado",
+      "orden": "set -o pipefail; g++ -std=c++23 -O1 -g -fsanitize=thread -DRELAJADO mensaje.cpp -o mensaje && ./mensaje 2>&1 >/dev/null | grep -E 'WARNING|of size|mensaje.cpp:' | sed 's/ (mensaje.*//; s/<lambda().*const/{lambda}/' >&2",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "thread",
+        "aviso": "data race"
+      }
+    },
+    {
+      "id": "ordenado",
+      "titulo": "El aviso con release y acquire, vigilado",
+      "orden": "g++ -std=c++23 -O1 -g -fsanitize=thread mensaje.cpp -o mensaje && ./mensaje 2>&1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^42$"
+        }
+      }
+    },
+    {
+      "id": "cien",
+      "titulo": "El mismo programa, cien veces",
+      "orden": "g++ -std=c++23 -O1 -g -fsanitize=thread escapa.cpp -o escapa && bash cien.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^avisa en \\d{1,2} de 100$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

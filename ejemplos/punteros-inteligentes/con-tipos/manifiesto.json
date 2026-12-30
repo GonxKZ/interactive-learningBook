@@ -1,0 +1,30 @@
+{
+  "id": "punteros-inteligentes/con-tipos",
+  "titulo": "Las mismas dos funciones, con la propiedad escrita",
+  "archivos": [
+    "tipos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Sin ningún delete",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fsanitize=address tipos.cpp -o tipos && ./tipos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 y 1"
+        }
+      }
+    },
+    {
+      "id": "crudo",
+      "titulo": "Guardar lo nuevo en un puntero corriente",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -DCRUDO -c tipos.cpp 2>&1 | grep error; exit 1",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot convert"
+      }
+    }
+  ],
+  "determinista": true
+}

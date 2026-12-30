@@ -1,0 +1,14 @@
+{
+  "id": "ecs/parejas",
+  "titulo": "Quién cuelga de quién, guardado como un componente más",
+  "archivos": ["parejas.cpp"],
+  "pasos": [
+    {
+      "id": "flota",
+      "titulo": "Dos naves con sus piezas, y mil naves",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror parejas.cpp -o parejas && ./parejas",
+      "espera": { "clase": "exito", "salida": { "contiene": "hijas de la 10: 12 13 14" } }
+    }
+  ],
+  "determinista": true
+}

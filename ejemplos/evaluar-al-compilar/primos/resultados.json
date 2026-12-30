@@ -1,0 +1,78 @@
+{
+  "id": "evaluar-al-compilar/primos",
+  "huella": "27dc1cd17990299424eb9bddc8f33a008c9c6ab57e33d83cdfa52a1768b7a527",
+  "huellas": {
+    "manifiesto": "b447309f3bd597730988a3cd3fd739792a1c9c07b2cc691fd212c1374b95765b",
+    "archivos": [
+      {
+        "nombre": "primos.cpp",
+        "huella": "8b5b9ae47ac98f9f6dccfb3255be6065d397732362dc36a71075c6100362de21"
+      },
+      {
+        "nombre": "se_queda.cpp",
+        "huella": "c28d39d2463e0d02b4c56a5d0f6cdb0a0b5c0f2a2f56cb1154ea38318ffc93fc"
+      },
+      {
+        "nombre": "olvido.cpp",
+        "huella": "32f254c2ec2ef213fd72ad764a155696acfe43348ee1f67cf81b8392d4de2a3b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:31:12.722Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "primos",
+      "orden": "g++ -std=c++23 -Wall -Wextra primos.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "25 primos, el último 97\n",
+      "errores": ""
+    },
+    {
+      "id": "primos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra primos.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "25 primos, el último 97\n",
+      "errores": ""
+    },
+    {
+      "id": "se-queda",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c se_queda.cpp 2>&1 | grep -E \"error|note\" | grep -v \"/bits/\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se_queda.cpp:3:28: error: constexpr variable 'notas' must be initialized by a constant expression\nse_queda.cpp:3:28: note: pointer to subobject of heap-allocated object is not a constant expression\n1 error generated.\n",
+      "errores": ""
+    },
+    {
+      "id": "se-queda-gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c se_queda.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "In file included from /usr/include/c++/15/vector:65,\n                 from se_queda.cpp:1:\n/usr/include/c++/15/bits/allocator.h:200:52: error: ‘((std::vector<int>*)(& notas))->std::vector<int>::vector(std::initializer_list<int>{((const int*)(& const int [3]{7, 5, 9})), 3}, std::allocator<int>())’ is not a constant expression because it refers to a result of ‘operator new’\n  200 |             return static_cast<_Tp*>(::operator new(__n));\n      |                                      ~~~~~~~~~~~~~~^~~~~\n"
+    },
+    {
+      "id": "olvido",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c olvido.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "olvido.cpp:2:36: error: ‘contar()’ is not a constant expression because allocated storage has not been deallocated\n    2 |     int* notas = new int[3]{7, 5, 9};\n      |                                    ^\n"
+    },
+    {
+      "id": "olvido-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c olvido.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "olvido.cpp:5:15: error: constexpr variable 'primera' must be initialized by a constant expression\n    5 | constexpr int primera = contar();\n      |               ^         ~~~~~~~~\nolvido.cpp:2:18: note: allocation performed here was not deallocated\n    2 |     int* notas = new int[3]{7, 5, 9};\n      |                  ^\n1 error generated.\n"
+    }
+  ]
+}

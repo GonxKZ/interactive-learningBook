@@ -85,8 +85,26 @@ describe('índice del explorador', () => {
   it('un catálogo vacío da un índice vacío que no falla', () => {
     const vacio = indexar({
       anios: { desde: 0, hasta: 0 },
-      opciones: { carpeta: [], tipo: [], nivel: [], acceso: [], licencia: [], tema: [], ruta: [] },
-      miembros: { carpeta: [], tipo: [], nivel: [], acceso: [], licencia: [], tema: [], ruta: [] },
+      opciones: {
+        carpeta: [],
+        tipo: [],
+        nivel: [],
+        acceso: [],
+        licencia: [],
+        tema: [],
+        ruta: [],
+        capitulo: [],
+      },
+      miembros: {
+        carpeta: [],
+        tipo: [],
+        nivel: [],
+        acceso: [],
+        licencia: [],
+        tema: [],
+        ruta: [],
+        capitulo: [],
+      },
       obras: { ids: [], carpetas: [], titulos: [], autores: [], anios: [], aniosOriginales: [] },
     });
     expect(vacio.tamano).toBe(0);

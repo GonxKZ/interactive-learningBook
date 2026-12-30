@@ -1,0 +1,92 @@
+{
+  "id": "unidades-de-traduccion/con-make",
+  "titulo": "Las dependencias escritas a mano y las que escribe el compilador",
+  "archivos": [
+    "a-mano.mk",
+    "solas.mk",
+    "particulas.h",
+    "fisica.c",
+    "principal.c"
+  ],
+  "pasos": [
+    {
+      "id": "a-mano",
+      "titulo": "La primera vez y la segunda",
+      "orden": "make -f a-mano.mk\nmake -f a-mano.mk",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "up to date"
+        }
+      }
+    },
+    {
+      "id": "a-mano-fisica",
+      "titulo": "Después de tocar `fisica.c`",
+      "orden": "touch fisica.c\nmake -f a-mano.mk",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gcc -std=c23 -c fisica.c"
+        }
+      }
+    },
+    {
+      "id": "a-mano-cabecera",
+      "titulo": "Después de tocar `particulas.h`",
+      "orden": "touch particulas.h\nmake -f a-mano.mk",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "up to date"
+        }
+      }
+    },
+    {
+      "id": "solas",
+      "titulo": "Las dependencias que escribe GCC",
+      "orden": "rm *.o particulas\nmake -f solas.mk\ncat fisica.d",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fisica.o: fisica.c particulas.h"
+        }
+      }
+    },
+    {
+      "id": "solas-fisica",
+      "titulo": "Después de tocar `fisica.c`",
+      "orden": "touch fisica.c\nmake -f solas.mk",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-c -o fisica.o fisica.c"
+        }
+      }
+    },
+    {
+      "id": "solas-cabecera",
+      "titulo": "Después de tocar `particulas.h`",
+      "orden": "touch particulas.h\nmake -f solas.mk",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-c -o principal.o principal.c"
+        }
+      }
+    },
+    {
+      "id": "sin-mp",
+      "titulo": "Cambiarle el nombre a la cabecera, sin -MP",
+      "orden": "sed 's/ -MP//' solas.mk > sin-mp.mk; rm *.o\nmake -f sin-mp.mk > /dev/null\nmv particulas.h movimiento.h; sed -i 's/particulas.h/movimiento.h/' fisica.c principal.c\nmake -f sin-mp.mk 2>&1",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 2,
+        "salida": {
+          "contiene": "No rule to make target 'particulas.h'"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

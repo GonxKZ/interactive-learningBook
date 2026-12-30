@@ -1,0 +1,33 @@
+{
+  "id": "datos-y-cache/disperso-o-bits",
+  "huella": "02216c87920db5f8a34fc8452a02ff7e9169466e3fabf4901dd134d8fdfa33e5",
+  "huellas": {
+    "manifiesto": "3f4637aeeca8e4a403b4fa702119fb100597377f0c29c2caa727735e03093138",
+    "archivos": [
+      {
+        "nombre": "rondas.cpp",
+        "huella": "f8104f285dc3c46579593cbe2eca908b278d2381d3d8c3506acc5dbc3c0d05e9"
+      },
+      {
+        "nombre": "contar.sh",
+        "huella": "74faea66fc5dc11cbb4f773dbd30721dee58dc426106c97d1f893cb7222678ae"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:34:39.674Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra rondas.cpp -o rondas && sh contar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "exponente  disperso      bits     tabla\n       12     22010     20810    412895\n       16     23253     37881    459932\n       20     23914    254305    463144\n       24     24004   1712587    463397\n",
+      "errores": ""
+    }
+  ]
+}

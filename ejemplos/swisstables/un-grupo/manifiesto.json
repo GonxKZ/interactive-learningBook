@@ -1,0 +1,22 @@
+{
+  "id": "swisstables/un-grupo",
+  "titulo": "Los dieciséis bytes de un grupo",
+  "archivos": [
+    "suiza.hpp",
+    "grupo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Once claves en un grupo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 grupo.cpp -o grupo && ./grupo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^bytes de control +([0-9a-f]{2} ){15}80$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

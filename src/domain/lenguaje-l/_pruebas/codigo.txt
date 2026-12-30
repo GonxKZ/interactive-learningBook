@@ -1,0 +1,368 @@
+### HOLA
+
+cuadrado:
+    0     2  LOCAL_CARGA 0
+    3     2  LOCAL_CARGA 0
+    6     2  MUL_E
+    7     2  DEVUELVE
+
+principal:
+    0     6  CONST 0  # 0
+    3     7  CONST 1  # 1
+    6     7  CONST 2  # 11
+    9     7  LOCAL_CARGA 1
+   12     7  LOCAL_CARGA 2
+   15     7  MENOR_E
+   16     7  SALTA_SI_FALSO 33  # a 52
+   19     7  GASTA
+   20     7  LOCAL_CARGA 1
+   23     8  LOCAL_CARGA 0
+   26     8  GLOBAL_CARGA 7
+   29     8  LOCAL_CARGA 3
+   32     8  LLAMA 1
+   34     8  SUMA_E
+   35     8  LOCAL_GUARDA 0
+   38     9  SACA
+   39     7  LOCAL_CARGA 1
+   42     7  CONST 1  # 1
+   45     7  SUMA_E
+   46     7  LOCAL_GUARDA 1
+   49     7  VUELTA 43  # a 9
+   52     9  SACA
+   53     9  SACA
+   54    10  CONST 3  # "suma de cuadrados: "
+   57    10  LOCAL_CARGA 0
+   60    10  NATIVA 5 1  # texto_e
+   63    10  UNE
+   64    10  NATIVA 0 1  # escribe
+   67    10  SACA
+   68    11  CONST 4  # "raíz de 2: "
+   71    11  CONST 5  # 2.0
+   74    11  NATIVA 1 1  # raiz
+   77    11  NATIVA 6 1  # texto_n
+   80    11  UNE
+   81    11  NATIVA 0 1  # escribe
+   84    11  SACA
+   85    12  CONST 6  # "7 / -2 = "
+   88    12  CONST 7  # 7
+   91    12  CONST 8  # 2
+   94    12  NEG_E
+   95    12  DIV_E
+   96    12  NATIVA 5 1  # texto_e
+   99    12  UNE
+  100    12  CONST 9  # ", 7 % -2 = "
+  103    12  UNE
+  104    12  CONST 7  # 7
+  107    12  CONST 8  # 2
+  110    12  NEG_E
+  111    12  MOD_E
+  112    12  NATIVA 5 1  # texto_e
+  115    12  UNE
+  116    12  NATIVA 0 1  # escribe
+  119    12  SACA
+  120    13  CONST 10  # "0.1 + 0.2 = "
+  123    13  CONST 11  # 0.1
+  126    13  CONST 12  # 0.2
+  129    13  SUMA_N
+  130    13  NATIVA 6 1  # texto_n
+  133    13  UNE
+  134    13  NATIVA 0 1  # escribe
+  137    13  SACA
+  138    14  CONST 13  # "1.0 / 0.0 = "
+  141    14  CONST 14  # 1.0
+  144    14  CONST 15  # 0.0
+  147    14  DIV_N
+  148    14  NATIVA 6 1  # texto_n
+  151    14  UNE
+  152    14  NATIVA 0 1  # escribe
+  155    14  SACA
+  156    15  CONST 1  # 1
+  159    15  CONST 8  # 2
+  162    15  IGUAL_E
+  163    15  NO
+  164    15  NATIVA 7 1  # texto_b
+  167    15  NATIVA 0 1  # escribe
+  170    15  SACA
+  171    16  NADA
+  172    16  DEVUELVE
+
+### CONTADOR
+
+contador:
+    0     2  CONST 0  # 0
+    3     3  CLAUSURA 1  # fn, local 0
+    9     3  DEVUELVE
+
+fn:
+    0     4  CAPTURA_CARGA 0
+    3     4  CONST 0  # 1
+    6     4  SUMA_E
+    7     4  CAPTURA_GUARDA 0
+   10     5  CAPTURA_CARGA 0
+   13     5  DEVUELVE
+
+principal:
+    0    10  GLOBAL_CARGA 7
+    3    10  LLAMA 0
+    5    11  GLOBAL_CARGA 7
+    8    11  LLAMA 0
+   10    12  LOCAL_CARGA 0
+   13    12  LLAMA 0
+   15    12  SACA
+   16    13  LOCAL_CARGA 0
+   19    13  LLAMA 0
+   21    13  SACA
+   22    14  LOCAL_CARGA 0
+   25    14  LLAMA 0
+   27    15  LOCAL_CARGA 1
+   30    15  LLAMA 0
+   32    16  CONST 0  # "a: "
+   35    16  LOCAL_CARGA 2
+   38    16  NATIVA 5 1  # texto_e
+   41    16  UNE
+   42    16  CONST 1  # ", b: "
+   45    16  UNE
+   46    16  LOCAL_CARGA 3
+   49    16  NATIVA 5 1  # texto_e
+   52    16  UNE
+   53    16  NATIVA 0 1  # escribe
+   56    16  SACA
+   57    17  NADA
+   58    17  DEVUELVE
+
+### REGLAS
+
+G:
+    0     1  CONST 0  # 9.8
+    3     1  DEVUELVE
+
+REBOTE:
+    0     2  CONST 0  # 0.9
+    3     2  DEVUELVE
+
+gravedad:
+    0     5  LOCAL_CARGA 0
+    3     5  COPIA
+    4     5  LOCAL_CARGA 0
+    7     5  CAMPO 4
+   10     5  GLOBAL_CARGA 7
+   13     5  LOCAL_CARGA 1
+   16     5  MUL_N
+   17     5  RESTA_N
+   18     5  FIJA 4
+   21     5  DEVUELVE
+
+mueve:
+    0     9  LOCAL_CARGA 0
+    3     9  COPIA
+    4    10  LOCAL_CARGA 0
+    7    10  CAMPO 1
+   10    10  LOCAL_CARGA 0
+   13    10  CAMPO 3
+   16    10  LOCAL_CARGA 1
+   19    10  MUL_N
+   20    10  SUMA_N
+   21    10  FIJA 1
+   24    11  LOCAL_CARGA 0
+   27    11  CAMPO 2
+   30    11  LOCAL_CARGA 0
+   33    11  CAMPO 4
+   36    11  LOCAL_CARGA 1
+   39    11  MUL_N
+   40    11  SUMA_N
+   41    11  FIJA 2
+   44    12  LOCAL_CARGA 0
+   47    12  CAMPO 5
+   50    12  CONST 0  # 1
+   53    12  SUMA_E
+   54    12  FIJA 5
+   57     9  DEVUELVE
+
+suelo:
+    0    17  LOCAL_CARGA 0
+    3    17  CAMPO 2
+    6    17  GLOBAL_CARGA 0
+    9    17  MENOR_N
+   10    17  SALTA_SI_FALSO 25  # a 38
+   13    18  LOCAL_CARGA 0
+   16    18  COPIA
+   17    18  GLOBAL_CARGA 0
+   20    18  FIJA 2
+   23    18  LOCAL_CARGA 0
+   26    18  CAMPO 4
+   29    18  NEG_N
+   30    18  GLOBAL_CARGA 8
+   33    18  MUL_N
+   34    18  FIJA 4
+   37    18  DEVUELVE
+   38    20  LOCAL_CARGA 0
+   41    20  DEVUELVE
+
+### COMPLETO
+
+G:
+    0     2  CONST 0  # 2
+    3     2  DEVUELVE
+
+todo:
+    0     4  LOCAL_CARGA 0
+    3     4  CAMPO 1
+    6     4  NEG_E
+    7     4  CONST 0  # 1
+   10     4  SUMA_E
+   11     4  CONST 1  # 2
+   14     4  CONST 2  # 3
+   17     4  MUL_E
+   18     4  CONST 3  # 4
+   21     4  DIV_E
+   22     4  CONST 4  # 5
+   25     4  MOD_E
+   26     4  RESTA_E
+   27     5  LOCAL_CARGA 0
+   30     5  CAMPO 0
+   33     5  NEG_N
+   34     5  CONST 5  # 1.0
+   37     5  SUMA_N
+   38     5  CONST 6  # 2.0
+   41     5  CONST 7  # 3.0
+   44     5  MUL_N
+   45     5  CONST 8  # 4.0
+   48     5  DIV_N
+   49     5  CONST 9  # 5.0
+   52     5  MOD_N
+   53     5  RESTA_N
+   54     6  LOCAL_CARGA 3
+   57     6  CONST 0  # 1
+   60     6  MENOR_E
+   61     6  SALTA_SI_CIERTO_QUEDA 8  # a 72
+   64     6  SACA
+   65     6  LOCAL_CARGA 3
+   68     6  CONST 1  # 2
+   71     6  MENOR_IG_E
+   72     6  SALTA_SI_CIERTO_QUEDA 8  # a 83
+   75     6  SACA
+   76     6  LOCAL_CARGA 3
+   79     6  CONST 2  # 3
+   82     6  MAYOR_E
+   83     6  SALTA_SI_CIERTO_QUEDA 8  # a 94
+   86     6  SACA
+   87     6  LOCAL_CARGA 3
+   90     6  CONST 3  # 4
+   93     6  MAYOR_IG_E
+   94     6  SALTA_SI_CIERTO_QUEDA 8  # a 105
+   97     6  SACA
+   98     6  LOCAL_CARGA 3
+  101     6  CONST 4  # 5
+  104     6  IGUAL_E
+  105     7  LOCAL_CARGA 4
+  108     7  CONST 5  # 1.0
+  111     7  MENOR_N
+  112     7  SALTA_SI_FALSO_QUEDA 8  # a 123
+  115     7  SACA
+  116     7  LOCAL_CARGA 4
+  119     7  CONST 6  # 2.0
+  122     7  MENOR_IG_N
+  123     7  SALTA_SI_FALSO_QUEDA 8  # a 134
+  126     7  SACA
+  127     7  LOCAL_CARGA 4
+  130     7  CONST 7  # 3.0
+  133     7  MAYOR_N
+  134     7  SALTA_SI_FALSO_QUEDA 8  # a 145
+  137     7  SACA
+  138     7  LOCAL_CARGA 4
+  141     7  CONST 8  # 4.0
+  144     7  MAYOR_IG_N
+  145     7  SALTA_SI_FALSO_QUEDA 8  # a 156
+  148     7  SACA
+  149     7  LOCAL_CARGA 4
+  152     7  CONST 9  # 5.0
+  155     7  IGUAL_N
+  156     8  LOCAL_CARGA 5
+  159     8  LOCAL_CARGA 6
+  162     8  IGUAL_B
+  163     8  NO
+  164     8  SALTA_SI_FALSO_QUEDA 13  # a 180
+  167     8  SACA
+  168     8  LOCAL_CARGA 1
+  171     8  CONST 10  # "t"
+  174     8  CONST 10  # "t"
+  177     8  UNE
+  178     8  IGUAL_T
+  179     8  NO
+  180     8  SALTA_SI_FALSO_QUEDA 4  # a 187
+  183     8  SACA
+  184     8  CIERTO
+  185     8  FALSO
+  186     8  IGUAL_B
+  187     9  LOCAL_CARGA 7
+  190     9  SALTA_SI_FALSO 23  # a 216
+  193     9  LOCAL_CARGA 0
+  196     9  COPIA
+  197     9  GLOBAL_CARGA 7
+  200     9  FIJA 1
+  203     9  LOCAL_CARGA 8
+  206     9  CAMPO 1
+  209     9  LOCAL_GUARDA 3
+  212     9  SACA
+  213     9  SALTA 27  # a 243
+  216     9  LOCAL_CARGA 6
+  219     9  SALTA_SI_FALSO 17  # a 239
+  222     9  LOCAL_CARGA 2
+  225     9  CONST 6  # 2.0
+  228     9  NATIVA 1 1  # raiz
+  231     9  LLAMA 1
+  233     9  LOCAL_GUARDA 4
+  236     9  SALTA 4  # a 243
+  239     9  CLAUSURA 11  # fn
+  242     9  DEVUELVE
+  243    10  CONST 12  # 0
+  246    10  LOCAL_CARGA 3
+  249    10  LOCAL_CARGA 8
+  252    10  LOCAL_CARGA 9
+  255    10  MENOR_E
+  256    10  SALTA_SI_FALSO 50  # a 309
+  259    10  GASTA
+  260    10  LOCAL_CARGA 8
+  263    10  NUEVO 1  # P
+  266    10  LOCAL_CARGA 10
+  269    10  FIJA 1
+  272    10  CONST 5  # 1.0
+  275    10  FIJA 0
+  278    10  CLAUSURA 13  # fn, local 3, local 10
+  287    10  LOCAL_CARGA 12
+  290    10  LLAMA 0
+  292    10  SACA
+  293    10  SACA
+  294    10  SACA
+  295    10  CIERRA_CAPTURA
+  296    10  LOCAL_CARGA 8
+  299    10  CONST 0  # 1
+  302    10  SUMA_E
+  303    10  LOCAL_GUARDA 8
+  306    10  VUELTA 60  # a 249
+  309    10  SACA
+  310    10  SACA
+  311    11  CLAUSURA 14  # fn, local 3
+  317    11  DEVUELVE
+
+fn:
+    0     9  CONST 0  # 0
+    3     9  DEVUELVE
+
+fn:
+    0    10  CAPTURA_CARGA 0
+    3    10  CAPTURA_CARGA 1
+    6    10  SUMA_E
+    7    10  CAPTURA_GUARDA 0
+   10    10  CAPTURA_CARGA 0
+   13    10  DEVUELVE
+
+fn:
+    0    11  CAPTURA_CARGA 0
+    3    11  DEVUELVE
+
+principal:
+    0    13  NADA
+    1    13  DEVUELVE
+    2    13  NADA
+    3    13  DEVUELVE

@@ -1,0 +1,38 @@
+{
+  "id": "contenedores-iteradores-y-algoritmos/semiabierto",
+  "huella": "c2503f35371b2b1a242cc0beb54a93e2f5d98350cadacdcb27515dfa23946f19",
+  "huellas": {
+    "manifiesto": "ace85baa5dacf478145c3dc3fb61592d74e76795bc5b8be572766e74e7f5ee48",
+    "archivos": [
+      {
+        "nombre": "partes.cpp",
+        "huella": "1b94926d9e75a4238f8d1c47e7ddcc4d273581b1350db4af330dc561bf79feeb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:26:29.331Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "partes",
+      "orden": "g++ -std=c++23 -Wall -Wextra partes.cpp -o partes && ./partes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6 = 3 + 3\n[2, 7, 9, 1, 4, 8]\ntrue\ntrue\n",
+      "errores": ""
+    },
+    {
+      "id": "partes-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra partes.cpp -o partes && ./partes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6 = 3 + 3\n[2, 7, 9, 1, 4, 8]\ntrue\ntrue\n",
+      "errores": ""
+    }
+  ]
+}

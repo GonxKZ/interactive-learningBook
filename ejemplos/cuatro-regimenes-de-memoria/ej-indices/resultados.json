@@ -1,0 +1,62 @@
+{
+  "id": "cuatro-regimenes-de-memoria/ej-indices",
+  "huella": "77f84bbc92e50cc8190bb8148bac445ee9907d5bec430adb09db1b240fc059fa",
+  "huellas": {
+    "manifiesto": "e05937b684f1789950bcce596bf9c0b1091e48adc225ebf9374166f77da81550",
+    "archivos": [
+      {
+        "nombre": "indices.rs",
+        "huella": "479d94e317685cda0ee94ee2241c1a05ad2715783a650f053d34759c6b38ff7e"
+      },
+      {
+        "nombre": "arena.c",
+        "huella": "61a5025bf5a34c8437571b88725bf457a0c10e437f6667d975697264bcead975"
+      },
+      {
+        "nombre": "referencias.rs",
+        "huella": "2719541d30487db3f781c8bfcd2a314c44ab18fea89d26dc94d035ed9efb05bf"
+      },
+      {
+        "nombre": "medir.py",
+        "huella": "8800f006aed3ae831bec9f45a7590dfae2f709871746074a7013f3d6d0175313"
+      },
+      {
+        "nombre": "dos.txt",
+        "huella": "c3adf1e75eb942325ddab6da40f2272d70f6b245faa0beb8a12093d2fb8cb845"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:46:42.480Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 51.15
+  },
+  "pasos": [
+    {
+      "id": "referencias",
+      "orden": "rustc --edition 2024 referencias.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0502]: cannot borrow `arena` as mutable because it is also borrowed as immutable\n --> referencias.rs:8:5\n  |\n7 |     let hoja = &arena[0];\n  |                 ----- immutable borrow occurs here\n8 |     arena.push(Nodo { hijo: Some(hoja) });\n  |     ^^^^^^----^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  |     |     |\n  |     |     immutable borrow later used by call\n  |     mutable borrow occurs here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0502`.\n"
+    },
+    {
+      "id": "tabla",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 arena.c -o arena && rustc --edition 2024 -O indices.rs && ./indices && python3 medir.py 3 < dos.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "67283631 nodos\n                            programa   núcleo     memoria   fallos de página\nC, con punteros               0.43 s   0.02 s      17 MiB               4175\nRust, con índices             1.04 s   0.01 s      10 MiB               2142\n",
+      "errores": ""
+    }
+  ]
+}

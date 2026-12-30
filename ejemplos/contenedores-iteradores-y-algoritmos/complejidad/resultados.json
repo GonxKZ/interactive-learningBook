@@ -1,0 +1,58 @@
+{
+  "id": "contenedores-iteradores-y-algoritmos/complejidad",
+  "huella": "802876f5c71ec06fa5d4b92f68c8f8d8bac4f55686583119bf722783f1d90082",
+  "huellas": {
+    "manifiesto": "b7aabf5457e4eaaa21ba144e2bf141e147326a4400b371db334bba2498afa43f",
+    "archivos": [
+      {
+        "nombre": "comparaciones.cpp",
+        "huella": "462f288c198d0a0b2797c4fe2399203ca796a1a23320e3c21116c008e2df3c88"
+      },
+      {
+        "nombre": "elegir.cpp",
+        "huella": "ea6b6e274738cfa3f1d95cc0a8a89a64deec4a70bbb5692cbc51e7b898f74351"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:35:18.750Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "comparaciones",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 comparaciones.cpp -o comparaciones && ./comparaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "N log N = 132877\nya ordenado: a mano 49995000, std::sort 166691\nbarajado: a mano 156743, std::sort 156614\n",
+      "errores": ""
+    },
+    {
+      "id": "comparaciones-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 comparaciones.cpp -o comparaciones && ./comparaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "N log N = 132877\nya ordenado: a mano 49995000, std::sort 166691\nbarajado: a mano 156743, std::sort 156614\n",
+      "errores": ""
+    },
+    {
+      "id": "elegir",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 elegir.cpp -o elegir && ./elegir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sort          160484\npartial_sort   10038  9999 9998 9997\nnth_element    29076  4999\n",
+      "errores": ""
+    },
+    {
+      "id": "elegir-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 elegir.cpp -o elegir && ./elegir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sort          160484\npartial_sort   10038  9999 9998 9997\nnth_element    29076  4999\n",
+      "errores": ""
+    }
+  ]
+}

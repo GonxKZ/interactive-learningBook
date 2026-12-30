@@ -1,0 +1,45 @@
+{
+  "id": "estructuras-aproximadas/roaring",
+  "huella": "979904e410cc5d975729f870157969f54b72114d0e82f678b16337890120223d",
+  "huellas": {
+    "manifiesto": "ea66680c56cdbe0991810b9f6bc3b450cd08b165896b4bf4df8a998cacd8d663",
+    "archivos": [
+      {
+        "nombre": "roaring.py",
+        "huella": "2633027d2be3e3c906830cee86da6130dc8971d626b33eb3635892477cdd5d6b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:40:31.959Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "dibujo",
+      "orden": "python3 roaring.py dibujo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000  lista   1000 números  2000 bytes\n0001  lista    100 números   200 bytes\n0002  mapa   32768 números  8192 bytes\n\n33868 números\nlos trozos           10392 bytes\na 4 bytes cada uno  135472 bytes\nun bit por número    24576 bytes\n\ncon el 4 000 000 000 también\nlos trozos               10394 bytes\nun bit por número    500000001 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "umbral",
+      "orden": "python3 roaring.py umbral",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "números    lista     mapa   elige\n    100      200     8192   lista\n   1000     2000     8192   lista\n   4000     8000     8192   lista\n   4096     8192     8192   lista\n   4097     8194     8192   mapa\n   8000    16000     8192   mapa\n  65536   131072     8192   mapa\n",
+      "errores": ""
+    },
+    {
+      "id": "comprobar",
+      "orden": "python3 roaring.py comprobar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Lista y Lista   76 parejas de trozos\nLista y Mapa    95 parejas de trozos\nMapa y Mapa     43 parejas de trozos\n100 intersecciones y 100 uniones, todas bien\n",
+      "errores": ""
+    }
+  ]
+}

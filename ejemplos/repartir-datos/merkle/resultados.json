@@ -1,0 +1,29 @@
+{
+  "id": "repartir-datos/merkle",
+  "huella": "0a0cac27837036aad41f42da2f21449d9b9140cf37f90bc9ba3b89c17e4dc539",
+  "huellas": {
+    "manifiesto": "262c190ae15e7300f3e5dce5a97870581a60aa75b6cc13c919b050f52b3c93af",
+    "archivos": [
+      {
+        "nombre": "merkle.py",
+        "huella": "32b7c6956c297e17328adcc1164e5db35561a6ed180cb5fd6b947655c8cff2f7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:44:26.351Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "merkle",
+      "orden": "python3 merkle.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "claves distintas   resúmenes   cajones   claves que se mandan\n           0               1         0              0\n           1              25         1             25\n          10             187        10            243\n         100            1145        98           2409\n        1000            4727       884          21592\n       10000            8169      3797          92696\n",
+      "errores": ""
+    }
+  ]
+}

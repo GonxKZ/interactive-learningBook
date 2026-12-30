@@ -1,0 +1,78 @@
+{
+  "id": "referencias/arrays",
+  "huella": "08e2bc6df22442ae5edbda96acbd1e803d9e07d5f13c4a328dafae11aabf1057",
+  "huellas": {
+    "manifiesto": "2d170283a1449407967f986dc3fff4bdc96ce02869c47c07b55eb37ee4ae5fb9",
+    "archivos": [
+      {
+        "nombre": "arrays.cpp",
+        "huella": "976a9588da942bf9f05a2a3979bc4b7e047586ba6475401d87e8bd9d92831c30"
+      },
+      {
+        "nombre": "otro-tamano.cpp",
+        "huella": "79d1f536f99779d69b475dcbad14c88d8df75776d75e3c80009070d61d610e1a"
+      },
+      {
+        "nombre": "funcion.cpp",
+        "huella": "f7c109d76c91d30c37fe7fb36fcbd791aa45afc7ac247a40cd3a58b8d2e1dc09"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:48:19.083Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "arrays",
+      "orden": "g++ -std=c++23 -Wall -Wextra arrays.cpp -o arrays && ./arrays",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un puntero de 8 bytes\nun array de 12 bytes\nun array de 3 elementos\n",
+      "errores": ""
+    },
+    {
+      "id": "arrays-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra arrays.cpp -o arrays && ./arrays",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un puntero de 8 bytes\nun array de 12 bytes\nun array de 3 elementos\n",
+      "errores": ""
+    },
+    {
+      "id": "otro-tamano",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c otro-tamano.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "otro-tamano.cpp:4:19: error: invalid initialization of reference of type ‘const int (&)[3]’ from expression of type ‘int [4]’\n    4 | int total = sumar(cuatro);\n      |                   ^~~~~~\notro-tamano.cpp:1:23: note: in passing argument 1 of ‘int sumar(const int (&)[3])’\n    1 | int sumar(int const (&notas)[3]);\n      |           ~~~~~~~~~~~~^~~~~~~~~\n"
+    },
+    {
+      "id": "otro-tamano-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c otro-tamano.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "otro-tamano.cpp:4:13: error: no matching function for call to 'sumar'\n    4 | int total = sumar(cuatro);\n      |             ^~~~~\notro-tamano.cpp:1:5: note: candidate function not viable: no known conversion from 'int[4]' to 'const int[3]' for 1st argument\n    1 | int sumar(int const (&notas)[3]);\n      |     ^     ~~~~~~~~~~~~~~~~~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "funcion",
+      "orden": "g++ -std=c++23 -Wall -Wextra funcion.cpp -o funcion && ./funcion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "42 true\n",
+      "errores": ""
+    },
+    {
+      "id": "funcion-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra funcion.cpp -o funcion && ./funcion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "42 true\n",
+      "errores": ""
+    }
+  ]
+}

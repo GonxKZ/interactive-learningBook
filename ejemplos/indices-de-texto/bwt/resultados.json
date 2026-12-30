@@ -1,0 +1,37 @@
+{
+  "id": "indices-de-texto/bwt",
+  "huella": "9e9dc3b005740d01da279ee43ade5ebaca09556ee5784e58e1a042566919d00b",
+  "huellas": {
+    "manifiesto": "87f64ab8e608f0924b01425a377c8174d0d1c706b43670eb9a498b473765e1b6",
+    "archivos": [
+      {
+        "nombre": "bwt.py",
+        "huella": "dde52b0087d9bacd1d54ff61a3440537b800b59dd8181310feada0636748c738"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:27:01.713Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "vueltas",
+      "orden": "python3 bwt.py vueltas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fila  F       L    de L a F\n   0  $ patat a        1\n   1  a $pata t        5\n   2  a ta$pa t        6\n   3  a tata$ p        4\n   4  p atata $        0\n   5  t a$pat a        2\n   6  t ata$p a        3\n\nL es attp$aa, y al volver sale patata$\n",
+      "errores": ""
+    },
+    {
+      "id": "buscar",
+      "orden": "python3 bwt.py buscar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "«ata»\n  a  de la 1 a la 4, sin contarla\n  t  de la 5 a la 7, sin contarla\n  a  de la 2 a la 4, sin contarla\n  sale 2 veces\n\n«pata»\n  a  de la 1 a la 4, sin contarla\n  t  de la 5 a la 7, sin contarla\n  a  de la 2 a la 4, sin contarla\n  p  de la 4 a la 5, sin contarla\n  sale 1 veces\n\n«tapa»\n  a  de la 1 a la 4, sin contarla\n  p  de la 4 a la 5, sin contarla\n  a  de la 2 a la 2, sin contarla\n  sale 0 veces\n\nde 20000 textos al azar, vuelven y cuentan bien 20000\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "clausuras/por-la-izquierda",
+  "titulo": "Los argumentos que rellena partial",
+  "archivos": [
+    "cuadrado.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Potencias de dos en lugar de cuadrados",
+      "orden": "python3 cuadrado.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[1, 2, 4, 8, 16, 32]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

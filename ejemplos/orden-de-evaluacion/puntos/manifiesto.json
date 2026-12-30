@@ -1,0 +1,32 @@
+{
+  "id": "orden-de-evaluacion/puntos",
+  "titulo": "Una suma en la que una parte cambia a la otra",
+  "archivos": [
+    "puntos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con cada compilador",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra puntos.cpp -o p && echo \"$c: $(./p)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "g++: 110\nclang++: 101"
+        }
+      }
+    },
+    {
+      "id": "optimizado",
+      "titulo": "Con cada compilador y -O2",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -O2 -Wall -Wextra puntos.cpp -o p && echo \"$c: $(./p)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "g++: 110\nclang++: 101"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

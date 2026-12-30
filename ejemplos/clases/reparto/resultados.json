@@ -1,0 +1,93 @@
+{
+  "id": "clases/reparto",
+  "huella": "5d59545319ff0a026e8b23f1715c5aedadea1955e366c1a84b0b06fdc5a52fa7",
+  "huellas": {
+    "manifiesto": "1593e4c774c09160635d6b4cfb612683945ac9835ff74b38506fee5185e64c5a",
+    "archivos": [
+      {
+        "nombre": "suelta.hpp",
+        "huella": "1d7d8eb9d550656f32368689079b6f508f09fc9a07693a41585b9c42eee3053f"
+      },
+      {
+        "nombre": "suelta.cpp",
+        "huella": "8c9da296ecb7d4d13ccddaa3ef57e54b8e78b77da4e4f66348613749812f715a"
+      },
+      {
+        "nombre": "principal.cpp",
+        "huella": "cfc50965a810048bc9903f6d30c2f4ec88fc340e8440b487c6dd66d8c9344219"
+      },
+      {
+        "nombre": "fraccion.hpp",
+        "huella": "67dfa625e5293eaf548f4b568d9487ca560de578d470098aa1a866a52034d257"
+      },
+      {
+        "nombre": "con-clase.cpp",
+        "huella": "5887b8d1190cb7072965a1432c44de674439e1c49d767e9df9947b24b9432dc7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:47:53.351Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gdb": "GNU gdb (Ubuntu 17.1-2ubuntu1) 17.1",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 54.64
+  },
+  "pasos": [
+    {
+      "id": "suelta",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g suelta.cpp principal.cpp -o suelta && stdbuf -oL ./suelta",
+      "codigoDeSalida": null,
+      "senal": "SIGFPE",
+      "salida": "en total, 750 g\ndía 1, para cada uno 250 g\n",
+      "errores": ""
+    },
+    {
+      "id": "donde-muere",
+      "orden": "gdb -q -batch -ex 'set debuginfod enabled off' -ex run -ex bt ./suelta 2>/dev/null | grep -E '^(Program|#)' | sed -E 's/0x[0-9a-f]+ in //'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Program received signal SIGFPE, Arithmetic exception.\n#0  gramos (de_un_kilo=...) at suelta.cpp:4\n#1  main () at principal.cpp:10\n",
+      "errores": ""
+    },
+    {
+      "id": "sospechosas",
+      "orden": "grep -nw den suelta.cpp principal.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suelta.cpp:4:    return 1000 * de_un_kilo.num / de_un_kilo.den;\nsuelta.cpp:8:    f.den = f.den * entre;\n",
+      "errores": ""
+    },
+    {
+      "id": "con-clase",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g con-clase.cpp -o con-clase && stdbuf -oL ./con-clase",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "en total, 750 g\ndía 1, para cada uno 250 g\n",
+      "errores": "terminate called after throwing an instance of 'std::invalid_argument'\n  what():  repartir entre 0\n"
+    },
+    {
+      "id": "donde-lanza",
+      "orden": "gdb -q -batch -ex 'set debuginfod enabled off' -ex 'catch throw' -ex run -ex bt ./con-clase 2>/dev/null | grep -E '^#[12]' | sed -E 's/  0x[0-9a-f]+ in / /'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "#1 Fraccion::repartir (this=‹A›, entre=0) at fraccion.hpp:13\n#2 main () at con-clase.cpp:11\n",
+      "errores": ""
+    },
+    {
+      "id": "sospechosas-ahora",
+      "orden": "grep -n den_ con-clase.cpp fraccion.hpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fraccion.hpp:6:    Fraccion(int num, int den) : num_{num}, den_{den} {\nfraccion.hpp:7:        if (den_ == 0) throw std::invalid_argument{\"denominador 0\"};\nfraccion.hpp:10:    int de(int total) const { return total * num_ / den_; }\nfraccion.hpp:14:        den_ = den_ * entre;\nfraccion.hpp:19:    int den_;  // nunca vale 0\n",
+      "errores": ""
+    }
+  ]
+}

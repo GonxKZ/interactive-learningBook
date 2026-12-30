@@ -1,0 +1,49 @@
+{
+  "id": "matrices/choques",
+  "huella": "73e334c586f387b1200cec24ad5e8e815d5a2fb110fe441b2e9e29be520a3514",
+  "huellas": {
+    "manifiesto": "20644c0eb43150197e3ce39648810587adf2484e57c96f6a28864bfab5d1d130",
+    "archivos": [
+      {
+        "nombre": "cargas.cu",
+        "huella": "0033c081586e6aa760860d5439df00c7ad7d37f980f9d40d9a9bfbd07a3386cd"
+      },
+      {
+        "nombre": "recolocar.cu",
+        "huella": "0c526753a105a410ee04cc9c9b20ae5275e6fbb194652e1fc2018c7cce44e3d4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:51:14.785Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 39.63
+  },
+  "pasos": [
+    {
+      "id": "cargas",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 cargas.cu -o cargas && ./cargas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ciclos por LDS.128\nwarp           de A     de B de B, recolocada\n 16 x 128       3.0      8.0              4.3\n 32 x 64        3.0      8.0              4.3\n 64 x 32        3.0      4.3              4.3\n128 x 16        4.0      3.1              3.1\n",
+      "errores": ""
+    },
+    {
+      "id": "multiplicar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 recolocar.cu -o recolocar && ./recolocar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "warp       B            millones de ciclos en cada SM\n16 x 128                      26.8\n16 x 128   recolocada         25.8\n32 x 64                       26.6\n32 x 64    recolocada         25.9\n64 x 32                       25.4\nlos cinco resultados son iguales\n",
+      "errores": ""
+    }
+  ]
+}

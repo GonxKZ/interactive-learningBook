@@ -1,0 +1,21 @@
+{
+  "id": "cpython-en-marcha/prestadas",
+  "titulo": "Cuándo se presta una referencia",
+  "archivos": [
+    "prestar.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Comparar",
+      "orden": "python3 prestar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "LOAD_FAST_BORROW_LOAD_FAST_BORROW 0 (a, a)"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

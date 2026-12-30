@@ -1,0 +1,25 @@
+{
+  "id": "medir/servidor",
+  "titulo": "Un servidor que se para una vez",
+  "archivos": [
+    "servidor.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Lo que mide cada cliente",
+      "orden": "python3 servidor.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a su hora"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

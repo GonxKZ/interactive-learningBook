@@ -1,0 +1,61 @@
+{
+  "id": "c-frente-a-cpp/colores",
+  "huella": "3df9d6959ab602b165e0617b368366af3dbff80984fa09a0586503f01418f6b5",
+  "huellas": {
+    "manifiesto": "3b74cebcfd4939a9a4bc4ea4aeff5a93f50001003094d56b9f205165001e38c0",
+    "archivos": [
+      {
+        "nombre": "color.c",
+        "huella": "8feeccb96d09e26fc8b077d969ac12527a1d923dfb3ced624c5e50e81956a87d"
+      },
+      {
+        "nombre": "moldes.cpp",
+        "huella": "e384adbceec067c722a44a9af8edfd23eef04d310beddaa45cd884c193a9b321"
+      },
+      {
+        "nombre": "fijo.c",
+        "huella": "c214c21119c98c2fb696377073c78601c725ea5c0946a5025f61d2865cc2c19e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:42:16.833Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "c",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra color.c -o p && ./p; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6\n6\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra -x c++ color.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "color.c: In function ‘int main()’:\ncolor.c:6:20: error: invalid conversion from ‘int’ to ‘color’ [-fpermissive]\n    6 |     enum color c = 5;\n      |                    ^\n      |                    |\n      |                    int\ncolor.c:7:6: error: no ‘operator++(int)’ declared for postfix ‘++’ [-fpermissive]\n    7 |     c++;\n      |     ~^~\n"
+    },
+    {
+      "id": "moldes",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra moldes.cpp -o p && ./p; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1\n1\n",
+      "errores": ""
+    },
+    {
+      "id": "fijo",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra fijo.c -o p && ./p; done; for c in g++ clang++; do $c -std=c++23 -Wall -Wextra -x c++ fijo.c -o p && ./p; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4 1\n4 1\n4 1\n4 1\n",
+      "errores": ""
+    }
+  ]
+}

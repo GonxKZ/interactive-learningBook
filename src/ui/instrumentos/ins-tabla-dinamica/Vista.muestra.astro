@@ -1,0 +1,12 @@
+---
+/** Las cuatro escenas de la tabla, cada una como sale en el capítulo. */
+import { mesaDeLaTabla } from '#dominio/instrumentos/ins-tabla-dinamica/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-rellenar">
+  <h2 id="muestra-rellenar">Una tabla y tres maneras de rellenarla</h2>
+  {mesaDeLaTabla.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeLaTabla.ficha.id} escena={id} />
+  ))}
+</section>

@@ -1,0 +1,43 @@
+{
+  "id": "semantica-de-valor/etiqueta",
+  "titulo": "Una etiqueta con sus letras aparte",
+  "archivos": [
+    "mal.cpp",
+    "cinco.cpp",
+    "cero.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "mal",
+      "titulo": "Como estaba",
+      "orden": "g++ -std=c++23 -Wall -Wextra mal.cpp -o mal && stdbuf -oL ./mal",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "cinco",
+      "titulo": "Con las cinco, y AddressSanitizer mirando",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address cinco.cpp -o cinco && ./cinco",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gato pato"
+        }
+      }
+    },
+    {
+      "id": "cero",
+      "titulo": "Con std::string",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address cero.cpp -o cero && ./cero",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gato pato"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,42 @@
+{
+  "id": "conversiones/usuario",
+  "titulo": "Una conversión propia, y solo una",
+  "archivos": [
+    "nombre.cpp",
+    "grados.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra nombre.cpp -o nombre && ./nombre",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Hola, Ada\nHola, Blas"
+        }
+      }
+    },
+    {
+      "id": "directo",
+      "titulo": "Con el texto directamente",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DDIRECTO nombre.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "could not convert"
+      }
+    },
+    {
+      "id": "grados",
+      "titulo": "De entero a Celsius y de Celsius a float",
+      "orden": "g++ -std=c++23 -Wall -Wextra grados.cpp -o grados && ./grados",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "21\n42"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

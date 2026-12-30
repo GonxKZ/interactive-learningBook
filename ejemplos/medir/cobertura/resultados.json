@@ -1,0 +1,29 @@
+{
+  "id": "medir/cobertura",
+  "huella": "2823a4fcbe4dbdaa3ed7e8c0280b2a0fe72c335519b7e85c636aa2a129f93bd0",
+  "huellas": {
+    "manifiesto": "dd5691527d2547311612b8f758c378dbd3aafd5043fe1cc684b56d9fda34d1ef",
+    "archivos": [
+      {
+        "nombre": "cobertura.py",
+        "huella": "8d8cc0ad5a43ca020d90c371969f2fcb81ed01e4f1fa43978cf4c08bcb9c8ff9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:30:27.015Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 cobertura.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "medidas                         6     30    100   1000\nmedia, en campana            95 %   94 %   94 %   95 %\nmedia, con tropiezos          7 %   25 %   64 %   93 %\nmediana, en campana          97 %   96 %   96 %   94 %\nmediana, con tropiezos       96 %   96 %   96 %   95 %\nse quitan por cada lado         0      9     39    468\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "evaluacion-perezosa/primos-sin-fin",
+  "huella": "88ba3ee16d0887361f06ae9924debbaeb20de92dc8d741c659908344127eaaf7",
+  "huellas": {
+    "manifiesto": "696427411989e54b5bb5c49393a0a328575dbb6330f3dc2c3455f090e3d88fd4",
+    "archivos": [
+      {
+        "nombre": "primos.py",
+        "huella": "5d6a06511a90e408af39a4f4f6df44fabef931a6014b35bfe7b809f57a5cc384"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:03:11.728Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 primos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000003\n1000033\n1000037\n",
+      "errores": ""
+    }
+  ]
+}

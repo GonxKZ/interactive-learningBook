@@ -1,0 +1,21 @@
+{
+  "id": "logica-flujos-y-actores/cien-mil-buzones",
+  "titulo": "Cien mil actores en Java",
+  "archivos": [
+    "Buzones.java"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Un hilo virtual y un buzón para cada uno",
+      "orden": "javac Buzones.java && java -Xmx1500m Buzones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "100000 actores, suma 5500000"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

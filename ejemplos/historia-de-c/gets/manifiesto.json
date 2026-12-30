@@ -1,0 +1,50 @@
+{
+  "id": "historia-de-c/gets",
+  "titulo": "La función que C11 retiró",
+  "archivos": [
+    "saluda.c",
+    "corto.txt",
+    "largo.txt"
+  ],
+  "pasos": [
+    {
+      "id": "c99",
+      "titulo": "Con C99",
+      "orden": "gcc -std=c99 saluda.c -o saluda",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "deprecated"
+      }
+    },
+    {
+      "id": "corto",
+      "titulo": "Un nombre que cabe",
+      "orden": "./saluda < corto.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola, Ana"
+        }
+      }
+    },
+    {
+      "id": "largo",
+      "titulo": "Un nombre que no cabe",
+      "orden": "exec ./saluda < largo.txt",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "c11",
+      "titulo": "Con C11",
+      "orden": "gcc -std=c11 saluda.c -o saluda",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "implicit declaration of function"
+      }
+    }
+  ],
+  "determinista": true
+}

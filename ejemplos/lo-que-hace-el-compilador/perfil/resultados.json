@@ -1,0 +1,69 @@
+{
+  "id": "lo-que-hace-el-compilador/perfil",
+  "huella": "d6559ef642172eb20f2973bfcd927a783d299ece66c1ae79199bdefc50377ddd",
+  "huellas": {
+    "manifiesto": "68fd49a7bb574f2955a52dd795f2e75f9a3b4b5f59a31713d8a736ab16ce7924",
+    "archivos": [
+      {
+        "nombre": "particulas.cpp",
+        "huella": "621cd5c7eeb1159c9e1c175d18ad3e222e9dedae29c136561a2e42b1c6441cfa"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "b95dbc15e97abe3b462903348fa5e26eb889728ef79ae100d08ccd998374da79"
+      },
+      {
+        "nombre": "entrenar.sh",
+        "huella": "5ae5bf01637943adcb0d18227c69362b2a556851d63d56a9719b816d1f83b329"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:16:20.685Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 41.76
+  },
+  "pasos": [
+    {
+      "id": "sin-perfil",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 particulas.cpp -o sin-perfil && ./sin-perfil mueve tocan",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mueve           2.3 ciclos por partícula\ntocan_el_suelo  3.3 ciclos por partícula\n",
+      "errores": ""
+    },
+    {
+      "id": "con-tocan",
+      "orden": "sh entrenar.sh tocan && ./con-tocan mueve tocan",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mueve           3.6 ciclos por partícula\ntocan_el_suelo  0.4 ciclos por partícula\n",
+      "errores": ""
+    },
+    {
+      "id": "con-mueve",
+      "orden": "sh entrenar.sh mueve && ./con-mueve mueve tocan",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mueve           2.4 ciclos por partícula\ntocan_el_suelo  3.2 ciclos por partícula\n",
+      "errores": ""
+    },
+    {
+      "id": "tamano",
+      "orden": "for v in sin-perfil con-mueve con-tocan; do\n  echo \"$v\"\n  nm -CSn -td --defined-only $v | sed \"s/(.*float)//\" | awk '/mueve|tocan/ { printf \"  %4d bytes  %s%s\\n\", $2, $4, /cold/ ? \", la parte fría\" : \"\" }'\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin-perfil\n   114 bytes  mueve\n    61 bytes  tocan_el_suelo\ncon-mueve\n    44 bytes  tocan_el_suelo\n   114 bytes  mueve\ncon-tocan\n    23 bytes  tocan_el_suelo, la parte fría\n    85 bytes  mueve\n   224 bytes  tocan_el_suelo\n",
+      "errores": ""
+    }
+  ]
+}

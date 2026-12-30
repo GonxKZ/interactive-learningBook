@@ -1,0 +1,16 @@
+        LOAD cero
+        STORE suma
+otra:   LOAD suma
+        ADD siete
+        STORE suma
+        LOAD vueltas
+        ADD menosuno
+        STORE vueltas
+        JZ fin
+        JUMP otra
+fin:    HALT
+cero:   0
+menosuno: 255
+suma:   0
+siete:  7
+vueltas: 3

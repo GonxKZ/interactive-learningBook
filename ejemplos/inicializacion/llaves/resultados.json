@@ -1,0 +1,102 @@
+{
+  "id": "inicializacion/llaves",
+  "huella": "03bce5601e07a5ddd0b5842f579c6174ab0497e31c3b1e236b87bb48e6fe8ca0",
+  "huellas": {
+    "manifiesto": "ff7f82b551f5c6f749dde4bed95b6aeada7493687ba955a3b9f827d82d984f53",
+    "archivos": [
+      {
+        "nombre": "elige.cpp",
+        "huella": "90b0f77b22f2e5280e90a2cafa7b119f1cd860df8862eefefd4febb37720a3c7"
+      },
+      {
+        "nombre": "cabezona.cpp",
+        "huella": "c0264c8569590d4a8aa17cef0f7b1e6ce24dd6bfe5030cc3966a24d3a5323f2f"
+      },
+      {
+        "nombre": "textos.cpp",
+        "huella": "53902f465882a1b3b9bb0ed4005766fcae4d757bb3009ec4cc98d95ce011b6e5"
+      },
+      {
+        "nombre": "doble.cpp",
+        "huella": "2cc6ea5616f4124e8c1357a32a09586924e21d52045970f50740e1fe98f3ab87"
+      },
+      {
+        "nombre": "copias.cpp",
+        "huella": "3aa3a25951b8ec4fbf9eaf66d36f1531b5a7dd517994cfa95fa3bbb0f17a558a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:20:17.683Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "elige",
+      "orden": "g++ -std=c++23 -Wall -Wextra elige.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dos enteros\nuna lista de 2\nnada\nuna lista de 1\n",
+      "errores": ""
+    },
+    {
+      "id": "elige-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra elige.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dos enteros\nuna lista de 2\nnada\nuna lista de 1\n",
+      "errores": ""
+    },
+    {
+      "id": "cabezona",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c cabezona.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cabezona.cpp:9:12: error: constant expression evaluates to 80 which cannot be narrowed to type 'bool' [-Wc++11-narrowing]\n    9 | Opciones b{80, 2.5};\n      |            ^~\ncabezona.cpp:9:12: note: insert an explicit cast to silence this issue\n    9 | Opciones b{80, 2.5};\n      |            ^~\n      |            static_cast<bool>( )\ncabezona.cpp:9:16: error: type 'double' cannot be narrowed to 'bool' in initializer list [-Wc++11-narrowing]\n    9 | Opciones b{80, 2.5};\n      |                ^~~\ncabezona.cpp:9:16: note: insert an explicit cast to silence this issue\n    9 | Opciones b{80, 2.5};\n      |                ^~~\n      |                static_cast<bool>( )\ncabezona.cpp:9:16: warning: implicit conversion from 'double' to 'bool' changes value from 2.5 to true [-Wliteral-conversion]\n    9 | Opciones b{80, 2.5};\n      |           ~    ^~~\n1 warning and 2 errors generated.\n"
+    },
+    {
+      "id": "cabezona-gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c cabezona.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cabezona.cpp:9:19: error: narrowing conversion of ‘80’ from ‘int’ to ‘bool’ [-Wnarrowing]\n    9 | Opciones b{80, 2.5};\n      |                   ^\n"
+    },
+    {
+      "id": "textos",
+      "orden": "g++ -std=c++23 -Wall -Wextra textos.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 10 1\n",
+      "errores": ""
+    },
+    {
+      "id": "doble",
+      "orden": "clang++ -std=c++23 -Wall -Wextra doble.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1\n",
+      "errores": ""
+    },
+    {
+      "id": "doble-gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra doble.cpp -o p && ./p",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "terminate called after throwing an instance of 'std::length_error'\n  what():  basic_string::_M_create\n"
+    },
+    {
+      "id": "copias",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c copias.cpp 2>&1 | grep -E \"error|note: in instantiation\" | tail -1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 errors generated.\n",
+      "errores": ""
+    }
+  ]
+}

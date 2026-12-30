@@ -1,0 +1,46 @@
+{
+  "id": "bloques-y-teselas/pasos",
+  "huella": "259540c1868a53e3f58e9e28ac65d76cc155f9584c3a4285844eb59ac3942313",
+  "huellas": {
+    "manifiesto": "b2b1ea65480a60cf2ead595393cad45ef4b18fe9a8cd083cfcf3378d69dd0587",
+    "archivos": [
+      {
+        "nombre": "pasos.c",
+        "huella": "b982b58ac0db71d7d4e1586a0c68c49bc446859c72466aaa2a76dc3e7bd8e5ee"
+      },
+      {
+        "nombre": "contar.sh",
+        "huella": "1ec31983924d715252531e04bd7c5b102c99e91288e7a62e53801d0ffd1b777a"
+      },
+      {
+        "nombre": "repartir.cpp",
+        "huella": "dbe459d6cffcbb9d76af7955227cc916f161a29f0a34dd328a5e44299c7a0473"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:10:20.194Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 pasos.c -o pasos && sh contar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso   L1    L2\n 256  1000  1000\n 257  1000   873\n 272  1000   100\n",
+      "errores": ""
+    },
+    {
+      "id": "repartir",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra repartir.cpp -o repartir && ./repartir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "       líneas  conjuntos que usa   no caben en la L2\npaso           de L1    de L2       tal cual  al azar\n 255     8225      64      755           7072      223\n 256     8192       4      128           8192     8192\n 257     8161      64      750           7009      289\n 264     7944      64     2048              0      283\n 272     7711      64     2048              0      292\n",
+      "errores": ""
+    }
+  ]
+}

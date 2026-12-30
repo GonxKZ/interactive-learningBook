@@ -1,0 +1,22 @@
+{
+  "id": "arrays-vectores-y-listas/indices",
+  "titulo": "La misma cadena, con punteros de ocho bytes y con índices de cuatro",
+  "archivos": [
+    "indices.cpp",
+    "medir.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Medir las dos formas con el mismo número de elementos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 indices.cpp -o indices && ./indices",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +8388608 +65536 "
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

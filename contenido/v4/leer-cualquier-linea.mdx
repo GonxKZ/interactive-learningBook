@@ -1,0 +1,687 @@
+LLVM es el proyecto del que sale Clang, y en su código hay esta línea:
+
+<Codigo ejemplo="leer-cualquier-linea/llvm" archivo="referencia.cpp" resalta="17-18" />
+
+Está en `function_ref`, una clase que sirve para pasarle una función a otra. De la clase se ha quitado casi todo, y las líneas 17 y 18 están como en LLVM.
+
+<Predice id="que-hace-la-17" pregunta="¿Qué hace la línea 17, con la 18, que es su final?">
+  <Opcion>Llama a `callable` y convierte en puntero lo que le da</Opcion>
+  <Opcion correcta>Llama a algo que está en la dirección que lleva `callable`</Opcion>
+  <Opcion>Copia lo que hay en `callable` y llama a la copia</Opcion>
+  <Respuesta>
+
+`callable` es un entero, y dentro lleva una dirección. El molde vuelve a hacer de él un puntero, el asterisco va a lo que hay allí, y el último par de paréntesis lo llama con los argumentos. En este programa lo que hay es la lambda de la línea 37, y `f(14)` da 42.
+
+  </Respuesta>
+</Predice>
+
+Si has acertado, prueba a explicar por qué. Una línea así no se lee de un vistazo, y para leerla hace falta un orden en el que mirarla y alguna manera de comprobar que la has entendido bien cuando no tienes al lado a quien preguntárselo. Al final hay once líneas más, y la mayoría son de programas que usa mucha gente.
+
+## Una declaración se lee en varias pasadas
+
+<Desarrolla tema="varias-pasadas" />
+
+Se empieza por una más fácil, que solo declara. En las líneas 7 a 9 hay una plantilla con un requisito, un `&&` y una flecha:
+
+<Codigo ejemplo="leer-cualquier-linea/firma" archivo="firma.cpp" resalta="7-9,11,16-18,20" />
+
+Mirarlo todo a la vez no funciona. Se lee <Define id="lectura-en-varias-pasadas">en varias pasadas</Define>, y en cada una se busca una sola cosa:
+
+1. Qué se declara. El nombre es `transformar`. Detrás tiene un paréntesis, y delante, un `template`, así que es una plantilla de función.
+2. Qué recibe la plantilla. Un tipo, al que llama `R`.
+3. Qué le pide. Que `R` cumpla `input_range`, es decir, que se pueda recorrer leyendo lo que hay en él.
+4. Qué recibe la función. Un `rango` de tipo `R&&`. Como `R` se deduce en la propia llamada, es una <T id="referencia-de-reenvio">referencia de reenvío</T>, y vale para un rango con nombre y para uno temporal.
+5. Qué devuelve. Un vector de `range_value_t<R>`, que es el tipo de lo que hay en el rango. Si entran textos, salen textos.
+6. Qué hace. No lo dice.
+
+La última pasada es corta, y en ella es fácil inventarse algo. En el programa hay dos funciones con esa misma declaración, letra por letra.
+
+<Predice id="dos-cuerpos" pregunta="Se llama primero a una y luego a la otra con el mismo vector, que lleva «do», «re» y «mi». ¿Cómo queda ese vector?">
+  <Opcion>Con las tres notas después de cada llamada</Opcion>
+  <Opcion correcta>Igual después de la primera, y con tres textos vacíos después de la segunda</Opcion>
+  <Opcion>Con las notas repetidas, «dodo», «rere» y «mimi»</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="leer-cualquier-linea/firma" paso="firma" />
+
+  </Respuesta>
+</Predice>
+
+La primera repite cada nota y la segunda se las lleva. Como `R&&` no dice `const`, la declaración ya avisaba de que el rango se podía tocar, pero que alguien lo toque o no depende del cuerpo, y eso hay que leerlo allí o en la documentación, porque el nombre tampoco obliga a nada. Que los textos queden vacíos es cosa de esta biblioteca. A la norma le basta con que se puedan seguir usando (<C id="mover" />).
+
+<Diseccion id="dis-transformar" />
+
+La primera pasada empieza por el nombre porque cada declarador tiene uno y solo uno <F id="07-spec-2026-eel-dcl-meaning" en="[dcl.meaning.general], párr. 1" />, y lo que hay alrededor se cuelga de él. En una plantilla está a la vista. En una declaración con paréntesis puede estar en medio, y desde ahí se sale, como se cuenta en <C id="declaradores">Base más declarador</C>:
+
+<Laboratorio id="lab05" escena="declaraciones/del-nombre-hacia-fuera" />
+
+## Qué se le pregunta a una línea que hace algo
+
+<Desarrolla tema="cinco-analisis" />
+
+La línea de LLVM no declara nada. Para leerla hay que contestar a cinco preguntas, que aquí se llaman <Define id="cinco-analisis">los cinco análisis</Define>. Son qué va con qué, quién es cada nombre, qué tipo tiene cada cosa, qué operación se elige y qué ocurre al ejecutarla.
+
+<Comparativa titulo="La línea de LLVM, pregunta a pregunta">
+
+| Análisis | Lo que contesta aquí | Dónde se explica |
+|---|---|---|
+| Sintaxis | Es una llamada. Lo de delante es un asterisco aplicado a un molde, y lo de dentro, un paquete que se repite | <C id="simbolos-y-contexto" /> |
+| Nombres | `callable` es el parámetro de la línea 16, y `forward`, el de `std` | <C id="nombres-dependientes" /> |
+| Tipos | `callable` es un entero, `Callable`, el tipo de la lambda, y `Params`, solo `int` | <C id="deduccion-de-plantillas" /> |
+| Operaciones | Se llama al `operator()` de la lambda | <C id="especializar-y-sobrecargar" /> |
+| Ejecución y vida | Se va a una dirección, y la lambda tiene que seguir en ella | <C id="referencias" /> |
+
+</Comparativa>
+
+En la sintaxis importan los paréntesis de fuera, porque una llamada se agarra a lo que tiene a su izquierda antes que el asterisco, y sin ellos se intentaría llamar al puntero en vez de a lo que hay al otro lado.
+
+Los nombres engañan más. `callable` se declara cuatro veces en la clase. En la línea 12 está de adorno, porque los parámetros de un puntero a función no necesitan nombre. En la 13 es un campo, en la 16, un parámetro que es un entero, y en la 23, otro parámetro, que es la lambda. En la 25 sale dos veces, y la primera es el campo y la segunda, la lambda.
+
+En los tipos hay que buscar quién los ha puesto. `Callable` lo escribe el constructor en la línea 24. `Params` viene de `function_ref<int(int)>`, en la 38, así que no se deduce al llamar, y `std::forward<int>` hace aquí lo mismo que `std::move`, aunque al ver un `forward` uno piense enseguida en una referencia de reenvío.
+
+De la operación, la línea no dice nada. Cuando lo que se llama es un objeto de una clase, el compilador busca en ella un `operator()` <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.2.2.3, párr. 1" />. Si al crear `f` se le pasa una función corriente, entonces `Callable` es el tipo de esa función, y la misma línea 17, sin cambiar una letra, la llama directamente sin buscar ningún operador.
+
+La quinta se olvida con facilidad, porque la respuesta está en otra parte del programa. `function_ref` se queda solo con la dirección de la lambda, así que alguien tiene que encargarse de que la lambda siga existiendo mientras se use. Encima de la clase, en LLVM, hay un comentario que dice que «en general no es seguro guardar una `function_ref`» <Epi c="implementacion">(`STLFunctionalExtras.h`, líneas 35 y 36, en la versión 21.1.8)</Epi>. En la línea 35 la lambda está escrita en el mismo sitio en el que se crea `f`. Compilada así:
+
+<Salida ejemplo="leer-cualquier-linea/llvm" paso="temporal" />
+
+La lambda era un temporal y se destruyó en el punto y coma. Las cuatro primeras preguntas se contestan exactamente igual que antes, y aun así el programa lee una memoria que ya no es suya, de modo que quien se pare en la cuarta dará la línea por buena. En LLVM el parámetro del constructor lleva una marca, `[[clang::lifetimebound]]`, con la que Clang avisa de este caso.
+
+<Lamina id="lam-cinco-analisis" recorrido="la-linea-diecisiete" />
+
+<Instrumento id="ins-cinco-analisis-paso-a-paso" />
+
+### Una resta o un molde
+
+Los cinco análisis se separan para leer, y el compilador no puede hacerlos uno detrás de otro. SQLite tiene una macro que acaba en `((sqlite3_destructor_type)-1)`, y la misma forma sirve para restar uno:
+
+<Codigo ejemplo="leer-cualquier-linea/examen" archivo="menos-uno.c" resalta="6-7,10-12" />
+
+<Salida ejemplo="leer-cualquier-linea/examen" paso="menos-uno" />
+
+En la línea 11, `dias` es una variable y hay una resta. En la 7, lo que va entre paréntesis es un tipo, y hay un −1 convertido en puntero. La 12 lo escribe, y tiene todos los bits a uno. SQLite lo usa como señal, porque ninguna función va a estar en esa dirección. Para saber qué va con qué ha habido que buscar antes el nombre, y por eso, si una línea no te cuadra, sospecha primero de alguna palabra que hayas dado por supuesta (<C id="simbolos-y-contexto" />).
+
+## Lo que sale mal al juntar dos preguntas
+
+<Desarrolla tema="mezclar-analisis" />
+
+En este programa se crea dos veces un disco a partir de otro, y después hay un `auto` y una referencia:
+
+<Codigo ejemplo="leer-cualquier-linea/mezclar" archivo="mezclar.cpp" resalta="12,19-20,22-23,26-28" />
+
+<Predice id="copia-o-mueve" pregunta="En las líneas 12 y 20 se crea un disco a partir de otro. ¿Qué escribe cada una?">
+  <Opcion>«mueve» las dos, por el `&&` y por el `std::move`</Opcion>
+  <Opcion>«copia» la 12 y «mueve» la 20</Opcion>
+  <Opcion correcta>«copia» las dos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="leer-cualquier-linea/mezclar" paso="mezclar" />
+
+  </Respuesta>
+</Predice>
+
+«Pone `&&`, así que se mueve.» La primera mitad de la frase es de los tipos y la segunda, de las operaciones. En la línea 12, `Disco&&` dice qué se puede pasar. Una vez dentro, `d` es un nombre, y usar un nombre da un <T id="lvalue">lvalue</T>. Con un lvalue se elige el constructor que copia (<C id="categorias-de-valor" />).
+
+«Pone `std::move`, así que se ha movido.» En la 20, `std::move` solo cambia de tipo lo que recibe. `azul` es `const`, y lo que sale es un `Disco const&&`. El constructor que mueve quiere un disco que se pueda vaciar, y como este no se puede, el compilador se queda con el que copia, que sí lo acepta, y no avisa a nadie (<C id="mover" />).
+
+«Pone `auto`, así que puede cambiar de tipo.» `n` es un `int` desde la línea 22, porque ahí se ha mirado el 10. El 2.9 se queda en 2. <Epi c="observacion">Clang avisa de que se pierde algo, y GCC, con `-Wall -Wextra`, no.</Epi>
+
+«Es una referencia a `const`, así que su valor no cambia.» El `const` de la 27 dice lo que se puede hacer usando el nombre `marcador`. El entero tiene otro nombre, `vidas`, y con ese sí se cambia (<C id="type-id-y-const" />).
+
+Las cuatro frases se arreglan de la misma manera, preguntando a cuál de los cinco análisis pertenece cada mitad de la frase, porque lo que contesta uno no vale para otro hasta que se comprueba.
+
+## Decírselo al compilador
+
+<Desarrolla tema="hipotesis-con-static-assert" />
+
+Lo que creas sobre un tipo se puede escribir con `static_assert`. Si es verdad, el programa compila y no pasa nada más:
+
+<Codigo ejemplo="leer-cualquier-linea/hipotesis" archivo="hipotesis.cpp" resalta="6-8,16-25" />
+
+Con GCC y con Clang compila entero, y por tanto las trece son verdad. Las tres primeras hablan del mismo `numero`. En la 6 se pregunta con qué tipo se declaró. En la 7, con otro par de paréntesis, qué es la expresión, y al ser un lvalue sale una referencia:
+
+<Diseccion id="dis-static-assert-de-categoria" />
+
+Las otras diez son de otros capítulos:
+
+- Líneas 16 y 17. Dos `char` se suman como `int`. Un `1` y un `2u` en las dos ramas de una condición dan `unsigned`, aunque se elija siempre el `1`.
+- Líneas 18 y 19. `"hola"` es un array de cinco `char const`, con el cero del final, y como es un lvalue sale una referencia. El `+` lo convierte en puntero (<C id="conversiones" />).
+- Línea 20. El `const` que solo dice que el parámetro no va a cambiar dentro no forma parte del tipo de la función (<C id="funciones" />).
+- Líneas 21 y 22. Con `auto&&` delante de un nombre, y con `decltype(auto)` y el nombre entre paréntesis, sale una referencia (<C id="deduccion-con-auto" />).
+- Línea 23. Las llaves han hecho un vector de dos iteradores, y no una copia de los tres números. Vuelve a salir en los ejercicios.
+- Línea 24. En un `vector<bool>`, los corchetes no dan un `bool&`, porque los valores van de ocho en ocho en cada byte (<C id="contenedores-iteradores-y-algoritmos" />).
+- Línea 25. Dos lambdas escritas igual son de dos tipos distintos (<C id="paquetes-y-lambdas" />).
+
+Para esto hay que tener una hipótesis. Si no se te ocurre ninguna, declara una plantilla sin cuerpo e intenta crear un objeto de ella con el tipo que quieres conocer, que no va a compilar, y en el mensaje de error irá la respuesta:
+
+<Codigo ejemplo="leer-cualquier-linea/hipotesis" archivo="pregunta.cpp" resalta="3,8" />
+
+<Salida ejemplo="leer-cualquier-linea/hipotesis" paso="pregunta-clang" />
+
+Quitando lo que es de la biblioteca, `copia` es un vector de iteradores de un `std::vector<int>`.
+
+Una `static_assert` sirve para los tipos y para lo que se puede calcular al compilar, y con eso se sabe también a quién se refiere un nombre o qué operación se ha elegido. Lo que ocurre al ejecutar no lo ve. Si la lambda sigue viva lo dice AddressSanitizer, como en el caso de antes.
+
+En esta mesa se puede cambiar lo que hay entre los paréntesis de `decltype` y ver qué sale:
+
+<Laboratorio id="lab05" escena="deduccion/los-parentesis-que-cuentan" />
+
+## Mirar lo que ha entendido él
+
+<Desarrolla tema="arbol-de-clang" />
+
+Clang puede enseñar el <T id="arbol-de-sintaxis-abstracta">árbol</T> que hace con el programa. Para que quepa, la línea de LLVM va ahora en una función suelta, y en vez de la lambda hay una clase con el mismo `operator()`:
+
+<Codigo ejemplo="leer-cualquier-linea/arbol" archivo="llamar.cpp" resalta="11-12,15" />
+
+```bash
+clang++ -std=c++23 -fsyntax-only -Xclang -ast-dump -Xclang -ast-dump-filter=callback_fn llamar.cpp
+```
+
+`-fsyntax-only` pide que solo lea el programa, y `-ast-dump`, que escriba el árbol <F id="06-2026-clang-introduction-to-ast" en="«Examining the AST»" />. Sin el filtro saldría también el de las cabeceras, que son miles de líneas. Hay dos árboles, porque la función es una plantilla. Este es el de la plantilla, sin las direcciones ni las posiciones que Clang añade a cada nodo:
+
+<Salida ejemplo="leer-cualquier-linea/arbol" paso="antes" />
+
+Debajo del `return` hay un `CallExpr`, la llamada. De él cuelgan lo que se llama y el argumento, y en la forma del árbol está contestada la primera pregunta. En `DeclRefExpr` está la segunda, porque dice `ParmVar 'callable'`, un parámetro. Los tipos van entre comillas, y arriba del todo pone `<dependent type>`, porque `Callable` puede ser cualquier cosa y Clang todavía no sabe qué va a dar la llamada, ni si será la de una función o la de un `operator()`. De `forward` ha encontrado el nombre, y no ha elegido cuál.
+
+Con `Callable` igual a `Por` y `Params` igual a `int` ya no queda ninguna duda:
+
+<Salida ejemplo="leer-cualquier-linea/arbol" paso="despues" />
+
+El `CallExpr` se ha convertido en un `CXXOperatorCallExpr` y tiene tres hijos, que son la función elegida, el objeto y el argumento. La función es el `operator()`. Han aparecido nodos que no están en el texto, con `ImplicitCastExpr`. Son las conversiones que pone el compilador. En `'const Por' <NoOp>`, el objeto se trata como `const`, porque el `operator()` lo es. `<LValueToRValue>` quiere decir que ahí se lee un valor de la memoria. Y `forward` da un <T id="xvalue">xvalue</T>, como `std::move`.
+
+Cuando dos personas discuten sobre lo que hace una línea, mirar el árbol es más rápido que convencer al otro, siempre que la discusión sea sobre alguna de las cuatro primeras preguntas, porque de lo que ocurre al ejecutar no sabe nada.
+
+### Hasta los bytes
+
+<Desarrolla tema="ocho-profundidades" />
+
+Las mismas dos líneas se pueden mirar a ocho profundidades, desde el texto hasta lo que hace el procesador. Señala una parte del texto y busca en qué se ha convertido en cada capa:
+
+<RayosX id="rx-una-linea-en-ocho-profundidades" />
+
+En el código intermedio, el molde es un `inttoptr`, y la clase `Por` se ha quedado en un entero que se lee de la memoria. En el ensamblador ya no se ve ni eso, porque una dirección y un entero son lo mismo para el procesador. `Callable`, el paquete, `forward` y el molde han servido para que el compilador supiera qué escribir, y no han dejado ninguna instrucción. Quedan una lectura, una multiplicación y la vuelta, que juntas ocupan seis bytes. Cómo se leen está en <C id="leer-ensamblador" />.
+
+## Un error largo se lee desde tu llamada
+
+<Desarrolla tema="diagnosticos-de-plantillas" />
+
+Este programa carga dos pistas de un disco:
+
+<Codigo ejemplo="leer-cualquier-linea/reducir" archivo="pistas.cpp" resalta="11-14" />
+
+<Predice id="dos-pistas" pregunta="No compila. ¿De qué se queja el compilador?">
+  <Opcion>De que `make_unique` no sabe rellenar una `struct`</Opcion>
+  <Opcion correcta>De que se copia un `unique_ptr`</Opcion>
+  <Opcion>De que en un vector no caben `unique_ptr`</Opcion>
+  <Respuesta>
+
+Con GCC, el error ocupa 85 líneas. Estas son las que hacen falta:
+
+<Salida ejemplo="leer-cualquier-linea/reducir" paso="filtrado" />
+
+  </Respuesta>
+</Predice>
+
+En ese mensaje no hay 85 errores. Hay uno, dicho dos veces, y lo demás es el camino que ha hecho el compilador hasta llegar a él. Ese camino se llama <T id="pila-de-instanciacion">pila de instanciación</T>, y pasa casi entero por la biblioteca. Para leerlo:
+
+1. Busca tu archivo. La línea que dice `required from here` es la llamada tuya con la que empezó todo. Aquí es la 13, donde se cierra el `return`. En Clang es la última que acaba en `requested here`, y señala la 12, donde se abre.
+2. Busca `error:`. Ahí está lo que no se ha podido hacer. Aquí, crear un `unique_ptr` a partir de otro que es `const`, porque el constructor de copia está borrado.
+3. Lee qué tipos se han deducido. Van al final, entre corchetes, y dicen que `_Tp` es `Pista`.
+4. Lo demás no lo leas todavía.
+
+Lo que hay que buscar en los dos primeros pasos lo saca una orden:
+
+```bash
+g++ -std=c++23 -c pistas.cpp 2>&1 | grep -E 'error:|required from here'
+```
+
+Ya se sabe que ese `return` acaba copiando un `unique_ptr`. Como en él no pone que se copie nada, y lo que hay entre las llaves son dos temporales, falta averiguar quién ha hecho que haya que copiar.
+
+### Quitar hasta que solo quede el error
+
+<Desarrolla tema="reducir-el-caso" />
+
+Se quita una cosa cada vez y se vuelve a compilar. Si el error es el mismo, no hacía falta, y al final queda un <T id="caso-minimo">caso mínimo</T>. Primero se van la `struct`, la función y `main`:
+
+<Codigo ejemplo="leer-cualquier-linea/reducir" archivo="uno.cpp" />
+
+Después, el vector. Lo que hay entre las llaves es una `initializer_list`, y se puede crear sola. De ella se saca el puntero pidiendo que se mueva:
+
+<Codigo ejemplo="leer-cualquier-linea/reducir" archivo="dos.cpp" />
+
+Sigue fallando, y es la línea 6, la que pide moverlo. `l.begin()` es un puntero a `const`, porque los elementos de una `initializer_list` lo son <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.4.5, párr. 5" />. Entonces la lista tampoco hace falta, y basta con un `unique_ptr` que sea `const`:
+
+<Codigo ejemplo="leer-cualquier-linea/reducir" archivo="tres.cpp" />
+
+<Salida ejemplo="leer-cualquier-linea/reducir" paso="tres" />
+
+Ya no queda nada que quitar, porque sin el `const` de la línea 4 compila. Para mover un `unique_ptr` hay que vaciarlo, y a uno que es `const` no se le puede hacer aunque se pida con `std::move`. Los dos del vector estaban en una lista que solo se puede leer, así que al vector no le quedaba otra que copiarlos, y eso es lo que `unique_ptr` prohíbe. El arreglo es crear el vector vacío y meter cada pista con `push_back`.
+
+La medida del mensaje dice cuánto se ha ganado, con GCC en la primera columna y Clang en la segunda:
+
+<Salida ejemplo="leer-cualquier-linea/reducir" paso="lineas" />
+
+En cada paso hay que comprobar que el error sigue siendo el mismo, y no solo que hay alguno, porque quitando sin mirar se llega enseguida a un programa que falla porque le falta un punto y coma. Con un fallo que tarda en salir, o con miles de líneas, esto lo hace un programa, y está en <C id="investigar-una-duda" />.
+
+## Líneas cortas que esconden algo
+
+<Desarrolla tema="examen-del-origen" />
+
+Ya se puede hacer un examen. Son siete casos pequeños, y en todos hay algo que no se ve. En este programa van numerados:
+
+<Codigo ejemplo="leer-cualquier-linea/siete" archivo="siete.cpp" resalta="6,8,11-12,14,18,23-25,29-30" />
+
+Léelos por orden, con las cinco preguntas, antes de seguir. De `main` hacia abajo está lo que se hace con cada uno.
+
+<Predice id="el-septimo" pregunta="La línea 41 llama a `h` con un 7. ¿Qué escribe?">
+  <Opcion>«7. se puede vaciar», porque el 7 es temporal</Opcion>
+  <Opcion correcta>«7. se puede cambiar», porque dentro de `h` tiene nombre</Opcion>
+  <Opcion>Nada, no compila, porque `int&` no admite un 7</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="leer-cualquier-linea/siete" paso="siete" />
+
+  </Respuesta>
+</Predice>
+
+<Comparativa titulo="Los casos, y lo que esconden">
+
+| Línea | Se lee | Lo que no se ve |
+|---|---|---|
+| `int const* const p = &numero;` | Un puntero que no cambia de sitio, a un entero que no se cambia usando `p` | `numero` sí cambia, y `p` lo enseña: 11 |
+| `int (*funciones[4])(double);` | Un array de cuatro punteros a funciones que reciben un `double` y dan un `int` | Sin los paréntesis sería un array de funciones, que no existe |
+| `void f(T const&)` | Una plantilla que recibe algo sin copiarlo | Con `"hola"`, `T` es `char[5]` |
+| `auto suma(auto a, auto b)` | Una plantilla con dos tipos, uno por cada parámetro | Con dos `char` da un `int`, y por eso escribe 195 y no una letra |
+| `decltype(auto) x = (n);` | Una referencia a `n` | Sin los paréntesis, una copia |
+| `requires requires(T x) { x.size(); }` | El primero pone una condición y el segundo dice cuál, que `x.size()` se pueda escribir | `x` no es `const`, y el parámetro de `medir` sí |
+| `void h(T&& x) { g(x); }` | Recibe cualquier cosa y se la da a `g` | `x` es un nombre, y `g` recibe un lvalue |
+
+</Comparativa>
+
+En el primero la trampa está en la última pregunta, porque al entero se le cambia el valor con otro nombre. En el segundo está en la sintaxis, y en los tres siguientes, en los tipos. En los dos últimos hacen falta dos preguntas, los tipos para saber qué es `x` y las operaciones para saber qué se puede hacer con ella.
+
+Lo del sexto no da problemas con un texto. Con una clase cuyo `size` no esté marcado como `const`, el requisito dice que sí y la función dice que no:
+
+<Codigo ejemplo="leer-cualquier-linea/siete" archivo="seis.cpp" resalta="4-5,9,12" />
+
+<Salida ejemplo="leer-cualquier-linea/siete" paso="cola" />
+
+El error sale dentro de `medir`, que es lo que se quería evitar con el requisito. Con `requires(T const& x)` se probaría lo mismo que se va a usar (<C id="conceptos" />).
+
+## También sirve para C
+
+<Desarrolla tema="leer-c" />
+
+C no tiene plantillas ni sobrecarga, y de las cinco preguntas la primera se vuelve la más difícil. La biblioteca estándar tiene una declaración con fama de ilegible <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.14.1.1, párr. 1" />:
+
+```c
+void (*signal(int sig, void (*func)(int)))(int);
+```
+
+Se busca el nombre, `signal`. A su derecha hay un paréntesis con dos parámetros, así que es una función, que recibe un `int` y un puntero a una función. Se ha acabado la derecha. A la izquierda hay un asterisco, y devuelve un puntero. Se sale del paréntesis, y lo que queda, `void … (int)`, dice a qué apunta. Es decir, `signal` recibe la función que habrá que llamar cuando llegue la señal y devuelve la que había puesta antes, que es del mismo tipo. Con un nombre para el tipo de esas funciones, como el `Atiende` de la línea 7, queda `Atiende *signal(int, Atiende *)`, y la línea 8 comprueba con `_Generic` que las dos son la misma:
+
+<Codigo ejemplo="leer-cualquier-linea/leer-c" archivo="leer.c" resalta="5-8,17-21" />
+
+En `qsort` la sintaxis es fácil y falta la respuesta a la tercera pregunta. El array entra como un `void*`, y no queda dicho de qué es. Lo sabe quien llama, y lo reparte entre el tercer argumento, que es lo que mide cada dato, y el cuarto, que es la función que los compara, y si los dos no hablan del mismo tipo el compilador no tiene con qué darse cuenta.
+
+`bsearch` busca en un array ordenado y devuelve la dirección de lo que ha encontrado. En el programa, `fijas` no deja cambiar los números, y aun así la línea 21 cambia uno.
+
+<Predice id="cambiar-lo-fijo" pregunta="¿Qué dice GCC de la línea 20, compilando como C17 y compilando como C23?">
+  <Opcion>Nada en ninguno de los dos</Opcion>
+  <Opcion correcta>Nada en C17, y avisa en C23</Opcion>
+  <Opcion>Avisa en los dos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="leer-cualquier-linea/leer-c" paso="c23" />
+
+  </Respuesta>
+</Predice>
+
+Hasta C17, `bsearch` recibía un `void const*` y devolvía un `void*`, y con eso el `const` se perdía por el camino. En C23 devuelve un puntero a `const` si el array que recibe lo es <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.5.1, párr. 5" />. La norma escribe `QVoid` en la declaración, y ningún tipo se llama así. Es su manera de decir que lo que devuelve depende de lo que recibe. <Epi c="implementacion">Quien lo hace es una macro de la biblioteca de C, y en la de GNU está desde la versión 2.43. Con una anterior, GCC tampoco avisa en C23.</Epi> Las diferencias con C++ están en <C id="c-frente-a-cpp" />.
+
+## Un archivo que comprueba lo que sabes
+
+<Desarrolla tema="laboratorio-de-origen" />
+
+Este volumen salió de unos apuntes sobre los tipos y los genéricos de C++. Terminaban con un archivo de comprobaciones compilado con GCC 14.2 y con Clang 17. Este se ha escrito de nuevo con la misma idea, y tiene alguna comprobación para cada parte de aquellos apuntes:
+
+<Codigo ejemplo="leer-cualquier-linea/laboratorio" archivo="laboratorio.cpp" />
+
+Se ha compilado con GCC 15.2 y con Clang 21, en C++23 y en C++26, y con los avisos convertidos en errores:
+
+```bash
+g++ -std=c++26 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror laboratorio.cpp -o laboratorio
+```
+
+Los cuatro programas escriben lo mismo. Cada uno lleva doce líneas que se han comprobado sin ejecutar nada, y una que no. Guárdate un archivo así y vuelve a compilarlo cuando cambies de compilador o de versión de la norma, porque si alguna de las cosas que das por sabidas ha dejado de ser verdad, te lo dirá con su número de línea.
+
+## A qué capítulo volver
+
+<Desarrolla tema="mapa-del-volumen" />
+
+Cuando una línea se resiste, es por alguna de las cinco preguntas. Busca la tuya:
+
+<Comparativa titulo="El volumen, ordenado por lo que se pregunta">
+
+| Análisis | Lo que no sabes de la línea | Dónde está |
+|---|---|---|
+| Sintaxis | Qué hace aquí un `*`, un `&` o un `<` | <C id="simbolos-y-contexto" /> |
+| Sintaxis | Cómo se lee una declaración con paréntesis | <C id="declaradores" /> |
+| Sintaxis | Qué cambia cada `const` | <C id="type-id-y-const" /> |
+| Sintaxis | Si es una declaración, una asignación o una llamada | <C id="inicializacion" /> |
+| Nombres | Qué pintan `typename` y `template` ahí en medio | <C id="nombres-dependientes" /> |
+| Nombres | De qué clase es el `+` o el `<<` que se usa | <C id="operadores" /> |
+| Tipos | Qué ha deducido `auto` o `decltype` | <C id="deduccion-con-auto" /> |
+| Tipos | Qué es `T` | <C id="deduccion-de-plantillas" /> |
+| Tipos | Qué significa `T&&` | <C id="reenvio-perfecto" /> |
+| Tipos | Si algo es lvalue, xvalue o prvalue | <C id="categorias-de-valor" /> |
+| Tipos | Qué son los `...` | <C id="paquetes-y-lambdas" /> |
+| Tipos | Qué hace esa plantilla con `::value` o `_t` al final | <C id="traits-y-sfinae" /> |
+| Operaciones | Qué sobrecarga se elige | <C id="especializar-y-sobrecargar" /> |
+| Operaciones | Qué pide un `requires`, y cuál gana si hay dos | <C id="conceptos" /> y <C id="subsuncion-de-restricciones" /> |
+| Operaciones | Qué conversión se ha hecho sin escribirla | <C id="conversiones" /> |
+| Operaciones | Si se copia o se mueve | <C id="semantica-de-valor" /> y <C id="mover" /> |
+| Operaciones | A qué función virtual se llama | <C id="herencia-y-despacho" /> |
+| Ejecución y vida | En qué orden ocurre | <C id="orden-de-evaluacion" /> |
+| Ejecución y vida | Si lo que hay al otro lado de una referencia sigue vivo | <C id="referencias" /> |
+| Ejecución y vida | Quién libera esto, y cuándo | <C id="raii" /> y <C id="punteros-inteligentes" /> |
+| Ejecución y vida | Si se calcula al compilar o al ejecutar | <C id="evaluar-al-compilar" /> |
+| Ejecución y vida | Cuándo se recorre una vista | <C id="iteradores-y-rangos" /> |
+| Ejecución y vida | Qué ocurre al llegar a un `co_await` | <C id="corutinas-en-cpp" /> |
+
+</Comparativa>
+
+## Ejercicios
+
+<Desarrolla tema="examen-ampliado" />
+
+Una línea por ejercicio, y cada una es de un capítulo distinto. Las que vienen de otro programa llevan al principio del archivo de dónde y con qué licencia. Léelas con papel, y escribe lo que crees antes de mirar.
+
+<Ejercicio id="xdlsym" titulo="Un campo de SQLite" tipo="lapiz">
+
+SQLite deja cambiar la parte que habla con el sistema operativo, y una de las piezas que se le dan es la línea 6. ¿Qué es `xDlSym`, y qué se puede hacer con lo que devuelve?
+
+<Codigo ejemplo="leer-cualquier-linea/examen" archivo="xdlsym.c" resalta="6" />
+
+<Pista>
+
+Empieza por el nombre. A su derecha hay un paréntesis que se cierra, así que lo primero que toca es el asterisco de la izquierda.
+
+</Pista>
+
+<Solucion>
+
+`xDlSym` es un puntero a una función. La función recibe tres cosas, que son un `sqlite3_vfs*`, un `void*` y un nombre, y devuelve otro puntero a función. A la segunda se la llama sin argumentos y no devuelve nada.
+
+La línea 20 lo usa con dos pares de paréntesis seguidos. El primero busca la función y el segundo la ejecuta:
+
+<Salida ejemplo="leer-cualquier-linea/examen" paso="xdlsym" />
+
+Con el `typedef` de la línea 9, la misma declaración es `Funcion *(*xDlSym)(sqlite3_vfs*, void*, const char*)`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="digito" titulo="Una sola comparación" tipo="lapiz">
+
+La biblioteca de C musl dice con la línea 5 si un carácter es una cifra. Mira una sola vez si algo es menor que 10. ¿Por qué contesta bien con un espacio, que en ASCII es el 32 y va antes que el `'0'`, que es el 48? ¿Y para qué sirve un `0 ?` con una rama que nunca se ejecuta?
+
+<Codigo ejemplo="leer-cualquier-linea/examen" archivo="digito.c" resalta="5" />
+
+<Pista>
+
+Fíjate en qué tipo tiene el resultado de la resta. Para la otra pregunta, piensa qué pasaría si alguien le diera un puntero.
+
+</Pista>
+
+<Solucion>
+
+Al convertir `a` en `unsigned`, el 48 también se convierte, y la resta se hace sin signo. 32 menos 48 no da −16. Da la vuelta y sale un número enorme, que no es menor que 10. El programa escribe el código de cada carácter, la resta y la respuesta:
+
+<Salida ejemplo="leer-cualquier-linea/examen" paso="digito" />
+
+Lo que va antes del `'0'` da un número enorme y lo que va después del `'9'`, uno de 10 en adelante. Con una comparación se descartan los dos lados (<C id="conversiones" />).
+
+La rama del `0 ?` está para el compilador. No se ejecuta nunca, y aun así tiene que estar bien escrita. Si alguien pasa un puntero, la llamada a `isdigit` da el mismo error que daría la función. Sin ella, `(unsigned)(a)` convertiría el puntero en un número, y solo habría un aviso.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="prioridad" titulo="Sobrecargas en fila" tipo="lapiz">
+
+Las líneas 6 y 7 son de JSON for Modern C++. Las tres `largo` son de aquí, y se llama siempre con un `priority_tag<2>`. ¿Qué escribe el programa?
+
+<Codigo ejemplo="leer-cualquier-linea/examen" archivo="prioridad.cpp" resalta="6-7,9-11" />
+
+<Pista>
+
+`priority_tag<2>` hereda de `priority_tag<1>`, y ese, de `priority_tag<0>`. Un objeto se puede pasar donde se pide su base.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="leer-cualquier-linea/examen" paso="prioridad" />
+
+Un vector tiene `size()` y vale para la primera, que es la que encaja sin convertir la etiqueta. Con `"hola"`, `x.size()` no se puede escribir, la primera desaparece y gana la segunda, porque `priority_tag<1>` está más cerca que `priority_tag<0>`. Al 2.5 solo le sirve la última.
+
+Es una manera de ordenar sobrecargas con la herencia, de cuando no había conceptos (<C id="traits-y-sfinae" />).
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="llaves-o-parentesis" titulo="Llaves o paréntesis" tipo="lapiz">
+
+Las líneas 6 y 7 se diferencian en dos signos. ¿Cuántos elementos tiene cada vector?
+
+<Codigo ejemplo="leer-cualquier-linea/examen" archivo="ctad.cpp" resalta="6-7" />
+
+<Pista>
+
+En ninguna de las dos pone de qué es el vector, y hay que deducirlo. Con llaves se intenta primero que sea una lista de elementos.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="leer-cualquier-linea/examen" paso="ctad" />
+
+Con llaves son dos elementos, y los dos son iteradores. Con paréntesis, el constructor es el que recibe un principio y un final, y la deducción mira a qué apuntan. Salen los tres números. A deducir los argumentos de una plantilla de clase se le llama <T id="ctad">CTAD</T>, y está en <C id="deduccion-de-plantillas" />.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="dos-copias" titulo="Un constructor de copia que dice que no" tipo="codigo">
+
+En libc++, `expected` tiene un constructor de copia borrado y otros dos, los de las líneas 12 y 16. El primero de los dos deja que el compilador copie los bytes, y el segundo copia a mano. En la 20 hay una negación que parece sobrar, porque la primera condición pide más cosas y tendría que ganar. Compila el programa con `-DSIN_NEGAR` y explica lo que dice Clang.
+
+<Codigo ejemplo="leer-cualquier-linea/examen" archivo="copia.cpp" resalta="12-14,16,18,20" />
+
+<Pista>
+
+Para que una restricción gane a otra, el compilador tiene que reconocer que las dos tienen una parte en común. Mira si lo que se repite es un concepto o una expresión.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="leer-cualquier-linea/examen" paso="copia-sin-clang" />
+
+`std::is_copy_constructible_v<T>` no es un concepto. Aunque esté escrito igual en los dos sitios, para el compilador son dos condiciones distintas, y no puede saber que una incluye a la otra, como dice Clang en sus notas. Con la negación no hace falta que lo sepa, porque nunca se cumplen las dos a la vez y queda, como mucho, uno de los dos. Con conceptos, como `std::copy_constructible<T>`, ganaría la que pide más (<C id="subsuncion-de-restricciones" />).
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="template-en-medio" titulo="Un template en medio de una llamada" tipo="codigo">
+
+En la línea 14, también de JSON for Modern C++, hay un `template` entre la flecha y `get`. Quítalo y mira qué dicen GCC y Clang. ¿Por qué no haría falta en `v.begin()->get<int>()`, escrito dentro de `main`?
+
+<Codigo ejemplo="leer-cualquier-linea/examen" archivo="valor.cpp" resalta="12-14" />
+
+<Pista>
+
+Pregúntate qué es un `<` cuando todavía no se sabe qué es `it`.
+
+</Pista>
+
+<Solucion>
+
+`Iterador` es un parámetro de la plantilla, y al leer `leer` no se sabe si `get` es una plantilla o un número. Si fuera un número, el `<` sería «menor que», y así lo lee GCC. Avisa de que falta la palabra, y sus dos errores son de quien está haciendo una comparación y no encuentra con qué comparar:
+
+<Salida ejemplo="leer-cualquier-linea/examen" paso="valor-sin" />
+
+Clang para antes, y el error es ya que falta la palabra:
+
+<Salida ejemplo="leer-cualquier-linea/examen" paso="valor-sin-clang" />
+
+Con `template` se dice que ahí empieza una lista de argumentos <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.3, párr. 3" />. En `main`, `v` es un `std::vector<Valor>`, se puede mirar qué es `get` y no hay duda (<C id="nombres-dependientes" />).
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="args-dos-veces" titulo="Una lambda en una línea de LLVM" tipo="lapiz">
+
+La línea 12 está en una función de LLVM que mira si varias listas cumplen algo, elemento a elemento. Di qué es `*it`, qué son `args` y qué recibe `P` en la primera vuelta, y cuántas copias se han hecho de los números.
+
+<Codigo ejemplo="leer-cualquier-linea/examen" archivo="juntos.cpp" resalta="10,12" />
+
+<Pista>
+
+`std::apply` recibe una función y una tupla, y llama a la función con lo que hay dentro de la tupla.
+
+</Pista>
+
+<Solucion>
+
+`*it` es una tupla con dos referencias, una al 1 de `a` y otra al 4 de `b`. `std::apply` la abre y llama a la lambda con las dos. `args` es un paquete, porque la lambda lleva `auto &&...`, y `P(args...)` queda en `P(1, 4)`. Hasta llegar a `P` no se ha copiado ningún número, y se copian al entrar, porque la lambda de la línea 20 los recibe por valor.
+
+Los tres puntos salen dos veces. En `auto &&...args` declaran el paquete, y en `P(args...)` lo gastan (<C id="paquetes-y-lambdas" />).
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-move-de-mas" titulo="Un std::move que no hace nada" tipo="lapiz">
+
+El `&&` y el `std::move` de la línea 8 parecen decir que la tabla se va a quedar vacía. ¿Cómo queda?
+
+<Codigo ejemplo="leer-cualquier-linea/examen" archivo="tabla.cpp" resalta="8" />
+
+<Pista>
+
+Pregunta qué hace `+=` con lo que recibe. ¿Puede aprovechar un texto que ya no quiere nadie?
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="leer-cualquier-linea/examen" paso="tabla" />
+
+Está entera. `auto&&` se ata a cada pareja de la tabla, y `valor` es otro nombre para su texto. `std::move` lo convierte en algo que se puede vaciar, pero el `+=` de `std::string` no tiene ninguna versión que lo aproveche, y copia las letras detrás de las que ya había en `total`.
+
+Lo grave sería lo contrario. Con `total = std::move(valor)` sí se habría vaciado, y la línea se parece mucho.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-vista-guardada" titulo="Una vista que se mira tarde" tipo="lapiz">
+
+Vuelve al archivo del laboratorio. En la línea 58 se piden los pares de `v`, multiplicados por dos. En la 60 se cambia el primer número, que era un 1, por un 10. ¿Qué escribe la 61?
+
+<Pista>
+
+`pares` se ha creado en la 58. Averigua qué hay dentro.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="leer-cualquier-linea/laboratorio" paso="gcc-23" />
+
+El 10 ha entrado. `pares` no tiene ningún número. Guarda por dónde se recorre `v` y las dos funciones, y no llama a ninguna hasta que alguien la recorre, en la 61 (<C id="iteradores-y-rangos" />). Por lo mismo, si `v` se destruyera antes, no quedaría nada que recorrer.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="quien-sigue" titulo="Un return que no vuelve" tipo="lapiz">
+
+La línea 14 es de cppcoro, una biblioteca de corutinas. Está en `await_suspend`, y es un `return` corriente. ¿Quién sigue después de ella cuando se acaba `hervir`?
+
+<Codigo ejemplo="leer-cualquier-linea/examen" archivo="tarea.cpp" resalta="13-14,25-27,35" />
+
+<Pista>
+
+Mira en qué línea se guarda algo en `m_continuation`, y a qué corutina pertenece.
+
+</Pista>
+
+<Solucion>
+
+`cocinar`, en la línea 36:
+
+<Salida ejemplo="leer-cualquier-linea/examen" paso="tarea" />
+
+En la 35, `cocinar` se para, y la 26 guarda en el <T id="marco-de-corutina">marco de la corutina</T> `hervir` quién la estaba esperando. Al acabar `hervir`, `coro` es su mango. `coro.promise()` llega a los datos que guarda, y `m_continuation` es `cocinar`. Como `await_suspend` devuelve un mango, la máquina continúa por ahí. Es una <T id="transferencia-simetrica">transferencia simétrica</T> (<C id="corutinas-en-cpp" />).
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="el-nombre-de-un-color" titulo="El nombre de un enumerador" tipo="lapiz">
+
+Esto está en la propuesta que ha llevado la reflexión a C++26 <F id="08-paper-2025-childers-p2996r13-reflection" en="§3.6" />. `E` es una enumeración y `value`, uno de sus valores:
+
+```cpp
+template for (constexpr auto e : std::define_static_array(std::meta::enumerators_of(^^E)))
+  if (value == [:e:])
+    return std::meta::identifier_of(e);
+```
+
+Hay tres cosas que no se han visto en las otras líneas, `template for`, `^^E` y `[:e:]`. ¿Qué crees que hace cada una, y qué devuelve esto para el valor `verde`? GCC 15.2 y Clang 21 todavía no lo compilan.
+
+<Pista>
+
+Dos de los signos nuevos son el camino de ida y el de vuelta entre el programa y lo que se dice de él.
+
+</Pista>
+
+<Solucion>
+
+`^^E` da un valor que representa a la enumeración, y con él se le pueden hacer preguntas. `enumerators_of` da una lista con una ficha por enumerador, y cada `e` es una. `[:e:]` hace el camino contrario, de la ficha a lo que representa, y por eso se puede comparar con `value`.
+
+`template for` repite el cuerpo una vez por cada enumerador al compilar. Si `E` tiene tres, queda como si alguien hubiera escrito tres `if` seguidos. Con `verde` devuelve el texto `"verde"`, el que está en el código, que hasta ahora se perdía al compilar. GCC 16.0.1, con `-freflection`, ya compila estas líneas y da eso (<C id="reflexion" />).
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="de-la-frase-a-la-linea" titulo="Al revés" tipo="codigo">
+
+Escribe la declaración de una función que dice esto. «Recibe algo a lo que se puede llamar y sus argumentos. Comprueba que encajan. Los pasa como han llegado, devuelve justo lo que devuelva la llamada, y se puede usar al compilar.»
+
+<Pista>
+
+Hay una parte de la línea para cada frase. Para devolver justo lo mismo, `auto` se queda corto, porque quita las referencias.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="leer-cualquier-linea/examen" archivo="invocar.cpp" resalta="6-8" />
+
+<Salida ejemplo="leer-cualquier-linea/examen" paso="invocar" />
+
+«Algo y sus argumentos» es `F` y un paquete. «Comprueba que encajan» es `std::invocable`. «Como han llegado» son los dos `&&` y los `std::forward`, y «justo lo que devuelva», `decltype(auto)`. Gracias a eso, la línea 14 puede cambiar `numero` a través de lo que ha devuelto. «Se puede usar al compilar» es `constexpr`, y la 15 lo hace dentro de un `static_assert`. Se construye entera en <C id="envoltorio-de-invocacion" />.
+
+</Solucion>
+
+</Ejercicio>

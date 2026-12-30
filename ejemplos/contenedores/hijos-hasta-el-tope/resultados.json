@@ -1,0 +1,36 @@
+{
+  "id": "contenedores/hijos-hasta-el-tope",
+  "huella": "480d3ea838c504cd454c27ff7f72057feaee089e52f35992f613c7f78217660b",
+  "huellas": {
+    "manifiesto": "ded88062cf92d0c64dd1c8844ed7a101867d5d8da6bacb30ea6e1006a5834d2e",
+    "archivos": [
+      {
+        "nombre": "hijos.c",
+        "huella": "e9cd565f2ae60518cd8c50294e2d0c48fc18be51294d2ae660f1a95d8c1694a3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:20:33.928Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 51.44
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -O2 hijos.c -o hijos && ./hijos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "508 hijos, y al pedir otro: Resource temporarily unavailable\n",
+      "errores": ""
+    }
+  ]
+}

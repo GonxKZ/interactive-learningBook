@@ -1,0 +1,158 @@
+{
+  "id": "objetos-en-java/medidas",
+  "huella": "6e2512a1aa56773696cf747d0506997db6121a81b7bdd5f4e7e77e95b9a9fe9a",
+  "huellas": {
+    "manifiesto": "35f5764ae519c613cbea6763a0cf44aa04a799ba6959bededd150d7cb2f88300",
+    "archivos": [
+      {
+        "nombre": "Medida.java",
+        "huella": "810e77ae836cd01a2330139f2a78396ee289bca25aa7dc952637427d80df25f4"
+      },
+      {
+        "nombre": "Tamanos.java",
+        "huella": "8bb51f6c57dee233ff244aa686f4c083f618f292a1cf4b3c41ae4058e3eda756"
+      },
+      {
+        "nombre": "Lista.java",
+        "huella": "84e2c37ed2f0e99b1b9deac372c976223d648b35b6bc649b668daec01540592d"
+      },
+      {
+        "nombre": "Cajas.java",
+        "huella": "58d18518f9787e9e5e2db389e5b1ab887045317478d4d2f645cb7e03738023f2"
+      },
+      {
+        "nombre": "Enjambre.java",
+        "huella": "bae368d8935e9ab27c16a9c26f745b8bcebbcf5bae2fabf338551e215643c38d"
+      },
+      {
+        "nombre": "Censo.java",
+        "huella": "6d085d998be9cc7be427473b7ac7cfe8e65355a0c2989ccf32b1fb82b7e46bd3"
+      },
+      {
+        "nombre": "Tablas.java",
+        "huella": "36319254bc43245cdec6f9382635288fb0c06b8397ed208e1a3ac347f4d10e05"
+      },
+      {
+        "nombre": "Textos.java",
+        "huella": "75238423a14890617896948f20217fad88954b5b23c475afbd5da597f752fb00"
+      },
+      {
+        "nombre": "Calles.java",
+        "huella": "a837c287af7b3b3c4f7b43bad59ac5ad872704235b720ee974dcb45c13c133a0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:56:57.240Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tamanos",
+      "orden": "javac *.java && java Tamanos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "SinNada    16\nUnByte     16\nInteger    16\nLong       24\nNodo       24\n",
+      "errores": ""
+    },
+    {
+      "id": "lista-31",
+      "orden": "java -Xmx31g Lista",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "24000000 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "lista-33",
+      "orden": "java -Xmx33g Lista",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "32000000 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "lista-16",
+      "orden": "java -Xmx33g -XX:ObjectAlignmentInBytes=16 Lista",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "32000000 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "cajas",
+      "orden": "java Cajas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int[]:              4000016\nArrayList<Integer>: 19997992\n",
+      "errores": ""
+    },
+    {
+      "id": "enjambre",
+      "orden": "java Enjambre",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un objeto cada una:   3600016\nun array cada campo:  2000112\n",
+      "errores": ""
+    },
+    {
+      "id": "censo",
+      "orden": "java Censo | grep -E 'class name|Particula'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " num     #instances         #bytes  class name (module)\n   1:        100000        3200000  Enjambre$Particula\n   2:             1         400016  [LEnjambre$Particula;\n",
+      "errores": ""
+    },
+    {
+      "id": "tablas",
+      "orden": "java Tablas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "new int[2000]:    8016\nnew int[2][1000]: 8056\nnew int[1000][2]: 28016\n",
+      "errores": ""
+    },
+    {
+      "id": "textos",
+      "orden": "java Textos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "48\n1040\n",
+      "errores": ""
+    },
+    {
+      "id": "tamanos-compactas",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java -XX:+UseCompactObjectHeaders Tamanos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "SinNada    8\nUnByte     16\nInteger    16\nLong       16\nNodo       16\n",
+      "errores": ""
+    },
+    {
+      "id": "enjambre-compactas",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java -XX:+UseCompactObjectHeaders Enjambre",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un objeto cada una:   3600016\nun array cada campo:  2000112\n",
+      "errores": ""
+    },
+    {
+      "id": "calles",
+      "orden": "java Calles",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un objeto cada tramo: 36000016\nun array cada campo:  13000096\n",
+      "errores": ""
+    },
+    {
+      "id": "calles-compactas",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java -XX:+UseCompactObjectHeaders Calles",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un objeto cada tramo: 28000016\nun array cada campo:  13000088\n",
+      "errores": ""
+    }
+  ]
+}

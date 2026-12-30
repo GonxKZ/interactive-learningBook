@@ -1,0 +1,21 @@
+{
+  "id": "herencia-multiple-y-rtti/tres-bases",
+  "titulo": "Tres bases",
+  "archivos": [
+    "tres.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "volcado",
+      "titulo": "La disposición y las tablas",
+      "orden": "g++ -std=c++23 -fdump-lang-class -c tres.cpp && sed -n '/^Vtable for Celda/,/^$/p' tres.cpp.*.class && sed -n '/^Class Celda/,/^$/p' tres.cpp.*.class | grep -vE 'vptr|primary-for' | sed -E 's/ [(]0x[^)]*[)]//; s/ nearly-empty//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "_ZThn24_NK5Celda7dibujarEv"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

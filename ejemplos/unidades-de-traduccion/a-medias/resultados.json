@@ -1,0 +1,57 @@
+{
+  "id": "unidades-de-traduccion/a-medias",
+  "huella": "6673b46c8c485ebea87ffa450a65cf73409c0a3a35a7e2aa6fb425ce71c650fc",
+  "huellas": {
+    "manifiesto": "8743e86602d7f2b18e1e45ad4efa6bed504308c7799911274368abc50656c8f4",
+    "archivos": [
+      {
+        "nombre": "particulas.h",
+        "huella": "accea61fb6f5cf22ccb997a46179e20372221edeb4c5924418fedccee97a90f6"
+      },
+      {
+        "nombre": "particulas-nueva.h",
+        "huella": "08f42da53abf066c047089cfd166bf092b2752613e929a8a2dd4c87e2022e203"
+      },
+      {
+        "nombre": "fisica.c",
+        "huella": "97054c64889a737ff139a6d6480b0212b75d31691d191b4e9fea4a73844f29cc"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "c5937b5bfc44d1a0e34605de3f51ff3130f35b12dcae67f64fe053cc299306d4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:44:14.633Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "antes",
+      "orden": "gcc -std=c23 -Wall -Wextra -c principal.c fisica.c\ngcc principal.o fisica.o -lm -o particulas\n./particulas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 1: x=0.2500 y=0.3875 rapidez=2.6462\npaso 2: x=0.5000 y=0.0000 rapidez=4.5220\npaso 3: x=0.7500 y=0.4900 rapidez=2.2004\npasos dados: 3; una partícula ocupa 28 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "a-medias",
+      "orden": "cp particulas-nueva.h particulas.h\ngcc -std=c23 -Wall -Wextra -c fisica.c\ngcc principal.o fisica.o -lm -o particulas\n./particulas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 1: x=0.0000 y=1.3050 rapidez=1.3050\npaso 2: x=0.0000 y=1.0305 rapidez=1.0305\npaso 3: x=0.0000 y=1.2776 rapidez=1.2776\npasos dados: 3; una partícula ocupa 28 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "entera",
+      "orden": "gcc -std=c23 -Wall -Wextra -c principal.c\ngcc principal.o fisica.o -lm -o particulas\n./particulas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 1: x=0.2500 y=0.3875 rapidez=2.6462\npaso 2: x=0.5000 y=0.0000 rapidez=4.5220\npaso 3: x=0.7500 y=0.4900 rapidez=2.2004\npasos dados: 3; una partícula ocupa 28 bytes\n",
+      "errores": ""
+    }
+  ]
+}

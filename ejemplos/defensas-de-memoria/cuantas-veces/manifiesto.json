@@ -1,0 +1,21 @@
+{
+  "id": "defensas-de-memoria/cuantas-veces",
+  "titulo": "Cuántas reutilizaciones aguanta una etiqueta",
+  "archivos": [
+    "veces.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Un millón de bloques con cada regla",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra veces.c -o veces && ./veces",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de media"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

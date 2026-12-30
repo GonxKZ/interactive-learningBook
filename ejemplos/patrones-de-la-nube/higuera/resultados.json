@@ -1,0 +1,33 @@
+{
+  "id": "patrones-de-la-nube/higuera",
+  "huella": "36020c8758b87fcceec7bb184df7f94031471090405f3d3cf642e243c98f4fdc",
+  "huellas": {
+    "manifiesto": "ae29ba9e7113b77bc52134880e711007b6531328d6b3102afad23e0a11ee25b0",
+    "archivos": [
+      {
+        "nombre": "viejo.py",
+        "huella": "6a64eb893d62a6fe01e09ff12a89d7e91eeff781eb1c881fe0a07bdbdfdc4ebf"
+      },
+      {
+        "nombre": "fachada.py",
+        "huella": "9a489b4560d01345bc081ae1cdfb51e7944017ebac60a8720f8ca9a1802d6390"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:12:49.967Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "sombra",
+      "orden": "python3 fachada.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "498 respuestas distintas de 1000\n  1063 km y 0 maletas: 116, y la nueva dice 117\n  1136 km y 1 maletas: 154, y la nueva dice 155\n  499 km y 2 maletas: 84, y la nueva dice 115\n  410 km y 2 maletas: 75, y la nueva dice 105\n0 al copiar lo que hacía\nprecio   la contesta la nueva\nasiento  la contesta la vieja\nfactura  la contesta la vieja\n",
+      "errores": ""
+    }
+  ]
+}

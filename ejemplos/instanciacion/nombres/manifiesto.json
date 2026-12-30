@@ -1,0 +1,21 @@
+{
+  "id": "instanciacion/nombres",
+  "titulo": "Los nombres que ve el enlazador",
+  "determinista": true,
+  "archivos": [
+    "nombres.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "nm",
+      "titulo": "Tres instancias, con su nombre y traducidas",
+      "orden": "g++ -std=c++23 -c nombres.cpp\nnm nombres.o\nnm -C nombres.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "_Z7primeroIdLi3EET_RK6BloqueIS0_XT0_EE"
+        }
+      }
+    }
+  ]
+}

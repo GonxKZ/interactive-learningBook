@@ -48,9 +48,7 @@ export function leerArbol(json: string, codigo: string): readonly Declaracion[] 
           },
     hijos: hijos.map(convertir),
   });
-  return esquema
-    .parse(JSON.parse(json))
-    .map(({ nodo, texto = [] }) => ({ nodo: convertir(nodo), texto }));
+  return esquema.parse(JSON.parse(json)).map(({ nodo, texto = [] }) => ({ nodo: convertir(nodo), texto }));
 }
 
 const LUGAR = String.raw`(?:<invalid sloc>|<scratch space>:\d+:\d+|<built-in>:\d+:\d+|(?:line|col):\d+(?::\d+)?|[^\s<>,:]+:\d+:\d+)`;
@@ -68,7 +66,10 @@ export function limpiarLinea(linea: string): string {
     .replace(/^(?: (?:parent|prev) 0x[0-9a-f]+)+/u, '')
     .replace(SITIOS, '');
   const trozos = resto.split(/("(?:[^"\\]|\\.)*")/u);
-  return cabeza + trozos.map((trozo, indice) => (indice % 2 === 0 ? trozo.replaceAll(DIRECCION, '') : trozo)).join('');
+  return (
+    cabeza +
+    trozos.map((trozo, indice) => (indice % 2 === 0 ? trozo.replaceAll(DIRECCION, '') : trozo)).join('')
+  );
 }
 
 export interface LineaDelArbol {

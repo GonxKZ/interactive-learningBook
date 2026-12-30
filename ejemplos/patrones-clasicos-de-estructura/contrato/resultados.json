@@ -1,0 +1,29 @@
+{
+  "id": "patrones-clasicos-de-estructura/contrato",
+  "huella": "7f6f584a05089c2cd314f8bda850612f517c7cff7e9744695c74c538fed0e6db",
+  "huellas": {
+    "manifiesto": "b508fb89210c0650d3e48a9933575e171127493fd2d9835e0a0763782b8f6738",
+    "archivos": [
+      {
+        "nombre": "diario.py",
+        "huella": "107a585ff361a768f66493e79c9b3037e2de9d8ef48ae69f3539b5eaf08d8864"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:03:24.124Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 diario.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de 1000 veces   no cambia  crece  se lee igual  el lector enseña\nDiario               1000   1000          1000         20 de 20\nEnMayusculas         1000   1000             0         20 de 20\nSoloLasUltimas          0    272          1000          5 de 20\n",
+      "errores": ""
+    }
+  ]
+}

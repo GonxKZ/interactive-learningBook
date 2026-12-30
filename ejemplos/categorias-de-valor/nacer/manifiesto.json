@@ -1,0 +1,21 @@
+{
+  "id": "categorias-de-valor/nacer",
+  "titulo": "Cuándo nace un objeto",
+  "archivos": [
+    "nacer.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Usar una llamada para cinco cosas",
+      "orden": "g++ -std=c++23 -Wall -Wextra nacer.cpp -o nacer && ./nacer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "solo su tipo\nse acaba main"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

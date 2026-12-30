@@ -15,14 +15,16 @@ export function decirLectura(lectura: Lectura | undefined): string {
   return `${voltios(mv)}, un ${bit}${entero ? '' : ' flojo'}${alAire}`;
 }
 
+/** Un hilo que ha dejado de estar suelto y todavía no tiene un valor. */
+export const NO_SE_SABE = 'depende de algo que aún no se sabe';
+
 /** Lo que le ha pasado a un hilo, para decirlo detrás de su nombre: «sube a 1», «se queda al aire». */
 export function decirCambio(antes: Lectura | undefined, ahora: Lectura | undefined): string {
   if (ahora?.estado === 'en-corto') return 'queda en corto';
   if (ahora?.estado === 'al-aire')
     return ahora.mv === null ? 'queda al aire' : `queda al aire y guarda ${voltios(ahora.mv)}`;
   const mv = ahora?.mv ?? null;
-  if (mv === null)
-    return (antes?.mv ?? null) === null ? 'depende de algo que aún no se sabe' : 'deja de saberse qué vale';
+  if (mv === null) return (antes?.mv ?? null) === null ? NO_SE_SABE : 'deja de saberse qué vale';
   if (antes?.estado === 'al-aire' && antes.mv === mv) return `ya no está al aire y sigue en ${voltios(mv)}`;
   const bit = bitDe(ahora);
   if (bit === null) return `pasa a ${voltios(mv)}, que no es ni 0 ni 1`;
@@ -47,8 +49,9 @@ export function nombreDeClase(clase: string, cajon: Cajon): string {
 /** Un bit dentro de una fila de ceros y unos. La x es la de los manuales: ahí no se sabe qué hay. */
 export const cifra = (bit: Bit | null | undefined): string => String(bit ?? 'x');
 
-/** «`a`, `b` y `c`» */
+/** «`a`, `b` y `c`», y «`x` e `y`», que se lee «equis e i griega». */
 export function enumerar(nombres: readonly string[]): string {
   const ultimo = nombres.at(-1) ?? '';
-  return nombres.length < 2 ? ultimo : `${nombres.slice(0, -1).join(', ')} y ${ultimo}`;
+  if (nombres.length < 2) return ultimo;
+  return `${nombres.slice(0, -1).join(', ')} ${/^`[iy]`/u.test(ultimo) ? 'e' : 'y'} ${ultimo}`;
 }

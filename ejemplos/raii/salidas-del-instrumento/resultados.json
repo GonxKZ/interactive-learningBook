@@ -1,0 +1,38 @@
+{
+  "id": "raii/salidas-del-instrumento",
+  "huella": "8b1c16752056a0fe4cc14d1ad399ab9f2f664c9a73f9e65cc00175bf63d74a9a",
+  "huellas": {
+    "manifiesto": "bb2dd8e04d972097486d72f3a661118f2533685cd8e958ccf2aca322aacb8a81",
+    "archivos": [
+      {
+        "nombre": "salidas.cpp",
+        "huella": "1c341c2b66484cead563d48c26c738e1490a4593cd04810e033090bfe91c6f11"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T06:02:40.902Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra salidas.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "goto cerrojo: devuelve [] y deja []\ngoto bufer: devuelve [C] y deja []\ngoto archivo: devuelve [BC] y deja []\ngoto avisar: devuelve [] y deja [CBA]\ngoto escribir: devuelve [ABC] y deja []\ngoto sincronizar: devuelve [ABC] y deja []\ngoto bien: devuelve [ABC] y deja []\nreturns cerrojo: devuelve [] y deja []\nreturns bufer: devuelve [] y deja [C]\nreturns archivo: devuelve [] y deja [CB]\nreturns avisar: devuelve [] y deja [CBA]\nreturns escribir: devuelve [] y deja [CBA]\nreturns sincronizar: devuelve [] y deja [CBA]\nreturns bien: devuelve [ABC] y deja []\nobjetos cerrojo: devuelve [] y deja []\nobjetos bufer: devuelve [C] y deja []\nobjetos archivo: devuelve [BC] y deja []\nobjetos avisar: devuelve [ABC] y deja []\nobjetos escribir: devuelve [ABC] y deja []\nobjetos sincronizar: devuelve [ABC] y deja []\nobjetos bien: devuelve [ABC] y deja []\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra salidas.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "goto cerrojo: devuelve [] y deja []\ngoto bufer: devuelve [C] y deja []\ngoto archivo: devuelve [BC] y deja []\ngoto avisar: devuelve [] y deja [CBA]\ngoto escribir: devuelve [ABC] y deja []\ngoto sincronizar: devuelve [ABC] y deja []\ngoto bien: devuelve [ABC] y deja []\nreturns cerrojo: devuelve [] y deja []\nreturns bufer: devuelve [] y deja [C]\nreturns archivo: devuelve [] y deja [CB]\nreturns avisar: devuelve [] y deja [CBA]\nreturns escribir: devuelve [] y deja [CBA]\nreturns sincronizar: devuelve [] y deja [CBA]\nreturns bien: devuelve [ABC] y deja []\nobjetos cerrojo: devuelve [] y deja []\nobjetos bufer: devuelve [C] y deja []\nobjetos archivo: devuelve [BC] y deja []\nobjetos avisar: devuelve [ABC] y deja []\nobjetos escribir: devuelve [ABC] y deja []\nobjetos sincronizar: devuelve [ABC] y deja []\nobjetos bien: devuelve [ABC] y deja []\n",
+      "errores": ""
+    }
+  ]
+}

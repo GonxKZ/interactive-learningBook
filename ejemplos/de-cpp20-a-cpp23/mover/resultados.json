@@ -1,0 +1,37 @@
+{
+  "id": "de-cpp20-a-cpp23/mover",
+  "huella": "87c57afce074c354f610d94d949e72eca424144404950b9d76e2b70052141c8b",
+  "huellas": {
+    "manifiesto": "addd561c8b6e624f3cbf525009aab670465c612c2d7c6b27d49eb3890e353d85",
+    "archivos": [
+      {
+        "nombre": "devolver.cpp",
+        "huella": "a02987bbaf0779391d415e8333703ff07c4a86c63f2fa2b2acecf04f929867fe"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:09:31.039Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "veinte",
+      "orden": "g++ -std=c++20 -fno-diagnostics-show-caret -c devolver.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "devolver.cpp: In function ‘std::unique_ptr<int>&& pasa(std::unique_ptr<int>&&)’:\ndevolver.cpp:6:12: error: cannot bind rvalue reference of type ‘std::unique_ptr<int>&&’ to lvalue of type ‘std::unique_ptr<int>’\n"
+    },
+    {
+      "id": "veintitres",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c devolver.cpp && echo compila",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compila\n",
+      "errores": ""
+    }
+  ]
+}

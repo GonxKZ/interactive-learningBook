@@ -1,0 +1,25 @@
+{
+  "id": "comunicacion-entre-hilos-de-gpu/flotantes",
+  "titulo": "La misma suma cinco veces, con float, con double y con enteros",
+  "archivos": [
+    "sumas.cu"
+  ],
+  "pasos": [
+    {
+      "id": "cinco",
+      "titulo": "Cinco ejecuciones de cada una",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 sumas.cu -o sumas && ./sumas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "5594874\\.0180026973$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

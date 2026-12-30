@@ -1,0 +1,6 @@
+juego usa ventana, sonido, reglas
+reglas usa registro
+ventana usa imagenes, registro
+sonido usa archivos, registro
+imagenes usa archivos
+registro usa ventana

@@ -1,0 +1,33 @@
+{
+  "id": "orden-de-evaluacion/incrementos",
+  "titulo": "El mismo índice en dos argumentos",
+  "archivos": [
+    "incrementos.cpp",
+    "constante.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con cada compilador",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -w incrementos.cpp -o p && echo \"$c: $(./p)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "g++: 3 3\nclang++: 2 3"
+        }
+      }
+    },
+    {
+      "id": "constante",
+      "titulo": "El mismo GCC, al compilar y al ejecutar",
+      "orden": "g++ -std=c++23 -w constante.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "23 33"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

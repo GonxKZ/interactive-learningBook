@@ -1,0 +1,46 @@
+{
+  "id": "tablas-hash/elegir-casilla",
+  "titulo": "Lo que cuesta elegir casilla",
+  "archivos": [
+    "elegir.cpp",
+    "medir.hpp",
+    "resumen.awk"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Cuarenta tandas de cada cuenta",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 elegir.cpp -o elegir && ./elegir 172933 131072 17 | tee medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^división \\d+\\.\\d\\d$"
+        }
+      }
+    },
+    {
+      "id": "resumen",
+      "titulo": "La tanda más corta de cada una",
+      "orden": "awk -f resumen.awk medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^división +\\d+\\.\\d +\\d+\\.\\d$"
+        }
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "medir",
+    "pregunta": "¿Cuánto cuesta pasar de un hash a una casilla?",
+    "magnitud": "Ciclos por cuenta",
+    "unidad": "ciclos",
+    "variable": "La cuenta que da la casilla",
+    "amenazas": [
+      "El procesador iba en modo de bajo consumo. Las tres cuentas no salen del núcleo, y en ciclos no deberían cambiar con la frecuencia.",
+      "Otro hilo en el mismo núcleo puede estar usando el divisor. Se dan todas las tandas y en el texto se usa la más corta.",
+      "Lo que tarda una división depende de los números. Aquí se dividen números de 64 bits sacados al azar entre 172 933."
+    ]
+  }
+}

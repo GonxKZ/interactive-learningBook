@@ -9,7 +9,16 @@
 import type { Intervalo } from '#dominio/hipergrafo/hipergrafo.ts';
 import { palabrasDe } from './texto.ts';
 
-export const FACETAS = ['carpeta', 'tipo', 'nivel', 'acceso', 'licencia', 'tema', 'ruta'] as const;
+export const FACETAS = [
+  'carpeta',
+  'tipo',
+  'nivel',
+  'acceso',
+  'licencia',
+  'tema',
+  'ruta',
+  'capitulo',
+] as const;
 export type Faceta = (typeof FACETAS)[number];
 
 /** `anio` ordena de lo más antiguo a lo más reciente; `anio-desc`, al revés. */
@@ -26,6 +35,7 @@ export function porFaceta<Valor>(crear: (faceta: Faceta) => Valor): Readonly<Rec
     licencia: crear('licencia'),
     tema: crear('tema'),
     ruta: crear('ruta'),
+    capitulo: crear('capitulo'),
   };
 }
 

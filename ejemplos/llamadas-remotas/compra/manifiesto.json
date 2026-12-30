@@ -1,0 +1,45 @@
+{
+  "id": "llamadas-remotas/compra",
+  "titulo": "Repetir una compra sin comprar dos veces",
+  "archivos": [
+    "tienda.py",
+    "cortes.py",
+    "tarde.py"
+  ],
+  "pasos": [
+    {
+      "id": "cortes",
+      "titulo": "El servidor se muere en cada paso",
+      "orden": "python3 cortes.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "las dos cosas a la vez"
+        }
+      }
+    },
+    {
+      "id": "tarde",
+      "titulo": "Una repetición que llega tarde",
+      "orden": "python3 tarde.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "devuelta"
+        }
+      }
+    },
+    {
+      "id": "olvida",
+      "titulo": "Lo mismo, si ya no se acuerda",
+      "orden": "python3 tarde.py olvida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vendidas en total: 2"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

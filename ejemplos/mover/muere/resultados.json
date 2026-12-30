@@ -1,0 +1,29 @@
+{
+  "id": "mover/muere",
+  "huella": "ada2379e788a98b19bc7e56bda786b0fd152f098bfc1df99308ab63363ca0a62",
+  "huellas": {
+    "manifiesto": "b74f849a80a4acdc254fcdb942ad1226ed13860ab8899b3c76209370d691f971",
+    "archivos": [
+      {
+        "nombre": "muere.cpp",
+        "huella": "ca15ef054d0f018159cff0b1e8e0a17cd7da6f2309055d46abd1a3e70169bff3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:54:37.204Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fsanitize=address muere.cpp -o muere && ./muere",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suelta su memoria\nno tenía nada que soltar\n",
+      "errores": ""
+    }
+  ]
+}

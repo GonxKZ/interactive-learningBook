@@ -100,7 +100,7 @@ export function revisar(documento: Documento, opciones: Opciones): Hallazgo[] {
   };
   const bloques: BloqueLeido[] = documento.bloques.map((bloque, indice) => {
     const lectura = leer(bloque);
-    return { ...lectura, indice, bloque, frases: frases(lectura.voz) };
+    return { ...lectura, indice, bloque, frases: frases(lectura.voz, lectura.original) };
   });
 
   const encontrados = reglas.flatMap((regla) =>

@@ -1,0 +1,6 @@
+bandera[yo] = 1
+turno = otro
+VALLA
+espera bandera[otro] == 0 o turno == yo
+DENTRO
+bandera[yo] = 0

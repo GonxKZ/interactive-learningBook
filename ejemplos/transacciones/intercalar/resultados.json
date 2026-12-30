@@ -1,0 +1,69 @@
+{
+  "id": "transacciones/intercalar",
+  "huella": "2a571e38b15d262c606bd35fba0a2ca0435678dd2b704c50d100ef9fe0a219b1",
+  "huellas": {
+    "manifiesto": "8e3086ea49eaed9296c6d968fb83dcc6f94c0260d06829c572c37869471bd16a",
+    "archivos": [
+      {
+        "nombre": "todas.py",
+        "huella": "6da66864ca9f059ef8f4de02a86d110380e001dc0685964d6bc43f10162dce25"
+      },
+      {
+        "nombre": "grafo.py",
+        "huella": "ebbf9a286c6c83156cfa866e2f09e6080ec0285f19f71420212cfca07093be50"
+      },
+      {
+        "nombre": "ciclos.py",
+        "huella": "a4d69277b81b3ea28186b14516175cb9014848b752c50e366bbd7e04d1b65b7a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:08:23.438Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "todas",
+      "orden": "python3 todas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " ana  luis  suma  veces\n1100  1100  2200     12\n 900  1100  2000     12\n 990  1100  2090      8\n1000  1100  2100      8\n 990  1210  2200      6  traspaso y luego intereses\n1100  1210  2310      6\n 900  1200  2100      6\n1000  1200  2200      6  intereses y luego traspaso\n1100  1200  2300      2\n 900  1210  2110      2\n 990  1200  2190      1\n1000  1210  2210      1\n70 intercalaciones\n",
+      "errores": ""
+    },
+    {
+      "id": "grafo-bien",
+      "orden": "python3 grafo.py \"r1(A) w1(A) r2(A) w2(A) r1(B) w1(B) r2(B) w2(B)\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "r1(A) w1(A) r2(A) w2(A) r1(B) w1(B) r2(B) w2(B)\n  1 antes que 2, por r1(A) w2(A)\n  1 antes que 2, por w1(A) r2(A)\n  1 antes que 2, por w1(A) w2(A)\n  1 antes que 2, por r1(B) w2(B)\n  1 antes que 2, por w1(B) r2(B)\n  1 antes que 2, por w1(B) w2(B)\n  vale como 1, 2\n",
+      "errores": ""
+    },
+    {
+      "id": "grafo-mal",
+      "orden": "python3 grafo.py \"r1(A) w1(A) r2(A) w2(A) r2(B) w2(B) r1(B) w1(B)\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "r1(A) w1(A) r2(A) w2(A) r2(B) w2(B) r1(B) w1(B)\n  1 antes que 2, por r1(A) w2(A)\n  1 antes que 2, por w1(A) r2(A)\n  1 antes que 2, por w1(A) w2(A)\n  2 antes que 1, por r2(B) w1(B)\n  2 antes que 1, por w2(B) r1(B)\n  2 antes que 1, por w2(B) w1(B)\n  ciclo: 1 -> 2 -> 1\n",
+      "errores": ""
+    },
+    {
+      "id": "ciclos",
+      "orden": "python3 ciclos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin ciclo, como en serie: 12\ncon ciclo, otra cosa: 58\n",
+      "errores": ""
+    },
+    {
+      "id": "grafo-ciegas",
+      "orden": "python3 grafo.py \"r1(A) w2(A) w1(A) w3(A)\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "r1(A) w2(A) w1(A) w3(A)\n  1 antes que 2, por r1(A) w2(A)\n  1 antes que 3, por r1(A) w3(A)\n  2 antes que 1, por w2(A) w1(A)\n  2 antes que 3, por w2(A) w3(A)\n  1 antes que 3, por w1(A) w3(A)\n  ciclo: 1 -> 2 -> 1\n",
+      "errores": ""
+    }
+  ]
+}

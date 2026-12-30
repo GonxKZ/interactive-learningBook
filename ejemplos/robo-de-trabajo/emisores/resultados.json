@@ -1,0 +1,53 @@
+{
+  "id": "robo-de-trabajo/emisores",
+  "huella": "20e0a3645b77d12985fbea2898766dc28c0c5196103a116e9e51fca74b82612e",
+  "huellas": {
+    "manifiesto": "e6ca876d0295d9ab6fc13feb962a6816dcf4f513ac1e193565070d2ccb6425df",
+    "archivos": [
+      {
+        "nombre": "cola.h",
+        "huella": "29f0ce55057055c74912fa8896f0c6cecff83707ebd933cbf570f1ee890643e4"
+      },
+      {
+        "nombre": "equipo.h",
+        "huella": "cc7e7b91ccb301e2099a71d78d2165a30bf4947a285dbdb29a2026a20975329c"
+      },
+      {
+        "nombre": "dibujo.h",
+        "huella": "af5f2114bb6b9f93d338b8800f10eafa50431d721d4e9c29c77db496b0b8a699"
+      },
+      {
+        "nombre": "emisores.cpp",
+        "huella": "5d2797b3d819b7a20212379e6d5841ab3c625415e34af1e186e7fab5fddfb5a9"
+      },
+      {
+        "nombre": "falta.cpp",
+        "huella": "6acc8b816e7b5a5fda1bcaad069aea7906c3bb701712c118a58ec10d8d493460"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:43:06.501Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "emisores",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra emisores.cpp -o emisores && ./emisores",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "descrito, y van 0 filas\n45306042 vueltas, y van 512 filas\n",
+      "errores": ""
+    },
+    {
+      "id": "falta",
+      "orden": "g++ -std=c++26 falta.cpp -o falta && ./falta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "GCC 15.2 no trae std::execution\n",
+      "errores": ""
+    }
+  ]
+}

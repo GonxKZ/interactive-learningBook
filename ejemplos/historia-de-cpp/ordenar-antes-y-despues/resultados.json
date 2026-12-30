@@ -1,0 +1,58 @@
+{
+  "id": "historia-de-cpp/ordenar-antes-y-despues",
+  "huella": "7767ce18349bac2e304b5fca91c98aac2f87a670ae294113c1c1eca5ef282e44",
+  "huellas": {
+    "manifiesto": "251325da4759a3caaba59b9a4a018ac3bc5c9922b03414a4d5bccc3a43591b5d",
+    "archivos": [
+      {
+        "nombre": "antes.cpp",
+        "huella": "f5217117241a4f11cc9660c3396390d8f4b70317c16c27dae10a60b940b84a60"
+      },
+      {
+        "nombre": "ahora.cpp",
+        "huella": "d905dc5afb302b24c77e811e019e465d9d15f4fd9d09a9b864626b1212ce968c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:54:11.512Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "antes",
+      "orden": "g++ -std=c++98 -pedantic -Wall -Wextra antes.cpp -o antes && ./antes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Lee\nKoenig\nStepanov\n",
+      "errores": ""
+    },
+    {
+      "id": "antes-26",
+      "orden": "g++ -std=c++26 -pedantic -Wall -Wextra antes.cpp -o antes && ./antes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Lee\nKoenig\nStepanov\n",
+      "errores": ""
+    },
+    {
+      "id": "ahora",
+      "orden": "g++ -std=c++11 -pedantic -Wall -Wextra ahora.cpp -o ahora && ./ahora && clang++ -std=c++11 -pedantic -Wall -Wextra ahora.cpp -o ahora && ./ahora",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Lee\nKoenig\nStepanov\nLee\nKoenig\nStepanov\n",
+      "errores": ""
+    },
+    {
+      "id": "ahora-98",
+      "orden": "g++ -std=c++98 -pedantic ahora.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "ahora.cpp: In function ‘int main()’:\nahora.cpp:7:37: warning: extended initializer lists only available with ‘-std=c++11’ or ‘-std=gnu++11’ [-Wc++11-extensions]\n    7 |     std::vector<std::string> nombres{\"Stepanov\", \"Lee\", \"Koenig\"};\n      |                                     ^\nahora.cpp:7:30: error: in C++98 ‘nombres’ must be initialized by constructor, not by ‘{...}’\n    7 |     std::vector<std::string> nombres{\"Stepanov\", \"Lee\", \"Koenig\"};\n      |                              ^~~~~~~\nahora.cpp:7:65: error: no matching function for call to ‘std::vector<std::__cxx11::basic_string<char> >::vector(<brace-enclosed initializer list>)’\n    7 |     std::vector<std::string> nombres{\"Stepanov\", \"Lee\", \"Koenig\"};\n      |                                                                 ^\nahora.cpp:7:65: note: there are 5 candidates\nIn file included from /usr/include/c++/15/vector:68,\n                 from ahora.cpp:4:\n/usr/include/c++/15/bits/stl_vector.h:613:7: note: candidate 1: ‘std::vector<_Tp, _Alloc>::vector(size_type, const value_type&, const allocator_type&) [with _Tp = std::__cxx11::basic_string<char>; _Alloc = std::allocator<std::__cxx11::basic_string<char> >; size_type = long unsigned int; value_type = std::__cxx11::basic_string<char>; allocator_type = std::allocator<std::__cxx11::basic_string<char> >]’\n  613 |       vector(size_type __n, const value_type& __value = value_type(),\n      |       ^~~~~~\n/usr/include/c++/15/bits/stl_vector.h:614:36: note: no known conversion for argument 3 from ‘const char [7]’ to ‘const std::vector<std::__cxx11::basic_string<char> >::allocator_type&’ {aka ‘const std::allocator<std::__cxx11::basic_string<char> >&’}\n  614 |              const allocator_type& __a = allocator_type())\n      |              ~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~\n/usr/include/c++/15/bits/stl_vector.h:756:9: note: candidate 2: ‘template<class _InputIterator> std::vector<_Tp, _Alloc>::vector(_InputIterator, _InputIterator, const allocator_type&) [with _Tp = std::__cxx11::basic_string<char>; _Alloc = std::allocator<std::__cxx11::basic_string<char> >]’\n  756 |         vector(_InputIterator __first, _InputIterator __last,\n      |         ^~~~~~\n/usr/include/c++/15/bits/stl_vector.h:756:9: note: template argument deduction/substitution failed:\nahora.cpp:7:57: note:   cannot convert ‘\"Koenig\"’ (type ‘const char [7]’) to type ‘const std::vector<std::__cxx11::basic_string<char> >::allocator_type&’ {aka ‘const std::allocator<std::__cxx11::basic_string<char> >&’}\n    7 |     std::vector<std::string> nombres{\"Stepanov\", \"Lee\", \"Koenig\"};\n      |                                                         ^~~~~~~~\n/usr/include/c++/15/bits/stl_vector.h:631:7: note: candidate 3: ‘std::vector<_Tp, _Alloc>::vector(const std::vector<_Tp, _Alloc>&) [with _Tp = std::__cxx11::basic_string<char>; _Alloc = std::allocator<std::__cxx11::basic_string<char> >]’\n  631 |       vector(const vector& __x)\n      |       ^~~~~~\n/usr/include/c++/15/bits/stl_vector.h:631:7: note: candidate expects 1 argument, 3 provided\n/usr/include/c++/15/bits/stl_vector.h:572:7: note: candidate 4: ‘std::vector<_Tp, _Alloc>::vector(const allocator_type&) [with _Tp = std::__cxx11::basic_string<char>; _Alloc = std::allocator<std::__cxx11::basic_string<char> >; allocator_type = std::allocator<std::__cxx11::basic_string<char> >]’\n  572 |       vector(const allocator_type& __a) _GLIBCXX_NOEXCEPT\n      |       ^~~~~~\n/usr/include/c++/15/bits/stl_vector.h:572:7: note: candidate expects 1 argument, 3 provided\n/usr/include/c++/15/bits/stl_vector.h:563:7: note: candidate 5: ‘std::vector<_Tp, _Alloc>::vector() [with _Tp = std::__cxx11::basic_string<char>; _Alloc = std::allocator<std::__cxx11::basic_string<char> >]’\n  563 |       vector() { }\n      |       ^~~~~~\n/usr/include/c++/15/bits/stl_vector.h:563:7: note: candidate expects 0 arguments, 3 provided\nahora.cpp:11:15: warning: lambda expressions only available with ‘-std=c++11’ or ‘-std=gnu++11’ [-Wc++11-extensions]\n   11 |               });\n      |               ^\nahora.cpp:8:14: error: no matching function for call to ‘sort(std::vector<std::__cxx11::basic_string<char> >::iterator, std::vector<std::__cxx11::basic_string<char> >::iterator, main()::<lambda(const std::string&, const std::string&)>)’\n    8 |     std::sort(nombres.begin(), nombres.end(),\n      |     ~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n    9 |               [](const std::string& a, const std::string& b) {\n      |               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n   10 |                   return a.size() < b.size();\n      |                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~\n   11 |               });\n      |               ~~\nahora.cpp:8:14: note: there are 2 candidates\nIn file included from /usr/include/c++/15/algorithm:63,\n                 from ahora.cpp:1:\n/usr/include/c++/15/bits/stl_algo.h:4831:5: note: candidate 1: ‘template<class _RAIter> void std::sort(_RAIter, _RAIter)’\n 4831 |     sort(_RandomAccessIterator __first, _RandomAccessIterator __last)\n      |     ^~~~\n/usr/include/c++/15/bits/stl_algo.h:4831:5: note: candidate expects 2 arguments, 3 provided\n/usr/include/c++/15/bits/stl_algo.h:4862:5: note: candidate 2: ‘template<class _RAIter, class _Compare> void std::sort(_RAIter, _RAIter, _Compare)’\n 4862 |     sort(_RandomAccessIterator __first, _RandomAccessIterator __last,\n      |     ^~~~\n/usr/include/c++/15/bits/stl_algo.h:4862:5: note: template argument deduction/substitution failed:\nahora.cpp: In substitution of ‘template<class _RAIter, class _Compare> void std::sort(_RAIter, _RAIter, _Compare) [with _RAIter = __gnu_cxx::__normal_iterator<std::__cxx11::basic_string<char>*, std::vector<std::__cxx11::basic_string<char> > >; _Compare = main()::<lambda(const std::string&, const std::string&)>]’:\nahora.cpp:8:14:   required from here\n    8 |     std::sort(nombres.begin(), nombres.end(),\n      |     ~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n    9 |               [](const std::string& a, const std::string& b) {\n      |               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n   10 |                   return a.size() < b.size();\n      |                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~\n   11 |               });\n      |               ~~\nahora.cpp:8:14: error: template argument for ‘template<class _RAIter, class _Compare> void std::sort(_RAIter, _RAIter, _Compare)’ uses local type ‘main()::<lambda(const std::string&, const std::string&)>’\nahora.cpp:8:14: error:   trying to instantiate ‘template<class _RAIter, class _Compare> void std::sort(_RAIter, _RAIter, _Compare)’\nahora.cpp:12:22: error: ISO C++ forbids declaration of ‘nombre’ with no type [-fpermissive]\n   12 |     for (const auto& nombre : nombres) std::puts(nombre.c_str());\n      |                      ^~~~~~\nahora.cpp:12:31: warning: range-based ‘for’ loops only available with ‘-std=c++11’ or ‘-std=gnu++11’ [-Wc++11-extensions]\n   12 |     for (const auto& nombre : nombres) std::puts(nombre.c_str());\n      |                               ^~~~~~~\nahora.cpp:12:31: error: forming reference to reference type ‘std::vector<std::__cxx11::basic_string<char> >&’\nahora.cpp:12:57: error: request for member ‘c_str’ in ‘nombre’, which is of non-class type ‘const int’\n   12 |     for (const auto& nombre : nombres) std::puts(nombre.c_str());\n      |                                                         ^~~~~\n"
+    }
+  ]
+}

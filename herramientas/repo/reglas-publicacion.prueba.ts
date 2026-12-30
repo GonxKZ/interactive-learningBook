@@ -109,6 +109,10 @@ describe('defectosDePublicacion', () => {
       'fn suma::{closure#0}(_1: &mut {closure@pila.rs:22:71: 22:74}, _2: &i32) -> i32 {',
       '        _2 = map::<i32, {closure@pila.rs:22:71: 22:74}>(move _3, const ZeroSized: {closure@pila.rs:22:71: 22:74});',
       '        _7 = {closure@mi-modulo_2.rs:128:34: 131:6} { tope: move _8 };',
+      'fn bloque() -> {async block@pila.rs:2:61: 2:66} {',
+      '    let mut _3: {async closure@pila.rs:4:79: 4:93};',
+      '    debug x => (((*(_1.0: &mut {async closure body@pila.rs:4:94: 4:99})) as variant#3).0: u32);',
+      '    // {coroutine@pila.rs:1:36: 1:45 (#0)}',
     ].join('\n');
 
     it('no son correos', () => {
@@ -129,6 +133,9 @@ describe('defectosDePublicacion', () => {
       ['con el sitio a medias', '{closure@pila.rs:22:71}'],
       ['de otra persona', '{ana@pila.rs:22:71: 22:74}'],
       ['con algo delante del nombre', '{ana.closure@pila.rs:22:71: 22:74}'],
+      ['de otra persona, detrás de «async»', '{async ana@pila.rs:22:71: 22:74}'],
+      ['pegado a la clase de corutina', '{async block.ana@pila.rs:22:71: 22:74}'],
+      ['detrás del sitio de una corutina', '{coroutine@pila.rs:1:36: 1:45 ana@correo.es}'],
     ])('un correo %s sigue saltando', (_, texto) => {
       expect(defectosDePublicacion(archivo({ texto })).join()).toMatch(/correo\(s\)/);
     });

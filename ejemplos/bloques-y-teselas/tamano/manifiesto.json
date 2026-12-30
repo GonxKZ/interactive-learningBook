@@ -1,0 +1,42 @@
+{
+  "id": "bloques-y-teselas/tamano",
+  "titulo": "Los fallos según el lado de la tesela",
+  "archivos": [
+    "teselas.c",
+    "contar.sh",
+    "ley.sh"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Tres cachés de 8 KiB",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fno-tree-vectorize teselas.c -o teselas && sh contar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ocho vías"
+        }
+      },
+      "limites": {
+        "segundos": 1500,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "ley",
+      "titulo": "La mejor tesela de tres cachés",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fno-tree-vectorize teselas.c -o teselas && sh ley.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "32 KiB"
+        }
+      },
+      "limites": {
+        "segundos": 1500,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

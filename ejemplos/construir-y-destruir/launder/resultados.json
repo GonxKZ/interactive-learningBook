@@ -1,0 +1,58 @@
+{
+  "id": "construir-y-destruir/launder",
+  "huella": "82559dbe92f2e3932e0c8f7425017521985f57185bc2053f2a06ce9c699191a6",
+  "huellas": {
+    "manifiesto": "e244be4696886793e30711c7c178a6d809080cf50de2a3836837eac7380c3ba6",
+    "archivos": [
+      {
+        "nombre": "virtual.cpp",
+        "huella": "3894b554677fd5611a8b3941b99251286bd0317126a3e5e6ea2145e66041c20f"
+      },
+      {
+        "nombre": "constante.cpp",
+        "huella": "7edb190862d07920333dea026d0f5ce2dc0a195f2feb33f8b38f700129faf75e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:28:30.359Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "virtual",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 virtual.cpp -o virtual && ./virtual",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "apagada\npor su nombre: apagada\nstd::launder:  encendida\n",
+      "errores": ""
+    },
+    {
+      "id": "virtual-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 virtual.cpp -o virtual && ./virtual",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "apagada\npor su nombre: apagada\nstd::launder:  encendida\n",
+      "errores": ""
+    },
+    {
+      "id": "constante",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 constante.cpp -o constante && ./constante",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes: 3\nel puntero viejo: 5\nstd::launder:     5\n",
+      "errores": ""
+    },
+    {
+      "id": "constante-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 constante.cpp -o constante && ./constante",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes: 3\nel puntero viejo: 5\nstd::launder:     5\n",
+      "errores": ""
+    }
+  ]
+}

@@ -82,6 +82,65 @@
       .rollo > div {
         flex: none;
       }
+      /* La cabecera y la primera columna se quedan a la vista al desplazar la tabla. */
+      .pegada {
+        max-height: 8rem;
+        overflow: auto;
+      }
+      .pegada :is(thead th, th:first-child) {
+        position: sticky;
+        inset: 0 auto auto 0;
+        background: var(--fondo);
+      }
+      /* Se abre por el principio: el dibujo del final queda más abajo, a la altura del párrafo que sigue. */
+      .recorrido {
+        height: 5rem;
+        overflow-y: auto;
+      }
+      .recorrido svg {
+        display: block;
+        width: 100%;
+        height: 12rem;
+        stroke: var(--borde);
+      }
+      /* Un marco que no deja salir nada, con un trozo dentro que se desliza: un párrafo queda a medias, y se llega a él. */
+      .marco {
+        display: flex;
+        flex-direction: column;
+        height: 9rem;
+        overflow: hidden;
+        /* El trozo que se desliza acaba antes que el marco, y tapa él solo un renglón que cruza su borde. */
+        padding-block-end: 12px;
+      }
+      .marco > div {
+        flex: 0 1 auto;
+        overflow-y: auto;
+      }
+      .marco p {
+        max-width: 24ch;
+      }
+      .ultimo {
+        height: 4rem;
+        margin-block: 1rem 12rem;
+        overflow-y: auto;
+      }
+      .asoma {
+        height: calc(4rem + 9px);
+        margin-block-end: 12rem;
+        overflow-y: auto;
+      }
+      .asoma p {
+        height: 4rem;
+        margin: 0;
+      }
+      input {
+        min-height: 3rem;
+        padding: 0 8px;
+        border: 1px solid var(--borde);
+        font: inherit;
+        color: var(--texto);
+        background: var(--panel);
+      }
       button {
         display: block;
         width: 100%;
@@ -132,6 +191,39 @@
           </tbody>
         </table>
       </div>
+      <div class="pegada" tabindex="0" role="region" aria-label="Los registros, uno a uno">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Nombre</th>
+              <th scope="col">Cuántos bits tiene</th>
+              <th scope="col">Para qué se usa</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Contador</th>
+              <td>Treinta y dos</td>
+              <td>Dice cuál es la instrucción siguiente</td>
+            </tr>
+            <tr>
+              <th scope="row">Pila</th>
+              <td>Treinta y dos</td>
+              <td>Dice dónde acaba lo que se ha guardado</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h2>El recorrido de un dato</h2>
+      <div class="recorrido" tabindex="0" role="group" aria-label="Las rayas por las que pasa el dato">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 10H100M0 30H100M0 45H100M0 50H100M0 55H100M0 60H100M0 65H100M0 70H100M0 80H100" />
+        </svg>
+      </div>
+      <p>
+        El dato sale de la memoria, pasa por la caché y llega al registro. Al volver hace el mismo camino al
+        revés. Las rayas que siguen debajo de la ventanilla no pasan por aquí, porque ahí no se ven.
+      </p>
       <h2>Los accesos hechos</h2>
       <button type="button">Leer</button>
       <button type="button">Escribir</button>
@@ -144,6 +236,26 @@
           <button type="button">Escribe un 9</button>
           <button type="button">Lee un 9</button>
         </div>
+      </div>
+      <div class="marco">
+        <h2>Los pasos</h2>
+        <div tabindex="0" role="group" aria-label="Los pasos, uno debajo de otro">
+          <p>
+            Se copia el dato de la memoria a un registro, se suma con el de antes y se guarda en su sitio.
+          </p>
+          <p>Después se mira si queda alguno por sumar. Si queda, se vuelve a empezar por el primer paso.</p>
+        </div>
+      </div>
+      <!-- El campo no se ve hasta que se desliza, y en su sitio no hay nada: eso no es estar escondido. -->
+      <div class="ultimo" tabindex="0" role="group" aria-label="El último dato">
+        <p>El último dato lo escribes tú. Puede ser cualquier número de los que caben en un registro.</p>
+        <p>Si no cabe, se queda como estaba.</p>
+        <label>Tu dato <input type="text" value="80" /></label>
+      </div>
+      <!-- De este solo asoma el borde de arriba, que no llega a su letra. -->
+      <div class="asoma" tabindex="0" role="group" aria-label="Otro dato">
+        <p>Y otro más.</p>
+        <label>Otro dato <input type="text" value="81" /></label>
       </div>
     </main>
   </body>

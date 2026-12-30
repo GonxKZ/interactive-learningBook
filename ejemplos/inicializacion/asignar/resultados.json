@@ -1,0 +1,49 @@
+{
+  "id": "inicializacion/asignar",
+  "huella": "86ccccda67ff84caf2d18c43dd4c9546949d2ffcc34f3e13fc78feaa48352ae8",
+  "huellas": {
+    "manifiesto": "3ca2e0e03460ad20e6c6e7222bdcf2afa2416ceaa57cb245710966583a6306d5",
+    "archivos": [
+      {
+        "nombre": "orden.cpp",
+        "huella": "650944f293f55e77b8ca4f3b4adc22e87ff8aaafbbd7f725cb8e4e077946e24a"
+      },
+      {
+        "nombre": "cadena.cpp",
+        "huella": "cca3bb78d2e0d681f40499ad646b49055f689dd6d24164348798bfcc4949fced"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:15:53.421Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "orden",
+      "orden": "g++ -std=c++23 -Wall -Wextra orden.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "calcula el valor\nbusca el sitio\n",
+      "errores": ""
+    },
+    {
+      "id": "orden-14",
+      "orden": "g++ -std=c++14 orden.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "busca el sitio\ncalcula el valor\n",
+      "errores": ""
+    },
+    {
+      "id": "cadena",
+      "orden": "g++ -std=c++23 -Wall -Wextra cadena.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "70 5\nnadie 0 3\n",
+      "errores": ""
+    }
+  ]
+}

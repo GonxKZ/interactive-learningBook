@@ -1,0 +1,77 @@
+{
+  "id": "asincronia/atasco",
+  "titulo": "Una tarea que no deja pasar a las demás",
+  "archivos": [
+    "atasco.py",
+    "cuentas.py"
+  ],
+  "pasos": [
+    {
+      "id": "atascada",
+      "titulo": "Con una llamada que bloquea",
+      "orden": "python3 atasco.py atascada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "resumen: 23"
+        }
+      }
+    },
+    {
+      "id": "aparte",
+      "titulo": "La misma llamada, en otro hilo",
+      "orden": "python3 atasco.py aparte",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "resumen: 23"
+        }
+      }
+    },
+    {
+      "id": "aviso",
+      "titulo": "Lo que dice asyncio en modo de depuración",
+      "orden": "python3 atasco.py atascada depura 2>&1 | grep -oE \"Executing <Task [a-z]+ name=.[^ ]+|took [0-9.]+ seconds\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "took 0."
+        }
+      }
+    },
+    {
+      "id": "cuenta",
+      "titulo": "Una cuenta larga, de un tirón",
+      "orden": "python3 cuentas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cuenta hecha"
+        }
+      }
+    },
+    {
+      "id": "cede",
+      "titulo": "La misma cuenta, cediendo el turno",
+      "orden": "python3 cuentas.py cede",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cuenta hecha"
+        }
+      }
+    },
+    {
+      "id": "hilo",
+      "titulo": "La misma cuenta, en otro hilo",
+      "orden": "python3 cuentas.py hilo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tic 4\ncuenta hecha"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

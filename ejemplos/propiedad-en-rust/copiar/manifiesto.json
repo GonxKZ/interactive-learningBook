@@ -1,0 +1,42 @@
+{
+  "id": "propiedad-en-rust/copiar",
+  "titulo": "Copiarse solo, clonarse a mano y no poder",
+  "archivos": [
+    "copy-con-vec.rs",
+    "copy-con-drop.rs",
+    "clonar.rs",
+    "testigo.rs"
+  ],
+  "pasos": [
+    {
+      "id": "copy-con-vec",
+      "titulo": "Pedir Copy con un vector dentro",
+      "orden": "rustc --edition 2024 copy-con-vec.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0204]"
+      }
+    },
+    {
+      "id": "copy-con-drop",
+      "titulo": "Pedir Copy con un destructor",
+      "orden": "rustc --edition 2024 copy-con-drop.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0184]"
+      }
+    },
+    {
+      "id": "clonar",
+      "titulo": "Clonar un millón de bytes",
+      "orden": "rustc --edition 2024 clonar.rs && ./clonar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ahora, a.clone()\n    [pide 1000000 bytes]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

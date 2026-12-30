@@ -1,0 +1,21 @@
+{
+  "id": "semantica-de-valor/descriptor-repetido",
+  "titulo": "Dos descriptores para el mismo archivo",
+  "archivos": [
+    "repetir.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Repetir con dup y abrir aparte",
+      "orden": "g++ -std=c++23 -Wall -Wextra repetir.cpp -o repetir && ./repetir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "otro lee def"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

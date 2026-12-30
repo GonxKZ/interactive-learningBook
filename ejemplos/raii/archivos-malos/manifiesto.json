@@ -1,0 +1,41 @@
+{
+  "id": "raii/archivos-malos",
+  "titulo": "Cien archivos que no se cierran",
+  "archivos": [
+    "leer.c"
+  ],
+  "pasos": [
+    {
+      "id": "con-tope",
+      "titulo": "Con 64 archivos abiertos como mucho",
+      "orden": "gcc -std=c23 -Wall -Wextra leer.c -o leer && (ulimit -n 64; ./leer)",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "motivo: Too many open files"
+        }
+      }
+    },
+    {
+      "id": "con-vigilante",
+      "titulo": "Con AddressSanitizer y sin tope",
+      "orden": "gcc -std=c23 -g -fsanitize=address leer.c -o leer && ./leer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "buena.part: 1000"
+        }
+      }
+    },
+    {
+      "id": "analizador",
+      "titulo": "El análisis de GCC",
+      "orden": "gcc -std=c23 -fanalyzer -fno-diagnostics-show-caret -c leer.c",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wanalyzer-fd-leak]"
+      }
+    }
+  ],
+  "determinista": true
+}

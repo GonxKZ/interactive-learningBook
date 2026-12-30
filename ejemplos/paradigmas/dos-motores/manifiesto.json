@@ -1,0 +1,21 @@
+{
+  "id": "paradigmas/dos-motores",
+  "titulo": "La misma expresión regular en dos motores",
+  "archivos": [
+    "buscar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "buscar",
+      "titulo": "Preguntar a los dos",
+      "orden": "bash buscar.sh 2>&1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "grep -P termina con 2"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

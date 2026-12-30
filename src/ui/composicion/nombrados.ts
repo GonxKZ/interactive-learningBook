@@ -5,16 +5,14 @@
 import { soloConPagina } from '#aplicacion/busqueda/con-pagina.ts';
 import { escenasDelRegistro, nombrarLibro } from '#aplicacion/busqueda/nombrados.ts';
 import type { Nombrado } from '#aplicacion/busqueda/nombrados.ts';
-import { abrirBiblioteca } from '#infra/biblioteca/biblioteca.ts';
-import { abrirContenido } from '#infra/contenido/contenido.ts';
 import { registroSinDefectos } from '#ui/laboratorio/registro.ts';
+import { abrirLibro } from './libro.ts';
 
 let nombrados: Promise<readonly Nombrado[]> | undefined;
 
 export function nombradosDelSitio(): Promise<readonly Nombrado[]> {
   const leer = async (): Promise<readonly Nombrado[]> => {
-    const biblioteca = await abrirBiblioteca();
-    const libro = { biblioteca, contenido: await abrirContenido(biblioteca) };
+    const libro = await abrirLibro();
     const paginas = Object.keys(import.meta.glob('/src/pages/**/*.astro'));
     return soloConPagina(nombrarLibro(libro, escenasDelRegistro(registroSinDefectos())), paginas);
   };

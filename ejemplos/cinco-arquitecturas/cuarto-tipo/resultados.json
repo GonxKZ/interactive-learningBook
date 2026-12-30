@@ -1,0 +1,49 @@
+{
+  "id": "cinco-arquitecturas/cuarto-tipo",
+  "huella": "9b66b8ac4a36289b87bfafd0df62491d635e3992810a4f3333bfe72c1d964cd4",
+  "huellas": {
+    "manifiesto": "41bd83985edb2944e87eed10336381c0e92ea407562160e35951a6166ea35541",
+    "archivos": [
+      {
+        "nombre": "tres.cpp",
+        "huella": "7255722eb312cbde26c850d6a67975e5613f864e54abcc11df430f45f3134183"
+      },
+      {
+        "nombre": "casi.cpp",
+        "huella": "7532b8685acab249cdf197df75a5bf9f0c19f0de9dd7e87497af2aebb24e4a10"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:51:34.057Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tres",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror tres.cpp -o tres && ./tres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "chispa    área  1.00, pesa true\nhumo      área 12.56, pesa false\nmetralla  área  4.00, pesa true\n",
+      "errores": ""
+    },
+    {
+      "id": "no-compila",
+      "orden": "g++ -std=c++23 -DGOTA tres.cpp -o tres 2> dice; grep -c 'error:' dice > cuantos; grep -oE 'const (Gota|Humo|Chispa|Metralla)&>' dice | sort -u; grep -oE '^tres.cpp:[0-9]+' dice | sort -u",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "const Gota&>\ntres.cpp:21\n",
+      "errores": ""
+    },
+    {
+      "id": "casi",
+      "orden": "g++ -std=c++23 -DGOTA -Wall -Wextra -Wpedantic -Werror casi.cpp -o casi && ./casi",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "chispa    área  1.00, pesa true\nmetralla  área  2.00, pesa true\n",
+      "errores": ""
+    }
+  ]
+}

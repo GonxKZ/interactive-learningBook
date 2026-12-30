@@ -1,0 +1,21 @@
+{
+  "id": "concurrencia-y-paralelismo/fibras",
+  "titulo": "Trabajos que se esperan unos a otros en un solo hilo",
+  "archivos": [
+    "fibras.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "fotograma",
+      "titulo": "Un fotograma con tres animaciones",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wno-clobbered fibras.cpp -o fibras && ./fibras",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fibras creadas: 2, hilos: 1"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

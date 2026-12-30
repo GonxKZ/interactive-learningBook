@@ -5,6 +5,7 @@ import {
   leerTemaGuardado,
   siguienteTema,
 } from '#aplicacion/lectura/preferencias.ts';
+import { hayDialogoEncima } from './encima.ts';
 
 const raiz = document.documentElement;
 
@@ -33,7 +34,7 @@ document.addEventListener('keydown', (evento) => {
     etiqueta: foco?.tagName ?? null,
     editable: foco?.isContentEditable === true,
   });
-  if (ignorar || evento.defaultPrevented || evento.key.toLowerCase() !== 't') return;
+  if (ignorar || evento.defaultPrevented || evento.key.toLowerCase() !== 't' || hayDialogoEncima()) return;
   evento.preventDefault();
   cambiarTema();
 });

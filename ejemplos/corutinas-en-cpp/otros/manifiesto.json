@@ -1,0 +1,33 @@
+{
+  "id": "corutinas-en-cpp/otros",
+  "titulo": "En Python y en Rust",
+  "archivos": [
+    "fichas.py",
+    "estados.rs"
+  ],
+  "pasos": [
+    {
+      "id": "python",
+      "titulo": "Un generador parado",
+      "orden": "python3 fichas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "parado en la línea"
+        }
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "Lo que ocupa una función async",
+      "orden": "rustc --edition 2024 estados.rs -o estados && ./estados",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

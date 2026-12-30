@@ -1,0 +1,24 @@
+{
+  "id": "dibujar-menos/escuadrones",
+  "titulo": "Diez mil aviones que casi siempre son cien escuadrones",
+  "archivos": [
+    "escuadrones.py"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Lo que se mueve de cerca y de lejos",
+      "orden": "python3 escuadrones.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "los mismos aviones y las mismas averías"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    }
+  ],
+  "determinista": true
+}

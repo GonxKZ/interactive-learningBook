@@ -33,6 +33,8 @@ import {
   quitarFondosDeImpresion,
   saltosAnotados,
 } from './en-pagina.ts';
+import { fotografiar } from './foto.ts';
+import { conPlazo } from './plazo.ts';
 import type { Salto } from './en-pagina.ts';
 import { medir } from './medidor.ts';
 
@@ -257,13 +259,16 @@ function franjas(
 }
 
 async function capturar(pagina: Page, caja: Caja, estilo: string): Promise<Buffer> {
-  return pagina.screenshot({
-    clip: { x: caja.x, y: caja.y, width: caja.ancho, height: caja.alto },
-    fullPage: true,
-    animations: 'disabled',
-    caret: 'hide',
-    style: estilo,
-  });
+  return fotografiar(({ timeout }) =>
+    pagina.screenshot({
+      clip: { x: caja.x, y: caja.y, width: caja.ancho, height: caja.alto },
+      fullPage: true,
+      animations: 'disabled',
+      caret: 'hide',
+      style: estilo,
+      timeout,
+    }),
+  );
 }
 
 /**
@@ -342,15 +347,18 @@ async function recortar(
   return codificarPng(marcar(imagen, relativas, MAGENTA, 2));
 }
 
-export async function auditarCondicion(
+/** Una mesa grande, en una máquina ocupada, pasa de dos minutos. Caben dos veces en el plazo de la prueba, que es de veinte. */
+const PLAZO = 480_000;
+
+export function auditarCondicion(
   navegador: Browser,
   pagina: string,
   condicion: Condicion,
   opciones: OpcionesDeCondicion,
 ): Promise<ResultadoDeCondicion> {
-  const inicio = Date.now();
-  const contexto = await nuevoContexto(navegador, condicion);
-  try {
+  const abrirContexto = (): Promise<BrowserContext> => nuevoContexto(navegador, condicion);
+  return conPlazo(PLAZO, abrirContexto, async (contexto) => {
+    const inicio = Date.now();
     const pestana = await contexto.newPage();
     const vigia = vigilar(pestana, opciones.origen);
     await vigia.cortarAjenas();
@@ -400,7 +408,5 @@ export async function auditarCondicion(
       archivoUsado: [...excusados.archivoUsado],
       milisegundos: Date.now() - inicio,
     };
-  } finally {
-    await contexto.close();
-  }
+  });
 }

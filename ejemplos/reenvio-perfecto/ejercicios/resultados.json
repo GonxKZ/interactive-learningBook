@@ -1,0 +1,102 @@
+{
+  "id": "reenvio-perfecto/ejercicios",
+  "huella": "bd9c583f4bba9c5ac3a4bb13eebb4a423e454e4675caeada7fbc53ea8bca3609",
+  "huellas": {
+    "manifiesto": "12e444c40b159c6e456093e216c83890aa610a99753e11f364e089913a1dd0ef",
+    "archivos": [
+      {
+        "nombre": "maleta.hpp",
+        "huella": "fb54f99bdd42c905d7a91e821fe40f1a5b1c4f08761bece1440ae4338669e7ee"
+      },
+      {
+        "nombre": "seis.cpp",
+        "huella": "a4d156ced4a7a36057d1cef5639f2bf1a8eaec29de256b0a2d32fdd58fe72fd8"
+      },
+      {
+        "nombre": "apuntar.cpp",
+        "huella": "431ae4dbd0546d51d53440f5be4ce8698138b1a128a7b5a73e606377559256f7"
+      },
+      {
+        "nombre": "cronometro.cpp",
+        "huella": "cd85a26d3566ba88967284746dc8c983622ec6e7bfa6fcd80911ad22e1a7ba6f"
+      },
+      {
+        "nombre": "guardar.cpp",
+        "huella": "9190e5fe5f04c11e600ff5048200ac6fb190f02c078a2f287edc25ca5ddb3c68"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:54:07.104Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "seis",
+      "orden": "g++ -std=c++23 -Wall -Wextra seis.cpp -o seis && ./seis",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "seis-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra seis.cpp -o seis && ./seis",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "apuntar",
+      "orden": "g++ -std=c++23 -Wall -Wextra apuntar.cpp -o apuntar && ./apuntar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ana [7, 9, 4] true\n",
+      "errores": ""
+    },
+    {
+      "id": "apuntar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra apuntar.cpp -o apuntar && ./apuntar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ana [7, 9, 4] true\n",
+      "errores": ""
+    },
+    {
+      "id": "cronometro",
+      "orden": "g++ -std=c++23 -Wall -Wextra cronometro.cpp -o cronometro && ./cronometro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Marta! 1\n",
+      "errores": ""
+    },
+    {
+      "id": "cronometro-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cronometro.cpp -o cronometro && ./cronometro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Marta! 1\n",
+      "errores": ""
+    },
+    {
+      "id": "guardar",
+      "orden": "g++ -std=c++23 -Wall -Wextra guardar.cpp -o guardar && ./guardar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "T const&\n  variable:  copiada \n  temporal:  copiada \n  std::move: copiada \npor valor\n  variable:  copiada movida \n  temporal:  movida \n  std::move: movida movida \nreenviando\n  variable:  copiada \n  temporal:  movida \n  std::move: movida \n",
+      "errores": ""
+    },
+    {
+      "id": "guardar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra guardar.cpp -o guardar && ./guardar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "T const&\n  variable:  copiada \n  temporal:  copiada \n  std::move: copiada \npor valor\n  variable:  copiada movida \n  temporal:  movida \n  std::move: movida movida \nreenviando\n  variable:  copiada \n  temporal:  movida \n  std::move: movida \n",
+      "errores": ""
+    }
+  ]
+}

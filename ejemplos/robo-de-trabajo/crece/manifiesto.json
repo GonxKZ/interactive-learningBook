@@ -1,0 +1,25 @@
+{
+  "id": "robo-de-trabajo/crece",
+  "titulo": "Una cola que crece",
+  "archivos": [
+    "crece.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "crece",
+      "titulo": "Tres millones de tareas en una cola que empieza con cuatro casillas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra crece.cpp -o crece && ./crece",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "hechas una vez 3000000 de 3000000"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

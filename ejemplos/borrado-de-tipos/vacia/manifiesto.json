@@ -1,0 +1,32 @@
+{
+  "id": "borrado-de-tipos/vacia",
+  "titulo": "Un botón al que quizá nadie escucha",
+  "determinista": true,
+  "archivos": [
+    "boton.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "boton",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra boton.cpp -o boton && ./boton",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "guardado\nbad_function_call"
+        }
+      }
+    },
+    {
+      "id": "boton-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra boton.cpp -o boton && ./boton",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "guardado\nbad_function_call"
+        }
+      }
+    }
+  ]
+}

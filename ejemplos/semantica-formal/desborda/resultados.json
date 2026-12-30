@@ -1,0 +1,42 @@
+{
+  "id": "semantica-formal/desborda",
+  "huella": "2215b44727a5c3e762fff88bc1a3a95443455c4cb6b2116528dc1826aaf44a21",
+  "huellas": {
+    "manifiesto": "1996af4efcf1396aa034614524f58791b477353c334868c07a68c8d788e3142a",
+    "archivos": [
+      {
+        "nombre": "leyes.ts",
+        "huella": "05833375e23bf23bb23e64703649178e6d34f94a433ff69cc321b71ae8ab4075"
+      },
+      {
+        "nombre": "tres.rs",
+        "huella": "ad78abcf16a8b34bd80f05a370f9c39ba1b497d856ef7baf74aa9ee9cf538c8e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:14:36.408Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "leyes",
+      "orden": "node leyes.ts",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                             estricta              con tope              modular\nx + y == y + x               sí                    sí                    sí\nx * y == y * x               sí                    sí                    sí\n(x + y) + z == x + (y + z)   sí                    sí                    sí\n(x * y) * z == x * (y * z)   falta un lado, 0 2 2  sí                    sí\nx * (y + z) == x * y + x * z falta un lado, 0 1 3  sí                    sí\n(x + y) - y == x             falta un lado, 1 3 0  no: 0 y 1, con 1 3 0  sí\nx + 1 > x                    falta un lado, 3 0 0  no: 0 y 1, con 3 0 0  no: 0 y 1, con 3 0 0\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc tres.rs && ./tres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "estricta: None\ncon tope: 9223372036854775807\nmodular:  -9223372036854775808\n",
+      "errores": ""
+    }
+  ]
+}

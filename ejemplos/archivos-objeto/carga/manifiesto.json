@@ -1,0 +1,23 @@
+{
+  "id": "archivos-objeto/carga",
+  "titulo": "Ejecutar un objeto sin enlazarlo",
+  "archivos": [
+    "carga.c",
+    "fisica.c",
+    "particulas.h"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cargar `fisica.o` y llamar a `avanza`",
+      "orden": "clang -std=c23 -O2 -c fisica.c\ngcc -std=c23 -Wall -Wextra carga.c -lm -o carga && ./carga",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pasos dados: 3"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

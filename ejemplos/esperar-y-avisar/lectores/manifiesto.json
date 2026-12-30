@@ -1,0 +1,22 @@
+{
+  "id": "esperar-y-avisar/lectores",
+  "titulo": "Un escritor entre muchos lectores",
+  "archivos": [
+    "lectores.h",
+    "esperando.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cuánto tarda en entrar quien escribe",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra esperando.cpp -o esperando && ./esperando",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^std::shared_mutex +en un segundo no ha entrado$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

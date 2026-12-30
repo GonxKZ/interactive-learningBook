@@ -1,0 +1,38 @@
+{
+  "id": "historia-de-cpp/sin-copiar",
+  "huella": "c5172b8668545546ab3ebe95e2f6740f8a2ac29a88f741403d736ba390102f09",
+  "huellas": {
+    "manifiesto": "81b7b10efae8e9971a4a187dec1044cff3a96ae0b144cc81c649a819aac2abb9",
+    "archivos": [
+      {
+        "nombre": "cerrojo.cpp",
+        "huella": "16cb0a33bcce5d3f3ee54421b0a34f19b02d58b804904dccad958a67b7efff21"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:52:58.002Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "catorce",
+      "orden": "g++ -std=c++14 -Wall -Wextra cerrojo.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cerrojo.cpp: In function ‘Cerrojo cerrar(int)’:\ncerrojo.cpp:10:12: error: use of deleted function ‘Cerrojo::Cerrojo(const Cerrojo&)’\n   10 |     return Cerrojo(puerta);\n      |            ^~~~~~~~~~~~~~~\ncerrojo.cpp:6:5: note: declared here\n    6 |     Cerrojo(const Cerrojo&) = delete;\n      |     ^~~~~~~\ncerrojo.cpp:10:12: note: use ‘-fdiagnostics-all-candidates’ to display considered candidates\n   10 |     return Cerrojo(puerta);\n      |            ^~~~~~~~~~~~~~~\ncerrojo.cpp: In function ‘int main()’:\ncerrojo.cpp:14:27: error: use of deleted function ‘Cerrojo::Cerrojo(const Cerrojo&)’\n   14 |     Cerrojo mio = cerrar(3);\n      |                           ^\ncerrojo.cpp:6:5: note: declared here\n    6 |     Cerrojo(const Cerrojo&) = delete;\n      |     ^~~~~~~\ncerrojo.cpp:14:27: note: use ‘-fdiagnostics-all-candidates’ to display considered candidates\n   14 |     Cerrojo mio = cerrar(3);\n      |                           ^\n"
+    },
+    {
+      "id": "diecisiete",
+      "orden": "g++ -std=c++17 -Wall -Wextra cerrojo.cpp -o cerrojo && ./cerrojo && clang++ -std=c++17 -Wall -Wextra cerrojo.cpp -o cerrojo && ./cerrojo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cerrada la 3\ncerrada la 3\n",
+      "errores": ""
+    }
+  ]
+}

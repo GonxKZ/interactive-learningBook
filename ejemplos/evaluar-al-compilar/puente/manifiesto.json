@@ -1,0 +1,28 @@
+{
+  "id": "evaluar-al-compilar/puente",
+  "titulo": "De una función constexpr a una consteval",
+  "archivos": [
+    "puente.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "clang",
+      "titulo": "En Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c puente.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call to consteval function 'doble' is not a constant expression"
+      }
+    },
+    {
+      "id": "gcc",
+      "titulo": "En GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c puente.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "‘n’ is not a constant expression"
+      }
+    }
+  ],
+  "determinista": true
+}

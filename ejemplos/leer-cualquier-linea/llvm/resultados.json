@@ -1,0 +1,46 @@
+{
+  "id": "leer-cualquier-linea/llvm",
+  "huella": "d29b61ebd0b4cbecdccf5309eb517c40aa6303b4a7922c9c3645b60c62e0587b",
+  "huellas": {
+    "manifiesto": "6e73573dbce9488bdd6bf7b5741accff9a07aa7bfd929c21782672fe2e04779a",
+    "archivos": [
+      {
+        "nombre": "referencia.cpp",
+        "huella": "84daacc9642393e4d73571aa0067f37a86abdf03ee868ea43e42cfdb84a1ab6c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:33:48.673Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "funciona",
+      "orden": "g++ -std=c++23 -Wall -Wextra referencia.cpp -o referencia && ./referencia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "42\n",
+      "errores": ""
+    },
+    {
+      "id": "funciona-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra referencia.cpp -o referencia && ./referencia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "42\n",
+      "errores": ""
+    },
+    {
+      "id": "temporal",
+      "orden": "g++ -std=c++23 -g -fsanitize=address -DTEMPORAL referencia.cpp -o temporal && ./temporal 2>&1 | grep -oE 'stack-use-after-scope|#[0-2] .*' | head -n 4",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "stack-use-after-scope\n#0 ‹A› in operator() referencia.cpp:35\n#1 ‹A+0x3d3› in callback_fn<main()::<lambda(int)> > referencia.cpp:17\n#2 ‹A+0x8d35› in function_ref<int (int)>::operator()(int) const referencia.cpp:28\n",
+      "errores": ""
+    }
+  ]
+}

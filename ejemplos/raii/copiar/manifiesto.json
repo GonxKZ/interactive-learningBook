@@ -1,0 +1,34 @@
+{
+  "id": "raii/copiar",
+  "titulo": "Copiar un archivo",
+  "archivos": [
+    "copiar.c",
+    "descriptor.hpp",
+    "copiar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "en-c",
+      "titulo": "En C, con goto",
+      "orden": "gcc -std=c23 -Wall -Wextra copiar.c -o copiar && ./copiar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-1"
+        }
+      }
+    },
+    {
+      "id": "en-cpp",
+      "titulo": "En C++, sin goto",
+      "orden": "g++ -std=c++23 -Wall -Wextra copiar.cpp -o copiar && ./copiar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "copiado en copia.txt"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

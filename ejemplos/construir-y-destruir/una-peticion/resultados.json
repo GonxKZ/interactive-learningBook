@@ -1,0 +1,29 @@
+{
+  "id": "construir-y-destruir/una-peticion",
+  "huella": "a779821d50ab4f758102735876fe4b0af4c8409a1dfd33e699309709bcf9c5a1",
+  "huellas": {
+    "manifiesto": "9a786a005e2956fbc9fea2d619509210e9e1bf9819081bdc08abaa7eab51c01a",
+    "archivos": [
+      {
+        "nombre": "tres.cpp",
+        "huella": "d5ed0f086994618740ee684f0a122bd8d9258177106793a6d0486bec4882f52b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:25:13.302Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra tres.cpp -o tres && ./tres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nace con x = 1\nmuere con x = 1\nnace con x = 2\nmuere con x = 2\nnace con x = 3\nmuere con x = 3\npeticiones de memoria: 1\n",
+      "errores": ""
+    }
+  ]
+}

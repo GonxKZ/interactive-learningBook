@@ -1,0 +1,245 @@
+/*
+ * Una columna con los nombres y, a su lado, el tiempo. Todo lo que hay en él se coloca en instantes, y `--u` es lo que mide
+ * uno. El corte y el frente cruzan todos los renglones, así que los renglones tienen un alto fijo.
+ */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .gracia {
+    --letra: 0.6875rem;
+    --nombres: 2.25rem;
+    --regla: 1rem;
+    --texto: 1.75rem;
+    --leyenda: 1rem;
+    --entre: 4px;
+    --u: calc((100cqi - var(--nombres)) / var(--instantes));
+    --renglon: clamp(
+      24px,
+      (var(--alto-de-dibujo, 24rem) - var(--regla) - var(--texto) - var(--leyenda) - 8 * var(--entre)) /
+        (var(--hilos) + 2),
+      2.25rem
+    );
+
+    position: relative;
+    display: grid;
+    gap: var(--entre);
+    grid-template-columns: minmax(0, 1fr);
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .gracia,
+  .gracia * {
+    box-sizing: border-box;
+  }
+
+  .gracia :where(b, i, small, p) {
+    margin: 0;
+    font-size: inherit;
+    font-style: normal;
+    font-weight: inherit;
+  }
+
+  .gracia :where(small) {
+    color: var(--tinta-secundaria);
+    font-size: var(--letra);
+  }
+
+  /* — La regla ————————————————————————————————————————————————————————————————— */
+
+  .gracia__regla {
+    position: relative;
+    block-size: var(--regla);
+    margin-inline-start: var(--nombres);
+    font-family: var(--letra-codigo);
+  }
+
+  .gracia__regla > :is(small, b) {
+    position: absolute;
+    display: grid;
+    inset-block: 0;
+    inset-inline-start: calc((var(--desde) + 0.5) * var(--u));
+    place-items: center;
+    min-inline-size: 1rem;
+    font-size: var(--letra);
+    line-height: 1;
+    translate: -50%;
+  }
+
+  .gracia__regla > b {
+    border-radius: 2px;
+    background: var(--tinta);
+    color: var(--papel-elevado);
+    font-weight: var(--peso-fuerte);
+    print-color-adjust: exact;
+  }
+
+  /* — Los renglones ———————————————————————————————————————————————————————————————— */
+
+  .gracia__renglon {
+    display: grid;
+    grid-template-columns: var(--nombres) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .gracia__renglon > div {
+    position: relative;
+    block-size: var(--renglon);
+    border-block-end: 1px solid var(--linea);
+  }
+
+  .gracia__lectura {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--desde) * var(--u));
+    inline-size: calc(var(--mide) * var(--u));
+    min-block-size: 24px;
+    border: 1.5px dashed var(--linea-firme);
+    border-radius: 3px;
+  }
+
+  /* Al empezar se cierra el corchete de la izquierda, y al acabar, el de la derecha. */
+  .gracia__lectura:not([data-va='por-empezar']) {
+    border-style: solid dashed solid solid;
+    border-color: var(--tinta);
+    border-inline-end-color: var(--linea-firme);
+  }
+
+  .gracia__lectura[data-va='acabada'] {
+    border-inline-end-color: var(--tinta);
+    border-inline-end-style: solid;
+  }
+
+  .gracia__lectura[data-abierta] {
+    border-inline-end: 0;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  /* — Lo que se ha barrido ———————————————————————————————————————————————————————————— */
+
+  .gracia__renglon i {
+    position: absolute;
+    inset-block: 3px 4px;
+    inset-inline-start: calc(var(--desde) * var(--u));
+    inline-size: calc(var(--mide) * var(--u));
+    pointer-events: none;
+    print-color-adjust: exact;
+  }
+
+  .gracia [data-como='antes'] {
+    background: repeating-linear-gradient(-45deg, var(--linea-firme) 0 1px, transparent 1px 4px);
+  }
+
+  .gracia [data-como='espera'] {
+    background: var(--tinta);
+  }
+
+  .gracia [data-como='nuevos'] {
+    border: 1.5px solid var(--acento);
+    background: var(--acento-suave);
+  }
+
+  /* — Los precios ————————————————————————————————————————————————————————————————— */
+
+  .gracia__renglon > b {
+    grid-column: 2;
+    block-size: var(--texto);
+    padding-block-start: 2px;
+    font-size: var(--letra);
+  }
+
+  /* — El corte y el frente ———————————————————————————————————————————————————————————— */
+
+  /* Desde la regla hasta los precios viejos, sin llegar a lo que hay escrito debajo. */
+  .gracia__cortes {
+    position: absolute;
+    block-size: calc((var(--hilos) + 2) * (var(--renglon) + var(--entre)));
+    inset-block-start: var(--regla);
+    inset-inline: var(--nombres) 0;
+    pointer-events: none;
+  }
+
+  .gracia__cortes > i {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--desde) * var(--u));
+    border-inline-start: 1px solid var(--linea-firme);
+    print-color-adjust: exact;
+  }
+
+  .gracia__cortes > .gracia__corte {
+    border-inline-start: 2px dashed var(--acento);
+    translate: -1px;
+  }
+
+  .gracia__cortes > .gracia__corte[data-hecho] {
+    border-inline-start: 3px solid var(--acento);
+    translate: -1.5px;
+  }
+
+  /* Una cuña, para que se vea dónde está sin buscarlo en la regla. */
+  .gracia__corte::before {
+    position: absolute;
+    inset-block-start: -1px;
+    inset-inline-start: 0;
+    inline-size: 11px;
+    block-size: 7px;
+    background: var(--acento);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    content: '';
+    print-color-adjust: exact;
+    translate: calc(-50% - 1.5px);
+  }
+
+  /* De la última en salir, por el renglón en que está, al fin de los precios viejos. */
+  .gracia__cortes > .gracia__ultimo {
+    --paso: calc(var(--renglon) + var(--entre));
+
+    block-size: calc((var(--hilos) - var(--suyo)) * var(--paso) + var(--entre));
+    inset-block: calc((var(--suyo) + 1) * var(--paso) - 4px) auto;
+    border-inline-start: 2px dotted var(--tinta);
+    translate: -2px;
+  }
+
+  /* — La leyenda ————————————————————————————————————————————————————————————————— */
+
+  .gracia__leyenda {
+    display: flex;
+    justify-content: space-between;
+    block-size: var(--leyenda);
+  }
+
+  .gracia__leyenda > small {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  .gracia__leyenda i {
+    inline-size: 14px;
+    block-size: 10px;
+    print-color-adjust: exact;
+  }
+
+  /* Con la letra al doble en un teléfono, el dibujo crece menos que la letra y se desliza hacia los lados. */
+  @container vista (max-width: 12rem) {
+    .gracia {
+      --letra: 15px;
+      --nombres: 50px;
+      --regla: 20px;
+      --texto: 38px;
+      --leyenda: 22px;
+      --u: 13px;
+      --renglon: 32px;
+
+      inline-size: calc(var(--nombres) + var(--instantes) * var(--u));
+      font-size: 16px;
+    }
+
+    .gracia__regla > :is(small, b) {
+      min-inline-size: 22px;
+    }
+  }
+}

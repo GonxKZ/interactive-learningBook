@@ -1,0 +1,43 @@
+{
+  "id": "compilacion-jit/una-vez",
+  "titulo": "Un método que se llama una sola vez",
+  "archivos": [
+    "UnaVez.java"
+  ],
+  "pasos": [
+    {
+      "id": "compila",
+      "titulo": "Se compila igual",
+      "orden": "javac UnaVez.java && java -Xbatch -XX:+PrintCompilation UnaVez | grep -E 'UnaVez|^[0-9]+$' | sed 's/^ *[0-9]*  *\\([0-9]*  .*UnaVez\\)/\\1/'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "UnaVez::main @ 4"
+        }
+      }
+    },
+    {
+      "id": "bytecodes",
+      "titulo": "El byte 4 de main",
+      "orden": "javap -c UnaVez | sed -n '/void main/,/getstatic/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "goto"
+        }
+      }
+    },
+    {
+      "id": "acaba",
+      "titulo": "Lo que pasa al acabar el bucle",
+      "orden": "java -Xbatch -Xlog:deoptimization=debug:stdout:none UnaVez | sed 's/ pc=.*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "unstable_if"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

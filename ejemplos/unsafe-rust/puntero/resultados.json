@@ -1,0 +1,50 @@
+{
+  "id": "unsafe-rust/puntero",
+  "huella": "8a8083d5715fed0c74f6ccc7fca62ce1a18a1eae1510cdea49cbed1cc08c38e1",
+  "huellas": {
+    "manifiesto": "37fc750eb92ec9b508e930e21cda913f0155c953cea9be4d8cebdf8a695520f6",
+    "archivos": [
+      {
+        "nombre": "lejos.rs",
+        "huella": "342f4f181314d36ffa21d808640d2d4f40620b284cd8b202323d0b77177336d8"
+      },
+      {
+        "nombre": "entero.rs",
+        "huella": "637a1ebed800cfcf3d8173f5649ba586207ab357595e6df0b1cb451898d7be2e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:04:28.879Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "miri": "miri de rustc 1.103.0-nightly (7e1da703d 2026-12-22)",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "rustc --edition 2024 -O lejos.rs -o l && rustc --edition 2024 -O entero.rs -o e && ./l && ./e",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false\ntrue\n7\n",
+      "errores": ""
+    },
+    {
+      "id": "lejos",
+      "orden": "miri lejos.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error: Undefined Behavior: in-bounds pointer arithmetic failed: attempting to offset pointer by 400 bytes, but got alloc212 which is only 16 bytes from the end of the allocation\n --> lejos.rs:3:22\n  |\n3 |     let p = unsafe { notas.as_ptr().add(100) };\n  |                      ^^^^^^^^^^^^^^^^^^^^^^^ Undefined Behavior occurred here\n  |\n  = help: this indicates a bug in the program: it performed an invalid operation, and caused Undefined Behavior\n  = help: see https://doc.rust-lang.org/nightly/reference/behavior-considered-undefined.html for further information\nhelp: alloc212 was allocated here:\n --> lejos.rs:2:9\n  |\n2 |     let notas = [5, 7, 9, 4];\n  |         ^^^^^\n\nnote: some details are omitted, run with `MIRIFLAGS=-Zmiri-backtrace=full` for a verbose backtrace\n\nerror: aborting due to 1 previous error\n\n"
+    },
+    {
+      "id": "entero",
+      "orden": "miri entero.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "true\n",
+      "errores": "error: Undefined Behavior: memory access failed: attempting to access 4 bytes, but got 0x211e8[noalloc] which is a dangling pointer (it has no provenance)\n --> entero.rs:6:29\n  |\n6 |     println!(\"{}\", unsafe { *p });\n  |                             ^^ Undefined Behavior occurred here\n  |\n  = help: this indicates a bug in the program: it performed an invalid operation, and caused Undefined Behavior\n  = help: see https://doc.rust-lang.org/nightly/reference/behavior-considered-undefined.html for further information\n\nnote: some details are omitted, run with `MIRIFLAGS=-Zmiri-backtrace=full` for a verbose backtrace\n\nerror: aborting due to 1 previous error\n\n"
+    }
+  ]
+}

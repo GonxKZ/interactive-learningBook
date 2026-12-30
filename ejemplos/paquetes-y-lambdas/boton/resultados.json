@@ -1,0 +1,38 @@
+{
+  "id": "paquetes-y-lambdas/boton",
+  "huella": "8a616feb2a05565f9836a7a018e16349f022f266f6e50e3ac3b568fd8ae32f42",
+  "huellas": {
+    "manifiesto": "7135c3d27be9f2059f2912d36724bfabdc6313054150a5c32167febabcc06989",
+    "archivos": [
+      {
+        "nombre": "boton.cpp",
+        "huella": "e7ea261e0fee5425099942a2de51a590a6c65a4329826931293ecd05125e7364"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:23:39.233Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "boton",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c boton.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "boton-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c boton.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    }
+  ]
+}

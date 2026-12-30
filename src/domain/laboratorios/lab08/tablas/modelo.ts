@@ -15,7 +15,8 @@ import {
 } from '../comun/asignador.ts';
 import type { Monton } from '../comun/asignador.ts';
 import { mezclar } from '../comun/celdas.ts';
-import type { ConMemoria, Grabadora, Memoria } from '../comun/grabadora.ts';
+import { escribirMemoria, leerMemoria } from '../comun/grabadora.ts';
+import type { ConMemoria, Grabadora } from '../comun/grabadora.ts';
 import { enteroEntre, potenciaDeDos } from '../comun/numeros.ts';
 
 export type Estrategia = 'listas' | 'lineal' | 'robin-hood' | 'control';
@@ -215,16 +216,17 @@ export function iniciarTabla(forma: Forma): EstadoDeTabla {
   }
   return {
     forma,
-    memoria,
+    memoria: escribirMemoria(memoria),
     cabecera: { tabla, vieja: null, n: 0, libres: maximoDe(forma, capacidad), monton },
   };
 }
 
 /** Lo que hay en una dirección, sin que cuente como acceso: para dibujarlo. */
-export const mirar = (memoria: Memoria, direccion: number): number | null => memoria[direccion] ?? null;
+export const mirar = (memoria: string, direccion: number): number | null =>
+  leerMemoria(memoria)[direccion] ?? null;
 
 /** La clave que hay en una casilla, o `null` si está vacía o tiene una marca. */
-export function claveEn(memoria: Memoria, tabla: Tabla, casilla: number): number | null {
+export function claveEn(memoria: string, tabla: Tabla, casilla: number): number | null {
   if (tabla.control !== null && (mirar(memoria, tabla.control + casilla) ?? CONTROL_VACIA) >= CONTROL_VACIA)
     return null;
   const contenido = mirar(memoria, direccionDeCasilla(tabla, casilla));
@@ -238,7 +240,7 @@ export interface NodoALaVista {
 }
 
 /** Los nodos que cuelgan de un cubo, por orden. */
-export function nodosDe(memoria: Memoria, tabla: Tabla, cubo: number): readonly NodoALaVista[] {
+export function nodosDe(memoria: string, tabla: Tabla, cubo: number): readonly NodoALaVista[] {
   const nodos: NodoALaVista[] = [];
   let direccion = mirar(memoria, direccionDeCasilla(tabla, cubo)) ?? NINGUNO;
   while (direccion !== NINGUNO) {

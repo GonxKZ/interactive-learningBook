@@ -1,0 +1,40 @@
+{
+  "id": "medir/bucle-que-no-esta",
+  "huella": "9adc315791da4d70fc9b1259a2df01bc5c85f2b1b49613db4c406bd548d78dc6",
+  "huellas": {
+    "manifiesto": "2a28d21cc0491e23fab05dc66f27e2252a4964ca4d8e5a9284c72a6ca5903613",
+    "archivos": [
+      {
+        "nombre": "cuadrados.cpp",
+        "huella": "5b5cc61d08849c641f719d4d4d690b1d54d37bdbd7d77abb5ff68d707c37b921"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "1b57d6f14927f08aec0d876981d3b07015e6e8d7dd743789d0008d3e7b2b9c11"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:29:23.743Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 50.94
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra cuadrados.cpp -o cuadrados && ./cuadrados",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vueltas               1000     10000    100000\nsin usar                66        68        66\nusando la suma        1573     15569    150822\nen cada vuelta        1573     15072    150778\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "cpp26/cifras",
+  "huella": "ee004a5a60a7da40d5f88fd440bfc91ce5c23448ee33a54be77722f1ea5df996",
+  "huellas": {
+    "manifiesto": "70481db6e4cd6a94d1b19b6fb17ed6dcd636dd01dbf93da370dd4377a669c0ce",
+    "archivos": [
+      {
+        "nombre": "recibo.cpp",
+        "huella": "4a2e9cae2bef904cf63a64a64c43eb5c3229df1690ec5044d8b22a1746da0731"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:23:30.332Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "veintitres",
+      "orden": "g++ -std=c++23 -Wall -Wextra recibo.cpp -o recibo && ./recibo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "café    1.500000 €\nazúcar  0.000000 €\n",
+      "errores": ""
+    },
+    {
+      "id": "veintiseis",
+      "orden": "g++ -std=c++26 -Wall -Wextra recibo.cpp -o recibo && ./recibo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "café    1.5 €\nazúcar  1e-07 €\n",
+      "errores": ""
+    }
+  ]
+}

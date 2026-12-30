@@ -1,0 +1,21 @@
+{
+  "id": "pyobject/ej-cuentas",
+  "titulo": "Contar referencias a mano",
+  "archivos": [
+    "contar.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "python3 contar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4\n4"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

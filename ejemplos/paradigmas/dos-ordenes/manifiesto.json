@@ -1,0 +1,21 @@
+{
+  "id": "paradigmas/dos-ordenes",
+  "titulo": "Dos tareas y todos los órdenes posibles",
+  "archivos": [
+    "ordenes.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Probar los dos órdenes",
+      "orden": "python3 ordenes.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "frenar y luego doblar -> 4"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

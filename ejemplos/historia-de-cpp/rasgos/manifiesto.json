@@ -1,0 +1,64 @@
+{
+  "id": "historia-de-cpp/rasgos",
+  "titulo": "Preguntarle al compilador qué sabe hacer",
+  "archivos": [
+    "rasgos.cpp",
+    "por-si-acaso.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc-23",
+      "titulo": "GCC con C++23",
+      "orden": "g++ -std=c++23 -Wall -Wextra rasgos.cpp -o rasgos && ./rasgos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin __cpp_pack_indexing"
+        }
+      }
+    },
+    {
+      "id": "gcc-26",
+      "titulo": "GCC con C++26",
+      "orden": "g++ -std=c++26 -Wall -Wextra rasgos.cpp -o rasgos && ./rasgos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin __cpp_impl_reflection"
+        }
+      }
+    },
+    {
+      "id": "clang-20",
+      "titulo": "Clang con C++20",
+      "orden": "clang++ -std=c++20 -Wall -Wextra rasgos.cpp -o rasgos && ./rasgos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "202311"
+        }
+      }
+    },
+    {
+      "id": "dos-caminos",
+      "titulo": "Con C++20 y con C++26, en GCC",
+      "orden": "for e in 20 26; do g++ -std=c++$e -pedantic-errors -Wall -Wextra por-si-acaso.cpp -o por && ./por; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7\n7"
+        }
+      }
+    },
+    {
+      "id": "clang-estricto",
+      "titulo": "Con C++20 y sin extensiones, en Clang",
+      "orden": "clang++ -std=c++20 -pedantic-errors por-si-acaso.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is a C++2c extension"
+      }
+    }
+  ],
+  "determinista": true
+}

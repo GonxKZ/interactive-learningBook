@@ -1,0 +1,19 @@
+{
+  "id": "defensas-de-memoria/dos-etiquetas",
+  "titulo": "Dos punteros al mismo sitio que no son iguales",
+  "archivos": [
+    "dos.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar en x86-64",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra dos.c -o dos && exec ./dos",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    }
+  ],
+  "determinista": false
+}

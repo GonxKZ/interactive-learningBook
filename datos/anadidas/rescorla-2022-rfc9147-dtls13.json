@@ -1,0 +1,23 @@
+{
+  "id": "rescorla-2022-rfc9147-dtls13",
+  "title": "The Datagram Transport Layer Security (DTLS) Protocol Version 1.3",
+  "authors": ["E. Rescorla", "H. Tschofenig", "N. Modadugu"],
+  "year": 2022,
+  "first_year": 2022,
+  "edition": "RFC 9147",
+  "opened": "2026-12-23",
+  "chapters": ["protocolos-de-la-web"],
+  "category": "especificacion",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": ["DTLS", "WebRTC"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://www.rfc-editor.org/rfc/rfc9147.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "IETF Trust Legal Provisions",
+  "license_family": "Otra licencia abierta",
+  "related_ids": [],
+  "why_essential": "Define el cifrado que llevan los canales de datos de un navegador.",
+  "web_ready_summary": "La cabecera de cada paquete cifrado, el saludo de una ida y vuelta y cuándo se comprueba la dirección del otro."
+}

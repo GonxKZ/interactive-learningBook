@@ -1,0 +1,79 @@
+{
+  "id": "criterios-de-diseno-de-lenguajes/indices",
+  "huella": "5263075f860e751810237d4b9ca30c7ff54a3c22370cdffeffd1121e32c59a49",
+  "huellas": {
+    "manifiesto": "ef53ef337ee30758ee5366df7b06f8d0f625a48222a72b85b5acc7178d3499ed",
+    "archivos": [
+      {
+        "nombre": "fuera.c",
+        "huella": "134762fb8bfc7363b97f54a097c05867bc8e7cc92e1905d9cac78e34b9764c40"
+      },
+      {
+        "nombre": "fuera.rs",
+        "huella": "e104a71216c6a644754ba48a1650ee7fbf507087837e09b2651fa0d76b6986c3"
+      },
+      {
+        "nombre": "suma.rs",
+        "huella": "ee8ee2fbd5ca39b2722785fd1a60b8294470afedcee514319120131828ae56c0"
+      },
+      {
+        "nombre": "seguido.rs",
+        "huella": "4dad95235f8ef5141ce1f24c82021e7c7b753bbab8410f3de2175bb872e9efa8"
+      },
+      {
+        "nombre": "cuenta.sh",
+        "huella": "e1aca18d360a022536df1675dd50c3eaed5bf96d2827d40447ccd49a0a07c254"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:03:21.185Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "c",
+      "orden": "gcc -Wall -Wextra fuera.c -o fuera && ./fuera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1234\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc fuera.rs && ./fuera",
+      "codigoDeSalida": 101,
+      "senal": null,
+      "salida": "",
+      "errores": "\nthread 'main' (‹tid›) panicked at fuera.rs:4:20:\nindex out of bounds: the len is 4 but the index is 4\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+    },
+    {
+      "id": "bucle",
+      "orden": "rustc -C opt-level=2 suma.rs && objdump -d --no-show-raw-insn --no-addresses --disassemble=con_chaleco suma | sed -n '/(%rdx/,/jne/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tmov    (%rdx,%r9,1),%r8\n\tcmp    %rsi,%r8\n\tjae    <con_chaleco+0x2a>\n\tadd    (%rdi,%r8,4),%eax\n\tadd    $0x8,%r9\n\tcmp    %r9,%rcx\n\tjne    <con_chaleco+0x10>\n",
+      "errores": ""
+    },
+    {
+      "id": "cuenta",
+      "orden": "sh cuenta.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con chaleco: 7.1 instrucciones por elemento\nsin chaleco: 2.5 instrucciones por elemento\n",
+      "errores": ""
+    },
+    {
+      "id": "seguido",
+      "orden": "rustc -C opt-level=2 seguido.rs && objdump -d --disassemble=de_uno_en_uno seguido | grep -c call",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "0\n",
+      "errores": ""
+    }
+  ]
+}

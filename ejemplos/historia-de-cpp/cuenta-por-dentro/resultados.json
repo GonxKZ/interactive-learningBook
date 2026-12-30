@@ -1,0 +1,51 @@
+{
+  "id": "historia-de-cpp/cuenta-por-dentro",
+  "huella": "8b6d4f27ed39c83fba6ddfc5fd1f22aca2865774cdce9fe9ec405c2d868fc64d",
+  "huellas": {
+    "manifiesto": "d526cd7d305608de6cd16c9bcbfe4eb1702b068309fe640bcb96c86a7e85c8a0",
+    "archivos": [
+      {
+        "nombre": "cuenta.cpp",
+        "huella": "81a62280c8ca4b0de45c55f2fc8c06d4a8c8dfc20d30fcfe1d49820bee97cd16"
+      },
+      {
+        "nombre": "cuenta.c",
+        "huella": "2aba39c01c374f180175188b7db688323a08a7d8de928de825d760c6ec5bfb3c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:48:50.037Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -O2 -S -masm=intel -fcf-protection=none cuenta.cpp -o - | c++filt | grep -vE '^\\s+\\.|^\\s*#|^\\.L[A-Z]' | sed 's/ *#.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Cuenta::sumar(int):\n\tmov\teax, DWORD PTR [rdi]\n\tadd\teax, esi\n\tmov\tDWORD PTR [rdi], eax\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "c",
+      "orden": "gcc -std=c23 -O2 -S -masm=intel -fcf-protection=none cuenta.c -o - | c++filt | grep -vE '^\\s+\\.|^\\s*#|^\\.L[A-Z]' | sed 's/ *#.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuenta_sumar:\n\tmov\teax, DWORD PTR [rdi]\n\tadd\teax, esi\n\tmov\tDWORD PTR [rdi], eax\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "nombre",
+      "orden": "g++ -std=c++23 -O2 -c cuenta.cpp && nm cuenta.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 T _ZN6Cuenta5sumarEi\n",
+      "errores": ""
+    }
+  ]
+}

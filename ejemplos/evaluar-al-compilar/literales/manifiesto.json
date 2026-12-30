@@ -1,0 +1,40 @@
+{
+  "id": "evaluar-al-compilar/literales",
+  "titulo": "Un tipo que cabe y otro que no",
+  "archivos": [
+    "tipos.cpp",
+    "reserva.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "En GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c tipos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "does not have ‘constexpr’ destructor"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "En Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c tipos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is not literal because its destructor is not constexpr"
+      }
+    },
+    {
+      "id": "reserva",
+      "titulo": "Un destructor constexpr, en C++17 y en C++20",
+      "orden": "for e in 17 20; do printf 'C++%s  ' $e; g++ -std=c++$e -pedantic-errors -c reserva.cpp 2>/dev/null && echo sí || echo no; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "C++20  sí"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

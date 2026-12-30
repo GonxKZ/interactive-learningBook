@@ -1,0 +1,41 @@
+{
+  "id": "historia-de-cpp/cambio-callado",
+  "titulo": "El mismo programa, con otro resultado",
+  "archivos": [
+    "apuntar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "diecisiete",
+      "titulo": "Con C++17, en los dos",
+      "orden": "g++ -std=c++17 -Wall -Wextra apuntar.cpp -o apuntar && ./apuntar && clang++ -std=c++17 -Wall -Wextra apuntar.cpp -o apuntar && ./apuntar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un texto"
+        }
+      }
+    },
+    {
+      "id": "veinte",
+      "titulo": "Con C++20, en los dos",
+      "orden": "g++ -std=c++20 -Wall -Wextra apuntar.cpp -o apuntar && ./apuntar && clang++ -std=c++20 -Wall -Wextra apuntar.cpp -o apuntar && ./apuntar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un bool: 1"
+        }
+      }
+    },
+    {
+      "id": "aviso",
+      "titulo": "El aviso de Clang, con la edición vieja puesta",
+      "orden": "clang++ -std=c++17 -Wc++20-compat -c apuntar.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "type of UTF-8 string literal will change"
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -14,7 +14,10 @@ cpp: template <class T> struct V; template <class U = V<int>> void f(U);
     sentencia declaracion
       especificador nombre V struct «struct V»
   sentencia plantilla
-    parametro-de-plantilla tipo U «class U = V<int>»
+    parametro-de-plantilla tipo U
+      id-de-tipo
+        especificador nombre V<int> «V<int>»
+        declarador hueco «»
     sentencia declaracion
       especificador tipo void «void»
       declarador-completo
@@ -43,8 +46,14 @@ cpp: template <class T> struct V; extern V<int> *p; static_cast<V<int>>(*p); tem
       expresion unaria *
         expresion nombre p «p»
   sentencia plantilla
-    parametro-de-plantilla tipo U «class U = V<int>»
-    parametro-de-plantilla tipo W «class W = V<V<int>>»
+    parametro-de-plantilla tipo U
+      id-de-tipo
+        especificador nombre V<int> «V<int>»
+        declarador hueco «»
+    parametro-de-plantilla tipo W
+      id-de-tipo
+        especificador nombre V<V<int>> «V<V<int>>»
+        declarador hueco «»
     sentencia declaracion
       especificador tipo void «void»
       declarador-completo
@@ -60,7 +69,10 @@ cpp: template <class T> struct V; template <class U = V<V<int>>> void f(U);
     sentencia declaracion
       especificador nombre V struct «struct V»
   sentencia plantilla
-    parametro-de-plantilla tipo U «class U = V<V<int>>»
+    parametro-de-plantilla tipo U
+      id-de-tipo
+        especificador nombre V<V<int>> «V<V<int>>»
+        declarador hueco «»
     sentencia declaracion
       especificador tipo void «void»
       declarador-completo
@@ -343,10 +355,6 @@ cpp: extern int n; (int)n; (int)-n; (int)(n); (n); (n)-n; (int *)&n; (long)~n;
         expresion nombre n «n»
 
 cpp: extern int n; (n)+n; int(n + 1); int{}; int{n}; double(3);
-  ERROR en 27-28 «+»: Falta el `)` que cierra el `(` de la línea 1, columna 25.
-  ERROR en 36-37 «{»: Aquí falta el nombre que se declara.
-  ERROR en 43-44 «{»: Aquí falta el nombre que se declara.
-  ERROR en 55-56 «3»: Aquí falta el nombre que se declara: detrás de `(` va un nombre o un `(`.
   sentencia declaracion
     especificador almacenamiento extern «extern»
     especificador tipo int «int»
@@ -357,6 +365,31 @@ cpp: extern int n; (n)+n; int(n + 1); int{}; int{n}; double(3);
       expresion parentesis
         expresion nombre n «n»
       expresion nombre n «n»
+  sentencia expresion
+    expresion construccion
+      id-de-tipo
+        especificador tipo int «int»
+        declarador hueco «»
+      expresion binaria +
+        expresion nombre n «n»
+        expresion literal 1 entero «1»
+  sentencia expresion
+    expresion construccion llaves
+      id-de-tipo
+        especificador tipo int «int»
+        declarador hueco «»
+  sentencia expresion
+    expresion construccion llaves
+      id-de-tipo
+        especificador tipo int «int»
+        declarador hueco «»
+      expresion nombre n «n»
+  sentencia expresion
+    expresion construccion
+      id-de-tipo
+        especificador tipo double «double»
+        declarador hueco «»
+      expresion literal 3 entero «3»
 
 cpp: template <class... Ts> void f(Ts... ts) noexcept(sizeof...(Ts) == 2);
   sentencia plantilla
@@ -1475,7 +1508,11 @@ cpp: int f(3a);
         expresion literal 3a entero «3a»
 
 cpp: int () ; int b;
-  ERROR en 5-6 «)»: Aquí falta el nombre que se declara: detrás de `(` va un nombre o un `(`.
+  sentencia expresion
+    expresion construccion
+      id-de-tipo
+        especificador tipo int «int»
+        declarador hueco «»
   sentencia declaracion
     especificador tipo int «int»
     declarador-completo

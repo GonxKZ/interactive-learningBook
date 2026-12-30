@@ -1,0 +1,11 @@
+{
+  "id": "objetos-en-java/arrays",
+  "titulo": "Un array visto como objeto",
+  "archivos": ["Mezcla.java", "Clases.java", "EnMemoria.java"],
+  "pasos": [
+    { "id": "mezcla", "titulo": "Un número en un array de textos", "orden": "javac Mezcla.java && java Mezcla", "espera": { "clase": "termina-con", "codigo": 1, "salida": { "patron": "^verde$" } } },
+    { "id": "clases", "titulo": "Cómo se llaman las clases de los arrays", "orden": "javac Clases.java && java Clases", "espera": { "clase": "exito", "salida": { "contiene": "[I" } } },
+    { "id": "memoria", "titulo": "Un array de tres enteros, desde el byte 8", "orden": "javac EnMemoria.java 2>/dev/null && java EnMemoria", "espera": { "clase": "exito", "salida": { "contiene": "0000000c" } } }
+  ],
+  "determinista": true
+}

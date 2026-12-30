@@ -1,0 +1,93 @@
+{
+  "id": "clausuras/lo-que-se-queda",
+  "titulo": "La memoria que una función mantiene viva",
+  "archivos": [
+    "retiene.py",
+    "Ventana.java",
+    "Prueba.java",
+    "vecinas.mjs",
+    "vecinas.py",
+    "tick.py",
+    "llaves.mjs"
+  ],
+  "pasos": [
+    {
+      "id": "retiene",
+      "titulo": "La lista o su longitud",
+      "orden": "python3 retiene.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "40.0 millones"
+        }
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "El campo o una copia del campo",
+      "orden": "javac Ventana.java Prueba.java && java Prueba",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ya no está"
+        }
+      }
+    },
+    {
+      "id": "vecinas-js",
+      "titulo": "En JavaScript, con Node",
+      "orden": "node --expose-gc vecinas.mjs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con_vecina: responde 1000000 y quedan 8 millones"
+        }
+      }
+    },
+    {
+      "id": "vecinas-python",
+      "titulo": "En Python",
+      "orden": "python3 vecinas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con_vecina: responde 1000000 y quedan 0 millones"
+        }
+      }
+    },
+    {
+      "id": "ventanas",
+      "titulo": "Cien ventanas",
+      "orden": "python3 tick.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "100.0 millones"
+        }
+      }
+    },
+    {
+      "id": "contexto",
+      "titulo": "El objeto que crea V8 al entrar en con_vecina",
+      "orden": "node --expose-gc --print-bytecode --print-bytecode-filter=con_vecina vecinas.mjs | grep -o 'CreateFunctionContext.*'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[2]"
+        }
+      }
+    },
+    {
+      "id": "llaves-js",
+      "titulo": "La lista, en un ámbito aparte",
+      "orden": "node --expose-gc llaves.mjs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con_llaves: responde 1000000 y quedan 0 millones"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

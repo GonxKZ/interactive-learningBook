@@ -1,0 +1,34 @@
+{
+  "id": "cpp26/ejercicios",
+  "titulo": "Dos de los ejercicios",
+  "archivos": [
+    "emisores.hpp",
+    "tope.cpp",
+    "recoger.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tope",
+      "titulo": "La misma función en dos ediciones",
+      "orden": "for e in c++23 c++26; do g++ -std=$e -Wall -Wextra tope.cpp -o tope && ./tope; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con el nombre viejo"
+        }
+      }
+    },
+    {
+      "id": "recoger",
+      "titulo": "Un error que no llega al final",
+      "orden": "g++ -std=c++26 -Wall -Wextra recoger.cpp -o recoger && ./recoger",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "200"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

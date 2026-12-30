@@ -1,0 +1,22 @@
+{
+  "id": "cpp26/fuera",
+  "titulo": "Cuatro fallos y dos maneras de vigilar",
+  "archivos": [
+    "fallos.cpp",
+    "probar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "probar",
+      "titulo": "Con cada una",
+      "orden": "LC_ALL=C.UTF-8 bash probar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vector que crece"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

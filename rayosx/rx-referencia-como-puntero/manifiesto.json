@@ -1,0 +1,15 @@
+{
+  "id": "rx-referencia-como-puntero",
+  "titulo": "Una función con `int&`, otra con `int*` y una referencia local",
+  "archivo": "poner.cpp",
+  "capas": [
+    { "id": "ir-o2", "genera": "llvm-ir", "compilador": "clang", "opciones": "-std=c++23 -O2" },
+    { "id": "x86-o2", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c++23 -O2 -fcf-protection=none -masm=intel" },
+    { "id": "bytes-o2", "genera": "codigo-maquina", "compilador": "gcc", "opciones": "-std=c++23 -O2 -fcf-protection=none" }
+  ],
+  "notas": [
+    { "capa": "ir-o2", "de": "int& nota", "contiene": "nonnull", "texto": "Los dos parámetros son `ptr`, y solo este lleva `nonnull` y `dereferenceable(4)`." },
+    { "capa": "x86-o2", "de": "{ nota = 7; }", "contiene": "DWORD PTR [rdi], 7", "texto": "La dirección ha llegado en `rdi`. La función del puntero hace lo mismo." },
+    { "capa": "x86-o2", "de": "otra += 1;", "contiene": "lea", "texto": "De `otra` no queda nada. El 1 se suma a `nota`, que está en un registro." }
+  ]
+}

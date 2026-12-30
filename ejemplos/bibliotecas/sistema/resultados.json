@@ -1,0 +1,65 @@
+{
+  "id": "bibliotecas/sistema",
+  "huella": "1765187e2f0c4a92e0d46a92e8e5125a4bd1ea818b709ab36bb6a6f2585589c1",
+  "huellas": {
+    "manifiesto": "41806d837f516e51a9f51874413a18d86fb33694286caec156dc35240d987bf7",
+    "archivos": [
+      {
+        "nombre": "sistema.cu",
+        "huella": "1bf2dd0719b2e13e0fa2a69766dab39adf957d0c94a35acabf8473796435dfa7"
+      },
+      {
+        "nombre": "reloj.h",
+        "huella": "937e0e86c16a498e704043cc2e3f92fc05c598fc9ed2ab815bccf8fc0219ca7d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:33:30.820Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 37.17
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 sistema.cu -lcusolver -lcublas -o sistema",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "./sistema > tabla.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "pequenos",
+      "orden": "awk -v RS= 'NR == 1' tabla.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con pivote             x = 1.000, y = 1.000\nsin pivote             x = 0.000, y = 1.000\nsin solucion           info = 2\n",
+      "errores": ""
+    },
+    {
+      "id": "grande",
+      "orden": "awk -v RS= 'NR == 2' tabla.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8192 ecuaciones              ms     peor error\nfloat                        78          5e-01\ndouble                     1258          6e-11\nfloat, y se corrige         106          1e-11   (6 vueltas)\n",
+      "errores": ""
+    }
+  ]
+}

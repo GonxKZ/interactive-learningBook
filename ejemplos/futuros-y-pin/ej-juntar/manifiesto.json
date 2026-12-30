@@ -1,0 +1,34 @@
+{
+  "id": "futuros-y-pin/ej-juntar",
+  "titulo": "Esperar a dos a la vez",
+  "archivos": [
+    "original.rs",
+    "arreglada.rs",
+    "temporizador.rs"
+  ],
+  "pasos": [
+    {
+      "id": "original",
+      "titulo": "Una detrás de otra",
+      "orden": "rustc --edition 2024 original.rs && ./original",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "¿ha tardado menos de 450 ms? false"
+        }
+      }
+    },
+    {
+      "id": "arreglada",
+      "titulo": "Las dos a la vez",
+      "orden": "rustc --edition 2024 arreglada.rs && ./arreglada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "contesta grace\ncontesta ada"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

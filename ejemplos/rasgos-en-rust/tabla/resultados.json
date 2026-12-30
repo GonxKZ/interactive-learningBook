@@ -1,0 +1,54 @@
+{
+  "id": "rasgos-en-rust/tabla",
+  "huella": "dac0706ee5c23def31437aa8bcb1b2cb0f46ff02ef9e74e80abf79e9c0f327eb",
+  "huellas": {
+    "manifiesto": "6a434a2ea15e99ee2622f71ca697e42f05877f53f457ce089d464b4cd7e4568f",
+    "archivos": [
+      {
+        "nombre": "tabla.rs",
+        "huella": "96f366c3cd9d0d5ab30b3c07a8fc79adb5ed33559b835e348c4b89e4ecf93b89"
+      },
+      {
+        "nombre": "llamar.rs",
+        "huella": "c5daf5b6a13ae076b66f268e6321253098cb33e7ad2485ecf7e343f35e65bdfd"
+      },
+      {
+        "nombre": "llamar.cpp",
+        "huella": "c2806103c34a9af0e52fc1a33c04ea668dc6e70edc1fef27ec840d98591259b9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:42:36.855Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "rustc --edition 2024 tabla.rs && ./tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Cuadrado 8 bytes, &Cuadrado 8, &dyn Forma 16\nCuadrado: borrar 0, tamaño 8, alineación 8, área 9\nRectangulo: borrar 0, tamaño 16, alineación 8, área 6\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 --crate-type=lib -C opt-level=2 --emit=asm=llamar-rs.s llamar.rs && grep -A 3 '^area_de:' llamar-rs.s",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "area_de:\n\t.cfi_startproc\n\tjmpq\t*24(%rsi)\n.Lfunc_end0:\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -O2 -S llamar.cpp -o llamar-cpp.s && grep -A 6 '^area_de:' llamar-cpp.s",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "area_de:\n.LFB0:\n\t.cfi_startproc\n\tendbr64\n\tmovq\t(%rdi), %rax\n\tjmp\t*(%rax)\n\t.cfi_endproc\n",
+      "errores": ""
+    }
+  ]
+}

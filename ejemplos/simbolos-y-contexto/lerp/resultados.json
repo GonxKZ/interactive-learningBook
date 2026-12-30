@@ -1,0 +1,78 @@
+{
+  "id": "simbolos-y-contexto/lerp",
+  "huella": "3f95a9446fe6cb30e2f14d099cf474b2bbe1c16ce5cbd46a1a7cfac5c18a7017",
+  "huellas": {
+    "manifiesto": "96b9d5d68e33274494eaed3d00a43dd1c340eba7f55d065c97f9b428100b3ef8",
+    "archivos": [
+      {
+        "nombre": "utiles.h",
+        "huella": "fe7ab46247c3adea5ebf41ad86f58ab3e508f77bda4e85a018f84c7eb7227a3b"
+      },
+      {
+        "nombre": "puerta.cpp",
+        "huella": "0ceecb838b40e2fb54e9869c1577633e7ac09d44c45c88232a083daf469eab00"
+      },
+      {
+        "nombre": "floats.cpp",
+        "huella": "9cfb9870815adcb3f45403ff668d82b27bee017a520b0e6c3692a267460df609"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:03:53.754Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cpp17",
+      "orden": "g++ -std=c++17 -Wall -Wextra puerta.cpp -o puerta && ./puerta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la puerta está al 100 %\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp20",
+      "orden": "g++ -std=c++20 -Wall -Wextra puerta.cpp -o puerta && ./puerta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la puerta está al 200 %\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp17-clang",
+      "orden": "clang++ -std=c++17 -Wall -Wextra puerta.cpp -o puerta && ./puerta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la puerta está al 100 %\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp20-clang",
+      "orden": "clang++ -std=c++20 -Wall -Wextra puerta.cpp -o puerta && ./puerta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la puerta está al 200 %\n",
+      "errores": ""
+    },
+    {
+      "id": "floats",
+      "orden": "g++ -std=c++20 -c floats.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "floats.cpp: In function ‘int main()’:\nfloats.cpp:6:50: error: call of overloaded ‘lerp(float, float, float&)’ is ambiguous\n    6 |     std::printf(\"la puerta está al %g %%\\n\", lerp(0.0f, 100.0f, tiempo));\n      |                                              ~~~~^~~~~~~~~~~~~~~~~~~~~~\nfloats.cpp:6:50: note: there are 4 candidates\nIn file included from floats.cpp:2:\nutiles.h:8:14: note: candidate 1: ‘float lerp(float, float, float)’\n    8 | inline float lerp(float a, float b, float t) {\n      |              ^~~~\nIn file included from utiles.h:3:\n/usr/include/c++/15/cmath:3857:3: note: candidate 2: ‘constexpr float std::lerp(float, float, float)’\n 3857 |   lerp(float __a, float __b, float __t) noexcept\n      |   ^~~~\n/usr/include/c++/15/cmath:3861:3: note: candidate 3: ‘constexpr double std::lerp(double, double, double)’\n 3861 |   lerp(double __a, double __b, double __t) noexcept\n      |   ^~~~\n/usr/include/c++/15/cmath:3865:3: note: candidate 4: ‘constexpr long double std::lerp(long double, long double, long double)’\n 3865 |   lerp(long double __a, long double __b, long double __t) noexcept\n      |   ^~~~\n"
+    },
+    {
+      "id": "floats-clang",
+      "orden": "clang++ -std=c++20 -c floats.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "floats.cpp:6:47: error: call to 'lerp' is ambiguous\n    6 |     std::printf(\"la puerta está al %g %%\\n\", lerp(0.0f, 100.0f, tiempo));\n      |                                              ^~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/cmath:3857:3: note: candidate function\n 3857 |   lerp(float __a, float __b, float __t) noexcept\n      |   ^\n./utiles.h:8:14: note: candidate function\n    8 | inline float lerp(float a, float b, float t) {\n      |              ^\n1 error generated.\n"
+    }
+  ]
+}

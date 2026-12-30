@@ -1,0 +1,53 @@
+{
+  "id": "dibujar-menos/detalle",
+  "huella": "ba46da4e39eef4ac8e459b531bad27e0ba350d5fc3eba53c0df611fd82b9b136",
+  "huellas": {
+    "manifiesto": "7b2df070dd5d697f25785774e0881835f02e7ad8e638b2f5047b08582553aac1",
+    "archivos": [
+      {
+        "nombre": "detalle.py",
+        "huella": "05ac596b1b5da54f79d1fe773b8f7cd0acdf8196cb2f54e2b659c7d4d1edbc03"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:34:31.257Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "python3 detalle.py tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " metros  triángulos  la roca ocupa\n      2        5120        1158 píxeles\n      5        5120         463 píxeles\n     10        2560         232 píxeles\n     20        1280         116 píxeles\n     50         320          46 píxeles\n    100         160          23 píxeles\n    200          80          12 píxeles\n",
+      "errores": ""
+    },
+    {
+      "id": "catalejo",
+      "orden": "python3 detalle.py catalejo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a simple vista  campo de 50°: hacen falta  160 triángulos; por distancia se ponen 160, que se apartan 0,8 píxeles\ncon catalejo    campo de  5°: hacen falta 2560 triángulos; por distancia se ponen 160, que se apartan 8,9 píxeles\n",
+      "errores": ""
+    },
+    {
+      "id": "saltos",
+      "orden": "python3 detalle.py saltos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a 45,6 metros, en diez segundos\n  un solo límite      13 cambios\n  con dos límites      1 cambios\n",
+      "errores": ""
+    },
+    {
+      "id": "bosque",
+      "orden": "python3 detalle.py bosque",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hasta   triángulos   árboles a la vista   en total\n  50 m       2000                 123      245437\n 200 m        200                1841      368155\n1000 m          2               47124       94248\n  todos                         49087      707840\n  todos, con el bueno                    98174770\n",
+      "errores": ""
+    }
+  ]
+}

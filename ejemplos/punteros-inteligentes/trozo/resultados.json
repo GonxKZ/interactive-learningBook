@@ -1,0 +1,29 @@
+{
+  "id": "punteros-inteligentes/trozo",
+  "huella": "c74a985c61bb0ffda8f9b3b1f3bae950115b197ce9ae5df87bb26addd12137d0",
+  "huellas": {
+    "manifiesto": "6190167eb905ac661e4ceec51ae50aabed7aca8caaea89285fd5032c9dbe3c25",
+    "archivos": [
+      {
+        "nombre": "trozo.cpp",
+        "huella": "9d7b0b8b1f063cef30498b664f8e84820916733bf94f965cf417502a73572df7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:36:40.400Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra trozo.cpp -o trozo && ./trozo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x vale 3, y lo tiene 1\nmuere la partícula\nun shared_ptr<double> ocupa 16 bytes\n",
+      "errores": ""
+    }
+  ]
+}

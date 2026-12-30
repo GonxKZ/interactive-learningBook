@@ -1,0 +1,21 @@
+{
+  "id": "detectores-de-memoria/etiquetas",
+  "titulo": "Una etiqueta en el byte alto de un puntero",
+  "archivos": [
+    "etiquetas.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra etiquetas.c -o etiquetas && ./etiquetas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no coinciden"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

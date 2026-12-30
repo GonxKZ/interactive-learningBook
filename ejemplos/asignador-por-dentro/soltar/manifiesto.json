@@ -1,0 +1,14 @@
+{
+  "id": "asignador-por-dentro/soltar",
+  "titulo": "Usar un mebibyte cada vez, quedándoselo o soltándolo",
+  "archivos": ["soltar.c"],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Medir en un solo núcleo",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 soltar.c -o soltar && taskset -c 2 ./soltar",
+      "espera": { "clase": "exito", "salida": { "contiene": "con munmap" } }
+    }
+  ],
+  "determinista": false
+}

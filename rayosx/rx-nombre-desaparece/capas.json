@@ -1,0 +1,52 @@
+{"id":"rx-nombre-desaparece","huella":"2c93ce8965628fbcf069d51035e62783033c4d1a9f707d457e95522cdff9c6c9","huellas":{"manifiesto":"0533c14d12da19bcec04da4c55352cdf182909dda6a432a71b186cf1243509e3","archivos":[{"nombre":"retirar.c","huella":"8ed763f97b0aec089aac99a91f4d25b2be32cbf926c1173329b8588befd79ba4"}]},"generado":"2026-12-22T10:09:14.996Z","herramientas":{"clang":"Ubuntu clang version 21.1.8 (6ubuntu1)","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic","objdump":"GNU objdump (GNU Binutils for Ubuntu) 2.46"},"capas":[
+{"id":"arbol","profundidad":"arbol","variante":"Clang 21.1","gramatica":"texto","procedencia":{"clase":"generada","orden":"clang -std=c23 -fsyntax-only -Xclang -ast-dump retirar.c"},"lineas":[
+{"texto":"FunctionDecl retirar 'int (int)'","origenes":[{"linea":1,"columna":1,"lineaFinal":5,"columnaFinal":2}]},
+{"texto":"|-ParmVarDecl used cuanto 'int'","origenes":[{"linea":1,"columna":13,"lineaFinal":1,"columnaFinal":23}]},
+{"texto":"`-CompoundStmt","origenes":[{"linea":1,"columna":25,"lineaFinal":5,"columnaFinal":2}]},
+{"texto":"  |-DeclStmt","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":21}]},
+{"texto":"  | `-VarDecl used saldo 'int' cinit","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":20}]},
+{"texto":"  |   `-IntegerLiteral 'int' 100","origenes":[{"linea":2,"columna":17,"lineaFinal":2,"columnaFinal":20}]},
+{"texto":"  |-BinaryOperator 'int' '='","origenes":[{"linea":3,"columna":5,"lineaFinal":3,"columnaFinal":27}]},
+{"texto":"  | |-DeclRefExpr 'int' lvalue Var 'saldo' 'int'","origenes":[{"linea":3,"columna":5,"lineaFinal":3,"columnaFinal":10}]},
+{"texto":"  | `-BinaryOperator 'int' '-'","origenes":[{"linea":3,"columna":13,"lineaFinal":3,"columnaFinal":27}]},
+{"texto":"  |   |-ImplicitCastExpr 'int' <LValueToRValue>","origenes":[{"linea":3,"columna":13,"lineaFinal":3,"columnaFinal":18}]},
+{"texto":"  |   | `-DeclRefExpr 'int' lvalue Var 'saldo' 'int'","origenes":[{"linea":3,"columna":13,"lineaFinal":3,"columnaFinal":18}]},
+{"texto":"  |   `-ImplicitCastExpr 'int' <LValueToRValue>","origenes":[{"linea":3,"columna":21,"lineaFinal":3,"columnaFinal":27}]},
+{"texto":"  |     `-DeclRefExpr 'int' lvalue ParmVar 'cuanto' 'int'","origenes":[{"linea":3,"columna":21,"lineaFinal":3,"columnaFinal":27}]},
+{"texto":"  `-ReturnStmt","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":17}]},
+{"texto":"    `-ImplicitCastExpr 'int' <LValueToRValue>","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":17}]},
+{"texto":"      `-DeclRefExpr 'int' lvalue Var 'saldo' 'int'","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":17}]}
+]},
+{"id":"ir-o2","profundidad":"intermedia","variante":"Clang 21.1 · -O2","gramatica":"llvm","procedencia":{"clase":"generada","orden":"clang -std=c23 -O2 -fno-discard-value-names -S -emit-llvm -o - retirar.c"},"lineas":[
+{"texto":"define dso_local range(i32 -2147483547, -2147483648) i32 @retirar(i32 noundef %cuanto) local_unnamed_addr {","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":24}]},
+{"texto":"entry:","origenes":[]},
+{"texto":"  %sub = sub nsw i32 100, %cuanto","origenes":[{"linea":3,"columna":13,"lineaFinal":3,"columnaFinal":27}]},
+{"texto":"  ret i32 %sub","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":17}]},
+{"texto":"}","origenes":[]}
+]},
+{"id":"x86-o0","profundidad":"ensamblador","variante":"x86-64 · Clang 21.1 · -O0","gramatica":"asm","procedencia":{"clase":"generada","orden":"clang -std=c23 -O0 -fno-verbose-asm -S -o - retirar.c"},"lineas":[
+{"texto":"retirar:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":24}]},
+{"texto":"\tpushq\t%rbp","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":24}]},
+{"texto":"\tmovq\t%rsp, %rbp","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":24}]},
+{"texto":"\tmovl\t%edi, -4(%rbp)","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":24}]},
+{"texto":"\tmovl\t$100, -8(%rbp)","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":20}]},
+{"texto":"\tmovl\t-8(%rbp), %eax","origenes":[{"linea":3,"columna":13,"lineaFinal":3,"columnaFinal":18}]},
+{"texto":"\tsubl\t-4(%rbp), %eax","origenes":[{"linea":3,"columna":13,"lineaFinal":3,"columnaFinal":27}]},
+{"texto":"\tmovl\t%eax, -8(%rbp)","origenes":[{"linea":3,"columna":5,"lineaFinal":3,"columnaFinal":27}]},
+{"texto":"\tmovl\t-8(%rbp), %eax","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":17}]},
+{"texto":"\tpopq\t%rbp","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":17}]},
+{"texto":"\tretq","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":17}]}
+]},
+{"id":"x86-o2","profundidad":"ensamblador","variante":"x86-64 · Clang 21.1 · -O2","gramatica":"asm","procedencia":{"clase":"generada","orden":"clang -std=c23 -O2 -fno-verbose-asm -S -o - retirar.c"},"lineas":[
+{"texto":"retirar:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":24}]},
+{"texto":"\tmovl\t$100, %eax","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":24}]},
+{"texto":"\tsubl\t%edi, %eax","origenes":[{"linea":3,"columna":13,"lineaFinal":3,"columnaFinal":27}]},
+{"texto":"\tretq","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":17}]}
+]},
+{"id":"bytes-o2","profundidad":"bytes","variante":"x86-64 · Clang 21.1 · -O2","gramatica":"asm","procedencia":{"clase":"generada","orden":"clang -std=c23 -O2 -c -o retirar.o retirar.c && objdump -drw retirar.o"},"lineas":[
+{"texto":"0000000000000000 <retirar>:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":24}]},
+{"texto":"   0:\tb8 64 00 00 00       \tmov    $0x64,%eax","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":24}]},
+{"texto":"   5:\t29 f8                \tsub    %edi,%eax","origenes":[{"linea":3,"columna":13,"lineaFinal":3,"columnaFinal":27}]},
+{"texto":"   7:\tc3                   \tret","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":17}]}
+]}
+]}

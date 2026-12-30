@@ -1,0 +1,51 @@
+{
+  "id": "paquetes-y-lambdas/estado",
+  "titulo": "Una lambda que lleva la cuenta",
+  "archivos": [
+    "turnos.cpp",
+    "sin-mutable.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "turnos",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra turnos.cpp -o turnos && ./turnos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3\n3\n4"
+        }
+      }
+    },
+    {
+      "id": "turnos-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra turnos.cpp -o turnos && ./turnos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3\n3\n4"
+        }
+      }
+    },
+    {
+      "id": "sin-mutable",
+      "titulo": "Sin mutable, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin-mutable.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "increment of read-only variable ‘n’"
+      }
+    },
+    {
+      "id": "sin-mutable-clang",
+      "titulo": "Sin mutable, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c sin-mutable.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot assign to a variable captured by copy in a non-mutable lambda"
+      }
+    }
+  ],
+  "determinista": true
+}

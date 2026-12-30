@@ -1,0 +1,49 @@
+{
+  "id": "defensas-de-memoria/con-limites",
+  "huella": "e1168c3fff7e2ce6593fde52c981ce7e34ce3a52c2a433c90e09de19271243d6",
+  "huellas": {
+    "manifiesto": "d53b9bfa63b80757fa5495e4242f62affe94ffe30fd4d5cf082a83c7a0b244d3",
+    "archivos": [
+      {
+        "nombre": "nota.cpp",
+        "huella": "e0892b27d12ef1455eb680ab43f7511ae66025422f2db0b431add56556aaf29b"
+      },
+      {
+        "nombre": "mudanza.cpp",
+        "huella": "c0bd459ec738754c7f0e1e43649a2623faf354a9ec2dad448e16223e628de21e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:21:10.995Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -U_GLIBCXX_ASSERTIONS nota.cpp -o nota && ./nota 4",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nota 4: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "con",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -U_GLIBCXX_ASSERTIONS -D_GLIBCXX_ASSERTIONS nota.cpp -o nota && exec ./nota 4",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "/usr/include/c++/15/bits/stl_vector.h:1263: constexpr std::vector< <template-parameter-1-1>, <template-parameter-1-2> >::reference std::vector< <template-parameter-1-1>, <template-parameter-1-2> >::operator[](size_type) [with _Tp = int; _Alloc = std::allocator<int>; reference = int&; size_type = long unsigned int]: Assertion '__n < this->size()' failed.\n"
+    },
+    {
+      "id": "mudanza",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -U_GLIBCXX_ASSERTIONS -D_GLIBCXX_ASSERTIONS mudanza.cpp -o mudanza && ./mudanza",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la primera nota es 7\n",
+      "errores": ""
+    }
+  ]
+}

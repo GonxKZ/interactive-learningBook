@@ -1,0 +1,43 @@
+{
+  "id": "jvm/misterio",
+  "titulo": "Instrucciones sin su código",
+  "archivos": [
+    "Misterio.java"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutarlo",
+      "orden": "javac Misterio.java && java Misterio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "21"
+        }
+      }
+    },
+    {
+      "id": "javap",
+      "titulo": "Las instrucciones",
+      "orden": "javap -c Misterio | sed -n '/int misterio/,/ireturn/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "irem"
+        }
+      }
+    },
+    {
+      "id": "mapa",
+      "titulo": "Los marcos",
+      "orden": "javap -v Misterio | sed -n '/StackMapTable: /,/^$/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "same"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

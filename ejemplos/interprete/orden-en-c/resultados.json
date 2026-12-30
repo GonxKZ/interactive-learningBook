@@ -1,0 +1,38 @@
+{
+  "id": "interprete/orden-en-c",
+  "huella": "59b9ae5ec7ada0b700395850bf6cfade5a0265e60019708066dbd9f873b1b5f5",
+  "huellas": {
+    "manifiesto": "012be481d8132fab96287b339f8fe93b41ecd3aa784b8dcae50d46f04c950d1a",
+    "archivos": [
+      {
+        "nombre": "orden.c",
+        "huella": "6b2a16a67be8f8ea4643efa819179d2fafa191be2423bfdaa982754145ebec8c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:52:49.423Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -O2 orden.c -o con-gcc && ./con-gcc",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "uno dos tres = 7\ntres dos uno = 6\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -O2 orden.c -o con-clang && ./con-clang",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "uno dos tres = 7\nuno dos tres = 6\n",
+      "errores": ""
+    }
+  ]
+}

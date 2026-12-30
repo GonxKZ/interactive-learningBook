@@ -1,0 +1,58 @@
+{
+  "id": "declaradores/irritante",
+  "huella": "21e4c960953226a9bb4f10f24aea9fc9fa5e3408ffb00212cf71a55b72d875e8",
+  "huellas": {
+    "manifiesto": "5eef503c7cbf2f5ff4d0b8aab6b861d14a5801d2f1e61b1de1168290e467a67e",
+    "archivos": [
+      {
+        "nombre": "media.cpp",
+        "huella": "1b38f9d0bb4d65c60953336413a30875f0454cf86409382a8c09712b385e4c67"
+      },
+      {
+        "nombre": "llaves.cpp",
+        "huella": "3d2d93037955736cea133011c9964f118613f0acda1979f833c8d5e9e02685ea"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:27:13.948Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c media.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "media.cpp: In function ‘int main()’:\nmedia.cpp:10:20: warning: parentheses were disambiguated as a function declaration [-Wvexing-parse]\n   10 |     Nota redondeada(int(media));\n      |                    ^~~~~~~~~~~~\nmedia.cpp:10:20: note: replace parentheses with braces to declare a variable\n   10 |     Nota redondeada(int(media));\n      |                    ^~~~~~~~~~~~\n      |                    -\n      |                    {          -\n      |                               }\nmedia.cpp:11:35: error: request for member ‘valor’ in ‘redondeada’, which is of non-class type ‘Nota(int)’\n   11 |     std::println(\"{}\", redondeada.valor);\n      |                                   ^~~~~\nmedia.cpp:9:12: warning: unused variable ‘media’ [-Wunused-variable]\n    9 |     double media = 7.8;\n      |            ^~~~~\n"
+    },
+    {
+      "id": "gcc-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c media.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "media.cpp:10:20: warning: parentheses were disambiguated as a function declaration [-Wvexing-parse]\n   10 |     Nota redondeada(int(media));\n      |                    ^~~~~~~~~~~~\nmedia.cpp:10:21: note: add a pair of parentheses to declare a variable\n   10 |     Nota redondeada(int(media));\n      |                     ^         \n      |                     (         )\nmedia.cpp:11:34: error: member reference base type 'Nota (int)' is not a structure or union\n   11 |     std::println(\"{}\", redondeada.valor);\n      |                        ~~~~~~~~~~^~~~~~\n1 warning and 1 error generated.\n"
+    },
+    {
+      "id": "llaves",
+      "orden": "g++ -std=c++23 -Wall -Wextra llaves.cpp -o llaves && ./llaves",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n",
+      "errores": ""
+    },
+    {
+      "id": "llaves-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra llaves.cpp -o llaves && ./llaves",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n",
+      "errores": ""
+    }
+  ]
+}

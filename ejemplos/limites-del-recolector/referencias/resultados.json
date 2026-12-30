@@ -1,0 +1,37 @@
+{
+  "id": "limites-del-recolector/referencias",
+  "huella": "c238640111e17c1055c6b940abbc61e4e74b287432b43accfce14b4f6abc2e92",
+  "huellas": {
+    "manifiesto": "feee17a1e34af7dd8238754b791d79f8007b41e4fd132b7138b1b84d2e4d8c38",
+    "archivos": [
+      {
+        "nombre": "Fuerzas.java",
+        "huella": "b9c3a2ad36e804b882cd9b10dafcbc93d8b3b73f8e4bcb00bacf6c5312c33434"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T14:48:36.902Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "balanced",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 5263,
+    "turbo": true,
+    "carga": 77.38
+  },
+  "pasos": [
+    {
+      "id": "fuerzas",
+      "orden": "javac Fuerzas.java && java -Xmx64m Fuerzas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                  fuerte  blanda  débil  fantasma\nrecién creadas    está    está    está   null\ntras recolectar   está    está    null   null, en la cola\ntras llenar todo  está    null    null   null, en la cola\n",
+      "errores": ""
+    }
+  ]
+}

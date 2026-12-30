@@ -13,7 +13,15 @@ import type {
 } from '../../laboratorios/nucleo/motor.ts';
 import { escritor, numeroEscrito } from '../../texto/numeros.ts';
 import { cuenta } from '../comun-discos/numeros.ts';
-import { iniciar, leerPagina, paginasDelBloque, reducir, siguiente } from './controlador.ts';
+import {
+  enEspera,
+  enPeligro,
+  iniciar,
+  leerPagina,
+  paginasDelBloque,
+  reducir,
+  siguiente,
+} from './controlador.ts';
 import type { Accion, Configuracion, Estado, Pedido, Sitio, Suceso } from './controlador.ts';
 
 const conDosDecimales = escritor({ maximumFractionDigits: 2 });
@@ -63,19 +71,27 @@ const piezasDe = (sitio: Sitio | null): readonly IdPieza[] =>
 function afectadas(suceso: Suceso): readonly IdPieza[] {
   switch (suceso.tipo) {
     case 'pide':
-      return ['cuentas', `mapa/pagina-${suceso.pagina}`];
+      return ['pedidos', 'memoria', 'cuentas', `mapa/pagina-${suceso.pagina}`];
     case 'programa':
-      return ['cuentas', `mapa/pagina-${suceso.pagina}`, ...piezasDe(suceso), ...piezasDe(suceso.deja)];
+      return [
+        'memoria',
+        'cuentas',
+        `mapa/pagina-${suceso.pagina}`,
+        ...piezasDe(suceso),
+        ...piezasDe(suceso.deja),
+      ];
     case 'borra':
       return ['cuentas', `bloque-${suceso.bloque}`, ...suceso.paginas.map((fisica) => `pagina-${fisica}`)];
     case 'salva':
+      return ['memoria', `bloque-${suceso.bloque}`];
     case 'recoge':
       return [`bloque-${suceso.bloque}`];
     case 'olvida':
-      return [`mapa/pagina-${suceso.pagina}`, ...piezasDe(suceso.deja)];
+      return ['pedidos', `mapa/pagina-${suceso.pagina}`, ...piezasDe(suceso.deja)];
     case 'encola':
-    case 'no-existe':
     case 'parado':
+      return ['pedidos'];
+    case 'no-existe':
       return ['mapa'];
   }
 }
@@ -95,6 +111,63 @@ function mapaVivo(estado: Estado): PiezaViva {
         : 'Aquí no hace falta buscar nada, porque cada página del ordenador está en la del mismo número.',
     partes: mapa.map((_, pagina) => `mapa/pagina-${pagina}`),
     relaciones: [],
+  };
+}
+
+const loQuePide = ({ tipo, pagina }: Pedido): string =>
+  tipo === 'escribir' ? `escribir la página ${pagina}` : `olvidar la ${pagina}, que ya no hace falta`;
+
+function pedidosVivos({ pendientes }: Estado): PiezaViva {
+  const [primero] = pendientes;
+  return {
+    id: 'pedidos',
+    padre: null,
+    nombre: 'Lo que pide el ordenador',
+    valor: pendientes.length === 0 ? 'Nada pendiente' : cuenta(pendientes.length, 'pendiente', 'pendientes'),
+    explicacion:
+      primero === undefined
+        ? 'El SSD ha atendido todo lo que le han pedido.'
+        : `Lo siguiente es ${loQuePide(primero)}. El SSD los atiende de uno en uno y en orden.`,
+    partes: [],
+    relaciones:
+      primero === undefined
+        ? []
+        : [
+            {
+              tipo: 'alimenta',
+              hacia: `mapa/pagina-${primero.pagina}`,
+              explicacion: 'Es la página que toca ahora.',
+            },
+          ],
+  };
+}
+
+const enumerar = new Intl.ListFormat('es', { type: 'conjunction' });
+
+function memoriaViva(estado: Estado): PiezaViva {
+  const guardadas = enEspera(estado);
+  const expuestas = enPeligro(estado).map(({ valor }) => `\`${valor}\``);
+  const deCopia = guardadas.some(({ motivo }) => motivo === 'copia');
+  let explicacion = 'Aquí guarda lo que todavía no ha programado. Ahora no hay nada a medias.';
+  if (expuestas.length > 0) {
+    explicacion = `Su bloque ya está borrado. Si se fuera la luz ahora, ${enumerar.format(expuestas)} ${expuestas.length === 1 ? 'se perdería' : 'se perderían'}.`;
+  } else if (deCopia) {
+    explicacion = 'Las copias siguen también en la flash hasta que se borre su bloque.';
+  } else if (guardadas.length > 0) {
+    explicacion = 'Lo ha pedido el ordenador y todavía no está en la flash.';
+  }
+  return {
+    id: 'memoria',
+    padre: null,
+    nombre: 'La memoria del controlador',
+    valor: guardadas.length === 0 ? 'Vacía' : enumerar.format(guardadas.map(({ valor }) => valor)),
+    explicacion,
+    partes: [],
+    relaciones: guardadas.map(({ fisica, valor }) => ({
+      tipo: 'alimenta',
+      hacia: `pagina-${fisica}`,
+      explicacion: `Ahí va a programar \`${valor}\`.`,
+    })),
   };
 }
 
@@ -191,6 +264,8 @@ function paginaViva({ celdas, configuracion }: Estado, id: IdPieza): PiezaViva |
 
 function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
   if (id === 'mapa') return mapaVivo(estado);
+  if (id === 'pedidos') return pedidosVivos(estado);
+  if (id === 'memoria') return memoriaViva(estado);
   if (id === 'cuentas') return cuentasVivas(estado);
   return entradaDelMapa(estado, id) ?? bloqueVivo(estado, id) ?? paginaViva(estado, id);
 }
@@ -238,7 +313,9 @@ const motor = {
     piezas: afectadas(suceso),
   }),
   piezas: ({ borrados }: Estado): readonly IdPieza[] => [
+    'pedidos',
     'mapa',
+    'memoria',
     'cuentas',
     ...borrados.map((_, bloque) => `bloque-${bloque}`),
   ],
@@ -291,7 +368,7 @@ const escenarios: readonly [
     invitacion:
       'El ordenador escribe tres veces seguidas su página 0. Este controlador se empeña en guardarla siempre en la página 0 de la flash.',
     configuracion: { ...DISCO, politica: 'en-su-sitio', pedidos: escribir(0, 0, 0) },
-    horizonte: 18,
+    horizonte: 30,
     fotogramas: [0, 2, 6, 18],
     prediccion: {
       pregunta: PREGUNTA,
@@ -307,7 +384,7 @@ const escenarios: readonly [
     titulo: 'La versión nueva, en otro sitio',
     invitacion: 'Los mismos tres pedidos con un controlador que nunca escribe encima.',
     configuracion: { ...DISCO, politica: 'por-registro', pedidos: escribir(0, 0, 0) },
-    horizonte: 3,
+    horizonte: 30,
     fotogramas: [0, 1, 3],
     prediccion: {
       pregunta: PREGUNTA,

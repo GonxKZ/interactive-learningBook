@@ -1,0 +1,23 @@
+{
+  "id": "allman-2009-rfc5681-tcp-congestion-control",
+  "title": "TCP Congestion Control",
+  "authors": ["M. Allman", "V. Paxson", "E. Blanton"],
+  "year": 2009,
+  "first_year": 2009,
+  "edition": "RFC 5681",
+  "opened": "2026-12-23",
+  "chapters": ["pila-de-red"],
+  "category": "especificacion",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": ["TCP", "control de congestión"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://www.rfc-editor.org/rfc/rfc5681.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "IETF Trust Legal Provisions",
+  "license_family": "Otra licencia abierta",
+  "related_ids": [],
+  "why_essential": "Describe arranque lento, evitación de congestión y retransmisión rápida, que siguen siendo la base de TCP.",
+  "web_ready_summary": "Cómo crece la ventana de congestión, qué cuenta como señal de pérdida y qué se hace después de una pausa."
+}

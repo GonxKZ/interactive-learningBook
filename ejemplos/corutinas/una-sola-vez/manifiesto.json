@@ -1,0 +1,22 @@
+{
+  "id": "corutinas/una-sola-vez",
+  "titulo": "Una continuación que se usa una vez",
+  "archivos": [
+    "continuacion.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Salir desde el fondo",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 continuacion.c -o continuacion && ./continuacion",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1,
+        "salida": {
+          "contiene": "los cinco: 0, con 0 productos"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

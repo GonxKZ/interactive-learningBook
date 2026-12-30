@@ -1,0 +1,40 @@
+{
+  "id": "inicializacion/formas",
+  "huella": "ad93c634f9bafc4c385abea79d69f41052b5e7ef77eeb662aab055b5954488b4",
+  "huellas": {
+    "manifiesto": "0f65715ab7aa59cf9f47f6f4223b91414a9d021ea6c4667e0e2f8886ccf3e87a",
+    "archivos": [
+      {
+        "nombre": "forma.cpp",
+        "huella": "197c867a6c9d00499f4a94eebad3b62b0e9b1306f7ae48b566bb3173870e4599"
+      },
+      {
+        "nombre": "tabla.sh",
+        "huella": "bf0413d9eee2f00e2efdca7cd186ad0bc581c271076240bf9e04605e950d276a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:39:40.562Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "sh tabla.sh g++",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "              int     Punto   Texto   Lista\nT x;          ?       ?       \"\"      []\nT x{};        0       0,0     \"\"      []\nT x(65);      65      65,0    --      65 ceros\nT x{65};      65      65,0    \"A\"     [65]\nT x = 65;     65      --      --      --\nT x = {65};   65      65,0    \"A\"     [65]\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "sh tabla.sh clang++",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "              int     Punto   Texto   Lista\nT x;          ?       ?       \"\"      []\nT x{};        0       0,0     \"\"      []\nT x(65);      65      65,0    --      65 ceros\nT x{65};      65      65,0    \"A\"     [65]\nT x = 65;     65      --      --      --\nT x = {65};   65      65,0    \"A\"     [65]\n",
+      "errores": ""
+    }
+  ]
+}

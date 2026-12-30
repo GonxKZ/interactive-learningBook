@@ -1,0 +1,22 @@
+{
+  "id": "propiedad-en-rust/sin-free",
+  "titulo": "Quién libera si nadie lo escribe",
+  "archivos": [
+    "saludo.rs",
+    "testigo.rs"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ver qué se pide y qué se libera",
+      "orden": "rustc --edition 2024 saludo.rs && ./saludo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola\n    [libera 4 bytes]\nha terminado"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

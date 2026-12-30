@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { LineaDeDiagnostico } from './diagnosticos.ts';
-import { lineaDeSalidaHtml } from './html.ts';
+import { lineaDeSalidaHtml, tablaDeSalida, vistaDe } from './html.ts';
 
 const sinDestino = (): null => null;
 
@@ -97,16 +97,19 @@ describe('cómo se parte una línea larga', () => {
     );
   });
 
-  it('el código citado y sus marcas nunca se parten', () => {
+  it('el código citado sabe dónde empieza, detrás del número y de la raya, por si hay que partirlo', () => {
     expect(lineaDeSalidaHtml(texto('    5 |     lecturas.push(41);', 'extracto'), sinDestino)).toBe(
-      '<span class="sl" data-clase="extracto">    5 |     lecturas.push(41);\n</span>',
+      '<span class="sl" data-clase="extracto" style="--sangria:12">    5 |     lecturas.push(41);\n</span>',
     );
   });
 
-  it('lo que el programa escribe en columnas tampoco', () => {
-    expect(lineaDeSalidaHtml(texto('  mov    0x2fd9(%rip),%rax        # <x-y>'), sinDestino)).toBe(
-      '<span class="sl" data-clase="texto" data-columnas>  mov    0x2fd9(%rip),%rax        # &lt;x-y&gt;\n</span>',
-    );
+  it('una sola línea con blancos no es una tabla: no tiene nada debajo con lo que ir en columna', () => {
+    const una = [texto('33eecb4f6a6db349ff167ba7b1b91b97  disco.img')];
+    expect(tablaDeSalida(una)).toBeNull();
+    expect(vistaDe(una, null, sinDestino)).toEqual({
+      html: '<span class="sl" data-clase="texto">33eecb4f6a6db349ff167ba7b1b91b97  disco.img\n</span>',
+      estilo: undefined,
+    });
   });
 });
 
@@ -125,7 +128,7 @@ describe('las rayas de adorno', () => {
 });
 
 describe('los tabuladores', () => {
-  it('en lo que se parte se convierten en espacios, porque la sangría francesa movería sus paradas', () => {
+  it('se quedan como están, dentro de un hueco que mide lo que ocuparían en un terminal', () => {
     const marco: LineaDeDiagnostico = {
       texto: '\tat Reparto.dividir(Reparto.java:3)',
       clase: 'pila',
@@ -133,20 +136,43 @@ describe('los tabuladores', () => {
       propia: true,
     };
     expect(lineaDeSalidaHtml(marco, () => 'v')).toBe(
-      '<span class="sl" data-clase="pila" data-propia style="--sangria:8">        at Reparto.dividir(' +
+      '<span class="sl" data-clase="pila" data-propia style="--sangria:8">' +
+        '<i class="sl-blanco" style="--f:8">\t</i>at Reparto.dividir(' +
         '<button type="button" class="sl-lugar" popovertarget="v">Reparto.java:3</button>)\n</span>',
     );
   });
+});
 
-  it('en lo que va en columnas se quedan, y el navegador los alinea solo', () => {
-    expect(
-      lineaDeSalidaHtml(
-        { texto: '\tsub    $0x8,%rsp', clase: 'texto', ubicacion: null, propia: false },
-        sinDestino,
-      ),
-    ).toBe('<span class="sl" data-clase="texto" data-columnas>\tsub    $0x8,%rsp\n</span>');
-    expect(
-      lineaDeSalidaHtml({ texto: '\tendbr64', clase: 'texto', ubicacion: null, propia: false }, sinDestino),
-    ).toBe('<span class="sl" data-clase="texto" data-columnas>\tendbr64\n</span>');
+describe('una tabla', () => {
+  const texto = (contenido: string): LineaDeDiagnostico => ({
+    texto: contenido,
+    clase: 'texto',
+    ubicacion: null,
+    propia: false,
+  });
+  const lineas = ['claves de prueba         ida', '            5000     0.51 <ms>'].map(texto);
+
+  it('dice cuánto mide junta, lo que le sobra y por dónde se dobla, y solo la primera fila lleva el botón', () => {
+    const { html, estilo } = vistaDe(lineas, tablaDeSalida(lineas), sinDestino, { hoja: 'entera' });
+    expect(estilo).toBe(
+      '--letras:27;--sobran:3;--dobla:max(' +
+        'min(17ch, (var(--llega) - 17ch) * 9999), ' +
+        'min(round(down, var(--llega), 1ch), (17ch - var(--llega)) * 9999))',
+    );
+    expect(html).toBe(
+      '<span class="sl" data-clase="texto" data-fila>claves de prueba<i class="sl-blanco" style="--f:6;--s:3">         </i>ida' +
+        '<button type="button" class="sl-doblez" popovertarget="entera" aria-label="Desplegar la salida entera"></button>\n</span>' +
+        '<span class="sl" data-clase="texto" data-fila>            5000<i class="sl-blanco" style="--f:2;--s:3">     </i>0.51 &lt;ms&gt;\n</span>',
+    );
+  });
+
+  it('una línea de texto que la acompaña se sigue partiendo', () => {
+    const { html } = vistaDe(
+      [texto('Una frase larga antes de la tabla.'), ...lineas],
+      tablaDeSalida([texto('Una frase larga antes de la tabla.'), ...lineas]),
+      sinDestino,
+    );
+    expect(html).toContain('<span class="sl" data-clase="texto">Una frase larga antes de la tabla.\n</span>');
+    expect(html.match(/data-fila/gu)).toHaveLength(2);
   });
 });

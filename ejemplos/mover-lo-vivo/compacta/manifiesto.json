@@ -1,0 +1,21 @@
+{
+  "id": "mover-lo-vivo/compacta",
+  "titulo": "Un recolector que junta",
+  "archivos": [
+    "compacta.py"
+  ],
+  "pasos": [
+    {
+      "id": "compacta",
+      "titulo": "Los mismos siete objetos",
+      "orden": "python3 compacta.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lista está en 15"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

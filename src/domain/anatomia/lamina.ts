@@ -1,10 +1,12 @@
 /** Lámina: una anatomía dibujada, con su escala, sus fuentes y sus límites declarados. */
 import type { Cita, IdLamina, IdPieza } from '../compartido/identificadores.ts';
 import type { Anatomia, Vinculo } from './anatomia.ts';
+import type { MatizDeLamina } from './relacion.ts';
 
 export interface Lamina extends Anatomia {
   readonly id: IdLamina;
   readonly titulo: string;
+  readonly matices?: readonly MatizDeLamina[];
   /** La pregunta que la lámina responde. */
   readonly pregunta: string;
   /** Tamaño real, en metros, de lo que abarca el dibujo. Se omite si lo dibujado no ocupa un lugar. */

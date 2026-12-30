@@ -1,0 +1,76 @@
+{
+  "id": "referencias/maximo",
+  "titulo": "El mayor de dos números",
+  "determinista": false,
+  "archivos": [
+    "maximo.cpp",
+    "arreglado.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "titulo": "GCC, sin optimizar",
+      "orden": "g++ -std=c++23 -Wall maximo.cpp -o maximo && ./maximo",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "optimizado",
+      "titulo": "GCC, con -O2",
+      "orden": "g++ -std=c++23 -Wall -O2 maximo.cpp -o maximo && ./maximo",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Clang, sin optimizar",
+      "orden": "clang++ -std=c++23 -Wall -Wextra maximo.cpp -o maximo && ./maximo",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "con-wextra",
+      "titulo": "GCC, con -Wextra",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c maximo.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "possibly dangling reference to a temporary"
+      }
+    },
+    {
+      "id": "vigilado",
+      "titulo": "Con AddressSanitizer",
+      "orden": "g++ -std=c++23 -g -fsanitize=address maximo.cpp -o maximo && ./maximo",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "stack-use-after-scope"
+      }
+    },
+    {
+      "id": "arreglado",
+      "titulo": "Guardando un valor, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra arreglado.cpp -o arreglado && ./arreglado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7"
+        }
+      }
+    },
+    {
+      "id": "arreglado-clang",
+      "titulo": "Guardando un valor, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra arreglado.cpp -o arreglado && ./arreglado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7"
+        }
+      }
+    }
+  ]
+}

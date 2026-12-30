@@ -26,9 +26,6 @@ export interface LoQueSeVe {
   /** Las piezas cuyo nombre se lee. */
   readonly piezas: readonly { readonly id: IdPieza; readonly caja: Caja }[];
   readonly rotulos: readonly RotuloVisto[];
-  readonly elegida: IdPieza | null;
-  /** Lo que está puesto encima del dibujo: la ficha en un teléfono, el paso de un recorrido. */
-  readonly tapas: readonly Caja[];
 }
 
 /** Lo que dos cajas pueden montarse sin que se note: los navegadores redondean a su manera. */
@@ -37,7 +34,7 @@ const HOLGURA = 1;
 const entre = (texto: string): string => `«${texto}»`;
 
 export function defectosALaVista(visto: LoQueSeVe, indice: IndiceDeAnatomia): readonly string[] {
-  const { marco, piezas, rotulos, elegida, tapas } = visto;
+  const { marco, piezas, rotulos } = visto;
   const defectos: string[] = [];
   const apretados = rotulos.map((rotulo) => ({ ...rotulo, caja: ampliar(rotulo.caja, -HOLGURA / 2) }));
   apretados.forEach((rotulo, i) => {
@@ -55,9 +52,6 @@ export function defectosALaVista(visto: LoQueSeVe, indice: IndiceDeAnatomia): re
       if (!suyas.has(otra.id) && seSolapan(caja, otra.caja)) {
         defectos.push(`${entre(texto)} está escrito encima de la pieza ${entre(otra.id)}`);
       }
-    }
-    if (pieza === elegida && tapas.some((tapa) => seSolapan(caja, tapa))) {
-      defectos.push(`La ficha tapa el nombre de la pieza elegida, ${entre(pieza)}`);
     }
   });
   return defectos;

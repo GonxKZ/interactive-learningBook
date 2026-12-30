@@ -1,0 +1,14 @@
+{
+  "id": "hilos-en-rust/ej-arreglos",
+  "titulo": "Dos arreglos en Java",
+  "archivos": ["Arreglos.java"],
+  "pasos": [
+    {
+      "id": "arreglos",
+      "titulo": "Con volatile y con un atómico",
+      "orden": "javac Arreglos.java && java Arreglos",
+      "espera": { "clase": "exito", "salida": { "contiene": "¿está entero con volatile? false\n¿y con AtomicInteger? true" } }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,44 @@
+{
+  "id": "semantica-de-valor/recorte",
+  "titulo": "Un círculo en el sitio de una figura",
+  "archivos": [
+    "figuras.hpp",
+    "recortar.cpp",
+    "mezclar.cpp",
+    "prohibida.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "recortar",
+      "titulo": "Pasarlo de tres maneras",
+      "orden": "g++ -std=c++23 -Wall -Wextra recortar.cpp -o recortar && ./recortar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "por valor        área 0.0"
+        }
+      }
+    },
+    {
+      "id": "mezclar",
+      "titulo": "Asignar a través de una referencia",
+      "orden": "g++ -std=c++23 -Wall -Wextra mezclar.cpp -o mezclar && ./mezclar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "su radio es 1"
+        }
+      }
+    },
+    {
+      "id": "prohibida",
+      "titulo": "Con la copia prohibida en la base",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -c prohibida.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of deleted function"
+      }
+    }
+  ],
+  "determinista": true
+}

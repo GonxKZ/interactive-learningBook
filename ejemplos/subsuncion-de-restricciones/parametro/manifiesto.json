@@ -1,0 +1,28 @@
+{
+  "id": "subsuncion-de-restricciones/parametro",
+  "titulo": "Un concepto como parámetro",
+  "determinista": true,
+  "archivos": [
+    "parametro.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "parametro",
+      "titulo": "C++26, con GCC",
+      "orden": "g++ -std=c++26 -Wall -Wextra -c parametro.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "expected ‘class’ or ‘typename’ before ‘concept’"
+      }
+    },
+    {
+      "id": "parametro-clang",
+      "titulo": "C++26, con Clang",
+      "orden": "clang++ -std=c++26 -Wall -Wextra -c parametro.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "template template parameter requires 'class' or 'typename'"
+      }
+    }
+  ]
+}

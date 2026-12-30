@@ -1,0 +1,45 @@
+{
+  "id": "evaluacion-perezosa/generador",
+  "titulo": "Una función que se para y sigue",
+  "archivos": [
+    "generador.py",
+    "dos-veces.py",
+    "instrucciones.py"
+  ],
+  "pasos": [
+    {
+      "id": "estado",
+      "titulo": "Antes y después del primer valor",
+      "orden": "python3 generador.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "GEN_SUSPENDED"
+        }
+      }
+    },
+    {
+      "id": "dos-veces",
+      "titulo": "Sumar dos veces lo mismo",
+      "orden": "python3 dos-veces.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "suma otra vez: 0"
+        }
+      }
+    },
+    {
+      "id": "instrucciones",
+      "titulo": "Las instrucciones de CPython",
+      "orden": "python3 instrucciones.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "YIELD_VALUE"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

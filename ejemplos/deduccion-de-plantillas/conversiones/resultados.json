@@ -1,0 +1,54 @@
+{
+  "id": "deduccion-de-plantillas/conversiones",
+  "huella": "7dbb608d1cae128074af5e8e2bbd532b5f34912cedf8d4c3c3e69403bff556b0",
+  "huellas": {
+    "manifiesto": "3fe3336119470da5906e7c4655c9801f205436106350aa2368f42d275bcbc435",
+    "archivos": [
+      {
+        "nombre": "caja.cpp",
+        "huella": "917208a76d388865beb2b9f20bd8819030493d46cb1ede21ea34704c7d3e1ec8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:04:07.711Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "caja",
+      "orden": "g++ -std=c++23 -Wall -Wextra caja.cpp -o caja && ./caja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "100\n5\n5 y 5\n7\n",
+      "errores": ""
+    },
+    {
+      "id": "caja-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra caja.cpp -o caja && ./caja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "100\n5\n5 y 5\n7\n",
+      "errores": ""
+    },
+    {
+      "id": "cinco",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCINCO caja.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "caja.cpp: In function ‘int main()’:\ncaja.cpp:30:10: error: no matching function for call to ‘abrir(int)’\n   30 |     abrir(5);\n      |     ~~~~~^~~\ncaja.cpp:30:10: note: there is 1 candidate\ncaja.cpp:15:6: note: candidate 1: ‘template<class T> void abrir(Caja<T>)’\n   15 | void abrir(Caja<T> caja) { std::println(\"{}\", caja.dentro); }\n      |      ^~~~~\ncaja.cpp:15:6: note: template argument deduction/substitution failed:\ncaja.cpp:30:10: note:   mismatched types ‘Caja<T>’ and ‘int’\n   30 |     abrir(5);\n      |     ~~~~~^~~\n"
+    },
+    {
+      "id": "cinco-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCINCO caja.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "caja.cpp:30:5: error: no matching function for call to 'abrir'\n   30 |     abrir(5);\n      |     ^~~~~\ncaja.cpp:15:6: note: candidate template ignored: could not match 'Caja<T>' against 'int'\n   15 | void abrir(Caja<T> caja) { std::println(\"{}\", caja.dentro); }\n      |      ^\n1 error generated.\n"
+    }
+  ]
+}

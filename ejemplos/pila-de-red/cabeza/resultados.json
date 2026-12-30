@@ -1,0 +1,37 @@
+{
+  "id": "pila-de-red/cabeza",
+  "huella": "b00ba1b68433eb107fbe2490ddf1684c12e9ed7f4a584479e934b880cc097439",
+  "huellas": {
+    "manifiesto": "0009cdf2b51188fda55e74b5f277f34342ce2a019da1ab9fea07e9c8c8820140",
+    "archivos": [
+      {
+        "nombre": "cabeza.py",
+        "huella": "1e83d6ff2dc1e5c49b2783c30e5786f882988b1a42ec6e5b933a002b7f4e2062"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:41:03.093Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "tcp",
+      "orden": "python3 cabeza.py tcp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 1  sale a los  20 ms y el programa lo lee  28 ms después\n 2  sale a los  40 ms y el programa lo lee  28 ms después\n 3  sale a los  60 ms y el programa lo lee 144 ms después\n 4  sale a los  80 ms y el programa lo lee 124 ms después\n 5  sale a los 100 ms y el programa lo lee 104 ms después\n 6  sale a los 120 ms y el programa lo lee  84 ms después\n 7  sale a los 140 ms y el programa lo lee  64 ms después\n 8  sale a los 160 ms y el programa lo lee  44 ms después\n 9  sale a los 180 ms y el programa lo lee  28 ms después\n10  sale a los 200 ms y el programa lo lee  28 ms después\n",
+      "errores": ""
+    },
+    {
+      "id": "udp",
+      "orden": "python3 cabeza.py udp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 1  sale a los  20 ms y el programa lo lee  28 ms después\n 2  sale a los  40 ms y el programa lo lee  28 ms después\n 3  sale a los  60 ms y no llega\n 4  sale a los  80 ms y el programa lo lee  28 ms después\n 5  sale a los 100 ms y el programa lo lee  28 ms después\n 6  sale a los 120 ms y el programa lo lee  28 ms después\n 7  sale a los 140 ms y el programa lo lee  28 ms después\n 8  sale a los 160 ms y el programa lo lee  28 ms después\n 9  sale a los 180 ms y el programa lo lee  28 ms después\n10  sale a los 200 ms y el programa lo lee  28 ms después\n",
+      "errores": ""
+    }
+  ]
+}

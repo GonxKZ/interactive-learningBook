@@ -1,0 +1,53 @@
+{
+  "id": "prefijos/histograma",
+  "titulo": "Contar 64 millones de valores en 256 casillas",
+  "archivos": [
+    "histograma.cu",
+    "medir.cu"
+  ],
+  "pasos": [
+    {
+      "id": "sass",
+      "titulo": "Con qué instrucción cuenta cada kernel",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin histograma.cu -o v.cubin && cuobjdump -sass v.cubin | sed -nE 's@^ +/\\*[0-9a-f]+\\*/ +(.*;) .*@\\1@p; s@^.*Function : _Z[0-9]+([a-z_]+)PKh.*@\\1@p' | grep -E '^[a-z]|ATOMS|RED'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ATOMS.POPC.INC.32"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "compilar",
+      "titulo": "Compilarlos con CUB",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 medir.cu -o medir",
+      "espera": {
+        "clase": "exito"
+      },
+      "limites": {
+        "segundos": 900,
+        "memoriaMiB": 6000
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "El tiempo más corto de 11 intentos",
+      "orden": "./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^CUB +0\\.\\d+ +0\\.\\d+$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,365 @@
+extern int i;
+template <class T> void f(std::type_identity_t<T> x);
+f(i);
+  => error: `T` solo sale en sitios de los que no se deduce nada: `std::type_identity_t<T> x`.
+  [Apoyar `std::type_identity_t<T>` sobre `int`] `std::type_identity_t<T>` sobre `int`. Muchos argumentos distintos podrían acabar dando `int`. El compilador no va hacia atrás para buscarlos. Lo dice `[temp.deduct.type]` ¶5.1.
+  [Decidir `T`] `T` solo sale en sitios de los que no se deduce nada: `std::type_identity_t<T> x`. Lo dice `[temp.deduct.type]` ¶4.
+
+extern double d;
+template <class T> void f(std::type_identity_t<T> x);
+f<int>(d);
+  => sale: void
+  [Mirar la pareja `int x` sobre `d`] En `int x` no queda ningún hueco, así que de `d` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] `T` es `int` porque lo pone entre `<` y `>`. Lo escrito no se deduce.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int)`.
+  [Pasar `d`] `d` se convierte en `int`.
+
+extern int i;
+template <class T> void f(std::decay_t<T> x);
+f(i);
+  => error: `T` solo sale en sitios de los que no se deduce nada: `std::decay_t<T> x`.
+  [Apoyar `std::decay_t<T>` sobre `int`] `std::decay_t<T>` sobre `int`. Muchos argumentos distintos podrían acabar dando `int`. El compilador no va hacia atrás para buscarlos. Lo dice `[temp.deduct.type]` ¶5.1.
+  [Decidir `T`] `T` solo sale en sitios de los que no se deduce nada: `std::decay_t<T> x`. Lo dice `[temp.deduct.type]` ¶4.
+
+extern int i;
+template <class T> void f(std::decay_t<T> x);
+f<const int &>(i);
+  => sale: void
+  [Mirar la pareja `int x` sobre `i`] En `int x` no queda ningún hueco, así que de `i` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] `T` es `const int &` porque lo pone entre `<` y `>`. Lo escrito no se deduce.
+  [Escribir la función que sale] Con `T = const int &`, los parámetros quedan así: `f(int)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+
+extern int i;
+extern double d;
+template <class T, class U> void f(T a, U b);
+f(i, d);
+  => sale: void
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `U` sobre `double`] `U` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Decidir `U`] De `U` solo habla una pareja, y dice `double`.
+  [Escribir la función que sale] Con `T = int` y `U = double`, los parámetros quedan así: `f(int, double)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Pasar `d`] `d` llega a `double` tal como es.
+
+extern int i;
+extern double d;
+template <class T, class U> void f(T a, U b);
+f<char>(i, d);
+  => sale: void
+  [Mirar la pareja `char a` sobre `i`] En `char a` no queda ningún hueco, así que de `i` no se deduce nada. Ya se verá si llega.
+  [Apoyar `U` sobre `double`] `U` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] `T` es `char` porque lo pone entre `<` y `>`. Lo escrito no se deduce.
+  [Decidir `U`] De `U` solo habla una pareja, y dice `double`.
+  [Escribir la función que sale] Con `T = char` y `U = double`, los parámetros quedan así: `f(char, double)`.
+  [Pasar `i`] `i` se convierte en `char`.
+  [Pasar `d`] `d` llega a `double` tal como es.
+
+extern int i;
+extern double d;
+template <class T, class U> void f(T a, U b);
+f<char, char>(i, d);
+  => sale: void
+  [Mirar la pareja `char a` sobre `i`] En `char a` no queda ningún hueco, así que de `i` no se deduce nada. Ya se verá si llega.
+  [Mirar la pareja `char b` sobre `d`] En `char b` no queda ningún hueco, así que de `d` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] `T` es `char` porque lo pone entre `<` y `>`. Lo escrito no se deduce.
+  [Decidir `U`] `U` es `char` porque lo pone entre `<` y `>`. Lo escrito no se deduce.
+  [Escribir la función que sale] Con `T = char` y `U = char`, los parámetros quedan así: `f(char, char)`.
+  [Pasar `i`] `i` se convierte en `char`.
+  [Pasar `d`] `d` se convierte en `char`.
+
+extern int i;
+template <class R, class T> R f(T x);
+f(i);
+  => error: `R` no sale en ningún parámetro, así que ningún argumento habla de él. Hay que escribirlo entre `<` y `>`.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `R`] `R` no sale en ningún parámetro, así que ningún argumento habla de él. Hay que escribirlo entre `<` y `>`. Lo dice `[temp.deduct.type]` ¶4.
+
+extern int i;
+template <class R, class T> R f(T x);
+f<double>(i);
+  => sale: double
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `R`] `R` es `double` porque lo pone entre `<` y `>`. Lo escrito no se deduce.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `R = double` y `T = int`, los parámetros quedan así: `f(int)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+
+template <class T> T f();
+f();
+  => error: `T` no sale en ningún parámetro, así que ningún argumento habla de él. Hay que escribirlo entre `<` y `>`.
+  [Decidir `T`] `T` no sale en ningún parámetro, así que ningún argumento habla de él. Hay que escribirlo entre `<` y `>`. Lo dice `[temp.deduct.type]` ¶4.
+
+template <class T> T f();
+f<int>();
+  => sale: int
+  [Decidir `T`] `T` es `int` porque lo pone entre `<` y `>`. Lo escrito no se deduce.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f()`.
+
+template <class T> T f();
+f<int[3]>();
+  => error: Con `T = int[3]` la función no puede existir. Una función no puede devolver un array. Puede devolver un puntero o una referencia a uno, y entonces hacen falta paréntesis: `int (*f())[3]`.
+  [Mirar `template <class T> T f()`] Con `T = int[3]` la función no puede existir. Una función no puede devolver un array. Puede devolver un puntero o una referencia a uno, y entonces hacen falta paréntesis: `int (*f())[3]`. Lo dice `[dcl.fct]` ¶15.
+
+template <class T = int> void f(T *x = nullptr);
+f();
+  => sale: void
+  [Decidir `T`] De `T` no ha dicho nada nadie, y se queda con su valor por omisión: `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int *)`.
+
+extern const int *pc;
+template <class T = int> void f(T *x = nullptr);
+f(pc);
+  => sale: void
+  [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
+  [Apoyar `T` sobre `const int`] `T` sobre `const int`. El hueco se queda con lo que hay debajo: `const int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `const int`.
+  [Escribir la función que sale] Con `T = const int`, los parámetros quedan así: `f(const int *)`.
+  [Pasar `pc`] `pc` llega a `const int *` tal como es.
+
+template <class T> void f(T *x = nullptr);
+f();
+  => error: A `T *x` no se le da nada, y de su valor por omisión no se deduce `T`.
+  [Decidir `T`] A `T *x` no se le da nada, y de su valor por omisión no se deduce `T`. Lo dice `[temp.deduct.type]` ¶5.4.
+
+extern int i;
+template <class T, class U = T *> U f(T x);
+f(i);
+  => sale: int *
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Decidir `U`] De `U` no ha dicho nada nadie, y se queda con su valor por omisión: `int *`.
+  [Escribir la función que sale] Con `T = int` y `U = int *`, los parámetros quedan así: `f(int)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+
+extern int *p;
+template <class T, class U = T *> U f(T x);
+f(p);
+  => sale: int **
+  [Apoyar `T` sobre `int *`] `T` sobre `int *`. El hueco se queda con lo que hay debajo: `int *`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int *`.
+  [Decidir `U`] De `U` no ha dicho nada nadie, y se queda con su valor por omisión: `int **`.
+  [Escribir la función que sale] Con `T = int *` y `U = int **`, los parámetros quedan así: `f(int *)`.
+  [Pasar `p`] `p` llega a `int *` tal como es.
+
+struct S { int n; S &yo() &; };
+extern int i;
+extern const S cs;
+template <class... Ts> void f(Ts &&...xs);
+f(i, 3, cs);
+  => sale: void
+  [Preparar la pareja `Ts &&... xs` sobre `i`] Se pide una referencia. Se compara `Ts`, sin el `&&`, y al argumento no se le quita nada. Ese `&&` está pegado a un hueco, y el argumento es un lvalue. En ese caso se compara con `int &` en lugar de con `int`. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `Ts` sobre `int &`] `Ts` sobre `int &`. El hueco se queda con lo que hay debajo: `int &`. Lo dice `[temp.deduct.type]` ¶8.
+  [Preparar la pareja `Ts &&... xs` sobre `3`] Se pide una referencia. Se compara `Ts`, sin el `&&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `Ts` sobre `int`] `Ts` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Preparar la pareja `Ts &&... xs` sobre `cs`] Se pide una referencia. Se compara `Ts`, sin el `&&`, y al argumento no se le quita nada. Ese `&&` está pegado a un hueco, y el argumento es un lvalue. En ese caso se compara con `const S &` en lugar de con `const S`. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `Ts` sobre `const S &`] `Ts` sobre `const S &`. El hueco se queda con lo que hay debajo: `const S &`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `Ts`] En el paquete `Ts` va, por orden, lo que se ha dicho de él: `<int &, int, const S &>`.
+  [Escribir la función que sale] Con `Ts = <int &, int, const S &>`, los parámetros quedan así: `f(int &, int &&, const S &)`.
+  [Pasar `i`] `int &` se liga a `i`, sin copiar nada.
+  [Pasar `3`] `int &&` se liga a un temporal en el que se guarda `3`.
+  [Pasar `cs`] `const S &` se liga a `cs`, sin copiar nada.
+
+template <class... Ts> void f(Ts &&...xs);
+f();
+  => sale: void
+  [Decidir `Ts`] Para el paquete `Ts` no ha llegado ningún argumento, y se queda vacío.
+  [Escribir la función que sale] Con `Ts = <>`, los parámetros quedan así: `f()`.
+
+extern int a[3];
+template <class... Ts> void f(Ts &&...xs);
+f(a);
+  => sale: void
+  [Preparar la pareja `Ts &&... xs` sobre `a`] Se pide una referencia. Se compara `Ts`, sin el `&&`, y al argumento no se le quita nada. Ese `&&` está pegado a un hueco, y el argumento es un lvalue. En ese caso se compara con `int (&)[3]` en lugar de con `int[3]`. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `Ts` sobre `int (&)[3]`] `Ts` sobre `int (&)[3]`. El hueco se queda con lo que hay debajo: `int (&)[3]`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `Ts`] En el paquete `Ts` va, por orden, lo que se ha dicho de él: `<int (&)[3]>`.
+  [Escribir la función que sale] Con `Ts = <int (&)[3]>`, los parámetros quedan así: `f(int (&)[3])`.
+  [Pasar `a`] `int (&)[3]` se liga a `a`, sin copiar nada.
+
+struct S { int n; S &yo() &; };
+extern int i;
+extern const S cs;
+template <class T, class... Ts> void f(T x, Ts... xs);
+f(i, 3, cs);
+  => sale: void
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `Ts` sobre `int`] `Ts` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Preparar la pareja `Ts... xs` sobre `cs`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `const` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+  [Apoyar `Ts` sobre `S`] `Ts` sobre `S`. El hueco se queda con lo que hay debajo: `S`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Decidir `Ts`] En el paquete `Ts` va, por orden, lo que se ha dicho de él: `<int, S>`.
+  [Escribir la función que sale] Con `T = int` y `Ts = <int, S>`, los parámetros quedan así: `f(int, int, S)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Pasar `3`] `3` llega a `int` tal como es.
+  [Pasar `cs`] `cs` llega a `S` tal como es.
+
+extern int i;
+template <class T, class... Ts> void f(T x, Ts... xs);
+f(i);
+  => sale: void
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Decidir `Ts`] Para el paquete `Ts` no ha llegado ningún argumento, y se queda vacío.
+  [Escribir la función que sale] Con `T = int` y `Ts = <>`, los parámetros quedan así: `f(int)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+
+template <class T, class... Ts> void f(T x, Ts... xs);
+f();
+  => error: Pide al menos 1 argumento, y se le dan 0.
+  [Mirar `template <class T, class... Ts> void f(T x, Ts... xs)`] Pide al menos 1 argumento, y se le dan 0. Lo dice `[over.match.viable]` ¶2.
+
+extern int *p;
+extern const int *pc;
+template <class... Ts> void f(const Ts *...xs);
+f(p, pc);
+  => sale: void
+  [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
+  [Apoyar `const Ts` sobre `int`] `const Ts` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el patrón. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
+  [Apoyar `const Ts` sobre `const int`] `const Ts` sobre `const int`. El hueco se queda con lo que hay debajo: `int`. El `const` ya lo pone el patrón. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `Ts`] En el paquete `Ts` va, por orden, lo que se ha dicho de él: `<int, int>`.
+  [Escribir la función que sale] Con `Ts = <int, int>`, los parámetros quedan así: `f(const int *, const int *)`.
+  [Pasar `p`] `p` llega a `const int *`, que además promete no cambiar lo que hay detrás.
+  [Pasar `pc`] `pc` llega a `const int *` tal como es.
+
+extern int i;
+extern int *p;
+template <class... Ts> void f(const Ts *...xs);
+f(p, i);
+  => error: `const Ts *... xs` no encaja sobre `i`. El patrón pide un puntero, y debajo hay un tipo del lenguaje: `int`.
+  [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
+  [Apoyar `const Ts` sobre `int`] `const Ts` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el patrón. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `*` sobre `int`] `*` sobre `int`. El patrón pide un puntero, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Descartar `template <class... Ts> void f(const Ts *... xs)`] `template <class... Ts> void f(const Ts *... xs)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
+
+extern std::vector<const char *> vc;
+template <class T> void f(std::vector<T> x);
+f(vc);
+  => sale: void
+  [Apoyar `std::vector<…>` sobre `std::vector<…>`] `std::vector<…>` sobre `std::vector<…>`. Las dos clases salen de `std::vector`. Se comparan sus argumentos.
+  [Apoyar `T` sobre `const char *`] `T` sobre `const char *`. El hueco se queda con lo que hay debajo: `const char *`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `const char *`.
+  [Escribir la función que sale] Con `T = const char *`, los parámetros quedan así: `f(std::vector<const char *>)`.
+  [Pasar `vc`] `vc` llega a `std::vector<const char *>` tal como es.
+
+extern int i;
+template <class T> void f(std::vector<T> x);
+f(i);
+  => error: `std::vector<T> x` no encaja sobre `i`. El patrón pide una clase hecha con `std::vector`, y debajo hay un tipo del lenguaje: `int`.
+  [Apoyar `std::vector<T>` sobre `int`] `std::vector<T>` sobre `int`. El patrón pide una clase hecha con `std::vector`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Descartar `template <class T> void f(std::vector<T> x)`] `template <class T> void f(std::vector<T> x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
+
+extern std::pair<int, double> par;
+template <class T> void f(std::vector<T> x);
+f(par);
+  => error: `std::vector<T> x` no encaja sobre `par`. El patrón pide un `std::vector` con algo dentro, y debajo hay `std::pair<int, double>`.
+  [Apoyar `std::vector<T>` sobre `std::pair<int, double>`] `std::vector<T>` sobre `std::pair<int, double>`. El patrón pide un `std::vector` con algo dentro, y debajo hay `std::pair<int, double>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Descartar `template <class T> void f(std::vector<T> x)`] `template <class T> void f(std::vector<T> x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
+
+extern std::vector<int> v;
+template <class T> void f(const std::vector<T> &x);
+f(v);
+  => sale: void
+  [Preparar la pareja `const std::vector<T> &x` sobre `v`] Se pide una referencia. Se compara `const std::vector<T>`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `std::vector<…>` sobre `std::vector<…>`] `std::vector<…>` sobre `std::vector<…>`. Las dos clases salen de `std::vector`. Se comparan sus argumentos.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(const std::vector<int> &)`.
+  [Pasar `v`] `const std::vector<int> &` se liga a `v`, sin copiar nada.
+
+extern std::pair<int, double> par;
+template <class A, class B> void f(std::pair<A, B> x);
+f(par);
+  => sale: void
+  [Apoyar `std::pair<…>` sobre `std::pair<…>`] `std::pair<…>` sobre `std::pair<…>`. Las dos clases salen de `std::pair`. Se comparan sus argumentos.
+  [Apoyar `A` sobre `int`] `A` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `B` sobre `double`] `B` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `A`] De `A` solo habla una pareja, y dice `int`.
+  [Decidir `B`] De `B` solo habla una pareja, y dice `double`.
+  [Escribir la función que sale] Con `A = int` y `B = double`, los parámetros quedan así: `f(std::pair<int, double>)`.
+  [Pasar `par`] `par` llega a `std::pair<int, double>` tal como es.
+
+extern std::vector<int> v;
+template <class A, class B> void f(std::pair<A, B> x);
+f(v);
+  => error: `std::pair<A, B> x` no encaja sobre `v`. El patrón pide un `std::pair` con algo dentro, y debajo hay `std::vector<int>`.
+  [Apoyar `std::pair<A, B>` sobre `std::vector<int>`] `std::pair<A, B>` sobre `std::vector<int>`. El patrón pide un `std::pair` con algo dentro, y debajo hay `std::vector<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Descartar `template <class A, class B> void f(std::pair<A, B> x)`] `template <class A, class B> void f(std::pair<A, B> x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
+
+extern std::pair<int, double> par;
+template <class A> void f(std::pair<A, A> x);
+f(par);
+  => error: De `A` se dicen dos cosas: `int` y `double`. El compilador no busca un tipo que valga para las dos.
+  [Apoyar `std::pair<…>` sobre `std::pair<…>`] `std::pair<…>` sobre `std::pair<…>`. Las dos clases salen de `std::pair`. Se comparan sus argumentos.
+  [Apoyar `A` sobre `int`] `A` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `A` sobre `double`] `A` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `A`] De `A` se dicen dos cosas: `int` y `double`. El compilador no busca un tipo que valga para las dos. Lo dice `[temp.deduct.type]` ¶2.
+
+extern std::pair<int, double> par;
+template <class A> void f(std::pair<A, double> x);
+f(par);
+  => sale: void
+  [Apoyar `std::pair<…>` sobre `std::pair<…>`] `std::pair<…>` sobre `std::pair<…>`. Las dos clases salen de `std::pair`. Se comparan sus argumentos.
+  [Apoyar `A` sobre `int`] `A` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `double` sobre `double`] `double` sobre `double`. Aquí no hay ningún hueco, y los dos dicen lo mismo.
+  [Decidir `A`] De `A` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `A = int`, los parámetros quedan así: `f(std::pair<int, double>)`.
+  [Pasar `par`] `par` llega a `std::pair<int, double>` tal como es.
+
+extern std::pair<int, double> par;
+template <class A> void f(std::pair<A, int> x);
+f(par);
+  => error: `std::pair<A, int> x` no encaja sobre `par`. Aquí el patrón no tiene ningún hueco: dice `int`, y debajo hay `double`.
+  [Apoyar `std::pair<…>` sobre `std::pair<…>`] `std::pair<…>` sobre `std::pair<…>`. Las dos clases salen de `std::pair`. Se comparan sus argumentos.
+  [Apoyar `A` sobre `int`] `A` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `int` sobre `double`] `int` sobre `double`. Aquí el patrón no tiene ningún hueco: dice `int`, y debajo hay `double`. Lo dice `[temp.deduct.type]` ¶8.
+  [Descartar `template <class A> void f(std::pair<A, int> x)`] `template <class A> void f(std::pair<A, int> x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
+
+extern std::array<int, 4> cuatro;
+template <class T, std::size_t N> void f(std::array<T, N> x);
+f(cuatro);
+  => sale: void
+  [Apoyar `std::array<…>` sobre `std::array<…>`] `std::array<…>` sobre `std::array<…>`. Las dos clases salen de `std::array`. Se comparan sus argumentos.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `N` sobre `4`] `N` sobre `4`. El hueco se queda con el número: 4. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Decidir `N`] De `N` solo habla una pareja, y dice `4`.
+  [Escribir la función que sale] Con `T = int` y `N = 4`, los parámetros quedan así: `f(std::array<int, 4>)`.
+  [Pasar `cuatro`] `cuatro` llega a `std::array<int, 4>` tal como es.
+
+extern std::vector<int> v;
+template <class T, std::size_t N> void f(std::array<T, N> x);
+f(v);
+  => error: `std::array<T, N> x` no encaja sobre `v`. El patrón pide un `std::array` con algo dentro, y debajo hay `std::vector<int>`.
+  [Apoyar `std::array<T, N>` sobre `std::vector<int>`] `std::array<T, N>` sobre `std::vector<int>`. El patrón pide un `std::array` con algo dentro, y debajo hay `std::vector<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Descartar `template <class T, std::size_t N> void f(std::array<T, N> x)`] `template <class T, std::size_t N> void f(std::array<T, N> x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
+
+template <class T> void f(std::initializer_list<T> x);
+f({1, 2, 3});
+  => sale: void
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] Todas las parejas que hablan de `T` dicen lo mismo: `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(std::initializer_list<int>)`.
+  [Pasar `{1, 2, 3}`] `{1, 2, 3}` llena `std::initializer_list<int>` elemento a elemento.
+
+template <class T> void f(std::initializer_list<T> x);
+f({1, 2.5});
+  => error: De `T` se dicen dos cosas: `int` y `double`. El compilador no busca un tipo que valga para las dos.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `T` sobre `double`] `T` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` se dicen dos cosas: `int` y `double`. El compilador no busca un tipo que valga para las dos. Lo dice `[temp.deduct.type]` ¶2.
+
+extern int i;
+template <class T> void f(std::initializer_list<T> x);
+f(i);
+  => error: `std::initializer_list<T> x` no encaja sobre `i`. El patrón pide una clase hecha con `std::initializer_list`, y debajo hay un tipo del lenguaje: `int`.
+  [Apoyar `std::initializer_list<T>` sobre `int`] `std::initializer_list<T>` sobre `int`. El patrón pide una clase hecha con `std::initializer_list`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Descartar `template <class T> void f(std::initializer_list<T> x)`] `template <class T> void f(std::initializer_list<T> x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
+
+template <class T> void f(std::initializer_list<T> x);
+f({});
+  => error: Una lista entre llaves no tiene tipo, así que con ella no se sabe qué es `T`.
+  [Decidir `T`] Una lista entre llaves no tiene tipo, así que con ella no se sabe qué es `T`. Lo dice `[temp.deduct.type]` ¶5.6.

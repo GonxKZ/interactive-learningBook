@@ -1,0 +1,233 @@
+@import '../formas/formas.css';
+
+/*
+ * A la izquierda, el programa con sus cajas, que se desliza si no cabe. A la derecha, la ficha que se mira y la escalera
+ * de reglas abiertas. En un teléfono la escalera va debajo, y se lee por renglones.
+ */
+@layer componentes {
+  .descenso {
+    --dedo: 24px;
+    --letra-chica: 0.6875rem;
+    --letra-de-dato: 0.8125rem;
+
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    gap: var(--e3);
+    box-sizing: border-box;
+    block-size: calc(min(var(--alto-de-dibujo), 33rem) + 2 * var(--contorno));
+    font-size: var(--cuerpo-interfaz);
+    line-height: 1.3;
+    print-color-adjust: exact;
+  }
+
+  .descenso[data-en-papel] {
+    block-size: auto;
+  }
+
+  .descenso p {
+    margin: 0;
+    padding: 0;
+  }
+
+  @container vista (min-width: 28rem) {
+    .descenso {
+      grid-template-rows: minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1fr) 8.5rem;
+    }
+
+    .descenso__errores {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* Con la letra al doble en un teléfono se desliza todo a la vez. */
+  @container vista (max-width: 12rem) {
+    .descenso {
+      display: block;
+    }
+
+    .descenso > .descenso__programa {
+      min-block-size: max-content;
+      margin-block-end: var(--e3);
+      overflow: visible;
+    }
+  }
+
+  /* — El programa ————————————————————————————————————————————————————————————— */
+
+  .descenso__programa {
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+    line-height: 1.25rem;
+  }
+
+  .descenso__programa :is(code, i) {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--tinta-secundaria);
+    font: inherit;
+  }
+
+  .descenso__programa code {
+    margin-inline: 0.5px;
+    white-space: nowrap;
+  }
+
+  .descenso__programa code[data-leida] {
+    color: var(--tinta);
+  }
+
+  .descenso__programa code[data-actual] {
+    background: var(--acento);
+    /* Solo por arriba y por abajo: a los lados están las otras. */
+    box-shadow:
+      0 2px 0 var(--acento),
+      0 -2px 0 var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .descenso__renglon {
+    display: block;
+  }
+
+  .descenso__renglon[data-llave] {
+    line-height: 0.9375rem;
+  }
+
+  .descenso__renglon > [data-separado] {
+    margin-inline-start: 1ch;
+  }
+
+  /* Está siempre en su sitio. Sin hacer no tiene borde, y al hacerse no mueve nada. */
+  .descenso__caja {
+    display: inline-block;
+    box-sizing: border-box;
+    min-inline-size: var(--dedo);
+    min-block-size: var(--dedo);
+    margin: 1px;
+    padding: 1px 2px;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    vertical-align: middle;
+  }
+
+  .descenso__caja[data-hoja] {
+    text-align: center;
+  }
+
+  .descenso__caja[data-larga] {
+    display: block;
+    padding: 2px 3px 2px 0.5rem;
+  }
+
+  .descenso__caja[data-hecha] {
+    border-color: var(--linea-firme);
+    background: var(--papel-elevado);
+  }
+
+  /* Una sí y otra no, para que se vea cuál está dentro de cuál. */
+  .descenso__caja[data-hecha][data-par] {
+    background: var(--papel-hundido);
+  }
+
+  .descenso__caja[data-hecha][data-ultima] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  /* — La escalera ————————————————————————————————————————————————————————————— */
+
+  .descenso__lado {
+    display: grid;
+    align-content: start;
+    gap: var(--e2);
+  }
+
+  .descenso__mira {
+    display: flex;
+    gap: 0.5ch;
+    align-items: center;
+    min-block-size: 1.75rem;
+    white-space: nowrap;
+  }
+
+  .descenso__mira b {
+    font-weight: var(--peso-normal);
+  }
+
+  .descenso__mira code {
+    padding: 0 4px;
+    border-radius: 0;
+    background: var(--acento);
+    color: var(--sobre-acento);
+    font-size: var(--letra-de-dato);
+  }
+
+  .descenso__mira small {
+    margin-inline-start: auto;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+  }
+
+  .descenso__escalera > p {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-block-size: var(--dedo);
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-rotulo);
+  }
+
+  .descenso__escalera b {
+    font-family: var(--letra-codigo);
+    font-weight: var(--peso-normal);
+  }
+
+  .descenso__escalones {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+    grid-auto-rows: 1.75rem;
+    gap: 2px;
+  }
+
+  .descenso__escalon {
+    display: grid;
+    align-items: center;
+    padding-inline: 6px;
+    border: 1px solid var(--linea-firme);
+    border-block-start-width: 3px;
+    background: var(--papel-elevado);
+    font-size: var(--letra-de-dato);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .descenso__escalon[data-trabaja] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  @container vista (min-width: 28rem) {
+    .descenso__escalones {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Cada una, un escalón más adentro. */
+    .descenso__escalon {
+      margin-inline-start: calc(var(--nivel) * 0.3125rem);
+    }
+  }
+
+  /* — Lo que está mal ————————————————————————————————————————————————————————— */
+
+  .descenso__errores {
+    block-size: 3.5rem;
+  }
+
+  .descenso__errores p {
+    min-block-size: var(--dedo);
+    padding-inline-start: var(--e2);
+    border-inline-start: var(--trazo-firme) solid var(--tinta);
+  }
+}

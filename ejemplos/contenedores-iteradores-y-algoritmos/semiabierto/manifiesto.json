@@ -1,0 +1,32 @@
+{
+  "id": "contenedores-iteradores-y-algoritmos/semiabierto",
+  "titulo": "Partir un vector en dos",
+  "determinista": true,
+  "archivos": [
+    "partes.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "partes",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra partes.cpp -o partes && ./partes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6 = 3 + 3\n[2, 7, 9, 1, 4, 8]\ntrue\ntrue"
+        }
+      }
+    },
+    {
+      "id": "partes-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra partes.cpp -o partes && ./partes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6 = 3 + 3\n[2, 7, 9, 1, 4, 8]\ntrue\ntrue"
+        }
+      }
+    }
+  ]
+}

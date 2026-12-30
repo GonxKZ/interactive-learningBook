@@ -54,11 +54,7 @@ const gesto = (ids: readonly string[]): fc.Arbitrary<Gesto> => {
     fc.record({ tipo: fc.constant('reponer' as const), pieza: fc.option(id) }),
     fc.record({ tipo: fc.constant('recorrer' as const), recorrido: fc.option(fc.constantFrom('r', 'otro')) }),
     fc.record({ tipo: fc.constant('paso' as const), paso: fc.integer({ min: -2, max: 8 }) }),
-    fc.record({
-      tipo: fc.constant('mostrar' as const),
-      verbo: fc.constantFrom(...TIPOS_DE_RELACION),
-      visible: fc.boolean(),
-    }),
+    fc.record({ tipo: fc.constant('cerrar' as const) }),
     fc.record({
       tipo: fc.constant('tocar-relacion' as const),
       relacion: fc.option(fc.integer({ min: -1, max: 16 })),
@@ -97,6 +93,14 @@ describe('leyes de la exploración', () => {
     },
   );
 
+  test.prop([sesiones])('al cerrar solo queda lo que se ha quitado', ([anatomia, gestos]) => {
+    const indice = indexarAnatomia(anatomia);
+    const estado = gestos.reduce((actual, g) => explorar(actual, g, anatomia, indice), EXPLORACION_INICIAL);
+    const cerrada = explorar(estado, { tipo: 'cerrar' }, anatomia, indice);
+    const { quitadas, senalada } = estado;
+    expect({ ...cerrada, relacion: null }).toEqual({ ...EXPLORACION_INICIAL, quitadas, senalada });
+  });
+
   test.prop([sesiones])('solo se entra en piezas que tienen partes', ([anatomia, gestos]) => {
     const indice = indexarAnatomia(anatomia);
     const estado = gestos.reduce((actual, g) => explorar(actual, g, anatomia, indice), EXPLORACION_INICIAL);
@@ -115,17 +119,13 @@ describe('leyes de la exploración', () => {
     },
   );
 
-  test.prop([sesiones])(
-    'ningún vínculo dibujado es de un verbo apagado ni de otra lámina',
-    ([anatomia, gestos]) => {
-      const indice = indexarAnatomia(anatomia);
-      const estado = gestos.reduce((actual, g) => explorar(actual, g, anatomia, indice), EXPLORACION_INICIAL);
-      for (const { vinculo } of vinculosALaVista(estado, indice)) {
-        expect(estado.ocultos).not.toContain(vinculo.relacion.tipo);
-        expect(vinculo.lamina).toBeNull();
-      }
-    },
-  );
+  test.prop([sesiones])('ningún vínculo dibujado es de otra lámina', ([anatomia, gestos]) => {
+    const indice = indexarAnatomia(anatomia);
+    const estado = gestos.reduce((actual, g) => explorar(actual, g, anatomia, indice), EXPLORACION_INICIAL);
+    for (const { vinculo } of vinculosALaVista(estado, indice)) {
+      expect(vinculo.lamina).toBeNull();
+    }
+  });
 
   test.prop([sesiones])(
     'abrir una pieza y salir devuelve la vista donde estaba si se abrió desde su nivel',

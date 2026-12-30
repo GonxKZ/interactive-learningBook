@@ -1,0 +1,27 @@
+{
+  "id": "grafos/sentido",
+  "titulo": "Buscar hijos o buscar padre",
+  "archivos": [
+    "grafo.hpp",
+    "ciudad.hpp",
+    "azar.hpp",
+    "sentido.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Las aristas que se miran en cada nivel",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 sentido.cpp -o sentido && ./sentido",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "eligiendo 1977683"
+        }
+      },
+      "limites": {
+        "segundos": 400
+      }
+    }
+  ],
+  "determinista": true
+}

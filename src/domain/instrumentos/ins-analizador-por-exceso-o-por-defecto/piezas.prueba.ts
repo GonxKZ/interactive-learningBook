@@ -63,7 +63,7 @@ describe('las demás piezas', () => {
       relaciones: [{ tipo: 'describe', hacia: 'funciones' }],
     });
     expect(pieza('cuenta')).toMatchObject({
-      valor: '0 falsos positivos y 0 falsos negativos',
+      valor: '0 falsos positivos, 0 falsos negativos',
       termino: 'falso-positivo',
       relaciones: [{ tipo: 'describe', hacia: 'analizador' }],
     });

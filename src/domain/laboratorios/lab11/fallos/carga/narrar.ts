@@ -31,6 +31,11 @@ const SALUDES: Readonly<Record<Salud, string>> = {
   lento: 'empieza a ir lento',
   apagado: 'se apaga',
 };
+const YA_ESTABA: Readonly<Record<Salud, string>> = {
+  bien: 'ya funcionaba bien',
+  lento: 'ya iba lento',
+  apagado: 'ya estaba apagado',
+};
 
 const laPeticion = (clase: Clase, numero: number): string => `la ${clase} ${numero}`;
 const LaPeticion = (clase: Clase, numero: number): string => `La ${clase} ${numero}`;
@@ -234,6 +239,8 @@ export function narrarCarga(suceso: SucesoDeCarga): Narracion {
       };
     case 'cambia':
       return contarCambio(suceso);
+    case 'ya-estaba':
+      return { texto: `${NOMBRE_DE_DESTINO[suceso.destino]} ${YA_ESTABA[suceso.salud]}.` };
     case 'pasa-el-tiempo': {
       const { desde, hasta, servidas, fallidas } = suceso;
       return {

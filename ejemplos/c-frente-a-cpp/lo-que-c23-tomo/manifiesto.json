@@ -1,0 +1,65 @@
+{
+  "id": "c-frente-a-cpp/lo-que-c23-tomo",
+  "titulo": "Cinco rasgos de C++ que ya están en C",
+  "archivos": [
+    "iguales.c",
+    "funcion.c",
+    "deducir.c",
+    "typeof.c",
+    "decltype.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "iguales",
+      "titulo": "Lo que vale en los dos lenguajes",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra -Wpedantic -c iguales.c && echo \"$c lo acepta\"; done; for c in g++ clang++; do $c -std=c++23 -Wall -Wextra -Wpedantic -x c++ -c iguales.c && echo \"$c lo acepta\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gcc lo acepta\nclang lo acepta\ng++ lo acepta\nclang++ lo acepta"
+        }
+      }
+    },
+    {
+      "id": "funcion",
+      "titulo": "Una función constexpr, como C23",
+      "orden": "gcc -std=c23 -Wall -Wextra -c funcion.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "requires an initialized data declaration"
+      }
+    },
+    {
+      "id": "deducir",
+      "titulo": "Una función que devuelve auto, como C23",
+      "orden": "gcc -std=c23 -Wall -Wextra -c deducir.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "requires a plain identifier"
+      }
+    },
+    {
+      "id": "typeof",
+      "titulo": "typeof con dos paréntesis, en C23",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra typeof.c -o p && ./p; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5"
+        }
+      }
+    },
+    {
+      "id": "decltype",
+      "titulo": "decltype con dos paréntesis, en C++",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra decltype.cpp -o p && ./p; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

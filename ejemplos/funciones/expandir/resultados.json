@@ -1,0 +1,37 @@
+{
+  "id": "funciones/expandir",
+  "huella": "13152e2e8daaf25dc6842f309361d0bdec8729d6b16e7a31a4f69b722530c18e",
+  "huellas": {
+    "manifiesto": "11788030f34d57497a16c65591a829f0ef3c3f029ddb6731be166782f9eed71d",
+    "archivos": [
+      {
+        "nombre": "llamar.cpp",
+        "huella": "f129b3792c5e814a6df81e823b9d3cecd904b958ef87133a857f9287081e5661"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:32:59.545Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "o2",
+      "orden": "g++ -O2 -fcf-protection=none -fno-asynchronous-unwind-tables -masm=intel -S llamar.cpp -o - | c++filt | grep -vE \"^\\s+\\.|^\\s*#|^\\.L[A-Zf]\" | sed \"s/ *#.*//\" | sed -n \"/^sin_la/,/ret/p\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin_la_palabra(int):\n\tlea\teax, 1[rdi+rdi]\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "o0",
+      "orden": "g++ -O0 -fcf-protection=none -fno-asynchronous-unwind-tables -masm=intel -S llamar.cpp -o - | c++filt | grep -vE \"^\\s+\\.|^\\s*#|^\\.L[A-Zf]\" | sed \"s/ *#.*//\" | sed -n \"/^con_la/,/ret/p\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con_la_palabra(int):\n\tpush\trbp\n\tmov\trbp, rsp\n\tsub\trsp, 16\n\tmov\tDWORD PTR -4[rbp], edi\n\tmov\teax, DWORD PTR -4[rbp]\n\tmov\tedi, eax\n\tcall\ttriple(int)\n\tadd\teax, 1\n\tleave\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "id": "clausuras/recorrer-vecinas",
+  "huella": "8993c9d28dd655f62de55e7b2ccda15e3bf5ebb5ee4aa50c1fd405e6718dbe0b",
+  "huellas": {
+    "manifiesto": "70f1778c359b8d272d898da603749f7fea55f08e0e9b9942945c66bd90355b66",
+    "archivos": [
+      {
+        "nombre": "primero.py",
+        "huella": "14afa1b7098e985b45d55ba8f33a0e4fd87cfe5562ec7e48216e521f9ca9c5e6"
+      },
+      {
+        "nombre": "segundo.py",
+        "huella": "f82088d7746604259098fbc39cc73f25a37d9d3b4a3a98bc1ef012692d1fcbd3"
+      },
+      {
+        "nombre": "umbral.py",
+        "huella": "a8dd379cf3a7a395b8abc512c71bf0254c1c777eb9407afa6deb840e043ddd45"
+      },
+      {
+        "nombre": "compon.py",
+        "huella": "d7d9a86779a578f42de00f6486a6253353be5e534c60f0e4bc2abe85aee5934b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:31:28.639Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "primero",
+      "orden": "python3 primero.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "25.0\n",
+      "errores": ""
+    },
+    {
+      "id": "segundo",
+      "orden": "python3 segundo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "25.0\n12.5\n[12.5, 8.0, 4.5]\n",
+      "errores": ""
+    },
+    {
+      "id": "umbral",
+      "orden": "python3 umbral.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[3.0, 4.0, 5.0]\n[4.0, 5.0]\n",
+      "errores": ""
+    },
+    {
+      "id": "compon",
+      "orden": "python3 compon.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "funciones-que-recuerdan\n('fs',) (<method 'strip' of 'str' objects>, <method 'lower' of 'str' objects>)\n",
+      "errores": ""
+    }
+  ]
+}

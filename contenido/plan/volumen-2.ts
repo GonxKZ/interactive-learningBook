@@ -678,7 +678,7 @@ const memoriaVirtual = planificar({
   hiperaristas: ['he-os-virtual-memory-and-isolation', 'he-causal-evolutionary-spine-1936-2026'],
   mitos: [8],
   laboratorios: ['lab03'],
-  laminas: ['lam-dos-espacios-una-memoria'],
+  laminas: ['lam-dos-espacios-una-memoria', 'lam-mapa-de-un-espacio'],
   instrumentos: ['ins-base-y-limite'],
   rayosx: ['rx-misma-direccion-dos-valores'],
   terminos: [
@@ -1696,12 +1696,14 @@ const contenedores = planificar({
   dialogaCon: ['nucleo-y-privilegios', 'memoria-virtual', 'llamadas-al-sistema'],
   hiperaristas: ['he-os-virtual-memory-and-isolation'],
   laminas: ['lam-tres-formas-de-aislar'],
-  rayosx: ['rx-filtros-seccomp-en-marcha', 'rx-espacio-de-nombres-denegado'],
   terminos: ['espacio-de-nombres-de-linux', 'contenedor-de-linux'],
   fuentes: [
     '03-especificacion-2025-man-man2_clone',
     '03-especificacion-2025-man-man5_proc_pid_status',
     '03-especificacion-2025-kdoc-psi',
+    '16_pap_2015_verma_borg_cluster_management_google_eurosys',
+    'linux-2025-control-group-v2-6-18',
+    '16_pap_2019_axboe_efficient_io_with_io_uring',
   ],
 });
 
@@ -2682,7 +2684,7 @@ const asignadorPorDentro = planificar({
     {
       id: 'dlmalloc-y-glibc',
       compromiso:
-        'Recorrer las piezas del asignador de glibc, que deriva de ptmalloc y este de dlmalloc: contenedores por tamaño, el trozo superior, varias arenas para los hilos y las listas que no fusionan al liberar (los fastbins de `mallopt` y la caché por hilo que nombra el mensaje «double free detected in tcache 2»), por las que un bloque liberado puede seguir ocupando memoria.',
+        'Recorrer las piezas del asignador de glibc, que deriva de ptmalloc y este de dlmalloc: contenedores por tamaño, el trozo superior, varias arenas para los hilos y la caché por hilo, que no fusiona al liberar y a la que nombra el mensaje «double free detected in tcache 2». Decir que los fastbins de `mallopt` ya no están en glibc 2.43.',
     },
     {
       id: 'brk-o-mmap',
@@ -2692,12 +2694,12 @@ const asignadorPorDentro = planificar({
     {
       id: 'viaje-de-un-malloc',
       compromiso:
-        'Seguir un `malloc` entero, desde la llamada hasta el marco que pone el núcleo del sistema operativo en el primer acceso, y comprobar con `strace` y `getrusage` que un millón de `malloc` y `free` le cuestan dos llamadas al sistema (una para preguntar dónde acaba el montón y otra para ampliarlo) y unas decenas de fallos de página.',
+        'Seguir un `malloc` entero, desde la llamada hasta el marco que pone el núcleo del sistema operativo en el primer acceso, y comprobar con `strace` y `getrusage` que un millón de `malloc` y `free` le cuestan dos llamadas al sistema (una para preguntar dónde acaba el montón y otra para ampliarlo) y muy pocos fallos de página, porque se reutiliza el mismo bloque.',
     },
     {
       id: 'free-y-el-sistema',
       compromiso:
-        'Refutar el mito 7 con sus tres casos: un bloque servido con `mmap` vuelve al sistema operativo en el acto con `munmap`. Uno pequeño se queda en las listas del asignador, y solo cuando el hueco libre de la cima del montón pasa de `M_TRIM_THRESHOLD` lo recorta el propio `free` con `brk`. Y un solo bloque vivo en la cima, como el de un `fopen`, retiene todo lo de debajo, que únicamente sale con `malloc_trim`.',
+        'Refutar el mito 7 con sus tres casos: un bloque servido con `mmap` vuelve al sistema operativo en el acto con `munmap`. Uno pequeño se queda en las listas del asignador, y solo cuando el hueco libre de la cima del montón pasa de `M_TRIM_THRESHOLD` lo recorta el propio `free` con `brk`. Y un solo bloque ocupado en la cima retiene todo lo de debajo, que únicamente sale con `malloc_trim`. Puede ser uno que nadie ha pedido a propósito, como el de un `fopen` o las tablas de la propia caché por hilo.',
     },
     {
       id: 'soltar-paginas-tambien-cuesta',
@@ -2873,7 +2875,7 @@ const asignadoresMultinucleo = planificar({
     {
       id: 'un-cerrojo-para-todos',
       compromiso:
-        'Explicar por qué un asignador con un solo cerrojo deja de ir más rápido al añadir hilos, y medir que el `malloc` de glibc sí sigue ganando hasta 16 hilos en una prueba sencilla.',
+        'Explicar por qué un asignador con un solo cerrojo deja de ir más rápido al añadir hilos, y medir que el `malloc` de glibc sí sigue ganando hasta cuatro hilos en una prueba sencilla.',
     },
     {
       id: 'comparticion-falsa-en-el-asignador',
@@ -2955,7 +2957,6 @@ const asignadoresMultinucleo = planificar({
     '04-paper-2006-berger-diehard-2006',
     '04-paper-2019-powers-mesh-2019',
     '04-paper-2005-feng-vam-2005',
-    '04-paper-2002-berger-phd-2002',
     '04-especificacion-2026-gnu-glibc-memory-manual',
   ],
 });
@@ -3473,7 +3474,7 @@ const dificultarElAtaque = planificar({
   laminas: ['lam-defensas-sobre-un-marco-de-llamada'],
   rayosx: ['rx-tres-finales-para-un-desbordamiento'],
   terminos: ['canario'],
-  fuentes: ['04-paper-2013-szekeres-sok-2013', '04-paper-2024-whitehouse-oncd-2024'],
+  fuentes: ['04-paper-2013-szekeres-sok-2013', '04-paper-2024-whitehouse-oncd-2024', 'intel-2026-sdm-vol1'],
 });
 
 const defensasDeMemoria = planificar({
@@ -3544,7 +3545,7 @@ const defensasDeMemoria = planificar({
   laboratorios: ['lab04'],
   laminas: ['lam-una-capacidad-cheri'],
   instrumentos: ['ins-etiquetas-de-memoria'],
-  rayosx: ['rx-handle-caducado'],
+  rayosx: ['rx-limites-que-sobran', 'rx-handle-caducado', 'rx-etiquetar-y-leer'],
   terminos: ['etiquetado-de-memoria', 'handle-con-generacion', 'capacidad-de-cheri'],
   fuentes: [
     '04-paper-2018-serebryany-mte-2018',
@@ -3559,6 +3560,7 @@ const defensasDeMemoria = planificar({
     '04-paper-2024-whitehouse-oncd-2024',
     '04-guia_curso-2024-chromium-memsafety',
     '04-guia_curso-2018-floooh-handles',
+    '07-spec-2026-wg21-cpp26-n5050',
   ],
   lecturas: ['04-paper-2014-woodruff-cheri-tr850-2014', '04-paper-2015-chisnall-cheri-tr876-2015'],
 });

@@ -1,0 +1,33 @@
+{
+  "id": "mover/heredar",
+  "huella": "b2b5fa1069edd0a1df22c4dbb267a8100326433b3da59e3630f4e085f75e41a1",
+  "huellas": {
+    "manifiesto": "c948c53e6b5958ef45c358e815544a3d730247c595f97145d181e1b5a41404d2",
+    "archivos": [
+      {
+        "nombre": "espia.hpp",
+        "huella": "ca5145dbd8435b3d2bb5bb68046455a68b68b5de8c860cb5d0cf4d46aea52ff2"
+      },
+      {
+        "nombre": "heredar.cpp",
+        "huella": "44ed407da4f04bdf8f4e13ed5edc34c9bd903220a0977dca772e5cfa6545909d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:02:54.388Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra heredar.cpp -o heredar && ./heredar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Descuidada\n    se copia\n    al origen le quedan 39 letras\nCuidada\n    se mueve\n    al origen le quedan 0 letras\n",
+      "errores": ""
+    }
+  ]
+}

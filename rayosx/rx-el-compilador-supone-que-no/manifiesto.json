@@ -4,7 +4,7 @@
   "archivo": "supone.c",
   "capas": [
     { "id": "arbol", "genera": "arbol-clang", "opciones": "-std=c23" },
-    { "id": "ir-o2", "genera": "llvm-ir", "compilador": "clang", "opciones": "-std=c23 -O2" },
+    { "id": "ir-o2", "genera": "llvm-ir", "compilador": "clang", "opciones": "-std=c23 -O2", "fichas": ["tbaa"] },
     { "id": "x86-o0", "genera": "ensamblador", "compilador": "clang", "opciones": "-std=c23 -O0" },
     { "id": "x86-o2", "genera": "ensamblador", "compilador": "clang", "opciones": "-std=c23 -O2" },
     { "id": "bytes-o2", "genera": "codigo-maquina", "compilador": "clang", "opciones": "-std=c23 -O2" }
@@ -49,6 +49,11 @@
     },
     {
       "capa": "ir-o2",
+      "contiene": "omnipotent char",
+      "texto": "De esta ficha cuelgan la de `int` y la de `float`. Es la de `char`, con el que se puede llegar a cualquier objeto."
+    },
+    {
+      "capa": "ir-o2",
       "de": "return *entero;",
       "contiene": "ret i32 1",
       "texto": "Ya no queda ninguna lectura. Lo que se devuelve es la constante."
@@ -56,13 +61,13 @@
     {
       "capa": "x86-o0",
       "de": "return *entero;",
-      "contiene": "dword ptr [rax]",
+      "contiene": "movl (%rax), %eax",
       "texto": "Esta es la lectura que falta en la versión optimizada."
     },
     {
       "capa": "x86-o2",
       "de": "return *entero;",
-      "contiene": "eax, 1",
+      "contiene": "movl $1, %eax",
       "texto": "El 1 está escrito dentro de la instrucción. Da igual lo que haya en la memoria."
     },
     {

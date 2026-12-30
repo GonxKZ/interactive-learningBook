@@ -1,0 +1,57 @@
+{
+  "id": "patrones-funcionales/errores",
+  "huella": "7d84ca3428d0cd56cb58888a9ffdb30eb086efe0b18b0decb3fe12cb9076d9f4",
+  "huellas": {
+    "manifiesto": "784ce7b1edec3369fd66b06e235d87cb1e72160ab97076b7d3d1c82ccb436a9d",
+    "archivos": [
+      {
+        "nombre": "marca.hpp",
+        "huella": "c71a9a56d70d6f0104390796f81c2d4b16ea273ddb5135175dd4ea509b18051b"
+      },
+      {
+        "nombre": "partes.hpp",
+        "huella": "d57f0a61fafc751dd340031b5cb74204ae56c7e7656ef333b1dad8ac365327cb"
+      },
+      {
+        "nombre": "numero.cpp",
+        "huella": "7e05cd951b716120174dcb213d11fa2676ef43e11ab1bad81a32d76bd15ad525"
+      },
+      {
+        "nombre": "codigo.cpp",
+        "huella": "5a55204121c9870eb4e394dbbbd9e5fd77bffafc6661a8d2db4696b650809e70"
+      },
+      {
+        "nombre": "excepcion.cpp",
+        "huella": "fe7c33658df61988ea0ca89e7bf508db43416b0442c7ad7ec3372112dff1757b"
+      },
+      {
+        "nombre": "expected.cpp",
+        "huella": "19305a566f5f13df6ce454754fd27f97531bb4ab97aa68bbb95ca4afaaab055f"
+      },
+      {
+        "nombre": "lee.cpp",
+        "huella": "ac5b97493232fe49ac12630cbbd57f532b21ed7c981ed80ba04eb4365a417113"
+      },
+      {
+        "nombre": "cuesta.sh",
+        "huella": "43447773d675999734b974b264908f5d7865203f5fa94ab47ab2c0934a32e514"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:03:20.256Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cuesta",
+      "orden": "bash cuesta.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " líneas malas de cada mil       0      10     100    1000\ncódigo de error              343     342     332     238\nlanzar                       323     508    2180   18898\nexpected                     344     342     332     231\n",
+      "errores": ""
+    }
+  ]
+}

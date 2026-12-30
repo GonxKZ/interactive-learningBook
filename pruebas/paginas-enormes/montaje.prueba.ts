@@ -155,7 +155,7 @@ describe('los recorridos', () => {
       leidas.slice(0, 1),
       [...leidas.slice(0, 2), 'hacia-segunda'],
       [...leidas, 'hacia-directorio'],
-      leidas,
+      ['indice-ultima', ...leidas],
       [...leidas, 'al-marco'],
       [...leidas, 'tlb-entrada-2m', 'al-marco'],
     ]);
@@ -168,6 +168,22 @@ describe('los recorridos', () => {
       return suyo?.forma === 'caja' ? suyo.mide[0] / 0.6 : 0;
     });
     expect(anchos.map(Math.round)).toEqual([12, 12, 12, 21, 21, 21]);
+  });
+
+  it('en el paso en que se unen, el índice se ve encima del desplazamiento, y después son un solo número', () => {
+    const [antes, uniendose, unidos] = [2, 3, 4].map((paso) => {
+      const { solidos } = montaje(estadoDelPaso('con-una-pagina-de-2-mib', paso));
+      return ['indice-ultima', 'desplazamiento'].map((id) => {
+        const suyo = solidos.find((uno) => uno.id === id);
+        return { alto: suyo?.en[1] ?? 0, dice: suyo?.impresos?.[0]?.texto };
+      });
+    });
+    expect(antes?.map(({ dice }) => dice)).toEqual(['449', '0xa48']);
+    expect(uniendose?.map(({ dice }) => dice)).toEqual(['449', '0xa48']);
+    expect(unidos?.map(({ dice }) => dice)).toEqual([undefined, '0x1c1a48']);
+    expect((449 << 12) | 0xa48).toBe(0x1c1a48);
+    const loTapa = (paso: typeof antes): boolean => (paso?.[1]?.alto ?? 0) > (paso?.[0]?.alto ?? 0);
+    expect([loTapa(uniendose), loTapa(unidos)]).toEqual([false, true]);
   });
 });
 

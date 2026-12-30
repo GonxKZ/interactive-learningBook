@@ -1,0 +1,58 @@
+{
+  "id": "deduccion-con-auto/comprobar",
+  "huella": "a4b81b4f1ba8aceda33719ab71bcdab32c60913fc188fd8f64131dd445f71fb1",
+  "huellas": {
+    "manifiesto": "28fb49b3d6e7a745a62bf10f6b75349d8635b184dd7b80f414e18edb59621088",
+    "archivos": [
+      {
+        "nombre": "afirmar.cpp",
+        "huella": "e154e3d87664f55185674d8454a7e322239c8aa48fb365b0082559be927b351c"
+      },
+      {
+        "nombre": "muestra.cpp",
+        "huella": "448e7663c35120304ed659379fc45a2cce7f5620dd6126ed671e7ca316eddc92"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:37:42.980Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "afirmar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c afirmar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "afirmar.cpp:8:20: error: static assertion failed\n    8 | static_assert(std::is_same_v<decltype(b), int*>);\n      |               ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "afirmar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c afirmar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "afirmar.cpp:8:15: error: static assertion failed due to requirement 'std::is_same_v<int (&)[3], int *>'\n    8 | static_assert(std::is_same_v<decltype(b), int*>);\n      |               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "muestra",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c muestra.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "muestra.cpp:6:22: error: aggregate ‘Muestra<int (&)[3]> tipo_de_b’ has incomplete type and cannot be defined\n    6 | Muestra<decltype(b)> tipo_de_b;\n      |                      ^~~~~~~~~\n"
+    },
+    {
+      "id": "muestra-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c muestra.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "muestra.cpp:6:22: error: implicit instantiation of undefined template 'Muestra<int (&)[3]>'\n    6 | Muestra<decltype(b)> tipo_de_b;\n      |                      ^\nmuestra.cpp:1:27: note: template is declared here\n    1 | template <class T> struct Muestra;\n      |                           ^\n1 error generated.\n"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "bloques-y-teselas/empaquetar",
+  "huella": "ffabd81f28e4d1a67e9a816d5ebab8f2c8f5384728bac97e60a8b0ac5c5d819c",
+  "huellas": {
+    "manifiesto": "2b11376f8a3b20cf74923d0fb2bf4714820d5008ca0e00c8aa842f4d37e5a1ee",
+    "archivos": [
+      {
+        "nombre": "gemm.c",
+        "huella": "b56f097e023c370214b0297495822a4d84b3451d440414d3b4f70aeb2d266996"
+      },
+      {
+        "nombre": "contar.sh",
+        "huella": "22c93d825e710278283ad43fd6eea41b52e88aa410486881bef5b645e053addb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:13:49.043Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "comprobar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O3 -march=x86-64-v3 -ffp-contract=off gemm.c -o gemm && ./gemm filas && ./gemm teselas && ./gemm empaquetada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "filas        33a620d1fae02530\nteselas      33a620d1fae02530\nempaquetada  33a620d1fae02530\n",
+      "errores": ""
+    },
+    {
+      "id": "contar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O3 -march=x86-64-v3 -ffp-contract=off gemm.c -o gemm && sh contar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "versión      accesos  faltan en L1  en L2  en la TLB  en la segunda\nfilas            751         125.3  125.3        2.0            0.0\nteselas          766         129.0    2.3        0.5            0.0\nempaquetada      196          18.4    1.7        0.9            0.0\n",
+      "errores": ""
+    }
+  ]
+}

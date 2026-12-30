@@ -1,0 +1,33 @@
+{
+  "id": "recolectar-basura/ejercicios",
+  "titulo": "Los programas de los ejercicios",
+  "archivos": [
+    "diez.py",
+    "orden.py"
+  ],
+  "pasos": [
+    {
+      "id": "diez",
+      "titulo": "Los diez objetos",
+      "orden": "python3 diez.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "blancos: h i j"
+        }
+      }
+    },
+    {
+      "id": "orden",
+      "titulo": "Quitar un nodo",
+      "orden": "python3 orden.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se va tercero"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

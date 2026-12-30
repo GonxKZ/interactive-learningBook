@@ -1,0 +1,34 @@
+{
+  "id": "nombres-en-python/ej-tupla",
+  "titulo": "Una tupla que falla y cambia",
+  "archivos": [
+    "tupla.py",
+    "por-dentro.py"
+  ],
+  "pasos": [
+    {
+      "id": "tupla",
+      "titulo": "Sumar a la lista de una tupla",
+      "orden": "python3 tupla.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "([0, 3, 8],)"
+        }
+      }
+    },
+    {
+      "id": "por-dentro",
+      "titulo": "Los dos pasos por separado",
+      "orden": "python3 por-dentro.py",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1,
+        "salida": {
+          "contiene": "([0, 3, 8],)"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

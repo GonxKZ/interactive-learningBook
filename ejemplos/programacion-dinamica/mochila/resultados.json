@@ -1,0 +1,29 @@
+{
+  "id": "programacion-dinamica/mochila",
+  "huella": "baae7a8bbca66fbd3f8e57eba61e522bcfbd0035d8eddfea717097c49db6869b",
+  "huellas": {
+    "manifiesto": "26b487e7e0d494928ca8aacd8b30073475a8c91c031c04ded54bc15320ed287e",
+    "archivos": [
+      {
+        "nombre": "mochila.py",
+        "huella": "b567fa8ecc526eb2e9a7f18cc241db0c56fdadc3bd5a52bbedc3066542b3952b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:00:08.961Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "mochila",
+      "orden": "python3 mochila.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                       sin repetir              repitiendo\nkilos        46 €         29 casillas   48 €         29 casillas\n                                   con memoria   48 €  10 subproblemas\ngramos       46 €     25 004 casillas   48 €     25 004 casillas\n                                   con memoria   48 €  10 subproblemas\nmiligramos   46 € 25 000 004 casillas   48 € 25 000 004 casillas\n",
+      "errores": ""
+    }
+  ]
+}

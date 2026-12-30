@@ -1,0 +1,77 @@
+{
+  "id": "ocupacion/que-frena",
+  "huella": "ba25095b4da63bef25bb2819a4f0cb00759c8a207f7a02ac9710bea1bead1ef2",
+  "huellas": {
+    "manifiesto": "9bfffef89c50dded149657b58216d512c0529740ae868db908f10516b738ebe9",
+    "archivos": [
+      {
+        "nombre": "compartida.cu",
+        "huella": "ffaaa467342118100611a3b3462122bcc4ecb92550c2ff8c49e23589cda1aeef"
+      },
+      {
+        "nombre": "kernel.cu",
+        "huella": "e790d509b6e2d7368cad06dab420bf085e37d26d1ac0a92bb826bc87c0e22ad4"
+      },
+      {
+        "nombre": "medir.cu",
+        "huella": "06193317d4924ae5563e5d2f03f42fb36856fb0cc28bf1c7099857354333024a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:44:24.631Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1400,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 39.81
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 medir.cu -lcublas -o medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "./medir 4608 > tabla.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "caben",
+      "orden": "sed \"/^$/q\" tabla.txt; grep -E \"^ .*ms|^la \" <(sed \"1,/^$/d\" tabla.txt)",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                           regs    compartida  hilos  caben  ocupacion\nla tercera                   38         8 KiB   1024      1       67 %\nla septima                  123         8 KiB    256      2       33 %\n\n                             ms   TFLOP/s\nla tercera                119.1       1.6\nla septima, entera         13.6      14.4\n",
+      "errores": ""
+    },
+    {
+      "id": "partes",
+      "orden": "grep -vE \"^la tercera\" <(sed \"1,/^$/d\" tabla.txt)",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                             ms   TFLOP/s\ncuBLAS                     13.8      14.2\nla septima, entera         13.6      14.4\nsin leer la global         11.1      17.6\nsin leer la compartida     10.5      18.6\nsin leer ninguna            9.8      19.9\ny sin barreras              9.7      20.2\nsolo las FFMA              11.5      17.0\ny con una constante         8.9      22.1\n",
+      "errores": ""
+    },
+    {
+      "id": "con-4096",
+      "orden": "./medir 4096 | sed \"1,/^$/d\" | grep -E \"^ .*ms|^cuBLAS|^la septima\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                             ms   TFLOP/s\ncuBLAS                      9.5      14.5\nla septima, entera          9.9      13.8\n",
+      "errores": ""
+    }
+  ]
+}

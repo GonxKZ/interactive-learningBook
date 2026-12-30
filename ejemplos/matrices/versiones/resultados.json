@@ -1,0 +1,122 @@
+{
+  "id": "matrices/versiones",
+  "huella": "6bf1737e97f54d112629915cc242fd9fc9aa30fbe4d891f7f179aca8896b22d2",
+  "huellas": {
+    "manifiesto": "c645e2edfefc140e5a4f8fb4f1da44208de2ea4794d53910fdbfd7e7c542b530",
+    "archivos": [
+      {
+        "nombre": "ingenua.cu",
+        "huella": "0c55ef37bc1ecd77009a3616c60942914de766f81e0df637bd7aaaa8cac5781a"
+      },
+      {
+        "nombre": "agrupada.cu",
+        "huella": "3653c247650a1548ddf1ed5d1f79bd0f63c9ad297cc8b38f3c79816b6e2eac42"
+      },
+      {
+        "nombre": "compartida.cu",
+        "huella": "ffaaa467342118100611a3b3462122bcc4ecb92550c2ff8c49e23589cda1aeef"
+      },
+      {
+        "nombre": "ocho-por-hilo.cu",
+        "huella": "bdfb7869bcc340992fa2fe70f7ff79b61e1d5c2c0a1378f99015ed69786d1c74"
+      },
+      {
+        "nombre": "ocho-por-ocho.cu",
+        "huella": "821fe9fee41a038ef67022e3fe5cc6999c3fbd027e0bd6b4fa871d10ac60dc7e"
+      },
+      {
+        "nombre": "de-cuatro-en-cuatro.cu",
+        "huella": "b0c524b6ec2abfd0ae66d33dc26ba1b5a30d7d95f1d5c67e24d83d0680532d8d"
+      },
+      {
+        "nombre": "por-warps.cu",
+        "huella": "04e7c919116ea9d846d6ce3c3a3de71a53b4b9aab21497c6c72c97e434fdd6b9"
+      },
+      {
+        "nombre": "techo.cu",
+        "huella": "651867eddff9597cb050676a1ccbcb4486762cac7181e14bb8f2af2cf003741a"
+      },
+      {
+        "nombre": "todos.cu",
+        "huella": "9df91cc3fe53feaee9fad6d17697f8861988c2378fd842cbb303bcc2f9f64da9"
+      },
+      {
+        "nombre": "medir.cu",
+        "huella": "7a23373b7b5d9f988080c1d0155487ce6977ba75eae0df7cd34b253a6c3f43e3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:19:21.776Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 48.99
+  },
+  "pasos": [
+    {
+      "id": "cargas",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin todos.cu -o v.cubin && cuobjdump -sass v.cubin | awk '/Function :/ { k = $NF; sub(/^_Z[0-9]+/, \"\", k); sub(/iPKf.*/, \"\", k); gsub(/_/, \" \", k); orden[++n] = k } / FFMA / { f[k]++ } / LDG/ { g[k]++ } / LDS[. ]/ { l[k]++ } END { printf \"%-22s %5s %8s %18s\\n\", \"\", \"FFMA\", \"cargas\", \"FFMA por carga\"; for (i = n; i > 0; i--) { k = orden[i]; c = l[k] ? l[k] : g[k]; printf \"%-22s %5d %8d %18.1f\\n\", k, f[k], c, f[k] / c } }'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                        FFMA   cargas     FFMA por carga\ningenua                   29       58                0.5\nagrupada                  29       58                0.5\ncompartida                32       40                0.8\nocho por hilo             64       24                2.7\nocho por ocho             64       10                6.4\nde cuatro en cuatro      512       32               16.0\npor warps                512       32               16.0\n",
+      "errores": ""
+    },
+    {
+      "id": "compilar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 medir.cu -lcublas -o medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "./medir > tabla.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "ingenuas",
+      "orden": "grep -E '^ |^[12],' tabla.txt | cut -c1-45",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                 ms   TFLOP/s\n1, un hilo por resultado      801.2      0.17\n2, por columnas               112.4      1.22\n",
+      "errores": ""
+    },
+    {
+      "id": "compartida",
+      "orden": "grep -E '^ |^[23],' tabla.txt | cut -c1-45",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                 ms   TFLOP/s\n2, por columnas               112.4      1.22\n3, memoria compartida          82.2      1.67\n",
+      "errores": ""
+    },
+    {
+      "id": "registros",
+      "orden": "grep -E '^ |^[345],' tabla.txt | cut -c1-45",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                 ms   TFLOP/s\n3, memoria compartida          82.2      1.67\n4, ocho por hilo               26.8      5.13\n5, ocho por ocho               16.7      8.23\n",
+      "errores": ""
+    },
+    {
+      "id": "todas",
+      "orden": "cat tabla.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                 ms   TFLOP/s  % techo   diferencia\ncuBLAS                         10.6     12.97       60    ni un bit\n1, un hilo por resultado      801.2      0.17        1    ni un bit\n2, por columnas               112.4      1.22        6    ni un bit\n3, memoria compartida          82.2      1.67        8    ni un bit\n4, ocho por hilo               26.8      5.13       24    ni un bit\n5, ocho por ocho               16.7      8.23       38    ni un bit\n6, de cuatro en cuatro         11.8     11.64       53    ni un bit\n7, warps de 64 x 32            11.3     12.12       56    ni un bit\ncuBLAS con TF32                 6.4     21.37       98      3.4e-02\nsolo FFMA                               21.79      100\n",
+      "errores": ""
+    }
+  ]
+}

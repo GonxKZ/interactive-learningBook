@@ -1,0 +1,93 @@
+{
+  "id": "cerrojos/dormir",
+  "titulo": "Todo lo que puede pasar con tres hilos y un cerrojo que duerme",
+  "archivos": [
+    "dormir.py",
+    "uno.txt",
+    "dos.txt",
+    "tres.txt",
+    "glibc.txt",
+    "sin-mirar.txt",
+    "con-un-uno.txt"
+  ],
+  "pasos": [
+    {
+      "id": "uno",
+      "titulo": "La primera versión",
+      "orden": "python3 dormir.py uno.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  dos dentro +puede pasar$"
+        }
+      }
+    },
+    {
+      "id": "dos",
+      "titulo": "La segunda",
+      "orden": "python3 dormir.py dos.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  uno dormido para siempre +nunca$"
+        }
+      }
+    },
+    {
+      "id": "tres",
+      "titulo": "La tercera",
+      "orden": "python3 dormir.py tres.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  uno dormido para siempre +nunca$"
+        }
+      }
+    },
+    {
+      "id": "tres-solos",
+      "titulo": "La tercera, si un dormido puede volver solo",
+      "orden": "python3 dormir.py tres.txt solos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  uno dormido para siempre +nunca$"
+        }
+      }
+    },
+    {
+      "id": "glibc",
+      "titulo": "La de glibc",
+      "orden": "python3 dormir.py glibc.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  uno dormido para siempre +nunca$"
+        }
+      }
+    },
+    {
+      "id": "sin-mirar",
+      "titulo": "Dormirse sin mirar",
+      "orden": "python3 dormir.py sin-mirar.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  uno dormido para siempre +puede pasar$"
+        }
+      }
+    },
+    {
+      "id": "con-un-uno",
+      "titulo": "Coger el cerrojo con un 1 después de dormir",
+      "orden": "python3 dormir.py con-un-uno.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  uno dormido para siempre +puede pasar$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

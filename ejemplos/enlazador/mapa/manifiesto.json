@@ -1,0 +1,45 @@
+{
+  "id": "enlazador/mapa",
+  "titulo": "Dónde pone el enlazador cada sección",
+  "archivos": [
+    "particulas.h",
+    "fisica.c",
+    "principal.c"
+  ],
+  "pasos": [
+    {
+      "id": "mapa",
+      "titulo": "Las secciones de los dos objetos",
+      "orden": "clang -std=c23 -O2 -c principal.c fisica.c\nclang principal.o fisica.o -lm -Wl,-Map=mapa.txt -o particulas\ngrep -E '^ \\.(text|bss|rodata\\S*) .*(principal|fisica)\\.o|^\\.(text|rodata|bss)' mapa.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fisica.o"
+        }
+      }
+    },
+    {
+      "id": "constantes",
+      "titulo": "Las constantes, antes y después",
+      "orden": "for o in principal.o fisica.o; do echo \"$o:\"; readelf -x .rodata.cst4 $o | sed '1,2d;$d'; done\nreadelf -x .rodata particulas | sed '1,2d;$d' | head -2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fisica.o:"
+        }
+      }
+    },
+    {
+      "id": "texto",
+      "titulo": "El código, de principio a fin",
+      "orden": "sed -n '/^\\.text/,/^\\.fini/p' mapa.txt | grep -E '^ \\.text|^ \\*fill' | sed 's/\\S*\\///'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "crtbeginS.o"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

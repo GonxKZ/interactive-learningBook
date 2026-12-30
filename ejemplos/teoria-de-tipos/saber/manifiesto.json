@@ -1,0 +1,54 @@
+{
+  "id": "teoria-de-tipos/saber",
+  "titulo": "Devolver otra cosa",
+  "determinista": true,
+  "archivos": [
+    "otra.cpp",
+    "otra.rs",
+    "con-rasgo.rs"
+  ],
+  "pasos": [
+    {
+      "id": "cpp",
+      "titulo": "En C++, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra otra.cpp -o otra && ./otra",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0"
+        }
+      }
+    },
+    {
+      "id": "cpp-clang",
+      "titulo": "En C++, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra otra.cpp -o otra && ./otra",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0"
+        }
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "En Rust",
+      "orden": "rustc --edition 2024 otra.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "found for type parameter `T`"
+      }
+    },
+    {
+      "id": "con-rasgo",
+      "titulo": "En Rust, diciéndolo en la firma",
+      "orden": "rustc --edition 2024 con-rasgo.rs && ./con-rasgo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0"
+        }
+      }
+    }
+  ]
+}

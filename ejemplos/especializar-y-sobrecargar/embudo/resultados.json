@@ -1,0 +1,430 @@
+{
+  "id": "especializar-y-sobrecargar/embudo",
+  "huella": "cfe888a6944285db949b23d47ff5c18d6769463f54128ca05a38367251f12e01",
+  "huellas": {
+    "manifiesto": "211ac447ea105a49ad7d3f3e3bc1e52fcba9c0e26969991639ffff9392d16c9b",
+    "archivos": [
+      {
+        "nombre": "enviar.cpp",
+        "huella": "b8bacca46ec4ea23875b902b0c2402185a9c2a1c607724c959e966a6f78741c5"
+      },
+      {
+        "nombre": "situaciones.cpp",
+        "huella": "7deb0291e310ba67d5bf79258532f6a76e5b38b7f887bbbae31fed82f45ed0e7"
+      },
+      {
+        "nombre": "una-conversion.cpp",
+        "huella": "2477f3bc39e09e38941b81634200a9cd10cb2e27647bf051017bdcd7fd6a7f6f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T11:31:22.824Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "enviar",
+      "orden": "g++ -std=c++23 -Wall -Wextra enviar.cpp -o enviar && ./enviar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una carta\n",
+      "errores": ""
+    },
+    {
+      "id": "enviar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra enviar.cpp -o enviar && ./enviar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una carta\n",
+      "errores": ""
+    },
+    {
+      "id": "tres",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DTRES enviar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "enviar.cpp: In function ‘int main()’:\nenviar.cpp:20:11: error: no matching function for call to ‘enviar(correo::Carta&, int, int)’\n   20 |     enviar(carta, 2, 5);\n      |     ~~~~~~^~~~~~~~~~~~~\nenviar.cpp:20:11: note: there are 4 candidates\nenviar.cpp:13:6: note: candidate 1: ‘void enviar(int)’\n   13 | void enviar(int n) { std::println(\"el número {}\", n); }\n      |      ^~~~~~\nenviar.cpp:13:6: note: candidate expects 1 argument, 3 provided\nenviar.cpp:14:6: note: candidate 2: ‘void enviar(const std::string&)’\n   14 | void enviar(std::string const& texto) { std::println(\"el texto {}\", texto); }\n      |      ^~~~~~\nenviar.cpp:14:6: note: candidate expects 1 argument, 3 provided\nenviar.cpp:9:6: note: candidate 3: ‘void correo::enviar(const Carta&)’\n    9 | void enviar(Carta const&) { std::println(\"una carta\"); }\n      |      ^~~~~~\nenviar.cpp:9:6: note: candidate expects 1 argument, 3 provided\nenviar.cpp:10:6: note: candidate 4: ‘void correo::enviar(const Carta&, int)’\n   10 | void enviar(Carta const&, int copias) { std::println(\"{} cartas\", copias); }\n      |      ^~~~~~\nenviar.cpp:10:6: note: candidate expects 2 arguments, 3 provided\n"
+    },
+    {
+      "id": "tres-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DTRES enviar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "enviar.cpp:20:5: error: no matching function for call to 'enviar'\n   20 |     enviar(carta, 2, 5);\n      |     ^~~~~~\nenviar.cpp:10:6: note: candidate function not viable: requires 2 arguments, but 3 were provided\n   10 | void enviar(Carta const&, int copias) { std::println(\"{} cartas\", copias); }\n      |      ^      ~~~~~~~~~~~~~~~~~~~~~~~~\nenviar.cpp:14:6: note: candidate function not viable: requires single argument 'texto', but 3 arguments were provided\n   14 | void enviar(std::string const& texto) { std::println(\"el texto {}\", texto); }\n      |      ^      ~~~~~~~~~~~~~~~~~~~~~~~~\nenviar.cpp:13:6: note: candidate function not viable: requires single argument 'n', but 3 arguments were provided\n   13 | void enviar(int n) { std::println(\"el número {}\", n); }\n      |      ^      ~~~~~\nenviar.cpp:9:6: note: candidate function not viable: requires 1 argument, but 3 were provided\n    9 | void enviar(Carta const&) { std::println(\"una carta\"); }\n      |      ^      ~~~~~~~~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "carta",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DNADA situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "correo::enviar(Carta const&)\n",
+      "errores": ""
+    },
+    {
+      "id": "carta-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DNADA situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "correo::enviar(Carta const&)\n",
+      "errores": ""
+    },
+    {
+      "id": "copias",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCOPIAS situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "correo::enviar(Carta const&, int)\n",
+      "errores": ""
+    },
+    {
+      "id": "copias-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DCOPIAS situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "correo::enviar(Carta const&, int)\n",
+      "errores": ""
+    },
+    {
+      "id": "siete",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DSIETE situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "enviar(int)\n",
+      "errores": ""
+    },
+    {
+      "id": "siete-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DSIETE situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "enviar(int)\n",
+      "errores": ""
+    },
+    {
+      "id": "texto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DTEXTO situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "enviar(std::string const&)\n",
+      "errores": ""
+    },
+    {
+      "id": "texto-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DTEXTO situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "enviar(std::string const&)\n",
+      "errores": ""
+    },
+    {
+      "id": "bool",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DBOOL situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "enviar(bool)\n",
+      "errores": ""
+    },
+    {
+      "id": "bool-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DBOOL situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "enviar(bool)\n",
+      "errores": ""
+    },
+    {
+      "id": "de-fuera",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DDE_FUERA situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "enviar(int)\n",
+      "errores": ""
+    },
+    {
+      "id": "de-fuera-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DDE_FUERA situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "enviar(int)\n",
+      "errores": ""
+    },
+    {
+      "id": "explicita",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DEXPLICITA situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp: In function ‘int main()’:\nsituaciones.cpp:94:13: error: no matching function for call to ‘enviar(correo::Carta&)’\n   94 |     ::enviar(carta);\n      |     ~~~~~~~~^~~~~~~\nsituaciones.cpp:94:13: note: there are 2 candidates\nsituaciones.cpp:49:6: note: candidate 1: ‘void enviar(int)’\n   49 | void enviar(int) DICE(\"enviar(int)\")\n      |      ^~~~~~\nsituaciones.cpp:49:13: note: no known conversion for argument 1 from ‘correo::Carta’ to ‘int’\n   49 | void enviar(int) DICE(\"enviar(int)\")\n      |             ^~~\nsituaciones.cpp:70:6: note: candidate 2: ‘void enviar(const std::string&)’\n   70 | void enviar(std::string const&) DICE(\"enviar(std::string const&)\")\n      |      ^~~~~~\nsituaciones.cpp:70:13: note: no known conversion for argument 1 from ‘correo::Carta’ to ‘const std::string&’ {aka ‘const std::__cxx11::basic_string<char>&’}\n   70 | void enviar(std::string const&) DICE(\"enviar(std::string const&)\")\n      |             ^~~~~~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "explicita-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DEXPLICITA situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp:94:5: error: no matching function for call to 'enviar'\n   94 |     ::enviar(carta);\n      |     ^~~~~~~~\nsituaciones.cpp:49:6: note: candidate function not viable: no known conversion from 'correo::Carta' to 'int' for 1st argument\n   49 | void enviar(int) DICE(\"enviar(int)\")\n      |      ^      ~~~\nsituaciones.cpp:70:6: note: candidate function not viable: no known conversion from 'correo::Carta' to 'const std::string' (aka 'const basic_string<char>') for 1st argument\n   70 | void enviar(std::string const&) DICE(\"enviar(std::string const&)\")\n      |      ^      ~~~~~~~~~~~~~~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "por-defecto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DPOR_DEFECTO situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp: In function ‘int main()’:\nsituaciones.cpp:98:11: error: call of overloaded ‘enviar(correo::Carta&)’ is ambiguous\n   98 |     enviar(carta);\n      |     ~~~~~~^~~~~~~\nsituaciones.cpp:98:11: note: there are 3 candidates\nsituaciones.cpp:49:6: note: candidate 1: ‘void enviar(int)’\n   49 | void enviar(int) DICE(\"enviar(int)\")\n      |      ^~~~~~\nsituaciones.cpp:27:6: note: candidate 2: ‘void correo::enviar(const Carta&)’\n   27 | void enviar(Carta const&) DICE(\"correo::enviar(Carta const&)\")\n      |      ^~~~~~\nsituaciones.cpp:31:6: note: candidate 3: ‘void correo::enviar(const Carta&, int)’\n   31 | void enviar(Carta const&, int = 1) DICE(\"correo::enviar(Carta const&, int = 1)\")\n      |      ^~~~~~\n"
+    },
+    {
+      "id": "por-defecto-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DPOR_DEFECTO situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp:98:5: error: call to 'enviar' is ambiguous\n   98 |     enviar(carta);\n      |     ^~~~~~\nsituaciones.cpp:27:6: note: candidate function\n   27 | void enviar(Carta const&) DICE(\"correo::enviar(Carta const&)\")\n      |      ^\nsituaciones.cpp:31:6: note: candidate function\n   31 | void enviar(Carta const&, int = 1) DICE(\"correo::enviar(Carta const&, int = 1)\")\n      |      ^\n1 error generated.\n"
+    },
+    {
+      "id": "nadie",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DNADIE situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp: In function ‘int main()’:\nsituaciones.cpp:86:11: error: no matching function for call to ‘enviar(correo::Carta&, int, int)’\n   86 |     enviar(carta, 2, 5);\n      |     ~~~~~~^~~~~~~~~~~~~\nsituaciones.cpp:86:11: note: there are 4 candidates\nsituaciones.cpp:49:6: note: candidate 1: ‘void enviar(int)’\n   49 | void enviar(int) DICE(\"enviar(int)\")\n      |      ^~~~~~\nsituaciones.cpp:49:6: note: candidate expects 1 argument, 3 provided\nsituaciones.cpp:70:6: note: candidate 2: ‘void enviar(const std::string&)’\n   70 | void enviar(std::string const&) DICE(\"enviar(std::string const&)\")\n      |      ^~~~~~\nsituaciones.cpp:70:6: note: candidate expects 1 argument, 3 provided\nsituaciones.cpp:27:6: note: candidate 3: ‘void correo::enviar(const Carta&)’\n   27 | void enviar(Carta const&) DICE(\"correo::enviar(Carta const&)\")\n      |      ^~~~~~\nsituaciones.cpp:27:6: note: candidate expects 1 argument, 3 provided\nsituaciones.cpp:33:6: note: candidate 4: ‘void correo::enviar(const Carta&, int)’\n   33 | void enviar(Carta const&, int) DICE(\"correo::enviar(Carta const&, int)\")\n      |      ^~~~~~\nsituaciones.cpp:33:6: note: candidate expects 2 arguments, 3 provided\n"
+    },
+    {
+      "id": "nadie-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DNADIE situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp:86:5: error: no matching function for call to 'enviar'\n   86 |     enviar(carta, 2, 5);\n      |     ^~~~~~\nsituaciones.cpp:33:6: note: candidate function not viable: requires 2 arguments, but 3 were provided\n   33 | void enviar(Carta const&, int) DICE(\"correo::enviar(Carta const&, int)\")\n      |      ^      ~~~~~~~~~~~~~~~~~\nsituaciones.cpp:70:6: note: candidate function not viable: requires 1 argument, but 3 were provided\n   70 | void enviar(std::string const&) DICE(\"enviar(std::string const&)\")\n      |      ^      ~~~~~~~~~~~~~~~~~~\nsituaciones.cpp:49:6: note: candidate function not viable: requires 1 argument, but 3 were provided\n   49 | void enviar(int) DICE(\"enviar(int)\")\n      |      ^      ~~~\nsituaciones.cpp:27:6: note: candidate function not viable: requires 1 argument, but 3 were provided\n   27 | void enviar(Carta const&) DICE(\"correo::enviar(Carta const&)\")\n      |      ^      ~~~~~~~~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "borrada",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DBORRADA situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp: In function ‘int main()’:\nsituaciones.cpp:98:11: error: use of deleted function ‘void correo::enviar(const Carta&)’\n   98 |     enviar(carta);\n      |     ~~~~~~^~~~~~~\nsituaciones.cpp:25:6: note: declared here\n   25 | void enviar(Carta const&) = delete;\n      |      ^~~~~~\nsituaciones.cpp:98:11: note: use ‘-fdiagnostics-all-candidates’ to display considered candidates\n   98 |     enviar(carta);\n      |     ~~~~~~^~~~~~~\n"
+    },
+    {
+      "id": "borrada-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DBORRADA situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp:98:5: error: call to deleted function 'enviar'\n   98 |     enviar(carta);\n      |     ^~~~~~\nsituaciones.cpp:25:6: note: candidate function has been explicitly deleted\n   25 | void enviar(Carta const&) = delete;\n      |      ^\nsituaciones.cpp:49:6: note: candidate function\n   49 | void enviar(int) DICE(\"enviar(int)\")\n      |      ^\nsituaciones.cpp:70:6: note: candidate function not viable: no known conversion from 'correo::Carta' to 'const std::string' (aka 'const basic_string<char>') for 1st argument\n   70 | void enviar(std::string const&) DICE(\"enviar(std::string const&)\")\n      |      ^      ~~~~~~~~~~~~~~~~~~\nsituaciones.cpp:33:6: note: candidate function not viable: requires 2 arguments, but 1 was provided\n   33 | void enviar(Carta const&, int) DICE(\"correo::enviar(Carta const&, int)\")\n      |      ^      ~~~~~~~~~~~~~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "empata",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DEMPATA situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "correo::enviar(Carta const&)\n",
+      "errores": ""
+    },
+    {
+      "id": "empata-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DEMPATA situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "correo::enviar(Carta const&)\n",
+      "errores": ""
+    },
+    {
+      "id": "gana",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DGANA situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "enviar(T&)\n",
+      "errores": ""
+    },
+    {
+      "id": "gana-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DGANA situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "enviar(T&)\n",
+      "errores": ""
+    },
+    {
+      "id": "postal",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DPOSTAL situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "enviar(T const&)\n",
+      "errores": ""
+    },
+    {
+      "id": "postal-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DPOSTAL situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "enviar(T const&)\n",
+      "errores": ""
+    },
+    {
+      "id": "puntero",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DPUNTERO situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "enviar(T*)\n",
+      "errores": ""
+    },
+    {
+      "id": "puntero-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DPUNTERO situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "enviar(T*)\n",
+      "errores": ""
+    },
+    {
+      "id": "entero",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DENTERO situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "enviar(T), con T entero\n",
+      "errores": ""
+    },
+    {
+      "id": "entero-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DENTERO situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "enviar(T), con T entero\n",
+      "errores": ""
+    },
+    {
+      "id": "no-cumple",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DENTERO -DDECIMAL situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "enviar(T)\n",
+      "errores": ""
+    },
+    {
+      "id": "no-cumple-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DENTERO -DDECIMAL situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "enviar(T)\n",
+      "errores": ""
+    },
+    {
+      "id": "lista",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DLISTA situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "correo::enviar(Carta const&)\n",
+      "errores": ""
+    },
+    {
+      "id": "lista-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DLISTA situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "correo::enviar(Carta const&)\n",
+      "errores": ""
+    },
+    {
+      "id": "letra",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DLETRA situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "enviar(int)\n",
+      "errores": ""
+    },
+    {
+      "id": "letra-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DLETRA situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "enviar(int)\n",
+      "errores": ""
+    },
+    {
+      "id": "largo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DLARGO situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp: In function ‘int main()’:\nsituaciones.cpp:92:11: error: call of overloaded ‘enviar(long int)’ is ambiguous\n   92 |     enviar(7L);\n      |     ~~~~~~^~~~\nsituaciones.cpp:92:11: note: there are 2 candidates\nsituaciones.cpp:49:6: note: candidate 1: ‘void enviar(int)’\n   49 | void enviar(int) DICE(\"enviar(int)\")\n      |      ^~~~~~\nsituaciones.cpp:66:6: note: candidate 2: ‘void enviar(double)’\n   66 | void enviar(double) DICE(\"enviar(double)\")\n      |      ^~~~~~\n"
+    },
+    {
+      "id": "largo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DLARGO situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp:92:5: error: call to 'enviar' is ambiguous\n   92 |     enviar(7L);\n      |     ^~~~~~\nsituaciones.cpp:49:6: note: candidate function\n   49 | void enviar(int) DICE(\"enviar(int)\")\n      |      ^\nsituaciones.cpp:66:6: note: candidate function\n   66 | void enviar(double) DICE(\"enviar(double)\")\n      |      ^\n1 error generated.\n"
+    },
+    {
+      "id": "puntos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DPUNTOS situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "correo::enviar(Carta const&)\n",
+      "errores": ""
+    },
+    {
+      "id": "puntos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DPUNTOS situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "correo::enviar(Carta const&)\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-argumentos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DDOS_ARGUMENTOS situaciones.cpp -o situaciones && ./situaciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "correo::enviar(Carta const&, int)\n",
+      "errores": "situaciones.cpp: In function ‘int main()’:\nsituaciones.cpp:84:11: warning: ISO C++ says that these are ambiguous, even though the worst conversion for the first is better than the worst conversion for the second:\n   84 |     enviar(carta, 2.5);\n      |     ~~~~~~^~~~~~~~~~~~\nsituaciones.cpp:33:6: note: candidate 1: ‘void correo::enviar(const Carta&, int)’\n   33 | void enviar(Carta const&, int) DICE(\"correo::enviar(Carta const&, int)\")\n      |      ^~~~~~\nsituaciones.cpp:41:6: note: candidate 2: ‘void enviar(int, double)’\n   41 | void enviar(int, double) DICE(\"enviar(int, double)\")\n      |      ^~~~~~\n"
+    },
+    {
+      "id": "dos-argumentos-estricto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -pedantic-errors -c -DDOS_ARGUMENTOS situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp: In function ‘int main()’:\nsituaciones.cpp:84:11: error: call of overloaded ‘enviar(correo::Carta&, double)’ is ambiguous\n   84 |     enviar(carta, 2.5);\n      |     ~~~~~~^~~~~~~~~~~~\nsituaciones.cpp:84:11: note: there are 2 candidates\nsituaciones.cpp:41:6: note: candidate 1: ‘void enviar(int, double)’\n   41 | void enviar(int, double) DICE(\"enviar(int, double)\")\n      |      ^~~~~~\nsituaciones.cpp:33:6: note: candidate 2: ‘void correo::enviar(const Carta&, int)’\n   33 | void enviar(Carta const&, int) DICE(\"correo::enviar(Carta const&, int)\")\n      |      ^~~~~~\n"
+    },
+    {
+      "id": "dos-argumentos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DDOS_ARGUMENTOS situaciones.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "situaciones.cpp:84:5: error: call to 'enviar' is ambiguous\n   84 |     enviar(carta, 2.5);\n      |     ^~~~~~\nsituaciones.cpp:33:6: note: candidate function\n   33 | void enviar(Carta const&, int) DICE(\"correo::enviar(Carta const&, int)\")\n      |      ^\nsituaciones.cpp:41:6: note: candidate function\n   41 | void enviar(int, double) DICE(\"enviar(int, double)\")\n      |      ^\n1 error generated.\n"
+    },
+    {
+      "id": "una-conversion",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c una-conversion.cpp && clang++ -std=c++23 -Wall -Wextra -c una-conversion.cpp && echo 'los dos lo aceptan'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "los dos lo aceptan\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-conversiones",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DDOS una-conversion.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "una-conversion.cpp: In function ‘int main()’:\nuna-conversion.cpp:17:13: error: could not convert ‘carta’ from ‘Carta’ to ‘Folio’\n   17 |     guardar(carta);\n      |             ^~~~~\n      |             |\n      |             Carta\n"
+    },
+    {
+      "id": "dos-conversiones-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DDOS una-conversion.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "una-conversion.cpp:17:5: error: no matching function for call to 'guardar'\n   17 |     guardar(carta);\n      |     ^~~~~~~\nuna-conversion.cpp:11:6: note: candidate function not viable: no known conversion from 'Carta' to 'Folio' for 1st argument\n   11 | void guardar(Folio) {}\n      |      ^       ~~~~~\n1 error generated.\n"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "tablas-hash/dos-cualquiera",
+  "huella": "fb22141f45bed7893f0c8697427189a181e5d382e334cfc1d255701a3936a5ef",
+  "huellas": {
+    "manifiesto": "8e317340e24251504965e6cad86f9133ce6a342dc1e797a48586208d8cf6bcb2",
+    "archivos": [
+      {
+        "nombre": "contar.cpp",
+        "huella": "441731a7099410257b216b712e2562a8341b3f9403b852f3c8f43067f3c5def5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:01:54.151Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 contar.cpp -o contar && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "p = 101, 10100 funciones\ncasillas   la pareja con menos   la pareja con más   tope, funciones / m\n       2                  5000                5000                5050.0\n       7                  1358                1358                1442.9\n      10                   920                 920                1010.0\n      16                   540                 540                 631.2\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "registro-y-recuperacion/grupo",
+  "huella": "d91a76a6100a67fef517e51f92dfcfed083cc7f2f50e91804ceb0f348b5708cc",
+  "huellas": {
+    "manifiesto": "ab2df9219d48cf8a032ce022f425fa60d093980a2f956805f562b38c3da5b8ee",
+    "archivos": [
+      {
+        "nombre": "grupo.py",
+        "huella": "a6b67c85b7ff6ea42ac36c5f55ed04c8888d833f60229e34d734517d0f592446"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:56:03.291Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 grupo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "llega una cada 20 ms\n  de una en una    100 esperas al disco,    5,0 ms de media,   5 la peor\n  las que haya     100 esperas al disco,    5,0 ms de media,   5 la peor\n  aguardando 3 ms  100 esperas al disco,    8,0 ms de media,   8 la peor\nllega una cada 4 ms\n  de una en una    100 esperas al disco,   54,5 ms de media, 104 la peor\n  las que haya      81 esperas al disco,    7,0 ms de media,   9 la peor\n  aguardando 3 ms   67 esperas al disco,    7,3 ms de media,   9 la peor\nllega una cada 1 ms\n  de una en una    100 esperas al disco,  203,0 ms de media, 401 la peor\n  las que haya      21 esperas al disco,    7,0 ms de media,   9 la peor\n  aguardando 3 ms   21 esperas al disco,    7,0 ms de media,   9 la peor\n",
+      "errores": ""
+    }
+  ]
+}

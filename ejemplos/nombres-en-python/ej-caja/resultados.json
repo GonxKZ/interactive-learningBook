@@ -1,0 +1,41 @@
+{
+  "id": "nombres-en-python/ej-caja",
+  "huella": "dd47636403711ef1395d6992b24dcc1adfb57f09d39af1849a2896a4afd66888",
+  "huellas": {
+    "manifiesto": "2a35b39dcbc54cfc39ad9149095e3b5fabf88c14aaaec7ca85f3d8a1f5c1744f",
+    "archivos": [
+      {
+        "nombre": "mala.py",
+        "huella": "fb8362a82153fde9c5e4086b9218d0de029b95761d730187bedc4c64b8320d3e"
+      },
+      {
+        "nombre": "buena.py",
+        "huella": "6ec53357aa131554609c64f6bcd38f0a2b9dcf2c08b94fab94b124bd258c024a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:06:32.068Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "mala",
+      "orden": "python3 mala.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[3] [3]\n[0, 3, 8]\n",
+      "errores": ""
+    },
+    {
+      "id": "buena",
+      "orden": "python3 buena.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[3] []\n[0, 3] [0, 3, 8]\n",
+      "errores": ""
+    }
+  ]
+}

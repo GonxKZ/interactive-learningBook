@@ -1,0 +1,30 @@
+{
+  "id": "type-id-y-const/parece-valor",
+  "titulo": "Unos paréntesis que hacen un tipo",
+  "determinista": true,
+  "archivos": [
+    "medir.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 medir.cpp -o medir && ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4\n1"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -c medir.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid application of 'sizeof' to a function type"
+      }
+    }
+  ]
+}

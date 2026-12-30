@@ -1,0 +1,21 @@
+{
+  "id": "disenar-un-sistema/conexiones",
+  "titulo": "Quinientas conexiones para todo",
+  "archivos": [
+    "conexiones.py"
+  ],
+  "pasos": [
+    {
+      "id": "juntas",
+      "titulo": "Con una máquina y con dos",
+      "orden": "python3 conexiones.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "600 subidas/s     52.3   52.3        6.3    6.4        0.0   47.1"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,21 @@
+{
+  "id": "swisstables/suma-de-float",
+  "titulo": "La misma suma en otro orden",
+  "archivos": [
+    "suma.rs"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cien tablas con los mismos números",
+      "orden": "rustc --edition 2024 -O suma.rs -o suma && ./suma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^sumas distintas: ([2-9]|\\d\\d+)$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

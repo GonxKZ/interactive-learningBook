@@ -1,0 +1,58 @@
+{
+  "id": "limites-de-lo-distribuido/consenso",
+  "titulo": "Tres máquinas que quieren elegir lo mismo",
+  "archivos": [
+    "ronda.py",
+    "explorar.py",
+    "adversario.py",
+    "salidas.py"
+  ],
+  "pasos": [
+    {
+      "id": "explorar",
+      "titulo": "Todo lo que puede pasar",
+      "orden": "python3 explorar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en 0 se deciden"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "adversario",
+      "titulo": "Una red que no deja decidir",
+      "orden": "python3 adversario.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "para siempre"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "salidas",
+      "titulo": "Con una red en calma y con monedas",
+      "orden": "python3 salidas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0,4999"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 1024
+      }
+    }
+  ],
+  "determinista": true
+}

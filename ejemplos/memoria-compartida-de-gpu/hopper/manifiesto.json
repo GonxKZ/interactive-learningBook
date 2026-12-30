@@ -1,0 +1,42 @@
+{
+  "id": "memoria-compartida-de-gpu/hopper",
+  "titulo": "Un clúster de bloques y una copia con la TMA, compilados para Hopper",
+  "archivos": [
+    "cluster.cu",
+    "tma.cu"
+  ],
+  "pasos": [
+    {
+      "id": "en-ada",
+      "titulo": "El clúster, compilado para esta GPU",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -c cluster.cu",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "__cluster_dims__ is not supported for this GPU architecture"
+      }
+    },
+    {
+      "id": "cluster",
+      "titulo": "El clúster, compilado para Hopper: las dos barreras y la lectura del vecino",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_90 -cubin cluster.cu -o cluster.cubin && cuobjdump -sass cluster.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep -E 'CGABAR|STS|LDS|LD\\.E'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "UCGABAR_WAIT"
+        }
+      }
+    },
+    {
+      "id": "tma",
+      "titulo": "La TMA, compilada para Hopper: lo que lanza el hilo 0 y lo que esperan todos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_90 -cubin tma.cu -o tma.cubin && cuobjdump -sass tma.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep -E 'SYNCS|TMA'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "UTMALDG.2D"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,52 @@
+{
+  "id": "orden-de-evaluacion/ejercicios",
+  "huella": "47bb28221713f2788644f7244de5f27a7ecff76f5c2d5f516ed262e96f60debf",
+  "huellas": {
+    "manifiesto": "5a9d6bd3ee8151ab540651fdbe63fbe662102cd874e022dce3401980ab45eb57",
+    "archivos": [
+      {
+        "nombre": "indice.cpp",
+        "huella": "dc4973d13cfd9e0f20ea1b06ffde3a6522a45217182b20771b348b31417d395c"
+      },
+      {
+        "nombre": "cuatro.cpp",
+        "huella": "aa88b894b96149cdf4139009e27e356a7a63e9e3cb3c739b6feceb2c076e7b16"
+      },
+      {
+        "nombre": "turno.cpp",
+        "huella": "91f8f4b8e2f8974c5b1e8d7fdfd760c818d9eca27c048c7527b29191aadab7f6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:49:14.983Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "indice",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -w indice.cpp -o p && echo \"$c: $(./p)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++: [7, 0, 7] 1\nclang++: [7, 0, 7] 1\n",
+      "errores": ""
+    },
+    {
+      "id": "cuatro",
+      "orden": "for c in g++ clang++; do $c -std=c++23 cuatro.cpp -o p && echo \"$c: $(./p)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++: d c b a = 2\nclang++: a b c d = 2\n",
+      "errores": ""
+    },
+    {
+      "id": "turno",
+      "orden": "for c in g++ clang++; do $c -std=c++23 turno.cpp -o p && echo \"$c: $(./p)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++: Juegan Ada y Blas\nclang++: Juegan Ada y Blas\n",
+      "errores": ""
+    }
+  ]
+}

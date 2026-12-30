@@ -1,0 +1,57 @@
+{
+  "id": "crdt/basura",
+  "titulo": "Lo que se acumula, y lo que pesa",
+  "archivos": [
+    "vector.py",
+    "lapidas.py",
+    "pesan.py"
+  ],
+  "pasos": [
+    {
+      "id": "vector",
+      "titulo": "El conjunto con lápidas y sin ellas",
+      "orden": "python3 vector.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "distintas: 0"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "lapidas",
+      "titulo": "Diez mil altas y bajas",
+      "orden": "python3 lapidas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "9948"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "pesan",
+      "titulo": "Los bytes de cada tipo",
+      "orden": "python3 pesan.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "232 000"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    }
+  ],
+  "determinista": true
+}

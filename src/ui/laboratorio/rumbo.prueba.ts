@@ -52,6 +52,37 @@ describe('la pieza que hay al lado', () => {
   });
 });
 
+/** Una tabla de casillas de 10 × 10. Cada fila es una caja, y todas están en otra. */
+const enCajas = (filas: number, columnas: number) => [
+  caja('tabla', 0, 0, columnas * 10, filas * 10),
+  ...Array.from({ length: filas }, (_, fila) => [
+    caja(`fila-${fila}`, 0, fila * 10, columnas * 10),
+    ...Array.from({ length: columnas }, (_, columna) => caja(`${fila}-${columna}`, columna * 10, fila * 10)),
+  ]).flat(),
+];
+const PASOS = { izquierda: [0, -1], derecha: [0, 1], arriba: [-1, 0], abajo: [1, 0] } as const;
+
+describe('una tabla con las filas en cajas', () => {
+  const lado = fc.integer({ min: 2, max: 9 });
+
+  test.prop([lado, lado, fc.nat(), fc.nat(), fc.constantFrom('izquierda', 'derecha', 'arriba', 'abajo')])(
+    'se recorre por filas y por columnas sin salir a las cajas',
+    (filas, columnas, unaFila, unaColumna, rumbo) => {
+      const [fila, columna] = [unaFila % filas, unaColumna % columnas];
+      const [baja, avanza] = PASOS[rumbo];
+      const [otraFila, otraColumna] = [fila + baja, columna + avanza];
+      fc.pre(otraFila >= 0 && otraFila < filas && otraColumna >= 0 && otraColumna < columnas);
+      expect(vecinaHacia(enCajas(filas, columnas), `${fila}-${columna}`, rumbo)).toBe(
+        `${otraFila}-${otraColumna}`,
+      );
+    },
+  );
+
+  it('desde el borde sale a su fila', () => {
+    expect(vecinaHacia(enCajas(3, 8), '1-0', 'izquierda')).toBe('fila-1');
+  });
+});
+
 describe('recorrerlas todas', () => {
   const ids = fc.uniqueArray(fc.string({ minLength: 1 }), { minLength: 1, maxLength: 12 });
 

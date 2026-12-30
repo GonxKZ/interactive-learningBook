@@ -104,3 +104,20 @@ test.prop([
   const vistos = final === undefined ? 0 : Math.min(50, final.ahora);
   expect(corre.slice(0, vistos)).toEqual(aLoBruto(inicial, 50).slice(0, vistos));
 });
+
+test.prop([configuracion])('lo que espera una tarea es lo que ha pasado en la lista', (inicial) => {
+  const estados = estadosHasta(inicial, 40);
+  const enLista = inicial.tareas.map(() => 0);
+  for (const [paso, { ahora, tareas: vivas, esperas }] of estados.entries()) {
+    const anterior = estados[paso - 1];
+    anterior?.tareas.forEach(({ estado }, tarea) => {
+      if (estado === 'lista') enLista[tarea] = (enLista[tarea] ?? 0) + ahora - anterior.ahora;
+    });
+    const contadas = vivas.map((_, tarea) =>
+      esperas
+        .filter((espera) => espera.tarea === tarea)
+        .reduce((suma, { desde, hasta }) => suma + hasta - desde, 0),
+    );
+    expect(contadas).toEqual(enLista);
+  }
+});

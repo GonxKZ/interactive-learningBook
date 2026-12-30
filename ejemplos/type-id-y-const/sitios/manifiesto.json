@@ -1,0 +1,32 @@
+{
+  "id": "type-id-y-const/sitios",
+  "titulo": "Sitios donde se escribe un tipo sin nombre",
+  "determinista": true,
+  "archivos": [
+    "sitios.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sitios",
+      "titulo": "Seis sitios, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra sitios.cpp -o sitios && ./sitios",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "24 8"
+        }
+      }
+    },
+    {
+      "id": "sitios-clang",
+      "titulo": "Seis sitios, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra sitios.cpp -o sitios && ./sitios",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "24 8"
+        }
+      }
+    }
+  ]
+}

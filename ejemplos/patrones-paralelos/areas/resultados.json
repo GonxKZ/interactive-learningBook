@@ -1,0 +1,29 @@
+{
+  "id": "patrones-paralelos/areas",
+  "huella": "899dc2471faa22b756309eda85bf9f3aca66fcfb52ab02e86833168dba265970",
+  "huellas": {
+    "manifiesto": "b25b3f1109d35fb3f325f7b87e5e47db2ae90b8dd930bdb784e5d84b4ebcb91f",
+    "archivos": [
+      {
+        "nombre": "areas.cpp",
+        "huella": "ef7b9d3964f66b746f3f46846b8a1629eed9a684ca219d15c0e6cd77ecb7072d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:47:02.343Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "areas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 areas.cpp -o areas && ./areas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  2  1  0  3  1        0   2   3   3   6   7\n  0  5  9  4  0        0   2   8  17  24  25\n  1  8  7  6  2        0   3  17  33  46  49\n  3  2  4  1  1        0   6  22  42  56  60\n  0  1  2  0  5        0   6  23  45  59  68\n\nlos nueve del centro: 56 - 6 - 6 + 2 = 46\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+/*
+ * Lo que no cabe, a la vuelta (`vuelta.ts`). La caja del texto necesita un alto puesto desde fuera y, si va en varias
+ * columnas, `--columnas` y `--medianil`.
+ */
+@layer componentes {
+  :root[data-js] .a-la-vuelta {
+    columns: var(--columnas, 1);
+    column-gap: var(--medianil, 1.5em);
+    column-fill: auto;
+    overflow: hidden;
+  }
+
+  .vuelta {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    color: var(--acento);
+    font: italic var(--letra-de-relato, 1em) / 1.42 var(--letra-prosa);
+  }
+
+  .vuelta:is(:hover, :focus-visible) {
+    text-decoration: underline 1px;
+    text-underline-offset: 0.18em;
+  }
+
+  @media print {
+    :root[data-js] .a-la-vuelta {
+      columns: auto;
+      overflow: visible;
+    }
+
+    .vuelta {
+      display: none;
+    }
+  }
+}

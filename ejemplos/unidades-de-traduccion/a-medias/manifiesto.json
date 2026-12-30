@@ -1,0 +1,46 @@
+{
+  "id": "unidades-de-traduccion/a-medias",
+  "titulo": "Cambiar una cabecera y compilar solo uno de los archivos que la incluyen",
+  "archivos": [
+    "particulas.h",
+    "particulas-nueva.h",
+    "fisica.c",
+    "principal.c"
+  ],
+  "pasos": [
+    {
+      "id": "antes",
+      "titulo": "Antes de tocar nada",
+      "orden": "gcc -std=c23 -Wall -Wextra -c principal.c fisica.c\ngcc principal.o fisica.o -lm -o particulas\n./particulas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "x=0.2500 y=0.3875"
+        }
+      }
+    },
+    {
+      "id": "a-medias",
+      "titulo": "La cabecera nueva, y solo `fisica.c` compilado otra vez",
+      "orden": "cp particulas-nueva.h particulas.h\ngcc -std=c23 -Wall -Wextra -c fisica.c\ngcc principal.o fisica.o -lm -o particulas\n./particulas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "x=0.0000 y=1.3050"
+        }
+      }
+    },
+    {
+      "id": "entera",
+      "titulo": "Los dos archivos, compilados con la misma cabecera",
+      "orden": "gcc -std=c23 -Wall -Wextra -c principal.c\ngcc principal.o fisica.o -lm -o particulas\n./particulas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "x=0.2500 y=0.3875"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

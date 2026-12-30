@@ -121,6 +121,18 @@ export function lineasEnCache({ niveles: [primero] }: EstadoDeCache): number {
   return primero.conjuntos.reduce((suma, { vias }) => suma + vias.filter((via) => via !== null).length, 0);
 }
 
+/** Cada conjunto lleva apuntado en qué orden ha usado las vías ocupadas, sin olvidar ninguna, y no repite líneas. */
+export const cacheEntera = ({ niveles: [{ conjuntos }] }: EstadoDeCache): boolean =>
+  conjuntos.every(({ vias, orden }) => {
+    const ocupadas = vias.flatMap((via, lugar) => (via === null ? [] : [lugar]));
+    const etiquetas = new Set(vias.flatMap((via) => via?.etiqueta ?? []));
+    return (
+      etiquetas.size === ocupadas.length &&
+      orden.length === ocupadas.length &&
+      ocupadas.every((lugar) => orden.includes(lugar))
+    );
+  });
+
 /** Las cuentas de la operación en curso o, si no hay ninguna, las de la última. */
 export function cuentasDeAhora<Datos, Operacion, Paso, Resultado>({
   medida,

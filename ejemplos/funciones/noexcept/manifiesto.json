@@ -1,0 +1,47 @@
+{
+  "id": "funciones/noexcept",
+  "titulo": "Una promesa y lo que pasa al romperla",
+  "archivos": [
+    "leer.cpp",
+    "a-la-vista.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con la promesa rota",
+      "orden": "g++ -std=c++23 -Wall -Wextra leer.cpp -o p && ./p",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "En Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra leer.cpp -o p && ./p",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "a-la-vista",
+      "titulo": "Cuando el throw está a la vista",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c a-la-vista.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "‘throw’ will always call ‘terminate’"
+      }
+    },
+    {
+      "id": "a-la-vista-clang",
+      "titulo": "Y en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c a-la-vista.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "has a non-throwing exception specification but can still throw"
+      }
+    }
+  ],
+  "determinista": true
+}

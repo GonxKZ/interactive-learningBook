@@ -1,0 +1,73 @@
+{
+  "id": "repartir-datos/chord",
+  "titulo": "Un anillo de Chord que busca, crece y pierde nodos",
+  "archivos": [
+    "chord.py",
+    "saltos.py",
+    "entrar.py",
+    "caidas.py"
+  ],
+  "pasos": [
+    {
+      "id": "chord",
+      "titulo": "La tabla de dedos y una búsqueda",
+      "orden": "python3 chord.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 -> 11 -> 14 -> 0"
+        }
+      },
+      "limites": {
+        "segundos": 30,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "saltos",
+      "titulo": "Los nodos que se visitan según el tamaño",
+      "orden": "python3 saltos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "16384"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "entrar",
+      "titulo": "Cincuenta nodos que entran a la vez",
+      "orden": "python3 entrar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sucesores mal"
+        }
+      },
+      "limites": {
+        "segundos": 30,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "caidas",
+      "titulo": "Medio anillo apagado de golpe",
+      "orden": "python3 caidas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "500.97"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 1024
+      }
+    }
+  ],
+  "determinista": true
+}

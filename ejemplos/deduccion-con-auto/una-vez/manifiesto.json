@@ -1,0 +1,63 @@
+{
+  "id": "deduccion-con-auto/una-vez",
+  "titulo": "El tipo se decide al declarar",
+  "determinista": true,
+  "archivos": [
+    "fijo.cpp",
+    "recorta.cpp",
+    "fijo.py"
+  ],
+  "pasos": [
+    {
+      "id": "fijo",
+      "titulo": "Guardar después un texto, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c fijo.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid conversion from"
+      }
+    },
+    {
+      "id": "fijo-clang",
+      "titulo": "Guardar después un texto, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c fijo.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "incompatible type"
+      }
+    },
+    {
+      "id": "recorta",
+      "titulo": "Sumar precios, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra recorta.cpp -o recorta && ./recorta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6"
+        }
+      }
+    },
+    {
+      "id": "recorta-clang",
+      "titulo": "Sumar precios, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra recorta.cpp -o recorta && ./recorta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6"
+        }
+      }
+    },
+    {
+      "id": "python",
+      "titulo": "Lo mismo en Python",
+      "orden": "python3 fijo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "int\nstr"
+        }
+      }
+    }
+  ]
+}

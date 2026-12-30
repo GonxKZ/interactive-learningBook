@@ -1,0 +1,151 @@
+Lo que escribes = 2 clases
+  `Buzon`, como la escribes = `class Buzon<T>` · Lo demás: `private T valor;`
+    `void echa(T)`, como lo escribes = `public void echa(T valor) { this.valor = valor; }` · transforma → clases/buzon/echa
+    `T dame()`, como lo escribes = `public T dame() { return valor; }`
+  `BuzonDeCartas`, como la escribes = `class BuzonDeCartas extends Buzon<String>` · Lo demás: `int letras;`
+    `void echa(String)`, como lo escribes = `public void echa(String valor) { letras += valor.length(); super.echa(valor); }`
+Lo que escribe `javac` = 1 de 4 métodos
+  `Buzon.class` = 1 método · Puentes: 0
+    `void echa(Object)`, compilado = `echa:(Ljava/lang/Object;)V` · Descriptor: `(Ljava/lang/Object;)V` · `Signature`: `(TT;)V` · Banderas: `ACC_PUBLIC`
+El objeto = `new BuzonDeCartas()` · Clase en la cabecera: `BuzonDeCartas`
+  El campo `valor` = `null` · Clase: Ninguna
+  El campo `letras` = 0
+Las líneas que lo usan = 0 de 4 líneas
+  Línea 1: `buzon.echa("hola");` = Sin ejecutar · La variable: `BuzonDeCartas buzon`
+  Línea 2: `buzon.echa(42);` = Sin ejecutar · La variable: `Buzon buzon`
+  Línea 3: `buzon.echa(42);` = Sin ejecutar · La variable: `Buzon<String> buzon`
+  Línea 4: `String dato = buzon.dame();` = Sin ejecutar · La variable: `BuzonDeCartas buzon`
+
+Lo que escribes: El código con sus tipos genéricos. Aquí `javac` sabe de qué es cada cosa y puede avisarte.
+`Buzon`, como la escribes: `T` puede ser cualquier cosa. Quien use la clase dirá qué es.
+`void echa(T)`, como lo escribes: Ya está compilado.
+`T dame()`, como lo escribes: `javac` todavía no ha llegado aquí.
+`BuzonDeCartas`, como la escribes: Ya no es genérica: dice qué se echa en su buzón. Al sobrescribir `echa` puede pedir justo ese tipo.
+`void echa(String)`, como lo escribes: `javac` todavía no ha llegado aquí.
+Lo que escribe `javac`: Los archivos `.class`. La máquina virtual solo ve esto: nombres, descriptores e instrucciones.
+`Buzon.class`: Los métodos con los tipos ya borrados.
+`void echa(Object)`, compilado: La máquina virtual lo busca por este nombre y este descriptor. Los tipos genéricos quedan apuntados aparte, en `Signature`, para el compilador y la reflexión; al ejecutar no se miran.
+El objeto: En la memoria consta su clase, y ella ya dice de qué es: `class BuzonDeCartas extends Buzon<String>`.
+El campo `valor`: Está declarado como `T`, y al borrar queda su límite. Que sea un `String` lo garantiza el compilador, no el campo.
+El campo `letras`: Solo lo mueve el `echa` de la clase hija. Si no cambia, es que se ha ejecutado otro.
+Las líneas que lo usan: Cada una se compila mirando el tipo de la variable y se ejecuta en su propio `try`: si falla, sigue la de abajo.
+Línea 1: `buzon.echa("hola");`: Todavía no le ha tocado.
+Línea 2: `buzon.echa(42);`: Todavía no le ha tocado.
+Línea 3: `buzon.echa(42);`: Todavía no le ha tocado.
+Línea 4: `String dato = buzon.dame();`: Todavía no le ha tocado.
+
+Lo que escribes = 2 clases
+  `Buzon`, como la escribes = `class Buzon<T>` · Lo demás: `private T valor;`
+    `void echa(T)`, como lo escribes = `public void echa(T valor) { this.valor = valor; }` · transforma → clases/buzon/echa
+    `T dame()`, como lo escribes = `public T dame() { return valor; }` · transforma → clases/buzon/dame
+  `BuzonDeCartas`, como la escribes = `class BuzonDeCartas extends Buzon<String>` · Lo demás: `int letras;`
+    `void echa(String)`, como lo escribes = `public void echa(String valor) { letras += valor.length(); super.echa(valor); }` · transforma → clases/buzon-de-cartas/echa
+Lo que escribe `javac` = Clases compiladas
+  `Buzon.class` = 2 métodos · Puentes: 0
+    `void echa(Object)`, compilado = `echa:(Ljava/lang/Object;)V` · Descriptor: `(Ljava/lang/Object;)V` · `Signature`: `(TT;)V` · Banderas: `ACC_PUBLIC`
+    `Object dame()`, compilado = `dame:()Ljava/lang/Object;` · Descriptor: `()Ljava/lang/Object;` · `Signature`: `()TT;` · Banderas: `ACC_PUBLIC`
+  `BuzonDeCartas.class` = 2 métodos · Puentes: 1
+    `void echa(String)`, compilado = `echa:(Ljava/lang/String;)V` · Descriptor: `(Ljava/lang/String;)V` · `Signature`: No lleva · Banderas: `ACC_PUBLIC`
+    El puente `void echa(Object)` = `echa:(Ljava/lang/Object;)V` · Descriptor: `(Ljava/lang/Object;)V` · Banderas: `ACC_PUBLIC`, `ACC_BRIDGE`, `ACC_SYNTHETIC` · Bytecode: `aload_0; aload_1; checkcast String; invokevirtual echa:(Ljava/lang/String;)V; return` · apunta → clases/buzon-de-cartas/echa
+El objeto = `new BuzonDeCartas()` · Clase en la cabecera: `BuzonDeCartas`
+  El campo `valor` = `null` · Clase: Ninguna
+  El campo `letras` = 0
+Las líneas que lo usan = 0 de 4 líneas
+  Línea 1: `buzon.echa("hola");` = En marcha · La variable: `BuzonDeCartas buzon` · Bytecode: `invokevirtual BuzonDeCartas.echa:(Ljava/lang/String;)V` · Ahora toca: Ejecutar el método
+  Línea 2: `buzon.echa(42);` = Sin ejecutar · La variable: `Buzon buzon`
+  Línea 3: `buzon.echa(42);` = Sin ejecutar · La variable: `Buzon<String> buzon`
+  Línea 4: `String dato = buzon.dame();` = Sin ejecutar · La variable: `BuzonDeCartas buzon`
+
+Lo que escribes: El código con sus tipos genéricos. Aquí `javac` sabe de qué es cada cosa y puede avisarte.
+`Buzon`, como la escribes: `T` puede ser cualquier cosa. Quien use la clase dirá qué es.
+`void echa(T)`, como lo escribes: Ya está compilado.
+`T dame()`, como lo escribes: Ya está compilado.
+`BuzonDeCartas`, como la escribes: Ya no es genérica: dice qué se echa en su buzón. Al sobrescribir `echa` puede pedir justo ese tipo.
+`void echa(String)`, como lo escribes: Ya está compilado.
+Lo que escribe `javac`: Los archivos `.class`. La máquina virtual solo ve esto: nombres, descriptores e instrucciones.
+`Buzon.class`: Los métodos con los tipos ya borrados.
+`void echa(Object)`, compilado: La máquina virtual lo busca por este nombre y este descriptor. Los tipos genéricos quedan apuntados aparte, en `Signature`, para el compilador y la reflexión; al ejecutar no se miran.
+`Object dame()`, compilado: La máquina virtual lo busca por este nombre y este descriptor. Los tipos genéricos quedan apuntados aparte, en `Signature`, para el compilador y la reflexión; al ejecutar no se miran.
+`BuzonDeCartas.class`: Tiene un método que nadie ha escrito: lo ha puesto `javac` para que sobrescribir siga funcionando.
+`void echa(String)`, compilado: No usaba ningún genérico: el compilado dice lo mismo que el escrito.
+El puente `void echa(Object)`: Tiene el descriptor que usa quien llama a través de `Buzon`. Comprueba el argumento y llama al método que escribiste. En el código fuente no aparece, y a través de `BuzonDeCartas` `javac` no te deja llamarlo.
+El objeto: En la memoria consta su clase, y ella ya dice de qué es: `class BuzonDeCartas extends Buzon<String>`.
+El campo `valor`: Está declarado como `T`, y al borrar queda su límite. Que sea un `String` lo garantiza el compilador, no el campo.
+El campo `letras`: Solo lo mueve el `echa` de la clase hija. Si no cambia, es que se ha ejecutado otro.
+Las líneas que lo usan: Cada una se compila mirando el tipo de la variable y se ejecuta en su propio `try`: si falla, sigue la de abajo.
+Línea 1: `buzon.echa("hola");`: Se está ejecutando.
+Línea 2: `buzon.echa(42);`: Todavía no le ha tocado.
+Línea 3: `buzon.echa(42);`: Todavía no le ha tocado.
+Línea 4: `String dato = buzon.dame();`: Todavía no le ha tocado.
+
+Lo que escribes = 2 clases
+  `Buzon`, como la escribes = `class Buzon<T>` · Lo demás: `private T valor;`
+    `void echa(T)`, como lo escribes = `public void echa(T valor) { this.valor = valor; }` · transforma → clases/buzon/echa
+    `T dame()`, como lo escribes = `public T dame() { return valor; }` · transforma → clases/buzon/dame
+  `BuzonDeCartas`, como la escribes = `class BuzonDeCartas extends Buzon<String>` · Lo demás: `int letras;`
+    `void echa(String)`, como lo escribes = `public void echa(String valor) { letras += valor.length(); super.echa(valor); }` · transforma → clases/buzon-de-cartas/echa
+Lo que escribe `javac` = Clases compiladas
+  `Buzon.class` = 2 métodos · Puentes: 0
+    `void echa(Object)`, compilado = `echa:(Ljava/lang/Object;)V` · Descriptor: `(Ljava/lang/Object;)V` · `Signature`: `(TT;)V` · Banderas: `ACC_PUBLIC`
+    `Object dame()`, compilado = `dame:()Ljava/lang/Object;` · Descriptor: `()Ljava/lang/Object;` · `Signature`: `()TT;` · Banderas: `ACC_PUBLIC`
+  `BuzonDeCartas.class` = 2 métodos · Puentes: 1
+    `void echa(String)`, compilado = `echa:(Ljava/lang/String;)V` · Descriptor: `(Ljava/lang/String;)V` · `Signature`: No lleva · Banderas: `ACC_PUBLIC`
+    El puente `void echa(Object)` = `echa:(Ljava/lang/Object;)V` · Descriptor: `(Ljava/lang/Object;)V` · Banderas: `ACC_PUBLIC`, `ACC_BRIDGE`, `ACC_SYNTHETIC` · Bytecode: `aload_0; aload_1; checkcast String; invokevirtual echa:(Ljava/lang/String;)V; return` · apunta → clases/buzon-de-cartas/echa
+El objeto = `new BuzonDeCartas()` · Clase en la cabecera: `BuzonDeCartas`
+  El campo `valor` = `"hola"` · Clase: `String`
+  El campo `letras` = 4
+Las líneas que lo usan = 4 de 4 líneas
+  Línea 1: `buzon.echa("hola");` = Hecha · La variable: `BuzonDeCartas buzon` · Bytecode: `invokevirtual BuzonDeCartas.echa:(Ljava/lang/String;)V` · apunta → clases/buzon-de-cartas/echa
+  Línea 2: `buzon.echa(42);` = `ClassCastException` · La variable: `Buzon buzon` · Bytecode: `invokevirtual Buzon.echa:(Ljava/lang/Object;)V` · Mensaje: class java.lang.Integer cannot be cast to class java.lang.String
+  Línea 3: `buzon.echa(42);` = No compila · La variable: `Buzon<String> buzon`
+  Línea 4: `String dato = buzon.dame();` = Da `"hola"` · La variable: `BuzonDeCartas buzon` · Bytecode: `invokevirtual BuzonDeCartas.dame:()Ljava/lang/Object;; checkcast String` · apunta → clases/buzon/dame
+
+Lo que escribes: El código con sus tipos genéricos. Aquí `javac` sabe de qué es cada cosa y puede avisarte.
+`Buzon`, como la escribes: `T` puede ser cualquier cosa. Quien use la clase dirá qué es.
+`void echa(T)`, como lo escribes: Ya está compilado.
+`T dame()`, como lo escribes: Ya está compilado.
+`BuzonDeCartas`, como la escribes: Ya no es genérica: dice qué se echa en su buzón. Al sobrescribir `echa` puede pedir justo ese tipo.
+`void echa(String)`, como lo escribes: Ya está compilado.
+Lo que escribe `javac`: Los archivos `.class`. La máquina virtual solo ve esto: nombres, descriptores e instrucciones.
+`Buzon.class`: Los métodos con los tipos ya borrados.
+`void echa(Object)`, compilado: La máquina virtual lo busca por este nombre y este descriptor. Los tipos genéricos quedan apuntados aparte, en `Signature`, para el compilador y la reflexión; al ejecutar no se miran.
+`Object dame()`, compilado: La máquina virtual lo busca por este nombre y este descriptor. Los tipos genéricos quedan apuntados aparte, en `Signature`, para el compilador y la reflexión; al ejecutar no se miran.
+`BuzonDeCartas.class`: Tiene un método que nadie ha escrito: lo ha puesto `javac` para que sobrescribir siga funcionando.
+`void echa(String)`, compilado: No usaba ningún genérico: el compilado dice lo mismo que el escrito.
+El puente `void echa(Object)`: Tiene el descriptor que usa quien llama a través de `Buzon`. Comprueba el argumento y llama al método que escribiste. En el código fuente no aparece, y a través de `BuzonDeCartas` `javac` no te deja llamarlo.
+El objeto: En la memoria consta su clase, y ella ya dice de qué es: `class BuzonDeCartas extends Buzon<String>`.
+El campo `valor`: Está declarado como `T`, y al borrar queda su límite. Que sea un `String` lo garantiza el compilador, no el campo.
+El campo `letras`: Solo lo mueve el `echa` de la clase hija. Si no cambia, es que se ha ejecutado otro.
+Las líneas que lo usan: Cada una se compila mirando el tipo de la variable y se ejecuta en su propio `try`: si falla, sigue la de abajo.
+Línea 1: `buzon.echa("hola");`: Ha ejecutado el método de `BuzonDeCartas`.
+Línea 2: `buzon.echa(42);`: Ha fallado dentro del puente. En la traza sale como un método más de la clase, y con la línea en la que empieza la clase: el puente no está escrito en ninguna.
+Línea 3: `buzon.echa(42);`: `javac` dice `incompatible types: int cannot be converted to String`.
+Línea 4: `String dato = buzon.dame();`: Ha ejecutado el método de `Buzon`.
+
+Lo que escribes = 1 clase
+  `Caja`, como la escribes = `class Caja<T extends Comparable<T>> implements Comparable<Caja<T>>` · Lo demás: `private final T valor; public Caja(T valor) { this.valor = valor; }`
+    `T dame()`, como lo escribes = `public T dame() { return valor; }` · transforma → clases/caja/dame
+    `int compareTo(Caja<T>)`, como lo escribes = `public int compareTo(Caja<T> otra) { return valor.compareTo(otra.valor); }` · transforma → clases/caja/compare-to
+Lo que escribe `javac` = Clases compiladas
+  `Caja.class` = 3 métodos · Puentes: 1
+    `Comparable dame()`, compilado = `dame:()Ljava/lang/Comparable;` · Descriptor: `()Ljava/lang/Comparable;` · `Signature`: `()TT;` · Banderas: `ACC_PUBLIC`
+    `int compareTo(Caja)`, compilado = `compareTo:(LCaja;)I` · Descriptor: `(LCaja;)I` · `Signature`: `(LCaja<TT;>;)I` · Banderas: `ACC_PUBLIC`
+    El puente `int compareTo(Object)` = `compareTo:(Ljava/lang/Object;)I` · Descriptor: `(Ljava/lang/Object;)I` · Banderas: `ACC_PUBLIC`, `ACC_BRIDGE`, `ACC_SYNTHETIC` · Bytecode: `aload_0; aload_1; checkcast Caja; invokevirtual compareTo:(LCaja;)I; ireturn` · apunta → clases/caja/compare-to
+El objeto = `new Caja<Integer>(42)` · Clase en la cabecera: `Caja`
+  El campo `valor` = `42` · Clase: `Integer`
+Las líneas que lo usan = 1 de 1 línea
+  Línea 1: `caja.compareTo(otra);` = Da `0` · La variable: `Comparable<Caja<Integer>> caja` · Bytecode: `invokeinterface Comparable.compareTo:(Ljava/lang/Object;)I` · apunta → clases/caja/compare-to
+
+Lo que escribes: El código con sus tipos genéricos. Aquí `javac` sabe de qué es cada cosa y puede avisarte.
+`Caja`, como la escribes: `T` puede ser cualquier tipo que sepa compararse consigo mismo. La clase también se compara: con otras cajas iguales que ella.
+`T dame()`, como lo escribes: Ya está compilado.
+`int compareTo(Caja<T>)`, como lo escribes: Ya está compilado.
+Lo que escribe `javac`: Los archivos `.class`. La máquina virtual solo ve esto: nombres, descriptores e instrucciones.
+`Caja.class`: Tiene un método que nadie ha escrito: lo ha puesto `javac` para que sobrescribir siga funcionando.
+`Comparable dame()`, compilado: La máquina virtual lo busca por este nombre y este descriptor. Los tipos genéricos quedan apuntados aparte, en `Signature`, para el compilador y la reflexión; al ejecutar no se miran.
+`int compareTo(Caja)`, compilado: La máquina virtual lo busca por este nombre y este descriptor. Los tipos genéricos quedan apuntados aparte, en `Signature`, para el compilador y la reflexión; al ejecutar no se miran.
+El puente `int compareTo(Object)`: Tiene el descriptor que usa quien llama a través de `Comparable`. Comprueba el argumento y llama al método que escribiste. En el código fuente no aparece, y a través de `Caja` `javac` no te deja llamarlo.
+El objeto: En la memoria solo consta su clase. Que se creara como `Caja<Integer>` no lo sabe: con otro tipo entre `<` y `>`, el objeto sería de la misma clase.
+El campo `valor`: Está declarado como `T`, y al borrar queda su límite. Que sea un `Integer` lo garantiza el compilador, no el campo.
+Las líneas que lo usan: Cada una se compila mirando el tipo de la variable y se ejecuta en su propio `try`: si falla, sigue la de abajo.
+Línea 1: `caja.compareTo(otra);`: Ha ejecutado el método de `Caja`.

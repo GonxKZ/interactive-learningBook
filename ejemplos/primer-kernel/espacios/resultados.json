@@ -1,0 +1,46 @@
+{
+  "id": "primer-kernel/espacios",
+  "huella": "4d312a5382f05ee02a60be7c52b49b2275441acd3a31aafa0507014c561657f2",
+  "huellas": {
+    "manifiesto": "8873ab40586eb86c340f0425ccb78b98920e3f1d8b8a4c892604c6cedbb3dc54",
+    "archivos": [
+      {
+        "nombre": "espacios.cu",
+        "huella": "bfa06bb79210a502124fb34bc401417f2468d9c68a98e24ba8ae2eafc73a6322"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:53:18.086Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "bien",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 espacios.cu -o espacios && ./espacios",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en la GPU 13.0, en la CPU 5.5\n",
+      "errores": ""
+    },
+    {
+      "id": "de-la-cpu",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -DMAL espacios.cu -o mal",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "espacios.cu(13): error: calling a __host__ function(\"en_la_cpu(float)\") from a __global__ function(\"prueba\") is not allowed\n\nespacios.cu(13): error: identifier \"en_la_cpu\" is undefined in device code\n\n2 errors detected in the compilation of \"espacios.cu\".\n"
+    },
+    {
+      "id": "de-la-gpu",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -DPEOR espacios.cu -o peor",
+      "codigoDeSalida": 2,
+      "senal": null,
+      "salida": "",
+      "errores": "espacios.cu(25): error: calling a __device__ function(\"en_la_gpu(float)\") from a __host__ function(\"main\") is not allowed\n      printf(\"%.1f\\n\", en_la_gpu(3));\n                       ^\n\n1 error detected in the compilation of \"espacios.cu\".\n"
+    }
+  ]
+}

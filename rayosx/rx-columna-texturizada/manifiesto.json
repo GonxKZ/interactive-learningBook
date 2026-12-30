@@ -1,0 +1,64 @@
+{
+  "id": "rx-columna-texturizada",
+  "titulo": "El bucle que pinta una columna de pared, en un 386 y en dos procesadores de hoy",
+  "archivo": "columna.c",
+  "capas": [
+    {
+      "id": "i386",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c23 -m32 -march=i386 -mno-sse -fno-pic -fomit-frame-pointer -O2"
+    },
+    {
+      "id": "x86-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2 -fcf-protection=none"
+    },
+    {
+      "id": "arm-o2",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "aarch64",
+      "opciones": "-std=c23 -O2"
+    },
+    {
+      "id": "bytes-o2",
+      "genera": "codigo-maquina",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2 -fcf-protection=none"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "i386",
+      "de": "(s >> 16) % 128",
+      "contiene": "andl",
+      "texto": "El `% 128` es un `and` con 127, porque 128 es una potencia de dos. La textura se repite sin que nadie lo pregunte."
+    },
+    {
+      "capa": "i386",
+      "de": "sombra[textura[(s >> 16) % 128]]",
+      "contiene": "(%esi,%ebp), %ecx",
+      "texto": "La segunda lectura. Con el número de color que acaba de sacar de la textura busca, en otra tabla, el mismo color más oscuro."
+    },
+    {
+      "capa": "i386",
+      "de": "s += paso",
+      "contiene": "addl",
+      "texto": "Un 386 no tiene registros para las siete cosas que necesita el bucle, y el paso se lee de la pila en cada píxel."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "destino += ANCHO",
+      "contiene": "addq",
+      "texto": "Bajar un píxel es sumar 320 a la dirección, que es lo que mide una línea."
+    },
+    {
+      "capa": "arm-o2",
+      "de": "(s >> 16) % 128",
+      "contiene": "ubfx",
+      "texto": "Coge siete bits a partir del 16. Son el desplazamiento y el `and` en una sola instrucción."
+    }
+  ]
+}

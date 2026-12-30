@@ -1,0 +1,36 @@
+{
+  "id": "semantica-de-valor/paso-a-paso",
+  "huella": "e20ab222cd1493ad22ab5df45ccf62e67607af679f9e0da18aa792d7b8036c82",
+  "huellas": {
+    "manifiesto": "34c4b42ca1cfe9cfca7b3e6489a9d464b2c09da4702bb4493b573a5380ed1ff6",
+    "archivos": [
+      {
+        "nombre": "seguir.cpp",
+        "huella": "2b47f55516811a1f8c6bcaf537dd120763e824cc95d5cc275a1fe22d6609f757"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:59:29.760Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 47.07
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O0 seguir.cpp -o seguir && ./seguir",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "free(): double free detected in tcache 2\n"
+    }
+  ]
+}

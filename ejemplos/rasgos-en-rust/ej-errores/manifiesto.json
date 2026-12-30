@@ -1,0 +1,31 @@
+{
+  "id": "rasgos-en-rust/ej-errores",
+  "titulo": "Dos errores de la biblioteca",
+  "archivos": [
+    "original.rs",
+    "arreglada.rs"
+  ],
+  "pasos": [
+    {
+      "id": "original",
+      "titulo": "Como estaba",
+      "orden": "rustc --edition 2024 original.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0277]"
+      }
+    },
+    {
+      "id": "arreglada",
+      "titulo": "Con las dos conversiones",
+      "orden": "rustc --edition 2024 arreglada.rs && ./arreglada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bien.txt: Ok(15)"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

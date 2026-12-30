@@ -1,0 +1,29 @@
+{
+  "id": "construir-y-destruir/bandeja",
+  "huella": "d092b2cc84534a65b2942cb49c3cea3bfd546ddd37a475689795015fe5b97dca",
+  "huellas": {
+    "manifiesto": "7bac3a085584026c85802c9b10d2dd8dce5bad159158c5bb85b70d5b346e00ff",
+    "archivos": [
+      {
+        "nombre": "bandeja.cpp",
+        "huella": "55666004de02a7d5f2ceceac84e8ec380d4bec38b465cc0b9e604b73476a299e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:22:26.971Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra bandeja.cpp -o bandeja && ./bandeja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una bandeja vacía\ndos cartas\n  nace «hola»\n  nace «adiós»\nla última dice adiós\nfuera la última\n  muere «adiós»\nfin\n  muere «hola»\n",
+      "errores": ""
+    }
+  ]
+}

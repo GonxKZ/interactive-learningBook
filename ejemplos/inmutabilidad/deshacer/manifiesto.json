@@ -1,0 +1,21 @@
+{
+  "id": "inmutabilidad/deshacer",
+  "titulo": "Deshacer y rehacer",
+  "archivos": [
+    "deshacer.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Tres palabras y dos pasos atrás",
+      "orden": "python3 deshacer.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con otra cosa encima: ('lámpara'"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

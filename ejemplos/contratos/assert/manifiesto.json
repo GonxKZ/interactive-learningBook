@@ -1,0 +1,74 @@
+{
+  "id": "contratos/assert",
+  "titulo": "Lo que hace assert y lo que deja de hacer",
+  "archivos": [
+    "descontar.c",
+    "cobrar.c",
+    "renombrado.c"
+  ],
+  "pasos": [
+    {
+      "id": "comprobado",
+      "titulo": "Como viene",
+      "orden": "gcc -std=c23 -Wall -Wextra descontar.c -o descontar && ./descontar",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "sin-comprobar",
+      "titulo": "Con NDEBUG",
+      "orden": "gcc -std=c23 -Wall -Wextra -DNDEBUG descontar.c -o descontar && ./descontar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quedan -200"
+        }
+      }
+    },
+    {
+      "id": "cobrar",
+      "titulo": "Una comprobación que además cobra",
+      "orden": "gcc -std=c23 -Wall -Wextra cobrar.c -o cobrar && ./cobrar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "42"
+        }
+      }
+    },
+    {
+      "id": "sin-cobrar",
+      "titulo": "La misma, con NDEBUG",
+      "orden": "gcc -std=c23 -Wall -Wextra -DNDEBUG cobrar.c -o cobrar && ./cobrar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en la caja hay 0"
+        }
+      }
+    },
+    {
+      "id": "nadie-lo-ve",
+      "titulo": "Un nombre que ya no existe, con NDEBUG",
+      "orden": "gcc -std=c23 -Wall -Wextra -DNDEBUG renombrado.c -o renombrado && ./renombrado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quedan 70"
+        }
+      }
+    },
+    {
+      "id": "renombrado",
+      "titulo": "El mismo, sin NDEBUG",
+      "orden": "gcc -std=c23 -Wall -Wextra -fno-diagnostics-show-caret renombrado.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "undeclared"
+      }
+    }
+  ],
+  "determinista": true
+}

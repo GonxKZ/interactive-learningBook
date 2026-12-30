@@ -1,0 +1,38 @@
+{
+  "id": "deduccion-de-plantillas/sorpresa",
+  "huella": "538a7e75bf509f9e2dfe981bad5c3f2720419510274a4b724bd628b8dd96cfa1",
+  "huellas": {
+    "manifiesto": "793a71f0c7b8e6013740ca20d6663e23b6ac68450396be34a5ff0a9bc3881e9e",
+    "archivos": [
+      {
+        "nombre": "sorpresa.cpp",
+        "huella": "dd978768c8cb7735b76b0052f8043476ba5469541ef080737659af4ccc7bf2e8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:07:52.681Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sorpresa",
+      "orden": "g++ -std=c++23 -Wall -Wextra sorpresa.cpp -o sorpresa && ./sorpresa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[7, 9]\n[[7, 9], [7, 9]]\n",
+      "errores": ""
+    },
+    {
+      "id": "sorpresa-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra sorpresa.cpp -o sorpresa && ./sorpresa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[7, 9]\n[[7, 9], [7, 9]]\n",
+      "errores": ""
+    }
+  ]
+}

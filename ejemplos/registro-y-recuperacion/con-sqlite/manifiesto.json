@@ -1,0 +1,32 @@
+{
+  "id": "registro-y-recuperacion/con-sqlite",
+  "titulo": "SQLite, muerto a mitad de una transacción",
+  "archivos": [
+    "cortado.py"
+  ],
+  "pasos": [
+    {
+      "id": "diario",
+      "titulo": "Con el diario, que es lo que trae puesto",
+      "orden": "python3 cortado.py DELETE",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "banco.db-journal"
+        }
+      }
+    },
+    {
+      "id": "wal",
+      "titulo": "Con el registro por delante",
+      "orden": "rm -f banco.db* && python3 cortado.py WAL",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "banco.db-wal"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,38 @@
+{
+  "id": "type-id-y-const/volatil-hilos",
+  "huella": "df26bd3330e668a8f8d24fffbde36b65297c4740c8f196bcb2cfc7be01acb862",
+  "huellas": {
+    "manifiesto": "f66f0751b99289a9ad60960907bce3667fe02296e4c9672051c47c1581de0c8c",
+    "archivos": [
+      {
+        "nombre": "cuenta.cpp",
+        "huella": "fa45d688dd60f320b0f89433b1c1518795eac225f04a5a961a12a0b53a4cdb29"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:53:24.583Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cuenta",
+      "orden": "g++ -std=c++23 -g -fsanitize=thread cuenta.cpp -o cuenta && ./cuenta 2>&1 | grep -om1 \"data race\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "data race\n",
+      "errores": ""
+    },
+    {
+      "id": "cuenta-clang",
+      "orden": "clang++ -std=c++23 -g -fsanitize=thread cuenta.cpp -o cuenta && ./cuenta 2>&1 | grep -om1 \"data race\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "data race\n",
+      "errores": ""
+    }
+  ]
+}

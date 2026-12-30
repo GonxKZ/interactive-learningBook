@@ -1,0 +1,30 @@
+{"id":"rx-materializacion-del-temporal","huella":"247306090d2bcb9e0673549727c95be10a8b85928967a9c572b56536381ad41f","huellas":{"manifiesto":"371d7052374db2d1237854e086d99fc81d1f4c30dc3afc304fd7b3f97ac3f623","archivos":[{"nombre":"usar.cpp","huella":"73c3223c01aa62c2f87b9c9a948725fda46a7109a1c1ee7779c7c4d0cca7451f"}]},"generado":"2026-12-23T06:28:20.078Z","herramientas":{"clang++":"Ubuntu clang version 21.1.8 (6ubuntu1)","g++":"g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic"},"capas":[
+{"id":"gcc-o2","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O2 -fno-stack-protector","gramatica":"asm","procedencia":{"clase":"generada","orden":"g++ -std=c++23 -O2 -fno-stack-protector -S -o - usar.cpp"},"lineas":[
+{"texto":"_Z14por_referenciav:","origenes":[{"linea":8,"columna":1,"lineaFinal":8,"columnaFinal":22}]},
+{"texto":"\tendbr64","origenes":[{"linea":8,"columna":23,"lineaFinal":8,"columnaFinal":24}]},
+{"texto":"\tsubq\t$24, %rsp","origenes":[{"linea":8,"columna":23,"lineaFinal":8,"columnaFinal":24}]},
+{"texto":"\tleaq\t12(%rsp), %rdi","origenes":[{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":16}]},
+{"texto":"\tmovl\t$5, 12(%rsp)","origenes":[{"linea":9,"columna":11,"lineaFinal":9,"columnaFinal":15}]},
+{"texto":"\tcall\t_Z5mirarRK1S@PLT","origenes":[{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":16}]},
+{"texto":"\taddq\t$24, %rsp","origenes":[{"linea":10,"columna":1,"lineaFinal":10,"columnaFinal":2}]},
+{"texto":"\tret","origenes":[{"linea":10,"columna":1,"lineaFinal":10,"columnaFinal":2}]},
+{"texto":"","origenes":[]},
+{"texto":"_Z9por_valorv:","origenes":[{"linea":12,"columna":1,"lineaFinal":12,"columnaFinal":17}]},
+{"texto":"\tendbr64","origenes":[{"linea":12,"columna":18,"lineaFinal":12,"columnaFinal":19}]},
+{"texto":"\tmovl\t$5, %edi","origenes":[{"linea":13,"columna":5,"lineaFinal":13,"columnaFinal":18}]},
+{"texto":"\tjmp\t_Z7recibir1S@PLT","origenes":[{"linea":13,"columna":5,"lineaFinal":13,"columnaFinal":18}]}
+]},
+{"id":"clang-o2","profundidad":"ensamblador","variante":"x86-64 · Clang 21.1 · -O2","gramatica":"asm","procedencia":{"clase":"generada","orden":"clang++ -std=c++23 -O2 -fno-verbose-asm -S -o - usar.cpp"},"lineas":[
+{"texto":"_Z14por_referenciav:","origenes":[{"linea":8,"columna":1,"lineaFinal":8,"columnaFinal":22}]},
+{"texto":"\tpushq\t%rax","origenes":[{"linea":8,"columna":1,"lineaFinal":8,"columnaFinal":22}]},
+{"texto":"\tmovl\t$5, 4(%rsp)","origenes":[{"linea":9,"columna":12,"lineaFinal":9,"columnaFinal":15}]},
+{"texto":"\tleaq\t4(%rsp), %rdi","origenes":[]},
+{"texto":"\tcallq\t_Z5mirarRK1S@PLT","origenes":[{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":16}]},
+{"texto":"\tpopq\t%rax","origenes":[{"linea":10,"columna":1,"lineaFinal":10,"columnaFinal":2}]},
+{"texto":"\tretq","origenes":[{"linea":10,"columna":1,"lineaFinal":10,"columnaFinal":2}]},
+{"texto":"","origenes":[]},
+{"texto":"_Z9por_valorv:","origenes":[{"linea":12,"columna":1,"lineaFinal":12,"columnaFinal":17}]},
+{"texto":"\tmovl\t$5, %edi","origenes":[{"linea":13,"columna":5,"lineaFinal":13,"columnaFinal":18}]},
+{"texto":"\tjmp\t_Z7recibir1S@PLT","origenes":[{"linea":13,"columna":5,"lineaFinal":13,"columnaFinal":18}]}
+]}
+]}

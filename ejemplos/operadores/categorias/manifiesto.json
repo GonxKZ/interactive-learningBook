@@ -1,0 +1,33 @@
+{
+  "id": "operadores/categorias",
+  "titulo": "Qué devuelve <=> con cada tipo",
+  "archivos": [
+    "categorias.cpp",
+    "apodo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Preguntar por cinco tipos",
+      "orden": "g++ -std=c++23 -Wall -Wextra categorias.cpp -o categorias && ./categorias",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "partial_ordering"
+        }
+      }
+    },
+    {
+      "id": "apodo",
+      "titulo": "Iguales sin ser idénticos",
+      "orden": "g++ -std=c++23 -Wall -Wextra apodo.cpp -o apodo && ./apodo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el mismo texto       false"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

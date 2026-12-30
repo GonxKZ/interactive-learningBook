@@ -1,0 +1,58 @@
+{
+  "id": "iteradores-y-rangos/perezoso",
+  "huella": "5f351c3044caff3f2408fe4d3dd422c3aefcc70fb98c5ffabd60db66a49a49cf",
+  "huellas": {
+    "manifiesto": "ad74cc7087f26d1cc866406df06287df291c4b3c97ef6c427b7f92ab0de73f1c",
+    "archivos": [
+      {
+        "nombre": "cuenta.cpp",
+        "huella": "3c4cbd60181839d5e1e98adcc9dba14f96346383815466d9c326f3be63555ad0"
+      },
+      {
+        "nombre": "orden.cpp",
+        "huella": "1c9ab1ca2062ada0141b907eb93c2d221940c00583e1ffb12a4015d73d1f2dfa"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:57:11.591Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cuenta",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuenta.cpp -o cuenta && ./cuenta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "creada:     0 y 0\n[4, 16, 36]\nrecorrida:  8 y 3\n[4, 16, 36]\notra vez:   14 y 6\n",
+      "errores": ""
+    },
+    {
+      "id": "cuenta-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cuenta.cpp -o cuenta && ./cuenta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "creada:     0 y 0\n[4, 16, 36]\nrecorrida:  8 y 3\n[4, 16, 36]\notra vez:   14 y 6\n",
+      "errores": ""
+    },
+    {
+      "id": "orden",
+      "orden": "g++ -std=c++23 -Wall -Wextra orden.cpp -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16 25 36 con 9 cuadrados\n",
+      "errores": ""
+    },
+    {
+      "id": "orden-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra orden.cpp -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16 25 36 con 9 cuadrados\n",
+      "errores": ""
+    }
+  ]
+}

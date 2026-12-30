@@ -1,0 +1,70 @@
+{
+  "id": "reduccion/a-la-par",
+  "titulo": "El último warp, llamado desde un sitio y desde las dos ramas de un if",
+  "archivos": [
+    "warp.cu"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Los tres kernels, compilados con optimización",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 warp.cu -o warp && ./warp",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^en dos ramas +525$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "depurar",
+      "titulo": "Lo mismo, compilado para el depurador",
+      "orden": "nvcc -std=c++20 -g -G -arch=sm_89 warp.cu -o depurable && ./depurable",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^en dos ramas +64$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "sanitizador",
+      "titulo": "El primero, con el detector de carreras",
+      "orden": "compute-sanitizer --tool racecheck ./warp 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(0 errors, 5 warnings)"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "sanitizador-con-espera",
+      "titulo": "El que espera, con el mismo detector",
+      "orden": "compute-sanitizer --tool racecheck ./warp 3",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(0 errors, 0 warnings)"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": true
+}

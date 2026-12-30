@@ -1,0 +1,37 @@
+{
+  "id": "defensas-de-memoria/capacidad",
+  "huella": "ccba4c3242e8301c0c2cdf52839dad3361e0aaaf83bf590f9c8804a503618aac",
+  "huellas": {
+    "manifiesto": "e8038053584adf36455ea4346b900a921fc5af0701d4c8266978364d37bf9255",
+    "archivos": [
+      {
+        "nombre": "capacidad.c",
+        "huella": "ec397c38afc69ed85b11fd5c64c00e08c22c291a36fafa55cdcb6ac1a326ffe8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:20:38.041Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "espacio",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra capacidad.c -o capacidad && ./capacidad",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "leer el saldo por la ficha\n  en el 64 hay un 10\nescribir en el saldo\n  no: sin permiso\nensanchar la del saldo para ver el de al lado\n  no: no es una capacidad\nun apodo de 17 letras, y volver a leer el saldo\n  no: no es una capacidad\n",
+      "errores": ""
+    },
+    {
+      "id": "tiempo",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra capacidad.c -o capacidad && ./capacidad tiempo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se libera el bloque, que queda en cuarentena\n  en el 96 hay un 7\nse revoca lo que lleve a él, y ya se puede volver a dar\n  anuladas: 3\n  no: no es una capacidad\n  no: no es una capacidad\n",
+      "errores": ""
+    }
+  ]
+}

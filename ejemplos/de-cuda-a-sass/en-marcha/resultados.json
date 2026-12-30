@@ -1,0 +1,55 @@
+{
+  "id": "de-cuda-a-sass/en-marcha",
+  "huella": "e93ef564f3a34744569fb6890e5e1f525e7782ed11eb554d132f4f2b80cbdd43",
+  "huellas": {
+    "manifiesto": "e0e78d62e937838c8c81037292077fc75c6239b36357360d87593ceb005890c6",
+    "archivos": [
+      {
+        "nombre": "polinomio.cpp",
+        "huella": "5fa75d5ee2a05fed96162b44cdf70fffa95d7d84a271985fa54ceb7a126ca080"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:53:04.293Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "primero",
+      "orden": "nvcc -std=c++20 polinomio.cpp -lcuda -lnvrtc -o polinomio\n./polinomio 1,0,-2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "PTX:   CUDA_ERROR_UNSUPPORTED_PTX_VERSION\ncubin: CUDA_SUCCESS\n-2 -1 2 7 \n",
+      "errores": ""
+    },
+    {
+      "id": "sass",
+      "orden": "cuobjdump -sass polinomio.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep 'LDG\\|FFMA\\|STG'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0090  LDG.E R0, [R2.64] ;\n00a0  FFMA R5, RZ, R0, 1 ;\n00b0  FFMA R5, R0, R5, RZ ;\n00c0  FFMA R5, R0, R5, -2 ;\n00d0  STG.E [R2.64], R5 ;\n",
+      "errores": ""
+    },
+    {
+      "id": "otro",
+      "orden": "./polinomio 1,0,0,0",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "PTX:   CUDA_ERROR_UNSUPPORTED_PTX_VERSION\ncubin: CUDA_SUCCESS\n0 1 8 27 \n",
+      "errores": ""
+    },
+    {
+      "id": "error",
+      "orden": "./polinomio 1,dos",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "polinomio.cu(3): error: identifier \"dos\" is undefined\n      constexpr float c[] = {COEFICIENTES};\n                             ^\n\n1 error detected in the compilation of \"polinomio.cu\".\n\n",
+      "errores": ""
+    }
+  ]
+}

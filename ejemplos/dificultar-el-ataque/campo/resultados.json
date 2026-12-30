@@ -1,0 +1,37 @@
+{
+  "id": "dificultar-el-ataque/campo",
+  "huella": "d355bd0d48f17f839ba5f3fa444511d145249959e9b957a017f1e990a047fcc6",
+  "huellas": {
+    "manifiesto": "47202ffc51c74fe93d9857b459bc1ec69f8e241f9066472cb44cdc65447d46b1",
+    "archivos": [
+      {
+        "nombre": "campo.c",
+        "huella": "111e7701654cfa5dcb598d782dadd78d3137da7cf4ee006bbd7a82a3f65958d4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:52:52.122Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "memcpy",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra campo.c -o campo && ./campo memcpy Penelope1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Penelope1, administrador: 49\n",
+      "errores": ""
+    },
+    {
+      "id": "strcpy",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra campo.c -o campo && exec ./campo strcpy Penelope1",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "*** buffer overflow detected ***: terminated\n"
+    }
+  ]
+}

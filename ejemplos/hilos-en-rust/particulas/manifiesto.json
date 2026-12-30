@@ -1,0 +1,31 @@
+{
+  "id": "hilos-en-rust/particulas",
+  "titulo": "Cien mil partículas entre ocho hilos",
+  "archivos": [
+    "particulas.rs",
+    "vecinas.rs"
+  ],
+  "pasos": [
+    {
+      "id": "particulas",
+      "titulo": "El resultado, comparado con el de un hilo",
+      "orden": "rustc --edition 2024 -C opt-level=2 particulas.rs && ./particulas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "¿ha salido lo mismo? true"
+        }
+      }
+    },
+    {
+      "id": "vecinas",
+      "titulo": "Leer el trozo de otro",
+      "orden": "rustc --edition 2024 vecinas.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0500]"
+      }
+    }
+  ],
+  "determinista": true
+}

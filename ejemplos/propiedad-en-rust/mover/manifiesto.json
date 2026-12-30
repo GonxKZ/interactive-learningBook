@@ -1,0 +1,56 @@
+{
+  "id": "propiedad-en-rust/mover",
+  "titulo": "Mover un vector y volver a usar el nombre viejo",
+  "archivos": [
+    "usado.rs",
+    "millon.rs",
+    "testigo.rs",
+    "arreglos.rs",
+    "reponer.rs"
+  ],
+  "pasos": [
+    {
+      "id": "usado",
+      "titulo": "Usar lo que ya se ha movido",
+      "orden": "rustc --edition 2024 usado.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0382]"
+      }
+    },
+    {
+      "id": "millon",
+      "titulo": "Mover un millón de bytes",
+      "orden": "rustc --edition 2024 millon.rs && ./millon",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ahora, let b = a\n¿los bytes siguen donde estaban? true\nb ocupa 24 bytes\n    [libera 1000000 bytes]"
+        }
+      }
+    },
+    {
+      "id": "arreglos",
+      "titulo": "Tres maneras de arreglarlo",
+      "orden": "rustc --edition 2024 arreglos.rs && ./arreglos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6\n6\n6"
+        }
+      }
+    },
+    {
+      "id": "reponer",
+      "titulo": "Darle otro valor al nombre",
+      "orden": "rustc --edition 2024 reponer.rs && ./reponer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 y 3"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

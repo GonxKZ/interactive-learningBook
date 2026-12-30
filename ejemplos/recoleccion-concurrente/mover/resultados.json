@@ -1,0 +1,29 @@
+{
+  "id": "recoleccion-concurrente/mover",
+  "huella": "22602011e93a5b584fe50093d0eee9f7281d521b653d8d5f6fca2185e9969eb7",
+  "huellas": {
+    "manifiesto": "9fe82ea688ea1855e8afe2001cfe8412752c622bed142241b7124f574f4ab6e0",
+    "archivos": [
+      {
+        "nombre": "mover.py",
+        "huella": "b4c24736abd597e0c78fe8e3a32782690d1c3b4f2773c8fb21e7d38c70ed135b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:29:59.981Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "mover",
+      "orden": "python3 mover.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin barrera: 4 órdenes acaban en 5, 8 órdenes acaban en 6, 3 órdenes acaban en 7\ncon barrera: 15 órdenes acaban en 7\n",
+      "errores": ""
+    }
+  ]
+}

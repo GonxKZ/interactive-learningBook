@@ -1,0 +1,99 @@
+{
+  "id": "genericos-en-java/caja",
+  "huella": "e45e7435b5b6d55ab9374915dd7d00b3991098f03a851339d2dac7c0c8f85275",
+  "huellas": {
+    "manifiesto": "189afd12ee426dd1f7d77a374c040bb752e592fe49ae4c87ffc3cc434403e211",
+    "archivos": [
+      {
+        "nombre": "Caja.java",
+        "huella": "c557025998b7c16e662798a87abb9d5212bc969ec232819eb8f4b163a6b4a8fe"
+      },
+      {
+        "nombre": "borrada/Caja.java",
+        "huella": "a023ef118ca27d3b4022d1cbfaa69adf2ab6880803db781d439651a31fc48c10"
+      },
+      {
+        "nombre": "Compara.java",
+        "huella": "bc8013515b2531562ebb37422982493cdfdbfbd87fd9a826a61602144a289c6e"
+      },
+      {
+        "nombre": "Metodos.java",
+        "huella": "22926b2c69b6312cb840bd0d6db0c27d0e6f43438a3bfdca1d189e10b26eda40"
+      },
+      {
+        "nombre": "Cuenta.java",
+        "huella": "b6899206ef37b7420ce517549028ee1389b27c1aa09bec2caa0a88bd87ad856c"
+      },
+      {
+        "nombre": "DosNext.java",
+        "huella": "54f3133ac4ccb2e02d6064f2d048a341d2251edf88f5a9049d67479993ea1fa1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:16:25.861Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "iguales",
+      "orden": "javac Caja.java && javac -Xlint:none -d borrada borrada/Caja.java 2>/dev/null; javap -c -p Caja > generica.txt; javap -c -p -cp borrada Caja > borrada.txt; diff generica.txt borrada.txt | grep '^[<>]'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "< class Caja<T extends java.lang.Comparable<T>> implements java.lang.Comparable<Caja<T>> {\n<   private T dato;\n> class Caja implements java.lang.Comparable {\n>   private java.lang.Comparable dato;\n<   Caja(T);\n>   Caja(java.lang.Comparable);\n<   T dame();\n>   java.lang.Comparable dame();\n<   public int compareTo(Caja<T>);\n>   public int compareTo(Caja);\n",
+      "errores": ""
+    },
+    {
+      "id": "metodos",
+      "orden": "javap -p Caja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Compiled from \"Caja.java\"\nclass Caja<T extends java.lang.Comparable<T>> implements java.lang.Comparable<Caja<T>> {\n  private T dato;\n  Caja(T);\n  T dame();\n  public int compareTo(Caja<T>);\n  public int compareTo(java.lang.Object);\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "puente",
+      "orden": "javap -c -p Caja | sed -n '/compareTo(java.lang.Object)/,/ireturn/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  public int compareTo(java.lang.Object);\n    Code:\n       0: aload_0\n       1: aload_1\n       2: checkcast     #8                  // class Caja\n       5: invokevirtual #19                 // Method compareTo:(LCaja;)I\n       8: ireturn\n",
+      "errores": ""
+    },
+    {
+      "id": "compara",
+      "orden": "javac -Xlint:none Compara.java 2>/dev/null && java Compara",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "-1\n",
+      "errores": "Exception in thread \"main\" java.lang.ClassCastException: class java.lang.String cannot be cast to class Caja (java.lang.String is in module java.base of loader 'bootstrap'; Caja is in unnamed module of loader 'app')\n\tat Caja.compareTo(Caja.java:2)\n\tat Compara.compara(Compara.java:4)\n\tat Compara.main(Compara.java:12)\n"
+    },
+    {
+      "id": "reflexion",
+      "orden": "javac Metodos.java && java Metodos | sort",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "public int Caja.compareTo(Caja)\npublic int Caja.compareTo(java.lang.Object)  puente\n",
+      "errores": ""
+    },
+    {
+      "id": "cuenta",
+      "orden": "javac Cuenta.java && javap -p Cuenta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Compiled from \"Cuenta.java\"\nclass Cuenta implements java.util.Iterator<java.lang.Integer> {\n  private int quedan;\n  Cuenta();\n  public boolean hasNext();\n  public java.lang.Integer next();\n  public java.lang.Object next();\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-next",
+      "orden": "javac DosNext.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "DosNext.java:11: error: method next() is already defined in class DosNext\n    public Object next() { return this.next(); }\n                  ^\n1 error\n"
+    }
+  ]
+}

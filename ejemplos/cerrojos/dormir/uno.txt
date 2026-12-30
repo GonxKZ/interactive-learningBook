@@ -1,0 +1,7 @@
+otra: c = val++
+si c == 0 ve a dentro
+duerme si val == c + 1
+ve a otra
+dentro: DENTRO
+val = 0
+despierta

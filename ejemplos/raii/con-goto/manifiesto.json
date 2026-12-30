@@ -1,0 +1,34 @@
+{
+  "id": "raii/con-goto",
+  "titulo": "Guardar una nube en C y en C++",
+  "archivos": [
+    "guardar.c",
+    "descriptor.hpp",
+    "guardar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "En C, una que va bien y dos que fallan",
+      "orden": "gcc -std=c23 -Wall -Wextra guardar.c -o guardar && ./guardar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nube.part: 0"
+        }
+      }
+    },
+    {
+      "id": "en-cpp",
+      "titulo": "En C++, las mismas tres",
+      "orden": "g++ -std=c++23 -Wall -Wextra guardar.cpp -o guardar && ./guardar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "guardada en nube.part"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

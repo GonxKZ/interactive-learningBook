@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { esMarca } from './marca.ts';
+import { esMarca, esQuitada } from './marca.ts';
 
 const base = { cuando: 1_700_000_000_000 };
 
@@ -8,6 +8,7 @@ describe('reconocer una marca guardada', () => {
     const buenas: readonly unknown[] = [
       { ...base, clase: 'leido', elemento: 'seccion:ambito-y-vida#la-pila' },
       { ...base, clase: 'posicion', elemento: 'capitulo:ambito-y-vida', apartado: 'la-pila' },
+      { ...base, clase: 'posicion', elemento: 'capitulo:a', apartado: 'p40-2', titulo: 'la-pila', tras: 3 },
       { ...base, clase: 'apuesta', elemento: 'prediccion:p1', opcion: 'Sigue valiendo 42', acierto: false },
       { ...base, clase: 'apuesta', elemento: 'mito:12', opcion: 'Es un mito', acierto: true },
       { ...base, clase: 'ejercicio', elemento: 'ejercicio:e1', resuelto: true },
@@ -39,6 +40,9 @@ describe('reconocer una marca guardada', () => {
       { ...base, clase: 'posicion', elemento: 'capitulo:a#b', apartado: 'b' },
       { ...base, clase: 'posicion', elemento: 'capitulo:a' },
       { ...base, clase: 'posicion', elemento: 'capitulo:a', apartado: '' },
+      { ...base, clase: 'posicion', elemento: 'capitulo:a', apartado: 'p4', titulo: 'a#b', tras: 3 },
+      { ...base, clase: 'posicion', elemento: 'capitulo:a', apartado: 'p4', titulo: 'b', tras: '3' },
+      { ...base, clase: 'posicion', elemento: 'capitulo:a', apartado: 'p4', titulo: 'b', tras: 0.5 },
       { ...base, clase: 'posicion', elemento: 'capitulo:a', apartado: 'b#c' },
       { ...base, clase: 'posicion', elemento: 'capitulo:a', apartado: 'ejemplo-pila' },
       { ...base, clase: 'posicion', elemento: 'capitulo:a', seccion: 'a#b' },
@@ -66,5 +70,29 @@ describe('reconocer una marca guardada', () => {
       { ...base, clase: 'posicion', elemento: 'seccion:a#b', apartado: 'b' },
     ];
     for (const marca of malas) expect(esMarca(marca), JSON.stringify(marca)).toBe(false);
+  });
+});
+
+describe('reconocer que una marca se borró', () => {
+  const nota = { clase: 'nota', elemento: 'ejercicio:pila', quitada: true };
+
+  it('acepta la clase y el elemento de una marca', () => {
+    expect(esQuitada(nota)).toBe(true);
+    expect(esQuitada({ clase: 'apuesta', elemento: 'mito:12', quitada: true })).toBe(true);
+    expect(esMarca(nota)).toBe(false);
+  });
+
+  it('rechaza lo demás', () => {
+    const malas: readonly unknown[] = [
+      null,
+      'nota',
+      { ...nota, quitada: false },
+      { ...nota, clase: 'toString' },
+      { ...nota, clase: 7 },
+      { ...nota, elemento: 'ejercicio:' },
+      { ...nota, elemento: null },
+      { ...base, clase: 'nota', elemento: 'ejercicio:pila', texto: 'x' },
+    ];
+    for (const mala of malas) expect(esQuitada(mala), JSON.stringify(mala)).toBe(false);
   });
 });

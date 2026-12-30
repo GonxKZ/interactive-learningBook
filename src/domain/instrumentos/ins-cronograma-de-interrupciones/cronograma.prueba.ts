@@ -27,6 +27,28 @@ describe('una interrupción sola', () => {
   });
 });
 
+describe('las peticiones, para dibujarlas', () => {
+  it('apunta cuándo llega cada una y cuándo empieza su manejador', () => {
+    const { estado } = correr(conFuentes([fuente('A', { cada: 20 })]), 8);
+    expect(estado.fuentes[0]?.peticiones).toEqual([
+      { desde: 2, entra: 6, perdida: false },
+      { desde: 22, entra: 26, perdida: false },
+    ]);
+  });
+
+  it('la que se pierde no entra nunca, y la que esperaba sí', () => {
+    const { estado } = correr(conFuentes([fuente('A')]), 1);
+    const otra = reducir(estado, { tipo: 'pedir', fuente: 0 }).estado;
+    const esperando = { desde: 2, entra: null, perdida: false };
+    const perdida = { desde: 2, entra: null, perdida: true };
+    expect(otra.fuentes[0]?.peticiones).toEqual([esperando, perdida]);
+    expect(reducir(otra, SEGUIR).estado.fuentes[0]?.peticiones).toEqual([
+      { ...esperando, entra: 6 },
+      perdida,
+    ]);
+  });
+});
+
 describe('dos interrupciones', () => {
   const lenta = fuente('Lenta', { prioridad: 2, dura: 10 });
 

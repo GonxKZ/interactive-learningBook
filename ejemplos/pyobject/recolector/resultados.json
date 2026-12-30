@@ -1,0 +1,65 @@
+{
+  "id": "pyobject/recolector",
+  "huella": "98cc33eeee92d41e31ef266e1e52f53eec9e4eb16c63808675f0bd469f07b640",
+  "huellas": {
+    "manifiesto": "6e33e0bdeff4bd3fc1965f77c083cfabbabba130986d0a27769d3d5bf268619d",
+    "archivos": [
+      {
+        "nombre": "siguen.py",
+        "huella": "7ffb4c5dbba28a1e925e2b9a2656bede14b95aac27288c71d06e2dcfdeec8763"
+      },
+      {
+        "nombre": "vecinos.py",
+        "huella": "c39ee93c210648f46fdf9078358d756952237a168dbe0b7487e78496d0bf2dea"
+      },
+      {
+        "nombre": "a_mano.py",
+        "huella": "719549504aa626899e383b2eed5d0d324db8c0b240197fa05285bf87c521bcff"
+      },
+      {
+        "nombre": "cuando.py",
+        "huella": "2b15c96a94c118c4673e6431db92036aceb6ec60b26ee42ed26124ac39ba6382"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:51:22.224Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "siguen",
+      "orden": "python3 siguen.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "False  un número\nFalse  un texto\nTrue   una lista vacía\nTrue   un diccionario\nTrue   una partícula\nTrue   su clase\nFalse  un par de números\nTrue   un número y una lista\nTrue   la suma de dos tuplas\nFalse  la misma, tras recolectar\n",
+      "errores": ""
+    },
+    {
+      "id": "vecinos",
+      "orden": "python3 vecinos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "detrás de a va b: True\ndelante de b, a:  True\n",
+      "errores": ""
+    },
+    {
+      "id": "a-mano",
+      "orden": "python3 a_mano.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "contadores:        {'a': 2, 'b': 1, 'c': 1, 'd': 1, 'e': 1}\nsin las de dentro: {'a': 1, 'b': 0, 'c': 0, 'd': 0, 'e': 0}\nse salvan: ['a', 'b', 'c']\nsobran:    ['d', 'e']\ngc.collect() se lleva 2\n",
+      "errores": ""
+    },
+    {
+      "id": "cuando",
+      "orden": "python3 cuando.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Python 3.14.4 umbrales (2000, 10, 0)\nha recolectado 100 veces\ngeneraciones: {1}\n",
+      "errores": ""
+    }
+  ]
+}

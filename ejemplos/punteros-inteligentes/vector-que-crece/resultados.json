@@ -1,0 +1,45 @@
+{
+  "id": "punteros-inteligentes/vector-que-crece",
+  "huella": "9b96b23afa5f6fe8f78e59cd11ca9274d99cde0d18e6ba8c9487db535bd981e3",
+  "huellas": {
+    "manifiesto": "d051e11d6e10bbeb23c170ab7e790009b96842f16fb00670a8fccb73c9476231",
+    "archivos": [
+      {
+        "nombre": "crece.cpp",
+        "huella": "77d5ebf256194eee5e2799b05e4463f9722fa92b1ad56ea609647fccc4f3a39e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:39:18.030Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra crece.cpp -o crece && ./crece",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1\n",
+      "errores": ""
+    },
+    {
+      "id": "detector",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address crece.cpp -o crece && ./crece 2> aviso.txt || { grep -E 'ERROR' aviso.txt >&2; exit 1; }",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "==‹pid›==ERROR: AddressSanitizer: heap-use-after-free on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x10›\n"
+    },
+    {
+      "id": "depuracion",
+      "orden": "g++ -std=c++23 -Wall -Wextra -D_GLIBCXX_DEBUG crece.cpp -o crece && ./crece 2>&1 | grep Error; exit 1",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "Error: attempt to dereference a singular iterator.\n",
+      "errores": ""
+    }
+  ]
+}

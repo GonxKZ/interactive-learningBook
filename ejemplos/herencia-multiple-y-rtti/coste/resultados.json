@@ -1,0 +1,54 @@
+{
+  "id": "herencia-multiple-y-rtti/coste",
+  "huella": "f9887c4dc3c5ced4030d40038b7c6ac9843fa4664940c4d6889eef8ff6999cff",
+  "huellas": {
+    "manifiesto": "5704606604dbddc27ec41aa86c5950f6f869999ebce769a2a891c1dc685de982",
+    "archivos": [
+      {
+        "nombre": "clases.hpp",
+        "huella": "4d8884c0e522eaee21cee1b53e2ae0a0e4ccbe853ca61168c804eb684bdede6e"
+      },
+      {
+        "nombre": "clases.cpp",
+        "huella": "1a0477c466af14b480688aadd019b72d9d60f0ac8fd1857acba4ba70d3213bc8"
+      },
+      {
+        "nombre": "operaciones.cpp",
+        "huella": "5043564c197e9cbcc3edd5ab7404b9f20317976b10a1dc08bc2286b85f557928"
+      },
+      {
+        "nombre": "principal.cpp",
+        "huella": "e0a9c07a83c7e57929ac6c6032d78d28e6f7d955f95f748cc4f0f45465f98775"
+      },
+      {
+        "nombre": "cadena.cpp",
+        "huella": "5166fa2811c0d4766322525f7f1a929017d30e83a16240467054efb6cc065f5f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:33:16.293Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "valgrind": "valgrind-3.26.0"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 clases.cpp operaciones.cpp principal.cpp -o coste && b= && for que in nada por_la_primera por_la_segunda comparar_typeid a_su_clase a_una_del_medio de_lado de_lado_y_no; do n=$(valgrind --tool=cachegrind --cache-sim=no --cachegrind-out-file=/dev/null ./coste $que 2>&1 >/dev/null | awk '/I +refs/ {gsub(\",\", \"\"); print $NF}'); [ -n \"$b\" ] || b=$n; printf '%-16s %4d\\n' $que $(((n - b + 500000) / 1000000)); done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nada                0\npor_la_primera      4\npor_la_segunda      4\ncomparar_typeid    11\na_su_clase         58\na_una_del_medio   326\nde_lado           470\nde_lado_y_no      201\n",
+      "errores": ""
+    },
+    {
+      "id": "cadena",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 cadena.cpp -o cadena && b= && i=0 && for nivel in ninguno 1 2 4 8 16; do n=$(valgrind --tool=cachegrind --cache-sim=no --cachegrind-out-file=/dev/null ./cadena $i 2>&1 >/dev/null | awk '/I +refs/ {gsub(\",\", \"\"); print $NF}'); [ -n \"$b\" ] || b=$n; [ $i = 0 ] || printf 'altura %2d  %5d\\n' $nivel $(((n - b + 50000) / 100000)); i=$((i + 1)); done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "altura  1    315\naltura  2    431\naltura  4    663\naltura  8   1127\naltura 16   2055\n",
+      "errores": ""
+    }
+  ]
+}

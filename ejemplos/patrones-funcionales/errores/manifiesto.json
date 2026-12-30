@@ -1,0 +1,9 @@
+{
+  "id": "patrones-funcionales/errores",
+  "titulo": "Mil líneas, y algunas están mal",
+  "archivos": ["marca.hpp", "partes.hpp", "numero.cpp", "codigo.cpp", "excepcion.cpp", "expected.cpp", "lee.cpp", "cuesta.sh"],
+  "pasos": [
+    {"id": "cuesta", "titulo": "Instrucciones por línea según cuántas fallan", "orden": "bash cuesta.sh", "espera": {"clase": "exito", "salida": {"contiene": "lanzar"}}, "limites": {"segundos": 900}}
+  ],
+  "determinista": true
+}

@@ -1,0 +1,36 @@
+{
+  "id": "exclusion-mutua/volatil",
+  "huella": "896d87bcb563a2c59a60155e3fa862abb22184213363d0103bc62826428e23b4",
+  "huellas": {
+    "manifiesto": "f50bbb49b34bbe8ca259008f21e969e0006d8f54961203bd8c4c7f8daa93e70b",
+    "archivos": [
+      {
+        "nombre": "volatil.c",
+        "huella": "dfdb8f63b70becbeab05541f33a34cf297293101974c87149cfb1386f66baa69"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:04:45.647Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 32.85
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra volatil.c -o volatil && ./volatil",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "faltan 245\n",
+      "errores": ""
+    }
+  ]
+}

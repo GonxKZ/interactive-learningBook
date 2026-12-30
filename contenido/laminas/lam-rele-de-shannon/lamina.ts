@@ -113,6 +113,7 @@ const lamina: Lamina = {
       verbo: 'alimenta',
       directa: 'lleva corriente a',
       inversa: 'recibe corriente de',
+      detras: { directa: 'adonde va su corriente', inversa: 'de donde viene su corriente' },
       queSignifica: 'Por ahí pasa la carga cuando el camino está cerrado.',
     },
   ],

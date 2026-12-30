@@ -1,0 +1,34 @@
+{
+  "id": "dos-streams/una-linea",
+  "huella": "28c9b296cf048e438b5b3e9713190c25f1c288e4596e5a027baec9bf60a51743",
+  "huellas": {
+    "manifiesto": "ce1d617f046928b68eb7f5708d819ae242bcc2f1215eba2ec8ac4244a60bbca8",
+    "archivos": [
+      {
+        "nombre": "Suma.java",
+        "huella": "63a198f1b8959523620429ba1ff9c7b4be2bb3d38941fd9cad05bf216612bdea"
+      },
+      {
+        "nombre": "masas.txt",
+        "huella": "5bfddbc1f6530b05797e53af451c7daa32f5ae157723dd5a5e0706af9ab0aca2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:08:32.013Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "suma",
+      "orden": "javac Suma.java && java Suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4.5\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "bucle-del-juego/particulas-en-directo",
+  "huella": "ea091ae91b7d91d080d1dc7d3e75f806ba25a4ec9c41f2cb82a2d2789fdab8dd",
+  "huellas": {
+    "manifiesto": "ec9799b171811f4325eb1fb8dfb626314393a49834093b1178c092561694b688",
+    "archivos": [
+      {
+        "nombre": "en-directo.cpp",
+        "huella": "e2d1667789c43f0c57f9fabbbd5ebf1415994bebd9416941ae385b64f15748ec"
+      },
+      {
+        "nombre": "caja.hpp",
+        "huella": "d241fb9850cfc63b284481239257e65efba3c52b8ad43c0e2506c388e4404ff7"
+      },
+      {
+        "nombre": "rejilla.hpp",
+        "huella": "a09299bea11ed984ef103470d2e2360ca60bf438ec41cc7581045652847e19e5"
+      },
+      {
+        "nombre": "comun.hpp",
+        "huella": "07f365cc3b7ad121cb4eeda9e4578eb3ddcde8db41c64b5f2e12310d27604ee1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:05:19.850Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror en-directo.cpp -o en-directo && ./en-directo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tal como están en el array: salta hasta 3.58 m\npor identificador:          salta hasta 0.05 m\n",
+      "errores": ""
+    }
+  ]
+}

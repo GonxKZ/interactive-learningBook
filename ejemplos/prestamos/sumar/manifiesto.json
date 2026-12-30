@@ -1,0 +1,45 @@
+{
+  "id": "prestamos/sumar",
+  "titulo": "Sumar dos veces lo que hay en otro sitio",
+  "archivos": [
+    "sumar.rs",
+    "sumar.cpp",
+    "main.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cpp",
+      "titulo": "Ensamblador de C++",
+      "orden": "g++ -std=c++23 -O2 -fcf-protection=none -S sumar.cpp && sed -n '/^sumar_dos_veces:/,/ret/p' sumar.s | grep -v '^[[:space:]]*\\.\\|^\\.L'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "addl"
+        }
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "Ensamblador de Rust",
+      "orden": "rustc --edition 2024 --crate-type=lib -O --emit=asm sumar.rs && sed -n '/^sumar_dos_veces:/,/ret/p' sumar.s | grep -v '^[[:space:]]*\\.'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "addl\t%eax, %eax"
+        }
+      }
+    },
+    {
+      "id": "el-mismo",
+      "titulo": "En C++, los dos parámetros llevan al mismo sitio",
+      "orden": "g++ -std=c++23 -O2 sumar.cpp main.cpp -o sumar && ./sumar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

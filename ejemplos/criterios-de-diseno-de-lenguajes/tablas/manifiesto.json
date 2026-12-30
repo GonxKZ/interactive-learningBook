@@ -1,0 +1,9 @@
+{
+  "id": "criterios-de-diseno-de-lenguajes/tablas",
+  "titulo": "Lua y su única estructura",
+  "archivos": ["tablas.lua"],
+  "pasos": [
+    { "id": "tablas", "titulo": "Con el Lua que trae TeX", "orden": "texlua tablas.lua", "espera": { "clase": "exito", "salida": { "contiene": "no hay autor" } } }
+  ],
+  "determinista": true
+}

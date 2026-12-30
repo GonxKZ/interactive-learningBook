@@ -1,0 +1,62 @@
+{
+  "id": "patrones-de-recorrido-y-creacion/recorrer",
+  "huella": "62194bf65ee79f7deaea8028007096a418534bca64952412eeafae016c5fe361",
+  "huellas": {
+    "manifiesto": "d6946381636887cf51389dea80c245d7cf09e224e972c29bbc98149d8cb89f84",
+    "archivos": [
+      {
+        "nombre": "contar.hpp",
+        "huella": "2d3de3716bca0005de8ce8e85388486a50670a59141799ba6384f45c29e72f7c"
+      },
+      {
+        "nombre": "arbol.hpp",
+        "huella": "9bcd03510a369e7f5c8ba30210122959d3829b4415fe9250877bb626bbddd8e5"
+      },
+      {
+        "nombre": "recorrer.cpp",
+        "huella": "fd8b5fbf8b144891d6d61805b5a9ea6d1b9403c34bf08e30f5ee49731350c023"
+      },
+      {
+        "nombre": "estado.cpp",
+        "huella": "f6af17b103103660b26fa93c718dfb00d35119c47ac5251e1b58b33b6d7d1daa"
+      },
+      {
+        "nombre": "recorrer.rs",
+        "huella": "ec389c2148fce87a69bebf3c717d6b7f0e6586d72fa00a72f450e747cd757e13"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:11:54.298Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "recorrer",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror recorrer.cpp -o recorrer && ./recorrer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con dos iteradores externos    distintos, tras mirar 3 hojas\ncon dos recorridos internos    distintos, tras mirar 1000 de cada uno\nsumar las hojas, interno       499500, 0 peticiones\ncon el iterador externo        499500, 11 peticiones\ncon un generador               499500, 1999 peticiones\n",
+      "errores": ""
+    },
+    {
+      "id": "estado",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror estado.cpp -o estado && ./estado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vector            8 bytes\nmap               8\ndeque            32\nfilter de vector 16\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 -D warnings recorrer.rs && ./recorrer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Some(7) Some(4), y quedan 3\n7 4 9 2 8 \nel de un vector ocupa 16 bytes\ncon map y filter encima, 16\n[70, 90, 80]\n",
+      "errores": ""
+    }
+  ]
+}

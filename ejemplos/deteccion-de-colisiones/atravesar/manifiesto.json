@@ -1,0 +1,21 @@
+{
+  "id": "deteccion-de-colisiones/atravesar",
+  "titulo": "Una pelota rápida y un suelo de diez centímetros",
+  "archivos": [
+    "atravesar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "A siete velocidades y de cuatro maneras",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror atravesar.cpp -o atravesar && ./atravesar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "20         55"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

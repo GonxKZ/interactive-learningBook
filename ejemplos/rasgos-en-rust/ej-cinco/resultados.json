@@ -1,0 +1,29 @@
+{
+  "id": "rasgos-en-rust/ej-cinco",
+  "huella": "b2ffa9f162e2e871985b84d480dd2e6c52082cab24fcc22483b2254746005097",
+  "huellas": {
+    "manifiesto": "a3bdf322f26acbcb848ea35dabd7991447dbb13a9b47f6aa019951003333864a",
+    "archivos": [
+      {
+        "nombre": "cinco.rs",
+        "huella": "e72acf417d65eb971ca02105e4e1fd38bb04e16cec9e52a0bc61ef17d0b69940"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:40:41.398Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "cinco",
+      "orden": "rustc --edition 2024 cinco.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0038]: the trait `Copiar` is not dyn compatible\n  --> cinco.rs:26:12\n   |\n26 | fn dos(_: &dyn Copiar) {}\n   |            ^^^^^^^^^^ `Copiar` is not dyn compatible\n   |\nnote: for a trait to be dyn compatible it needs to allow building a vtable\n      for more information, visit <https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility>\n  --> cinco.rs:6:25\n   |\n 5 | trait Copiar {\n   |       ------ this trait is not dyn compatible...\n 6 |     fn copiar(&self) -> Self;\n   |                         ^^^^ ...because method `copiar` references the `Self` type in its return type\n   = help: consider moving `copiar` to another trait\n\nerror[E0038]: the trait `Etiqueta` is not dyn compatible\n  --> cinco.rs:27:13\n   |\n27 | fn tres(_: &dyn Etiqueta) {}\n   |             ^^^^^^^^^^^^ `Etiqueta` is not dyn compatible\n   |\nnote: for a trait to be dyn compatible it needs to allow building a vtable\n      for more information, visit <https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility>\n  --> cinco.rs:10:11\n   |\n 9 | trait Etiqueta {\n   |       -------- this trait is not dyn compatible...\n10 |     const LETRA: char;\n   |           ^^^^^ ...because it contains associated const `LETRA`\n   = help: consider moving `LETRA` to another trait\n\nerror[E0038]: the trait `Comparar` is not dyn compatible\n  --> cinco.rs:28:15\n   |\n28 | fn cuatro(_: &dyn Comparar) {}\n   |               ^^^^^^^^^^^^ `Comparar` is not dyn compatible\n   |\nnote: for a trait to be dyn compatible it needs to allow building a vtable\n      for more information, visit <https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility>\n  --> cinco.rs:15:31\n   |\n14 | trait Comparar {\n   |       -------- this trait is not dyn compatible...\n15 |     fn igual_que(&self, otro: &Self) -> bool;\n   |                               ^^^^^ ...because method `igual_que` references the `Self` type in this parameter\n   = help: consider moving `igual_que` to another trait\n\nerror: aborting due to 3 previous errors\n\nFor more information about this error, try `rustc --explain E0038`.\n"
+    }
+  ]
+}

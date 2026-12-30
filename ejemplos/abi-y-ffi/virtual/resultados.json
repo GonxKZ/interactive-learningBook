@@ -1,0 +1,66 @@
+{
+  "id": "abi-y-ffi/virtual",
+  "huella": "f3fdc1d5ae8c070783bbbdc246f0f73b5446fe1a828c1d2c86e49c1e21af2628",
+  "huellas": {
+    "manifiesto": "2304f24e0cfcd5e11a4b2e760db17b833e43f8406bb835eb0160309df9d0b040",
+    "archivos": [
+      {
+        "nombre": "fuerza-1.h",
+        "huella": "b1f0dccef08be3233a03264c155c65346417a68734524f311a0723d8e28f64d5"
+      },
+      {
+        "nombre": "fuerza-2.h",
+        "huella": "f6d43bb08019cf5fac34c99ba19b4e3892ab83015931237324cad85c54276f78"
+      },
+      {
+        "nombre": "muelle.cpp",
+        "huella": "78fc43bb07590a7d8e14965ced0b594d2ea7c7045cc0aa20924512263fd09caa"
+      },
+      {
+        "nombre": "programa.cpp",
+        "huella": "e3f019e2a361650e3ae8cc00d0d5ff0ad9cf282677c7b23148e38e1b52b31223"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:46:24.403Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "antes",
+      "orden": "cp fuerza-1.h fuerza.h\ng++ -std=c++23 -Wall -Wextra -O2 -fpic -shared muelle.cpp -o libmuelle.so\ng++ -std=c++23 -Wall -Wextra -O2 programa.cpp -L. -lmuelle -Wl,-rpath,'$ORIGIN' -o programa\n./programa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en x tira -2\nen y tira -3\n",
+      "errores": ""
+    },
+    {
+      "id": "rota",
+      "orden": "cp fuerza-2.h fuerza.h\ng++ -std=c++23 -Wall -Wextra -O2 -fpic -shared muelle.cpp -o libmuelle.so\n./programa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en x tira 0\nen y tira -2\n",
+      "errores": ""
+    },
+    {
+      "id": "puestos",
+      "orden": "objdump -d --no-show-raw-insn programa | grep -oE 'call +\\*.*\\(%rax\\)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "call   *(%rax)\ncall   *0x8(%rax)\n",
+      "errores": ""
+    },
+    {
+      "id": "recompilado",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 programa.cpp -L. -lmuelle -Wl,-rpath,'$ORIGIN' -o programa\n./programa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en x tira -2\nen y tira -3\n",
+      "errores": ""
+    }
+  ]
+}

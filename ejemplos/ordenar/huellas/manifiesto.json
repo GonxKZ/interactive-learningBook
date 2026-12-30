@@ -1,0 +1,71 @@
+{
+  "id": "ordenar/huellas",
+  "titulo": "Por dónde pasa cada uno",
+  "archivos": [
+    "espia.hpp",
+    "algoritmos.hpp",
+    "dibujar.cpp",
+    "lineas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "rapida",
+      "titulo": "std::sort",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 dibujar.cpp -o dibujar && ./dibujar std::sort",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "std::sort, "
+        }
+      }
+    },
+    {
+      "id": "monticulo",
+      "titulo": "Heapsort",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 dibujar.cpp -o dibujar && ./dibujar heapsort",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "heapsort, "
+        }
+      }
+    },
+    {
+      "id": "mezcla",
+      "titulo": "Mergesort",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 dibujar.cpp -o dibujar && ./dibujar mergesort",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mergesort, "
+        }
+      }
+    },
+    {
+      "id": "radix",
+      "titulo": "Radix",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 dibujar.cpp -o dibujar && ./dibujar radix",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "radix, "
+        }
+      }
+    },
+    {
+      "id": "lineas",
+      "titulo": "Las líneas que se traen a una caché de 32 KiB",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 lineas.cpp -o lineas && ./lineas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^radix +12\\.0 +0\\.\\d\\d +0\\.75$"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    }
+  ],
+  "determinista": false
+}

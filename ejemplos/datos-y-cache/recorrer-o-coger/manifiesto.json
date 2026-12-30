@@ -1,0 +1,21 @@
+{
+  "id": "datos-y-cache/recorrer-o-coger",
+  "titulo": "Las líneas que hacen falta en cinco disposiciones",
+  "archivos": [
+    "cuantas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Recorrer un campo, recorrer cuatro y coger una suelta",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra cuantas.cpp -o cuantas && ./cuantas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bloques de 4 "
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

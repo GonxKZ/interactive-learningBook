@@ -1,0 +1,25 @@
+{
+  "id": "memoria-compartida-de-gpu/cuanta",
+  "titulo": "La memoria compartida que hay y la que se puede pedir",
+  "archivos": [
+    "cuanta.cu"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Los topes, un lanzamiento de 64 KiB y los bloques que caben",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 cuanta.cu -o cuanta && ./cuanta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "64 KiB sin mas:   invalid argument"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": true
+}

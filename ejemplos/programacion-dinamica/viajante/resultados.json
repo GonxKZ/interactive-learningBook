@@ -1,0 +1,49 @@
+{
+  "id": "programacion-dinamica/viajante",
+  "huella": "2c5ee72e4b19da3099c4b6dbfa0d4fc51ad8d79c6c56b21b7c1a9bf07ed761c7",
+  "huellas": {
+    "manifiesto": "91a45cdffc34a9c08acd93d6c2c0dde3adf298b603d84f45f03195c45a79b9a7",
+    "archivos": [
+      {
+        "nombre": "mapa.h",
+        "huella": "63c1c251eef67516ba7d41f7e9571d7ac837d07568d26a5afdbe809c1073b673"
+      },
+      {
+        "nombre": "conjuntos.h",
+        "huella": "cd99a31c7b54022c450fe301ce72bb4777cdf4d8bde60ba79b43bbc94b0cd380"
+      },
+      {
+        "nombre": "exacto.c",
+        "huella": "656540ef5efd170055c05826abe63bf44f914b0f50f81295b5f3acfee68fea3f"
+      },
+      {
+        "nombre": "atajos.c",
+        "huella": "b83624db7309cee123703cf0c4dd743186622b359586e458598bb0f829099934"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:04:51.332Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "exacto",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 exacto.c -lm -o exacto && ./exacto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ciudades   probando todos   por conjuntos   el viaje\n       6              325             165        250\n       8            13699            1351        267\n      10           986409            9225        273\n      12        108505111           56331        286\n      14                           319501        292\n      16                          1720335        326\n      18                          8912913        337\n      20                         44826643        358\n",
+      "errores": ""
+    },
+    {
+      "id": "atajos",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 atajos.c -lm -o atajos && ./atajos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ciudades   por conjuntos   podando: media     la peor\n       8            1351              229        2279\n      12           56331             3071       40440\n      16         1720335            34779     1057329\n\nentre 200 mapas de 16, contra el mejor viaje\n                de media    el peor       aciertos\nal azar            2.35×     3.36×        0 de 200\npor el árbol      1.22×     1.49×        1 de 200\ndescruzando        1.03×     1.19×       73 de 200\n",
+      "errores": ""
+    }
+  ]
+}

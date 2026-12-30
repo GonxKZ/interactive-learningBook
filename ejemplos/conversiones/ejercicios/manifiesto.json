@@ -1,0 +1,54 @@
+{
+  "id": "conversiones/ejercicios",
+  "titulo": "Los programas de los ejercicios",
+  "archivos": [
+    "cuatro.cpp",
+    "cuenta-atras.cpp",
+    "a-entero.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cuatro",
+      "titulo": "Las cuatro expresiones",
+      "orden": "g++ -std=c++23 -w cuatro.cpp -o cuatro && ./cuatro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4294967295 60000 false 65"
+        }
+      }
+    },
+    {
+      "id": "cuenta",
+      "titulo": "La cuenta atrás que acaba",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuenta-atras.cpp -o cuenta && ./cuenta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4\n9\n7"
+        }
+      }
+    },
+    {
+      "id": "cuenta-mal",
+      "titulo": "La que no",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DMAL cuenta-atras.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "comparison of unsigned expression in ‘>= 0’ is always true"
+      }
+    },
+    {
+      "id": "a-entero",
+      "titulo": "La conversión que mira antes",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -fsanitize=undefined,float-cast-overflow -fno-sanitize-recover=all a-entero.cpp -o a && ./a",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3e+10 no cabe"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,38 @@
+{
+  "id": "referencias/ligar",
+  "huella": "251b28db6189407b422928cd1de7a0a29dc29bd58457f3b1708b446c3309778a",
+  "huellas": {
+    "manifiesto": "ac8e22a81e58b509a5e9c903c5a0cc41ed037017e86c88501765195b5964bb31",
+    "archivos": [
+      {
+        "nombre": "ligar.cpp",
+        "huella": "49970a99eb93a9dc2e051da98297fec2a413c2f0e00d92389b6cfefeff4d371e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:49:42.625Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra ligar.cpp -o ligar && ./ligar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "20 99 20\ntrue false\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra ligar.cpp -o ligar && ./ligar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "20 99 20\ntrue false\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "id": "c-frente-a-cpp/la-linea-del-malloc",
+  "huella": "1d223beea48e414e638d5cb539fa591016ad7bdb066a06fecccb81b8539dac4c",
+  "huellas": {
+    "manifiesto": "eb1d743ca98b1b868bae38c63bc6c1b36366f47689890cf003f8dea53af2e8a1",
+    "archivos": [
+      {
+        "nombre": "notas.c",
+        "huella": "1ff3af4fd2fc4fa19ad1c4e7a2f62257ff46ef7cbb4a2dbbc3220b2363990670"
+      },
+      {
+        "nombre": "molde.c",
+        "huella": "9ed70933bb120cb9625a25f81898567dccb41688f06d3a2700d60bb1d4200e94"
+      },
+      {
+        "nombre": "vector.cpp",
+        "huella": "9145d88df1d0faee213fcccf8e59054b703455f14a0ef5940954831545bb6435"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:42:35.446Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "c",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra notas.c -o p && ./p; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n7\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc",
+      "orden": "cp notas.c notas.cpp && g++ -std=c++23 -Wall -Wextra notas.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "notas.cpp: In function ‘int main()’:\nnotas.cpp:5:24: error: invalid conversion from ‘void*’ to ‘int*’ [-fpermissive]\n    5 |     int *notas = malloc(3 * sizeof *notas);\n      |                  ~~~~~~^~~~~~~~~~~~~~~~~~~\n      |                        |\n      |                        void*\n"
+    },
+    {
+      "id": "clang",
+      "orden": "cp notas.c notas.cpp && clang++ -std=c++23 -Wall -Wextra notas.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "notas.cpp:5:10: error: cannot initialize a variable of type 'int *' with an rvalue of type 'void *'\n    5 |     int *notas = malloc(3 * sizeof *notas);\n      |          ^       ~~~~~~~~~~~~~~~~~~~~~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "molde",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra molde.c -o p && ./p; done; for c in g++ clang++; do $c -std=c++23 -Wall -Wextra -x c++ molde.c -o p && ./p; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n7\n7\n7\n",
+      "errores": ""
+    },
+    {
+      "id": "vector",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra vector.cpp -o p && ./p; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n7\n",
+      "errores": ""
+    }
+  ]
+}

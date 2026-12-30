@@ -1,0 +1,61 @@
+{
+  "id": "de-cuda-a-sass/destinos",
+  "titulo": "Qué PTX se puede traducir para qué GPU",
+  "archivos": ["valla.cu", "tabla.sh"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "tabla",
+      "titulo": "Ocho GPU virtuales y once reales",
+      "orden": "sh tabla.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "compute_90a"
+        }
+      }
+    },
+    {
+      "id": "de-hopper",
+      "titulo": "Una instrucción que solo tiene sm_90a",
+      "orden": "for gpu in sm_90 sm_90a sm_100a; do\n  echo $gpu\n  nvcc -std=c++20 -DDE_HOPPER -arch=$gpu -cubin valla.cu -o valla.cubin 2>&1 |\n    grep -o 'Instruction.*' || echo '  compila'\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "not supported on .target 'sm_90'"
+        }
+      }
+    },
+    {
+      "id": "por-que-no",
+      "titulo": "Lo que dice ptxas de dos de los puntos",
+      "orden": "for caso in compute_90a:sm_100 compute_100f:sm_110; do\n  nvcc -std=c++20 -arch=$(echo $caso | cut -d: -f1) -ptx valla.cu -o valla.ptx\n  ptxas -arch=$(echo $caso | cut -d: -f2) valla.ptx -o valla.cubin 2>&1 | sed 's/^ptxas fatal *: //'\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cannot be compiled to future architecture"
+        }
+      }
+    },
+    {
+      "id": "lista",
+      "titulo": "Las que conoce nvcc 13.4",
+      "orden": "nvcc --list-gpu-arch | sort -V | tr '\\n' ' '; echo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "compute_121"
+        }
+      }
+    },
+    {
+      "id": "volta",
+      "titulo": "Una que ya no está",
+      "orden": "nvcc -std=c++20 -arch=sm_70 -c valla.cu",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "Unsupported gpu architecture"
+      }
+    }
+  ]
+}

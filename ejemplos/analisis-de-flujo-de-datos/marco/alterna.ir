@@ -1,0 +1,27 @@
+alterna(n)
+entrada:
+  sube = copia 0
+  baja = copia 0
+  i.cuenta = copia 0
+  i.limite = copia n
+  salta para.1.mira
+para.1.mira:
+  %5 = menor_e i.cuenta, i.limite
+  si %5, para.1.vuelta, para.1.fin
+para.1.vuelta:
+  gasta
+  i = copia i.cuenta
+  %7 = mod_e i, 2
+  %8 = igual_e %7, 0
+  si %8, si.1.cierto, si.1.falso
+si.1.cierto:
+  sube = copia i
+  salta si.1.fin
+si.1.falso:
+  baja = resta_e sube, i
+  salta si.1.fin
+si.1.fin:
+  i.cuenta = suma_e i.cuenta, 1
+  salta para.1.mira
+para.1.fin:
+  devuelve baja

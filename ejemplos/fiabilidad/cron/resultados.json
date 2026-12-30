@@ -1,0 +1,57 @@
+{
+  "id": "fiabilidad/cron",
+  "huella": "c7e89ff8a6a3608868bff15f9b743e6beb81e6184068871a5f15f6224148d226",
+  "huellas": {
+    "manifiesto": "5b8ed409af9992f94890b557de2448e192f71bf30e3fbce1b4a1ac72b7d8118f",
+    "archivos": [
+      {
+        "nombre": "relevo.py",
+        "huella": "594d522da2700e6816caa454b64cf950bebada8c8af02f9cc85753ea9e9dce76"
+      },
+      {
+        "nombre": "medianoche.py",
+        "huella": "a1a73cce3a628ce84aa81e242901f589d0192edc2a03d8dee91faed35e3c58a3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:53:22.648Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "python3 relevo.py tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuántas veces sale cada uno de los tres trabajos\nse apaga al     apuntar      1.º      2.º      3.º   acabar\notra vez          1 1 1    2 1 1    2 2 1    2 2 2    1 1 1\nlo deja           0 0 0    1 0 0    1 1 0    1 1 1    1 1 1\nmirando           1 1 1    1 1 1    1 1 1    1 1 1    1 1 1\n",
+      "errores": ""
+    },
+    {
+      "id": "camino",
+      "orden": "python3 relevo.py camino",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuántas veces sale cada uno, con el segundo todavía de camino\n  el centro admite repetidos  1 2 1\n  el centro los rechaza       1 1 1\n",
+      "errores": ""
+    },
+    {
+      "id": "ayer",
+      "orden": "python3 relevo.py ayer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "trabajos lanzados en dos noches, de seis\n  nombre solo          3\n  nombre y hora fijada 6\n",
+      "errores": ""
+    },
+    {
+      "id": "medianoche",
+      "orden": "python3 medianoche.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 0 * * *   en el minuto con más, 30   en la hora con más, 30\n? 0 * * *   en el minuto con más,  2   en la hora con más, 30\n? ? * * *   en el minuto con más,  1   en la hora con más,  3\nequipo-07, con las dos interrogaciones: 14:00\n",
+      "errores": ""
+    }
+  ]
+}

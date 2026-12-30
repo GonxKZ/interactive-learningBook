@@ -1,0 +1,9 @@
+{
+  "id": "patrones-funcionales/interprete",
+  "titulo": "El intérprete de Wadler, en C++",
+  "archivos": ["contar.hpp", "lenguaje.hpp", "interpreta.hpp", "monadas.hpp", "prueba.cpp"],
+  "pasos": [
+    {"id": "prueba", "titulo": "Las mismas líneas, con cuatro mónadas", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 prueba.cpp -o prueba && ./prueba", "espera": {"clase": "exito", "salida": {"contiene": "6 veces el 7"}}, "limites": {"segundos": 300}}
+  ],
+  "determinista": true
+}

@@ -1,0 +1,50 @@
+{
+  "id": "evaluar-al-compilar/etiquetas",
+  "huella": "c5f309b7372d41ea7d3095d9c7d801aac27cec0df31f845a450a8930f0b11506",
+  "huellas": {
+    "manifiesto": "05bdd5711c0a10e6ac00f999b538b633cd7337b0457e041ca80923628b764fa3",
+    "archivos": [
+      {
+        "nombre": "contador.cpp",
+        "huella": "cb652631915fa84da8469abf33f71a1e001f8f367add47cd3a77217e48b604df"
+      },
+      {
+        "nombre": "privado.cpp",
+        "huella": "05c68958181e36bc879361744f559026a15226c743a2786abe6940f1e28b0b13"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:29:53.076Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -Wall -Wextra contador.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "saltos 1\nmonedas 1\nsaltos 2\n",
+      "errores": ""
+    },
+    {
+      "id": "contar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra contador.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "saltos 1\nmonedas 1\nsaltos 2\n",
+      "errores": ""
+    },
+    {
+      "id": "privado",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c privado.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "privado.cpp:8:19: error: ‘Casilla’ is not a valid type for a template non-type parameter because it is not structural\n    8 | template <Casilla c>\n      |                   ^\nprivado.cpp:2:9: note: ‘Casilla::fila’ is not public\n    2 |     int fila;\n      |         ^~~~\nprivado.cpp:11:28: error: no matching function for call to ‘mirar<Casilla(3)>()’\n   11 | int una = mirar<Casilla{3}>();\n      |           ~~~~~~~~~~~~~~~~~^~\nprivado.cpp:11:28: note: there is 1 candidate\nprivado.cpp:9:5: note: candidate 1: ‘template<<typeprefixerror>c> int mirar()’\n    9 | int mirar() { return 1; }\n      |     ^~~~~\nprivado.cpp:9:5: note: template argument deduction/substitution failed:\n"
+    }
+  ]
+}

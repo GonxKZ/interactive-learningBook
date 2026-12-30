@@ -1,0 +1,32 @@
+{
+  "id": "unsafe-rust/sin-std",
+  "titulo": "Un programa que no lleva la biblioteca estándar",
+  "archivos": [
+    "sinstd.rs",
+    "constd.rs",
+    "imprime.rs"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Los dos, y lo que ocupan",
+      "orden": "for f in sinstd constd; do rustc --edition 2024 -O -C panic=abort -C strip=symbols $f.rs -o $f; done; ./sinstd && ./constd && stat -c '%n: %s bytes' sinstd constd",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola, sin std"
+        }
+      }
+    },
+    {
+      "id": "imprime",
+      "titulo": "println! no está",
+      "orden": "rustc --edition 2024 --crate-type lib imprime.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot find macro `println` in this scope"
+      }
+    }
+  ],
+  "determinista": true
+}

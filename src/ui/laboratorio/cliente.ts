@@ -16,13 +16,22 @@ const esIdMotor = (id: string): id is IdMotor => esIdInstrumento(id) || esIdMesa
 const esObjeto = (dato: unknown): dato is Readonly<Record<string, unknown>> =>
   typeof dato === 'object' && dato !== null;
 
+const textosDe = (dato: unknown): readonly string[] =>
+  Array.isArray(dato) ? dato.filter((uno): uno is string => typeof uno === 'string') : [];
+
 /** Lo que la construcción ha dejado escrito junto al dibujo. */
 export function leerDatos(texto: string): {
   readonly escenas: readonly string[];
   readonly respuestas: Readonly<Record<string, RespuestaDeEscena>>;
+  readonly opciones: Readonly<Record<string, readonly (readonly string[])[]>>;
 } {
   const dato: unknown = JSON.parse(texto);
-  if (!esObjeto(dato) || !Array.isArray(dato['escenas']) || !esObjeto(dato['respuestas'])) {
+  if (
+    !esObjeto(dato) ||
+    !Array.isArray(dato['escenas']) ||
+    !esObjeto(dato['respuestas']) ||
+    !esObjeto(dato['opciones'])
+  ) {
     throw new TypeError('Los datos de la simulación no tienen la forma esperada');
   }
   const respuestas = Object.entries(dato['respuestas']).flatMap(([escena, valor]) => {
@@ -32,9 +41,13 @@ export function leerDatos(texto: string): {
       ? [[escena, { opcion, explicacion }] as const]
       : [];
   });
+  const opciones = Object.entries(dato['opciones']).map(
+    ([escena, historias]) => [escena, Array.isArray(historias) ? historias.map(textosDe) : []] as const,
+  );
   return {
-    escenas: dato['escenas'].filter((escena): escena is string => typeof escena === 'string'),
+    escenas: textosDe(dato['escenas']),
     respuestas: Object.fromEntries(respuestas),
+    opciones: Object.fromEntries(opciones),
   };
 }
 
@@ -48,6 +61,23 @@ async function arrancar(elemento: HTMLElement): Promise<void> {
   if (registrada === null || !elemento.isConnected) return;
   montar(isla, { registrada, escena, ...leerDatos(datos.textContent) }, prefijo);
   elemento.dataset['viva'] = '';
+}
+
+/** Los fotogramas de cada escena van en un `<noscript>`: para quien tiene JavaScript son texto hasta que imprime. */
+function sacarLosDelPapel(): void {
+  for (const guardados of document.querySelectorAll('.banco-marco > noscript')) {
+    const molde = document.createElement('template');
+    molde.innerHTML = guardados.textContent;
+    guardados.replaceWith(molde.content);
+  }
+}
+if (typeof matchMedia !== 'undefined') {
+  const papel = matchMedia('print');
+  if (papel.matches) sacarLosDelPapel();
+  papel.addEventListener('change', ({ matches }) => {
+    if (matches) sacarLosDelPapel();
+  });
+  addEventListener('beforeprint', sacarLosDelPapel);
 }
 
 if (typeof customElements !== 'undefined' && customElements.get('estratos-banco') === undefined) {

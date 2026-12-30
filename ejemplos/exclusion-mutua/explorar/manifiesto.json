@@ -1,0 +1,212 @@
+{
+  "id": "exclusion-mutua/explorar",
+  "titulo": "Todo lo que puede pasar con cada protocolo",
+  "archivos": [
+    "explorar.py",
+    "ceder-el-paso.txt",
+    "cerrojo.txt",
+    "dekker-con-valla.txt",
+    "dekker.txt",
+    "levantar-y-mirar.txt",
+    "mirar-y-levantar.txt",
+    "panaderia-de-dos-bits.txt",
+    "panaderia-sin-eligiendo.txt",
+    "panaderia.txt",
+    "peterson-al-reves.txt",
+    "peterson-con-valla.txt",
+    "peterson-valla-antes.txt",
+    "peterson.txt",
+    "rapida.txt",
+    "turno.txt"
+  ],
+  "pasos": [
+    {
+      "id": "turno",
+      "titulo": "El turno estricto",
+      "orden": "python3 explorar.py turno.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  uno que no quiere entrar estorba +puede pasar$"
+        }
+      }
+    },
+    {
+      "id": "mirar-y-levantar",
+      "titulo": "Mirar y después levantar",
+      "orden": "python3 explorar.py mirar-y-levantar.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  los dos dentro +puede pasar$"
+        }
+      }
+    },
+    {
+      "id": "levantar-y-mirar",
+      "titulo": "Levantar y después mirar",
+      "orden": "python3 explorar.py levantar-y-mirar.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  los dos esperando para siempre +puede pasar$"
+        }
+      }
+    },
+    {
+      "id": "ceder-el-paso",
+      "titulo": "Bajar la bandera y volver a probar",
+      "orden": "python3 explorar.py ceder-el-paso.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  vueltas sin que entre nadie +puede pasar$"
+        }
+      }
+    },
+    {
+      "id": "dekker",
+      "titulo": "El algoritmo de Dekker",
+      "orden": "python3 explorar.py dekker.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  uno pide y no entra jamás +nunca$"
+        }
+      }
+    },
+    {
+      "id": "peterson",
+      "titulo": "El algoritmo de Peterson",
+      "orden": "python3 explorar.py peterson.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  veces que se puede colar el otro +1$"
+        }
+      }
+    },
+    {
+      "id": "al-reves",
+      "titulo": "Peterson con las dos primeras líneas cambiadas",
+      "orden": "python3 explorar.py peterson-al-reves.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  los dos dentro +puede pasar$"
+        }
+      }
+    },
+    {
+      "id": "panaderia",
+      "titulo": "La panadería",
+      "orden": "python3 explorar.py panaderia.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  los dos dentro +nunca$"
+        }
+      }
+    },
+    {
+      "id": "sin-eligiendo",
+      "titulo": "La panadería sin `eligiendo`",
+      "orden": "python3 explorar.py panaderia-sin-eligiendo.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  los dos dentro +puede pasar$"
+        }
+      }
+    },
+    {
+      "id": "a-medias",
+      "titulo": "La panadería con lecturas que pillan escrituras a medias",
+      "orden": "python3 explorar.py panaderia.txt --a-medias",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  los dos dentro +nunca$"
+        }
+      }
+    },
+    {
+      "id": "dos-bits",
+      "titulo": "La panadería con números de dos bits",
+      "orden": "python3 explorar.py panaderia-de-dos-bits.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  los dos dentro +puede pasar$"
+        }
+      }
+    },
+    {
+      "id": "rapida",
+      "titulo": "El algoritmo rápido",
+      "orden": "python3 explorar.py rapida.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  uno pide y no entra jamás +puede pasar$"
+        }
+      }
+    },
+    {
+      "id": "con-cola",
+      "titulo": "Peterson con una cola de escrituras en cada hilo",
+      "orden": "python3 explorar.py peterson.txt --con-cola",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  los dos dentro +puede pasar$"
+        }
+      }
+    },
+    {
+      "id": "con-valla",
+      "titulo": "Lo mismo con una valla antes de mirar",
+      "orden": "python3 explorar.py peterson-con-valla.txt --con-cola",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  los dos dentro +nunca$"
+        }
+      }
+    },
+    {
+      "id": "valla-antes",
+      "titulo": "Con la valla una línea más arriba",
+      "orden": "python3 explorar.py peterson-valla-antes.txt --con-cola",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  los dos dentro +puede pasar$"
+        }
+      }
+    },
+    {
+      "id": "cerrojo",
+      "titulo": "Un cerrojo con una instrucción de intercambio",
+      "orden": "python3 explorar.py cerrojo.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  uno pide y no entra jamás +puede pasar$"
+        }
+      }
+    },
+    {
+      "id": "dekker-con-valla",
+      "titulo": "Dekker con una cola y una valla",
+      "orden": "python3 explorar.py dekker.txt --con-cola && echo && python3 explorar.py dekker-con-valla.txt --con-cola",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^dekker-con-valla.txt: 534 situaciones\\n  los dos dentro +nunca$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

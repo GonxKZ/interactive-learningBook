@@ -1,0 +1,29 @@
+{
+  "id": "bucle-del-juego/duelo",
+  "huella": "086e484ae86126b1eabc73f21bbbf1b5b4c44844171aa41e61557bb6d0a1d2ab",
+  "huellas": {
+    "manifiesto": "55f48d85f3705dc08cab6bc4d047e43b9867125ad43a80fbc36b34f4a3c0c816",
+    "archivos": [
+      {
+        "nombre": "duelo.cpp",
+        "huella": "59fa81f3a1bdf3525900a92c698fb49ea44a3f9c4a469fd9456f6e75bd340532"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:02:49.113Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror duelo.cpp -o duelo && ./duelo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "primero Ana :  Ana vive  Blas muere\nprimero Blas:  Blas vive  Ana muere\ncon copia   :  Ana muere  Blas muere\n",
+      "errores": ""
+    }
+  ]
+}

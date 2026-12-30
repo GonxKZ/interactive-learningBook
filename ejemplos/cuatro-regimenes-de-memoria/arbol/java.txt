@@ -1,0 +1,7 @@
+32 MiB: java -XX:+UseSerialGC -Xmx32m Arbol
+48 MiB: java -XX:+UseSerialGC -Xmx48m Arbol
+64 MiB: java -XX:+UseSerialGC -Xmx64m Arbol
+128 MiB: java -XX:+UseSerialGC -Xmx128m Arbol
+512 MiB: java -XX:+UseSerialGC -Xmx512m Arbol
+2 GiB: java -XX:+UseSerialGC -Xmx2g Arbol
+Sin recolector, 2 GiB: java -XX:+UnlockExperimentalVMOptions -XX:+UseEpsilonGC -Xmx2g Arbol

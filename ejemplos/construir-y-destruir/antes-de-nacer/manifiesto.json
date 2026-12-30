@@ -1,0 +1,43 @@
+{
+  "id": "construir-y-destruir/antes-de-nacer",
+  "titulo": "Los ceros que se escriben antes de que haya objeto",
+  "archivos": [
+    "ceros.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "titulo": "GCC, sin optimizar",
+      "orden": "g++ -std=c++23 -w -O0 ceros.cpp -o ceros && ./ceros",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vale 0"
+        }
+      }
+    },
+    {
+      "id": "optimizando",
+      "titulo": "GCC, con -O2",
+      "orden": "g++ -std=c++23 -w -O2 ceros.cpp -o ceros && ./ceros",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vale 16843009"
+        }
+      }
+    },
+    {
+      "id": "sin-esa-optimizacion",
+      "titulo": "GCC, con -O2 y sin esa optimización",
+      "orden": "g++ -std=c++23 -w -O2 -fno-lifetime-dse ceros.cpp -o ceros && ./ceros",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vale 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

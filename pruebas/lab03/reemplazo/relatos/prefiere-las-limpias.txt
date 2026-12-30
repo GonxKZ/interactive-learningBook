@@ -80,10 +80,6 @@ La que mira el bit de modificada echa la 2, que sale sin escribir nada. La otra 
     Las próximas páginas que pedirá son la 1 y la 2.
     posee → memoria/marco-0: Su página 1 está en este marco.
     posee → memoria/marco-2: Su página 3 está en este marco.
-    proceso-a/conjunto-de-trabajo · Conjunto de trabajo de A: 4 páginas: 1, 2, 3 y 4
-      Las páginas distintas que A ha pedido en sus últimas 4 peticiones. Denning lo definió en 1968 como lo mínimo que un proceso necesita en memoria para avanzar sin fallos innecesarios.
-      Tamaño: 4
-      (03-paper-1968-denning-ws-1968, pp. 324 y 326)
     proceso-a/peticion-1 · Petición 1: Página 1, para escribir: fallo
       Ahora mismo la página 1 está en el marco 0: pedirla sería un acierto.
       necesita → memoria/marco-0: La página está en este marco.

@@ -1,0 +1,53 @@
+{
+  "id": "clausuras/en-rust",
+  "titulo": "Una clausura de Rust es lo que captura",
+  "archivos": [
+    "tamanos.rs",
+    "no-dura.rs",
+    "se-la-lleva.rs",
+    "una-vez.rs"
+  ],
+  "pasos": [
+    {
+      "id": "tamanos",
+      "titulo": "Lo que ocupa cada una",
+      "orden": "rustc --edition 2024 tamanos.rs && ./tamanos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se lleva la caja: 24 bytes"
+        }
+      }
+    },
+    {
+      "id": "no-dura",
+      "titulo": "Prestar una variable que muere",
+      "orden": "rustc --edition 2024 no-dura.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "E0373"
+      }
+    },
+    {
+      "id": "se-la-lleva",
+      "titulo": "Llevársela",
+      "orden": "rustc --edition 2024 se-la-lleva.rs && ./se-la-lleva",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2"
+        }
+      }
+    },
+    {
+      "id": "una-vez",
+      "titulo": "Llamar dos veces a la que gasta lo suyo",
+      "orden": "rustc --edition 2024 una-vez.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "E0507"
+      }
+    }
+  ],
+  "determinista": true
+}

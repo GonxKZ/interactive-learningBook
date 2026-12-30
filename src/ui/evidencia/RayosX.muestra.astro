@@ -1,0 +1,14 @@
+---
+/** `<RayosX>` con radiografías del libro: de las que caben en un vistazo a las que tienen seis capas. */
+import { evidenciaDePrueba } from '../../../pruebas/visores/evidencia.ts';
+import RayosX from './RayosX.astro';
+
+const evidencia = evidenciaDePrueba();
+---
+
+<RayosX evidencia={evidencia} id="rx-mayor-sin-saltos" />
+<RayosX evidencia={evidencia} id="rx-dividir-entre-dos" />
+<RayosX evidencia={evidencia} id="rx-misma-funcion-tres-isa" />
+<RayosX evidencia={evidencia} id="rx-escribir-en-un-literal" />
+<RayosX evidencia={evidencia} id="rx-printf-antes-de-fork" />
+<RayosX evidencia={evidencia} id="rx-volatile-en-un-bucle" capas={['x86-o0', 'x86-o2', 'arm-o2']} />

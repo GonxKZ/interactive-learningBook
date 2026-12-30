@@ -1,0 +1,583 @@
+import type { Lamina } from '#dominio/anatomia/lamina.ts';
+
+const CPP23 = '07-spec-2023-wg21-cpp23-n4950';
+const CPP14 = '07-spec-2014-wg21-cpp14-n4296';
+const PROPUESTA = '07-paper-2016-sutter-p0145r3-eval-order';
+const MANUAL_DE_1975 = '05-1975-ritchie-c-reference-manual';
+const RAZONES = '04-especificacion-2003-wg14-c99-rationale';
+const ABI = 'system-v-2025-amd64-psabi';
+
+const lamina: Lamina = {
+  id: 'lam-arbol-frente-a-orden',
+  titulo: 'Un árbol y seis órdenes',
+  pregunta: '¿Qué está decidido en `a() + b() * c()`, y qué no?',
+  omite: [
+    'El orden de las instrucciones dentro del procesador, que puede ser otro.',
+    'Lo que ven los demás hilos.',
+    '`&&`, `||`, `?:` y la coma, que sí fijan el orden.',
+    'Las casillas de otros procesadores. Las de aquí son dos registros de un x86-64.',
+  ],
+  fuentes: [
+    { recurso: CPP23, lugar: '§§6.9.1, 7.1 y 7.6' },
+    { recurso: CPP14, lugar: '§1.9, párr. 15' },
+    { recurso: PROPUESTA, lugar: 'p. 3' },
+    { recurso: MANUAL_DE_1975, lugar: '§7, p. 4' },
+    { recurso: RAZONES, lugar: '§6.5, p. 59' },
+    { recurso: ABI, lugar: '§§3.2.1 y 6.2.6, pp. 21, 27 y 105' },
+  ],
+  piezas: [
+    {
+      id: 'arbol',
+      padre: null,
+      nombre: 'El árbol de `a() + b() * c()`',
+      categoria: 'norma',
+      queEs: 'Qué se opera con qué.',
+      porQue: 'Lo decide la gramática, y es el mismo en todos los compiladores.',
+      cita: { recurso: CPP23, lugar: '§7.1, nota 41' },
+    },
+    {
+      id: 'arbol/suma',
+      padre: 'arbol',
+      nombre: '`+`',
+      categoria: 'norma',
+      queEs: 'La raíz. Es lo último que se calcula.',
+      porQue: '`*` se agarra con más fuerza, y se queda con `b()` y `c()`.',
+      cita: { recurso: CPP23, lugar: '§7.6.6' },
+    },
+    {
+      id: 'arbol/producto',
+      padre: 'arbol',
+      nombre: '`*`',
+      categoria: 'norma',
+      queEs: 'El operando derecho de la suma.',
+      porQue: 'Se calcula cuando están sus dos operandos.',
+      cita: { recurso: CPP23, lugar: '§7.6.5' },
+    },
+    {
+      id: 'arbol/a',
+      padre: 'arbol',
+      nombre: '`a()`',
+      categoria: 'norma',
+      queEs: 'El operando izquierdo de la suma.',
+      porQue: 'Nadie dice si va antes o después que el producto.',
+    },
+    {
+      id: 'arbol/b',
+      padre: 'arbol',
+      nombre: '`b()`',
+      categoria: 'norma',
+      queEs: 'Un operando del producto.',
+      porQue: 'Tiene que estar antes que `*`.',
+    },
+    {
+      id: 'arbol/c',
+      padre: 'arbol',
+      nombre: '`c()`',
+      categoria: 'norma',
+      queEs: 'El otro operando del producto.',
+      porQue: 'Tiene que estar antes que `*`, y no se sabe si antes que `b()`.',
+    },
+    {
+      id: 'reglas',
+      padre: null,
+      nombre: 'Lo que sí está decidido',
+      categoria: 'norma',
+      queEs: 'Las dos reglas que cumple cualquier orden.',
+      porQue: 'Con ellas el resultado de la cuenta es siempre el mismo.',
+    },
+    {
+      id: 'reglas/operandos',
+      padre: 'reglas',
+      nombre: 'Los operandos, antes que el resultado',
+      categoria: 'norma',
+      queEs: 'No se multiplica hasta tener los dos números.',
+      porQue: 'No habría con qué.',
+      termino: 'calculo-de-valor',
+      cita: { recurso: CPP23, lugar: '§6.9.1, párr. 10' },
+    },
+    {
+      id: 'reglas/enteras',
+      padre: 'reglas',
+      nombre: 'Cada llamada, de una vez',
+      categoria: 'norma',
+      queEs: 'Mientras se ejecuta una función no empieza otra de la misma expresión.',
+      porQue: 'Si se mezclaran, no se podría razonar sobre ninguna función.',
+      termino: 'secuenciado-antes',
+      cita: { recurso: CPP23, lugar: '§6.9.1, párr. 11' },
+    },
+    {
+      id: 'ordenes',
+      padre: null,
+      nombre: 'Los órdenes que valen',
+      categoria: 'norma',
+      queEs: 'Las tres llamadas se pueden ordenar de seis maneras, y la norma las admite todas.',
+      porQue: 'Se dejó así para que cada compilador use los registros como le convenga.',
+      cita: { recurso: MANUAL_DE_1975, lugar: '§7, p. 4' },
+    },
+    {
+      id: 'ordenes/abc',
+      padre: 'ordenes',
+      nombre: '`a`, `b`, `c`',
+      categoria: 'observacion',
+      queEs: 'Primero `a()`, después `b()` y al final `c()`.',
+      porQue: 'Es como se lee.',
+      detalle: [
+        'Es el que usa Clang 21, con enteros y con una clase.',
+        'También GCC 15.2 cuando son enteros.',
+      ],
+    },
+    {
+      id: 'ordenes/acb',
+      padre: 'ordenes',
+      nombre: '`a`, `c`, `b`',
+      categoria: 'norma',
+      queEs: 'Primero `a()`, después `c()` y al final `b()`.',
+      porQue: 'El producto empieza por la derecha.',
+    },
+    {
+      id: 'ordenes/bac',
+      padre: 'ordenes',
+      nombre: '`b`, `a`, `c`',
+      categoria: 'norma',
+      queEs: 'Primero `b()`, después `a()` y al final `c()`.',
+      porQue: '`a()` se mete entre los dos operandos del producto, y está permitido.',
+    },
+    {
+      id: 'ordenes/bca',
+      padre: 'ordenes',
+      nombre: '`b`, `c`, `a`',
+      categoria: 'norma',
+      queEs: 'Primero `b()`, después `c()` y al final `a()`.',
+      porQue: 'El producto entero va antes que `a()`.',
+    },
+    {
+      id: 'ordenes/cab',
+      padre: 'ordenes',
+      nombre: '`c`, `a`, `b`',
+      categoria: 'norma',
+      queEs: 'Primero `c()`, después `a()` y al final `b()`.',
+      porQue: '`a()` se mete en medio, esta vez con el producto al revés.',
+    },
+    {
+      id: 'ordenes/cba',
+      padre: 'ordenes',
+      nombre: '`c`, `b`, `a`',
+      categoria: 'observacion',
+      queEs: 'Primero `c()`, después `b()` y al final `a()`.',
+      porQue: 'De derecha a izquierda.',
+      detalle: ['Es el que usa GCC 15.2 cuando `+` y `*` son funciones de una clase.'],
+    },
+    {
+      id: 'registros',
+      padre: null,
+      nombre: 'Lo que hay que guardar',
+      categoria: 'implementacion',
+      queEs: 'Las casillas donde espera un número ya calculado mientras se ejecuta otra función.',
+      porQue: 'Cada función deja lo que devuelve en el mismo sitio, y borra lo que hubiera.',
+      sinElla: 'Al volver de `b()` se habría perdido lo que devolvió `a()`.',
+      cita: { recurso: ABI, lugar: '§3.2.1, p. 21' },
+    },
+    {
+      id: 'registros/rbx',
+      padre: 'registros',
+      nombre: '`rbx`',
+      categoria: 'implementacion',
+      queEs: 'La primera casilla. Hace falta en los seis órdenes.',
+      porQue: 'Es uno de los registros que toda función devuelve como los encontró.',
+      cita: { recurso: ABI, lugar: '§3.2.1, p. 21' },
+    },
+    {
+      id: 'registros/rbp',
+      padre: 'registros',
+      nombre: '`rbp`',
+      categoria: 'implementacion',
+      queEs: 'La segunda casilla. Hace falta en cuatro de los seis.',
+      porQue: 'En los otros dos, el producto se acaba antes de llamar a `a()`.',
+      cita: { recurso: ABI, lugar: '§3.2.1, p. 21' },
+    },
+    {
+      id: 'asignacion',
+      padre: null,
+      nombre: '`i = i++ + 1`',
+      categoria: 'norma',
+      queEs: 'Una lectura y dos cambios de la misma variable.',
+      porQue: 'Gana el cambio que se haga el último, y por eso importa que esté decidido.',
+      cita: { recurso: CPP23, lugar: '§6.9.1, párr. 10, ejemplo 3' },
+    },
+    {
+      id: 'asignacion/i',
+      padre: 'asignacion',
+      nombre: 'La caja de `i`',
+      categoria: 'norma',
+      queEs: 'El sitio de la memoria donde vive `i`. Cabe un solo número.',
+      porQue: 'Lo que se escribe borra lo que había.',
+    },
+    {
+      id: 'asignacion/leer',
+      padre: 'asignacion',
+      nombre: 'Leer `i`',
+      categoria: 'norma',
+      queEs: 'Copiar lo que hay en la caja. Es lo que vale `i++`.',
+      porQue: 'Es lo primero en todas las ediciones.',
+      termino: 'calculo-de-valor',
+    },
+    {
+      id: 'asignacion/sumar',
+      padre: 'asignacion',
+      nombre: 'El cambio del `++`',
+      categoria: 'norma',
+      queEs: 'Escribir en la caja uno más de lo que se ha leído.',
+      porQue: 'Es para lo que se escribe `i++`: usar el valor y dejar la variable avanzada.',
+      termino: 'efecto-secundario',
+      cita: { recurso: CPP23, lugar: '§7.6.1.6, párr. 1' },
+    },
+    {
+      id: 'asignacion/guardar',
+      padre: 'asignacion',
+      nombre: 'El cambio del `=`',
+      categoria: 'norma',
+      queEs: 'Escribir en la caja lo que ha dado el lado derecho.',
+      porQue: 'Es el segundo cambio de la misma variable en la misma línea.',
+      cita: { recurso: CPP23, lugar: '§7.6.19, párr. 1' },
+    },
+  ],
+  relaciones: [
+    { tipo: 'alimenta', desde: 'arbol/b', hacia: 'arbol/producto', explicacion: 'Le da un número.' },
+    { tipo: 'alimenta', desde: 'arbol/c', hacia: 'arbol/producto', explicacion: 'Le da el otro.' },
+    { tipo: 'alimenta', desde: 'arbol/a', hacia: 'arbol/suma', explicacion: 'Le da un número.' },
+    { tipo: 'alimenta', desde: 'arbol/producto', hacia: 'arbol/suma', explicacion: 'Le da el otro.' },
+    {
+      tipo: 'controla',
+      desde: 'reglas/operandos',
+      hacia: 'arbol/producto',
+      explicacion: 'Va detrás de sus dos operandos.',
+    },
+    {
+      tipo: 'controla',
+      desde: 'reglas/enteras',
+      hacia: 'ordenes',
+      explicacion: 'Por eso son seis y no muchos más.',
+    },
+    {
+      tipo: 'alimenta',
+      desde: 'registros',
+      hacia: 'arbol/producto',
+      explicacion: 'Le devuelven el número que esperaba.',
+    },
+    {
+      tipo: 'acuerda',
+      desde: 'ordenes',
+      hacia: 'registros',
+      explicacion: 'Según el orden, hacen falta dos casillas o basta con una.',
+    },
+    {
+      tipo: 'precede',
+      desde: 'registros/rbx',
+      hacia: 'registros/rbp',
+      explicacion: 'La segunda se usa si hay algo esperando ya en la primera.',
+    },
+    {
+      tipo: 'controla',
+      desde: 'asignacion/sumar',
+      hacia: 'asignacion/i',
+      explicacion: 'Deja en ella un 2.',
+    },
+    {
+      tipo: 'controla',
+      desde: 'asignacion/guardar',
+      hacia: 'asignacion/i',
+      explicacion: 'Deja en ella lo que ha dado el lado derecho.',
+    },
+    {
+      tipo: 'precede',
+      desde: 'asignacion/leer',
+      hacia: 'asignacion/sumar',
+      explicacion: 'No se puede sumar sin haber leído.',
+    },
+    {
+      tipo: 'precede',
+      desde: 'asignacion/sumar',
+      hacia: 'asignacion/guardar',
+      explicacion: 'Solo desde C++17. Hasta C++14 no había nada escrito entre los dos.',
+    },
+    {
+      tipo: 'acuerda',
+      desde: 'ordenes/abc',
+      hacia: 'reglas/enteras',
+      explicacion: 'Las tres llamadas van enteras.',
+    },
+    {
+      tipo: 'acuerda',
+      desde: 'ordenes/acb',
+      hacia: 'reglas/enteras',
+      explicacion: 'Las tres llamadas van enteras.',
+    },
+    {
+      tipo: 'acuerda',
+      desde: 'ordenes/bac',
+      hacia: 'reglas/enteras',
+      explicacion: 'Las tres llamadas van enteras.',
+    },
+    {
+      tipo: 'acuerda',
+      desde: 'ordenes/bca',
+      hacia: 'reglas/enteras',
+      explicacion: 'Las tres llamadas van enteras.',
+    },
+    {
+      tipo: 'acuerda',
+      desde: 'ordenes/cab',
+      hacia: 'reglas/enteras',
+      explicacion: 'Las tres llamadas van enteras.',
+    },
+    {
+      tipo: 'acuerda',
+      desde: 'ordenes/cba',
+      hacia: 'reglas/enteras',
+      explicacion: 'Las tres llamadas van enteras.',
+    },
+  ],
+  recorridos: [
+    {
+      id: 'los-dos-compiladores',
+      titulo: 'Lo que hacen GCC y Clang con una clase',
+      pasos: [
+        {
+          pieza: 'arbol/suma',
+          texto: 'Los dos parten del mismo árbol, y todavía no han llamado a ninguna función.',
+        },
+        { pieza: 'ordenes/cba', texto: 'GCC 15.2 llama a `c()`, después a `b()` y al final a `a()`.' },
+        { pieza: 'arbol/suma', texto: 'Con sus tres números hace 3 × 4 = 12 y 2 + 12 = 14.' },
+        { pieza: 'ordenes/abc', texto: 'Clang 21 va al revés: `a()`, `b()` y `c()`.' },
+        {
+          pieza: 'arbol/suma',
+          texto:
+            'Las funciones han devuelto lo mismo, así que las cuentas son las mismas y vuelve a salir 14.',
+        },
+      ],
+    },
+    {
+      id: 'como-se-lee',
+      titulo: 'De izquierda a derecha',
+      pasos: [
+        {
+          pieza: 'ordenes/abc',
+          texto: 'Se llama en el orden en que se lee, con las dos casillas todavía vacías.',
+        },
+        {
+          pieza: 'arbol/a',
+          texto: '`a()` devuelve un 2 que la suma necesita, pero que todavía no puede usar.',
+        },
+        {
+          pieza: 'arbol/b',
+          texto: 'Antes de llamar a `b()` se guarda el 2 en `rbx`, porque su 3 va a llegar al mismo sitio.',
+        },
+        {
+          pieza: 'arbol/c',
+          texto: 'Mientras se ejecuta `c()` esperan dos números, el 2 y el 3. Devuelve un 4.',
+        },
+        {
+          pieza: 'arbol/producto',
+          texto: '3 × 4 = 12. El 3 ya se ha usado y deja libre su casilla, mientras el 2 sigue esperando.',
+        },
+        { pieza: 'arbol/suma', texto: '2 + 12 = 14. Han hecho falta las dos casillas.' },
+      ],
+    },
+    {
+      id: 'el-producto-al-reves',
+      titulo: 'Primero `a()`, y el producto por la derecha',
+      pasos: [
+        {
+          pieza: 'ordenes/acb',
+          texto: 'Empieza otra vez `a()`, pero ahora el producto pide antes el número de la derecha.',
+        },
+        { pieza: 'arbol/a', texto: '`a()` devuelve 2.' },
+        { pieza: 'arbol/c', texto: 'Con el 2 guardado, `c()` devuelve 4.' },
+        { pieza: 'arbol/b', texto: 'Con el 2 y el 4 guardados, `b()` devuelve 3.' },
+        {
+          pieza: 'arbol/producto',
+          texto: 'Cada número va a su lado, llegue cuando llegue, así que sigue siendo 3 × 4 = 12.',
+        },
+        { pieza: 'arbol/suma', texto: '2 + 12 = 14. También aquí han hecho falta las dos casillas.' },
+      ],
+    },
+    {
+      id: 'uno-en-medio',
+      titulo: '`a()` se cuela en mitad del producto',
+      pasos: [
+        { pieza: 'ordenes/bac', texto: 'El peldaño de en medio es `a()`, que no es del producto.' },
+        { pieza: 'arbol/b', texto: '`b()` devuelve un 3, y al producto le falta el otro número.' },
+        {
+          pieza: 'arbol/a',
+          texto: 'Con el producto a medias y el 3 guardado se llama a `a()`, que devuelve un 2.',
+        },
+        { pieza: 'arbol/c', texto: 'Con el 3 y el 2 guardados, `c()` devuelve 4.' },
+        {
+          pieza: 'arbol/producto',
+          texto: '3 × 4 = 12. Nada obligaba a pedir seguidos sus dos números.',
+        },
+        { pieza: 'arbol/suma', texto: '2 + 12 = 14, como en los otros cinco órdenes.' },
+      ],
+    },
+    {
+      id: 'el-producto-antes',
+      titulo: 'El producto entero, y `a()` la última',
+      pasos: [
+        { pieza: 'ordenes/bca', texto: 'Los dos primeros peldaños son los del producto.' },
+        { pieza: 'arbol/b', texto: 'La primera es `b()`, que devuelve 3, y hay que guardarlo.' },
+        { pieza: 'arbol/c', texto: 'Con el 3 guardado, `c()` devuelve 4.' },
+        {
+          pieza: 'arbol/producto',
+          texto: '3 × 4 = 12, sin esperar a `a()`, y la casilla del 3 queda libre.',
+        },
+        {
+          pieza: 'arbol/a',
+          texto: 'Se llama a `a()` con un solo número guardado, el 12, y devuelve un 2.',
+        },
+        { pieza: 'arbol/suma', texto: '2 + 12 = 14, y `rbp` no se ha usado en ningún momento.' },
+      ],
+    },
+    {
+      id: 'uno-en-medio-al-reves',
+      titulo: '`a()` en medio, empezando por `c()`',
+      pasos: [
+        { pieza: 'ordenes/cab', texto: 'El producto empieza por la derecha y `a()` lo interrumpe.' },
+        { pieza: 'arbol/c', texto: 'La primera es `c()`, que devuelve 4, y hay que guardarlo.' },
+        {
+          pieza: 'arbol/a',
+          texto: 'Se llama a `a()`, que no es del producto, y su 2 hay que guardarlo también.',
+        },
+        { pieza: 'arbol/b', texto: 'Con el 4 y el 2 guardados, `b()` devuelve 3.' },
+        { pieza: 'arbol/producto', texto: '3 × 4 = 12, con el 2 todavía esperando.' },
+        { pieza: 'arbol/suma', texto: '2 + 12 = 14.' },
+      ],
+    },
+    {
+      id: 'de-derecha-a-izquierda',
+      titulo: 'De derecha a izquierda',
+      pasos: [
+        { pieza: 'ordenes/cba', texto: 'La línea se lee desde el final.' },
+        { pieza: 'arbol/c', texto: 'La primera es la última que se ha escrito, `c()`, y devuelve 4.' },
+        { pieza: 'arbol/b', texto: 'Con el 4 guardado, `b()` devuelve 3.' },
+        { pieza: 'arbol/producto', texto: '3 × 4 = 12, y el producto está acabado antes de llamar a `a()`.' },
+        { pieza: 'arbol/a', texto: 'Con el 12 guardado, `a()` devuelve 2.' },
+        { pieza: 'arbol/suma', texto: '2 + 12 = 14, con una casilla.' },
+      ],
+    },
+    {
+      id: 'cada-una-suma-uno',
+      titulo: 'Las tres hacen `return ++i;`, de izquierda a derecha',
+      pasos: [
+        {
+          pieza: 'ordenes/abc',
+          texto:
+            'Ahora cada función suma 1 a la misma `i`, que empieza en 1, y devuelve lo que queda en ella.',
+        },
+        { pieza: 'arbol/a', texto: '`a()` deja `i` en 2 y devuelve un 2.' },
+        { pieza: 'arbol/b', texto: '`b()` la deja en 3 y devuelve un 3.' },
+        { pieza: 'arbol/c', texto: '`c()` la deja en 4 y devuelve un 4.' },
+        { pieza: 'arbol/producto', texto: '3 × 4 = 12.' },
+        { pieza: 'arbol/suma', texto: '2 + 12 = 14.' },
+      ],
+    },
+    {
+      id: 'cada-una-suma-uno-con-a-en-medio',
+      titulo: 'Las tres hacen `return ++i;`, con `a()` en medio',
+      pasos: [
+        { pieza: 'ordenes/bac', texto: 'La misma línea y las mismas funciones, con `i` otra vez a 1.' },
+        { pieza: 'arbol/b', texto: '`b()` es la primera: deja `i` en 2 y devuelve un 2.' },
+        { pieza: 'arbol/a', texto: '`a()` devuelve un 3.' },
+        { pieza: 'arbol/c', texto: '`c()` devuelve un 4.' },
+        { pieza: 'arbol/producto', texto: '2 × 4 = 8.' },
+        { pieza: 'arbol/suma', texto: '3 + 8 = 11. Ya no sale 14.' },
+      ],
+    },
+    {
+      id: 'cada-una-suma-uno-al-reves',
+      titulo: 'Las tres hacen `return ++i;`, de derecha a izquierda',
+      pasos: [
+        { pieza: 'ordenes/cba', texto: 'Las mismas funciones, en el orden de GCC y con `i` a 1.' },
+        { pieza: 'arbol/c', texto: '`c()` es la primera, así que devuelve un 2.' },
+        { pieza: 'arbol/b', texto: '`b()` devuelve un 3.' },
+        { pieza: 'arbol/producto', texto: '3 × 2 = 6.' },
+        { pieza: 'arbol/a', texto: '`a()` va la última y devuelve un 4.' },
+        { pieza: 'arbol/suma', texto: '4 + 6 = 10, con el mismo árbol que daba 14.' },
+      ],
+    },
+    {
+      id: 'si-se-mezclaran',
+      titulo: 'Si dos llamadas se pudieran mezclar',
+      pasos: [
+        {
+          pieza: 'arbol/a',
+          texto: '`a()` y `b()` hacen `return ++i;`. La primera empieza, lee un 1 y se queda ahí.',
+        },
+        {
+          pieza: 'arbol/b',
+          texto: 'Se cuela `b()`, que también lee un 1, porque en `i` no ha cambiado nada.',
+        },
+        { pieza: 'asignacion/i', texto: 'Sigue `a()`, que hace 1 más 1, guarda un 2 y lo devuelve.' },
+        {
+          pieza: 'reglas/enteras',
+          texto:
+            '`b()` hace la misma cuenta y guarda otro 2. Van dos sumas y la `i` ha subido solo una, que es lo que la norma no deja que ocurra.',
+        },
+      ],
+    },
+    {
+      id: 'b-lanza',
+      titulo: '`b()` lanza una excepción',
+      pasos: [
+        { pieza: 'ordenes/abc', texto: 'El orden en que se lee, con una `b()` que esta vez va a fallar.' },
+        { pieza: 'arbol/a', texto: '`a()` devuelve 2.' },
+        {
+          pieza: 'arbol/b',
+          texto: 'Se llama a `b()` con el 2 guardado y, en vez de devolver un número, lanza.',
+        },
+        {
+          pieza: 'arbol/suma',
+          texto:
+            'La línea se abandona ahí, así que a `c()` no se la llama, el 2 se pierde y no hay producto ni suma.',
+        },
+      ],
+    },
+    {
+      id: 'dos-cambios',
+      titulo: 'Los dos cambios de `i`',
+      pasos: [
+        { pieza: 'asignacion/leer', texto: 'Se copia el 1 que hay en la caja, que es lo que vale `i++`.' },
+        { pieza: 'asignacion/sumar', texto: 'El `++` escribe 1 más 1, y en la caja queda un 2.' },
+        {
+          pieza: 'asignacion/guardar',
+          texto: 'El `=` escribe la copia más 1, que es otro 2, y encima de un 2 no se nota.',
+        },
+      ],
+    },
+    {
+      id: 'con-un-cinco',
+      titulo: 'Los dos cambios, sumando 5',
+      pasos: [
+        { pieza: 'asignacion/leer', texto: 'La línea es ahora `i = i++ + 5`, y se copia el mismo 1.' },
+        { pieza: 'asignacion/sumar', texto: 'El `++` escribe un 2.' },
+        {
+          pieza: 'asignacion/guardar',
+          texto: 'El `=` escribe 1 más 5 y borra el 2. Desde C++17 va siempre el último, y queda un 6.',
+        },
+      ],
+    },
+    {
+      id: 'el-cinco-al-reves',
+      titulo: 'Los dos cambios, en el orden que C++14 no prohibía',
+      pasos: [
+        { pieza: 'asignacion/leer', texto: 'Se copia el 1, como antes.' },
+        { pieza: 'asignacion/guardar', texto: 'El `=` se adelanta y escribe un 6.' },
+        {
+          pieza: 'asignacion/sumar',
+          texto: 'El `++` llega tarde con su 2 y borra el 6, así que la misma línea deja un 2.',
+        },
+      ],
+    },
+  ],
+};
+
+export default lamina;

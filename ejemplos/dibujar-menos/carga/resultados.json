@@ -1,0 +1,29 @@
+{
+  "id": "dibujar-menos/carga",
+  "huella": "135d9e54f6762d12bd8f8f6de0af570149911b71feb0922e9f5ff73d3302cbc5",
+  "huellas": {
+    "manifiesto": "9e192492896c4a5d55bd9222e88a6ae67af512bb9834a901be4e0fa99eeabe16",
+    "archivos": [
+      {
+        "nombre": "carga.py",
+        "huella": "2af5c820c40e762739b019eadbc0c198fa30e034cef11707e884587cb114f436"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:03:17.405Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "viaje",
+      "orden": "python3 carga.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la ciudad entera son 3200 MB, y la basta de todas, 100\npresupuesto   leído   fotogramas con algo basto   tras girar\n      50 MB    134 MB               600 de 600     no llega\n     100 MB    274 MB                53 de 600        0,7 s\n     200 MB    218 MB                32 de 600        0,4 s\n     400 MB     76 MB                 5 de 600        0,0 s\n",
+      "errores": ""
+    }
+  ]
+}

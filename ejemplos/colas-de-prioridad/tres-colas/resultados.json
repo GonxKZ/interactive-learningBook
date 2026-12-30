@@ -1,0 +1,41 @@
+{
+  "id": "colas-de-prioridad/tres-colas",
+  "huella": "1ddaca65acc9f1b038ce8a7b06f2db74c376efcb49d3323db10c72947e37cf5d",
+  "huellas": {
+    "manifiesto": "291449072f0e31a023f84c9aafeba9ab601cebc2625c47a796eccb83fd01d6a8",
+    "archivos": [
+      {
+        "nombre": "contada.hpp",
+        "huella": "94d95d5e4bf1c766eb55cefac8ade1bf469353f94258f94f5b421b61c6d223e4"
+      },
+      {
+        "nombre": "colas.hpp",
+        "huella": "aa156b847ea8f83c898a42bc2321286e2f8f0c54f35e88a4c752e8c3984133cb"
+      },
+      {
+        "nombre": "monticulo.hpp",
+        "huella": "b29ead1a8ea2e30fea269707b5193caf7a08e1476afe10663e75f8f33d4f52b2"
+      },
+      {
+        "nombre": "ordenar.cpp",
+        "huella": "8e4554f9ee81f6a44a9f20438047626e0052439cccb0c7dfd540035e4a6906f4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:13:42.631Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ordenar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 ordenar.cpp -o ordenar && ./ordenar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cola      números comparaciones  movimientos\nrevuelta     1000       499500         6023\nordenada     1000       247258       252290\nmontículo    1000        17237        32828\nrevuelta    10000     49995000        66383\nordenada    10000     24991039     25047433\nmontículo   10000       239383       435089\n",
+      "errores": ""
+    }
+  ]
+}

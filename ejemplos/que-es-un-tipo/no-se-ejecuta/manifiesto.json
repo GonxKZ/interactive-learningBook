@@ -1,0 +1,52 @@
+{
+  "id": "que-es-un-tipo/no-se-ejecuta",
+  "titulo": "Un error en una línea por la que no se pasa",
+  "archivos": [
+    "nunca.cpp",
+    "nunca.py",
+    "etiquetas.py"
+  ],
+  "pasos": [
+    {
+      "id": "cpp",
+      "titulo": "En C++",
+      "orden": "g++ -std=c++23 -Wall -Wextra nunca.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid operands"
+      }
+    },
+    {
+      "id": "python",
+      "titulo": "En Python, sin pasar por la línea",
+      "orden": "python3 nunca.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "n vale 0"
+        }
+      }
+    },
+    {
+      "id": "python-pasa",
+      "titulo": "En Python, pasando por ella",
+      "orden": "python3 nunca.py algo",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    },
+    {
+      "id": "etiquetas",
+      "titulo": "El tipo va con el objeto",
+      "orden": "python3 etiquetas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "<class 'str'>"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

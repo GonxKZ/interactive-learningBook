@@ -1,0 +1,69 @@
+{
+  "id": "propiedad-en-rust/mover",
+  "huella": "d4a93d0218b54b1774120920d51581d7c10b4b8644c22fe2ee0b12f75dcc66a0",
+  "huellas": {
+    "manifiesto": "d0ab4cb7756e8e14b8d2c2075704dec0b4e5aca4c1ffc68e2fdc6be55f5c7bad",
+    "archivos": [
+      {
+        "nombre": "usado.rs",
+        "huella": "87a8ba7bc363e4649b59b09412381931ab95244b0e0f2c91adb19e49b9c25b6c"
+      },
+      {
+        "nombre": "millon.rs",
+        "huella": "85d4bba8de5b34a66407222f9c8d8cbd4932ab0993eab394fdf5e03fa957b6b7"
+      },
+      {
+        "nombre": "testigo.rs",
+        "huella": "2a6d3586c9ab9e630a65c6ad48cc9ba321194e7c56b06bc0c5cb02e48fdc9972"
+      },
+      {
+        "nombre": "arreglos.rs",
+        "huella": "827ecb4d56a69057391150824ee040017520226797c820881ae10ede966f61b9"
+      },
+      {
+        "nombre": "reponer.rs",
+        "huella": "be31a0dcfcf9999223fa588509ebdaf0ca33b1b1df30b1864fafb67567574f30"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:00:36.375Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "usado",
+      "orden": "rustc --edition 2024 usado.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0382]: borrow of moved value: `a`\n --> usado.rs:4:20\n  |\n2 |     let a = vec![7, 8, 9];\n  |         - move occurs because `a` has type `Vec<i32>`, which does not implement the `Copy` trait\n3 |     let b = a;\n  |             - value moved here\n4 |     println!(\"{}\", a.len() + b.len());\n  |                    ^ value borrowed here after move\n  |\nhelp: consider cloning the value if the performance cost is acceptable\n  |\n3 |     let b = a.clone();\n  |              ++++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0382`.\n"
+    },
+    {
+      "id": "millon",
+      "orden": "rustc --edition 2024 millon.rs && ./millon",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "empieza\n    [pide 1000000 bytes]\nahora, let b = a\n¿los bytes siguen donde estaban? true\nb ocupa 24 bytes\n    [libera 1000000 bytes]\n",
+      "errores": ""
+    },
+    {
+      "id": "arreglos",
+      "orden": "rustc --edition 2024 arreglos.rs && ./arreglos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6\n6\n6\n",
+      "errores": ""
+    },
+    {
+      "id": "reponer",
+      "orden": "rustc --edition 2024 reponer.rs && ./reponer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 y 3\n",
+      "errores": ""
+    }
+  ]
+}

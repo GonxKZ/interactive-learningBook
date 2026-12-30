@@ -1,0 +1,67 @@
+{
+  "id": "interprete/contador-en-otros",
+  "titulo": "El mismo contador en otros lenguajes",
+  "archivos": [
+    "contador.js",
+    "contador.py",
+    "contador.rb",
+    "contador.cpp",
+    "Contador.java"
+  ],
+  "pasos": [
+    {
+      "id": "javascript",
+      "titulo": "En JavaScript",
+      "orden": "node contador.js",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a: 3, b: 1"
+        }
+      }
+    },
+    {
+      "id": "python",
+      "titulo": "En Python",
+      "orden": "python3 contador.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a: 3, b: 1"
+        }
+      }
+    },
+    {
+      "id": "ruby",
+      "titulo": "En Ruby",
+      "orden": "ruby contador.rb",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a: 3, b: 1"
+        }
+      }
+    },
+    {
+      "id": "cpp",
+      "titulo": "En C++, con una copia dentro",
+      "orden": "g++ -std=c++23 -Wall contador.cpp -o contador && ./contador",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a: 4, c: 3"
+        }
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "En Java no compila",
+      "orden": "javac Contador.java",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "must be final or effectively final"
+      }
+    }
+  ],
+  "determinista": true
+}

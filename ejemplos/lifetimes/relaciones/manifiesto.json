@@ -1,0 +1,53 @@
+{
+  "id": "lifetimes/relaciones",
+  "titulo": "Un tiempo de vida dentro de otro",
+  "archivos": [
+    "falta.rs",
+    "dicha.rs",
+    "caja.rs",
+    "caja-bien.rs"
+  ],
+  "pasos": [
+    {
+      "id": "falta",
+      "titulo": "Falta decir la relación",
+      "orden": "rustc --edition 2024 falta.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "lifetime may not live long enough"
+      }
+    },
+    {
+      "id": "dicha",
+      "titulo": "Con la relación dicha",
+      "orden": "rustc --edition 2024 dicha.rs && ./dicha",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cinco"
+        }
+      }
+    },
+    {
+      "id": "caja",
+      "titulo": "Un tipo del que no se sabe qué lleva",
+      "orden": "rustc --edition 2024 caja.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0309]"
+      }
+    },
+    {
+      "id": "caja-bien",
+      "titulo": "Con el límite puesto",
+      "orden": "rustc --edition 2024 caja-bien.rs && ./caja-bien",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

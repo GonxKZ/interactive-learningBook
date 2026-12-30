@@ -1,0 +1,58 @@
+{
+  "id": "unsafe-rust/validos",
+  "huella": "29571e090d3d179329cef5cba3f98fcf4aca0e1703fe22c365eeba869984fd37",
+  "huellas": {
+    "manifiesto": "b2686ab0b689eab50a4778e0a8ad80c40451b31c311dd28d5286e3d550e285cc",
+    "archivos": [
+      {
+        "nombre": "booleano.rs",
+        "huella": "bf4dc61f52c1941dd0163e353d340d175c5140241546bc5b10f22dac412c66db"
+      },
+      {
+        "nombre": "texto.rs",
+        "huella": "1bf23f696a82d09fee585426bcab9c3ccbde310890264abed775e41c15450e5b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:04:53.207Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "miri": "miri de rustc 1.103.0-nightly (7e1da703d 2026-12-22)",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "booleano",
+      "orden": "rustc --edition 2024 -O booleano.rs -o b && ./b",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true true negrabl\n",
+      "errores": ""
+    },
+    {
+      "id": "booleano-miri",
+      "orden": "miri booleano.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error: Undefined Behavior: constructing invalid value of type bool: encountered 0x02, but expected a boolean\n  --> booleano.rs:10:30\n   |\n10 |     let luz: bool = unsafe { std::mem::transmute(byte) };\n   |                              ^^^^^^^^^^^^^^^^^^^^^^^^^ Undefined Behavior occurred here\n   |\n   = help: this indicates a bug in the program: it performed an invalid operation, and caused Undefined Behavior\n   = help: see https://doc.rust-lang.org/nightly/reference/behavior-considered-undefined.html for further information\n\nnote: some details are omitted, run with `MIRIFLAGS=-Zmiri-backtrace=full` for a verbose backtrace\n\nerror: aborting due to 1 previous error\n\n"
+    },
+    {
+      "id": "texto",
+      "orden": "rustc --edition 2024 -O texto.rs -o t && ./t",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "2 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "texto-miri",
+      "orden": "miri texto.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "2 bytes\n",
+      "errores": "error: Undefined Behavior: entering unreachable code\n--> /rust/lib/rustlib/src/rust/library/core/src/str/validations.rs:51:22\n |\n = note: Undefined Behavior occurred here\n |\n = help: this indicates a bug in the program: it performed an invalid operation, and caused Undefined Behavior\n = help: see https://doc.rust-lang.org/nightly/reference/behavior-considered-undefined.html for further information\n = note: stack backtrace:\n         0: core::str::validations::next_code_point::<'_, std::slice::Iter<'_, u8>>\n             at /rust/lib/rustlib/src/rust/library/core/src/str/validations.rs:51:23: 51:54\n         1: <std::str::Chars<'_> as std::iter::Iterator>::next\n             at /rust/lib/rustlib/src/rust/library/core/src/str/iter.rs:42:18: 42:49\n         2: std::vec::Vec::<char>::extend_desugared::<std::str::Chars<'_>>\n             at /rust/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:4261:35: 4261:50\n         3: <std::vec::Vec<char> as std::vec::spec_extend::SpecExtend<char, std::str::Chars<'_>>>::spec_extend\n             at /rust/lib/rustlib/src/rust/library/alloc/src/vec/spec_extend.rs:18:9: 18:36\n         4: <std::vec::Vec<char> as std::vec::spec_from_iter_nested::SpecFromIterNested<char, std::str::Chars<'_>>>::from_iter\n             at /rust/lib/rustlib/src/rust/library/alloc/src/vec/spec_from_iter_nested.rs:41:9: 41:73\n         5: <std::vec::Vec<char> as std::vec::spec_from_iter::SpecFromIter<char, std::str::Chars<'_>>>::from_iter\n             at /rust/lib/rustlib/src/rust/library/alloc/src/vec/spec_from_iter.rs:33:9: 33:48\n         6: <std::vec::Vec<char> as std::iter::FromIterator<char>>::from_iter::<std::str::Chars<'_>>\n             at /rust/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:4156:9: 4156:76\n         7: <std::str::Chars<'_> as std::iter::Iterator>::collect::<std::vec::Vec<char>>\n             at /rust/lib/rustlib/src/rust/library/core/src/iter/traits/iterator.rs:2102:9: 2102:38\n         8: main\n             at texto.rs:4:22: 4:55\n\nnote: some details are omitted, run with `MIRIFLAGS=-Zmiri-backtrace=full` for a verbose backtrace\n\nerror: aborting due to 1 previous error\n\n"
+    }
+  ]
+}

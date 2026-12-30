@@ -1,0 +1,33 @@
+{
+  "id": "ordenar/fallos",
+  "titulo": "Saltos mal adivinados en una ordenación entera",
+  "archivos": [
+    "entera.cpp",
+    "entera.rs"
+  ],
+  "pasos": [
+    {
+      "id": "cpp",
+      "titulo": "std::sort",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 entera.cpp -o entera-cpp && fallos() { valgrind --tool=cachegrind --cache-sim=no --branch-sim=yes --cachegrind-out-file=/dev/null ./entera-cpp $1 2>&1 | awk '{ gsub(\",\", \"\") } /Mispredicts/ { print $3 }'; }; awk -v a=\"$(fallos nada)\" -v b=\"$(fallos ordena)\" 'BEGIN { printf \"std::sort: %.1f saltos mal adivinados por número\\n\", (b - a) / 1048576 }'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^std..sort: \\d+\\.\\d saltos"
+        }
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "sort_unstable, de Rust",
+      "orden": "rustc --edition 2024 -O entera.rs -o entera-rs && fallos() { valgrind --tool=cachegrind --cache-sim=no --branch-sim=yes --cachegrind-out-file=/dev/null ./entera-rs $1 2>&1 | awk '{ gsub(\",\", \"\") } /Mispredicts/ { print $3 }'; }; awk -v a=\"$(fallos nada)\" -v b=\"$(fallos ordena)\" 'BEGIN { printf \"sort_unstable: %.1f saltos mal adivinados por número\\n\", (b - a) / 1048576 }'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^sort_unstable: \\d+\\.\\d saltos"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

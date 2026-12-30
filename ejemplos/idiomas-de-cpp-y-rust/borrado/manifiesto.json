@@ -1,0 +1,11 @@
+{
+  "id": "idiomas-de-cpp-y-rust/borrado",
+  "titulo": "Fuerzas que no heredan de nada",
+  "archivos": ["contar.hpp", "fuerza.hpp", "fuerzas.hpp", "ocupa.cpp", "versiones.cpp", "sin-querer.cpp"],
+  "pasos": [
+    {"id": "ocupa", "titulo": "Tres fuerzas, con jerarquía y sin ella", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror ocupa.cpp -o ocupa && ./ocupa", "espera": {"clase": "exito", "salida": {"contiene": "sizeof(Fuerza) 8"}}, "limites": {"segundos": 300}},
+    {"id": "sin-querer", "titulo": "El viento de otro sitio", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror sin-querer.cpp -o sin-querer && ./sin-querer", "espera": {"clase": "exito", "salida": {"contiene": "en la playa 30"}}, "limites": {"segundos": 300}},
+    {"id": "versiones", "titulo": "Versiones que comparten lo que no cambia", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror versiones.cpp -o versiones && ./versiones", "espera": {"clase": "exito", "salida": {"contiene": "se deshace"}}, "limites": {"segundos": 300}}
+  ],
+  "determinista": true
+}

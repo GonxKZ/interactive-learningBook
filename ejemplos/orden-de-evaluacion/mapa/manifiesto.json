@@ -1,0 +1,21 @@
+{
+  "id": "orden-de-evaluacion/mapa",
+  "titulo": "Un tamaño que cambia mientras se guarda",
+  "archivos": [
+    "mapa.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con cada compilador",
+      "orden": "for c in g++ clang++; do $c -std=c++23 mapa.cpp -o p && echo \"$c: $(./p)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "g++: {0: 0}\nclang++: {0: 0}"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

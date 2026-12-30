@@ -1,0 +1,113 @@
+{
+  "id": "traits-y-sfinae/ejercicios",
+  "titulo": "Las soluciones",
+  "determinista": true,
+  "archivos": [
+    "rasgos.cpp",
+    "escribible.cpp",
+    "avanzar.cpp",
+    "retira.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "rasgos",
+      "titulo": "Las cuatro comprobaciones, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra rasgos.cpp -o rasgos && ./rasgos",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "rasgos-clang",
+      "titulo": "Las cuatro comprobaciones, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra rasgos.cpp -o rasgos && ./rasgos",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "escribible",
+      "titulo": "Un número, un texto y un vector, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra escribible.cpp -o escribible && ./escribible",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7\nhola\n(no se puede escribir)"
+        }
+      }
+    },
+    {
+      "id": "escribible-clang",
+      "titulo": "Un número, un texto y un vector, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra escribible.cpp -o escribible && ./escribible",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7\nhola\n(no se puede escribir)"
+        }
+      }
+    },
+    {
+      "id": "avanzar",
+      "titulo": "Con `if constexpr`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra avanzar.cpp -o avanzar && ./avanzar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de un salto: 4\nde uno en uno: 4"
+        }
+      }
+    },
+    {
+      "id": "avanzar-clang",
+      "titulo": "Con `if constexpr`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra avanzar.cpp -o avanzar && ./avanzar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de un salto: 4\nde uno en uno: 4"
+        }
+      }
+    },
+    {
+      "id": "retira",
+      "titulo": "Las dos que se retiran, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra retira.cpp -o retira && ./retira",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-1 -1"
+        }
+      }
+    },
+    {
+      "id": "retira-clang",
+      "titulo": "Las dos que se retiran, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra retira.cpp -o retira && ./retira",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-1 -1"
+        }
+      }
+    },
+    {
+      "id": "dos",
+      "titulo": "La que no, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DDOS retira.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "request for member ‘size’ in ‘x’"
+      }
+    },
+    {
+      "id": "dos-clang",
+      "titulo": "La que no, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DDOS retira.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is not a structure or union"
+      }
+    }
+  ]
+}

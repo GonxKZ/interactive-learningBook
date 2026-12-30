@@ -1,0 +1,54 @@
+{
+  "id": "historia-de-c/sin-prototipo",
+  "titulo": "Sin prototipo, los argumentos viajan por donde no los espera nadie",
+  "archivos": [
+    "suma.c",
+    "antes.c",
+    "ahora.c"
+  ],
+  "pasos": [
+    {
+      "id": "antes",
+      "titulo": "Sin prototipo, tres veces",
+      "orden": "gcc -std=c17 suma.c antes.c -o antes && ./antes && ./antes && ./antes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5"
+        }
+      }
+    },
+    {
+      "id": "ensamblador",
+      "titulo": "Lo que pasa a suma cada llamada",
+      "orden": "gcc -std=c17 -S -masm=intel antes.c -o - | grep -E 'xmm|edi,|esi, [0-9]|call.*suma'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "xmm0"
+        }
+      }
+    },
+    {
+      "id": "ahora",
+      "titulo": "Con prototipo",
+      "orden": "gcc -std=c17 suma.c ahora.c -o ahora && ./ahora",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5\n5"
+        }
+      }
+    },
+    {
+      "id": "c23",
+      "titulo": "La definición antigua, en C23",
+      "orden": "clang -std=c23 -c suma.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "unknown type name 'a'"
+      }
+    }
+  ],
+  "determinista": false
+}

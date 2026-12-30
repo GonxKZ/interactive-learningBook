@@ -1,0 +1,27 @@
+{
+  "id": "arquitecturas-de-software/inyectar",
+  "titulo": "Quién le da el reloj al mundo",
+  "archivos": [
+    "reloj.hpp",
+    "localizador.cpp",
+    "inyectado.cpp",
+    "mirar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "mirar",
+      "titulo": "Los dos mundos desde el depurador",
+      "orden": "bash mirar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mundo.reloj"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    }
+  ],
+  "determinista": true
+}

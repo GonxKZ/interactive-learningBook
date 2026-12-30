@@ -1,0 +1,53 @@
+{
+  "id": "mutabilidad-interior/refcell",
+  "titulo": "Una celda que lleva la cuenta",
+  "archivos": [
+    "cuenta.rs",
+    "panico.rs",
+    "match.rs",
+    "match-bien.rs"
+  ],
+  "pasos": [
+    {
+      "id": "cuenta",
+      "titulo": "Dos lectores y un escritor",
+      "orden": "rustc --edition 2024 cuenta.rs && ./cuenta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "16 bytes frente a 4"
+        }
+      }
+    },
+    {
+      "id": "panico",
+      "titulo": "Añadir mientras se recorre",
+      "orden": "rustc --edition 2024 panico.rs && ./panico",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 101
+      }
+    },
+    {
+      "id": "match",
+      "titulo": "Un préstamo escondido en un match",
+      "orden": "rustc --edition 2024 match.rs && ./match",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 101
+      }
+    },
+    {
+      "id": "match-bien",
+      "titulo": "El mismo, en dos líneas",
+      "orden": "rustc --edition 2024 match-bien.rs && ./match-bien",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[1]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

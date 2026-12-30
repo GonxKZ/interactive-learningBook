@@ -1,0 +1,43 @@
+{
+  "id": "pila-de-red/datagramas",
+  "titulo": "Lo que hace UDP y lo que no",
+  "archivos": [
+    "datagramas.py"
+  ],
+  "pasos": [
+    {
+      "id": "fronteras",
+      "titulo": "Dos envíos y dos lecturas",
+      "orden": "python3 datagramas.py fronteras",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "primer recv: b'uno'"
+        }
+      }
+    },
+    {
+      "id": "nadie",
+      "titulo": "Enviar a un puerto cerrado",
+      "orden": "python3 datagramas.py nadie",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "enviados 4 bytes"
+        }
+      }
+    },
+    {
+      "id": "golpe",
+      "titulo": "Mil datagramas sin que nadie lea",
+      "orden": "python3 datagramas.py golpe",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "enviados 1000"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

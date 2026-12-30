@@ -1,0 +1,79 @@
+{
+  "id": "clausuras/en-java",
+  "huella": "dd0a9f92f9caf75e9ae73454210c245292bbc965cece4f8acc608530c1f76536",
+  "huellas": {
+    "manifiesto": "3e39fd47bed9dd9a109f60e9b8115cc1618e7165e2ce7f3085941664e32578f0",
+    "archivos": [
+      {
+        "nombre": "Lambdas.java",
+        "huella": "21a9cbfc86be68420e538871644ff55507c0b0974ac272a31b60e40543b00ea6"
+      },
+      {
+        "nombre": "Instancias.java",
+        "huella": "d722705fda40490a3557bab535397c48546dc044cc98797b601d2776720ebefa"
+      },
+      {
+        "nombre": "NoCambia.java",
+        "huella": "12434876b8dec2bf0d800650c53389ce17fd36a3be78aa5412c35748f046d2ba"
+      },
+      {
+        "nombre": "Caliente.java",
+        "huella": "3b79c053ac385a9cde06d8f1216f6803450a0ec0021771ad0a3275f0f160c85b"
+      },
+      {
+        "nombre": "Contador.java",
+        "huella": "eb969b2f9d24a6a92fb1696f237f3367120cd30ae43895a594b981389a45899a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:51:18.239Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "javap",
+      "orden": "javac Lambdas.java && javap -c -p Lambdas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Compiled from \"Lambdas.java\"\nclass Lambdas {\n  Lambdas();\n    Code:\n       0: aload_0\n       1: invokespecial #1                  // Method java/lang/Object.\"<init>\":()V\n       4: return\n\n  static java.util.function.IntSupplier siete();\n    Code:\n       0: invokedynamic #7,  0              // InvokeDynamic #0:getAsInt:()Ljava/util/function/IntSupplier;\n       5: areturn\n\n  static java.util.function.IntSupplier recuerda(int);\n    Code:\n       0: iload_0\n       1: invokedynamic #11,  0             // InvokeDynamic #1:getAsInt:(I)Ljava/util/function/IntSupplier;\n       6: areturn\n\n  private static int lambda$recuerda$1(int);\n    Code:\n       0: iload_0\n       1: iconst_1\n       2: iadd\n       3: ireturn\n\n  private static int lambda$siete$0();\n    Code:\n       0: bipush        7\n       2: ireturn\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "instancias",
+      "orden": "javac Instancias.java && java Instancias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "siete() da siempre el mismo objeto: true\nrecuerda(1) da siempre el mismo objeto: false\nsin capturar nada: 0 bytes por evaluación\ncon un int:        16 bytes por evaluación\ncon un int y un long: 24 bytes por evaluación\n",
+      "errores": ""
+    },
+    {
+      "id": "no-cambia",
+      "orden": "LC_ALL=C javac -J-Duser.language=en NoCambia.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "NoCambia.java:6: error: local variables referenced from a lambda expression must be final or effectively final\n        return () -> ++n;\n                       ^\n1 error\n"
+    },
+    {
+      "id": "caliente",
+      "orden": "javac Caliente.java && java -Xbatch Caliente",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "recién arrancado: 16 bytes por clausura\ndespués de un rato: 0 bytes por clausura\n",
+      "errores": ""
+    },
+    {
+      "id": "con-array",
+      "orden": "javac Contador.java && java Contador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "segunda llamada: 2\n",
+      "errores": ""
+    }
+  ]
+}

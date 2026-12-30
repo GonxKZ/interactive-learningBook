@@ -1,0 +1,50 @@
+{
+  "id": "unsafe-rust/partir",
+  "huella": "c27fef2a1af5c41c345eb799f23c4a5bd00751ed72a50af08009306b80c2ecd7",
+  "huellas": {
+    "manifiesto": "42fa89289ee2b5e115d4138c0d2eb766d88b8739aef23ea5da106e9d987c604a",
+    "archivos": [
+      {
+        "nombre": "seguro.rs",
+        "huella": "09619f3a1cd4bfcb424ac3963f477c8268fe0a4da942c9ddaa9e1c3d339a306d"
+      },
+      {
+        "nombre": "partir.rs",
+        "huella": "207f488e688e4f42bf43f05eadb34beeb0ee34c70625d71f6e61711ac7906749"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:12:46.874Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "miri": "miri de rustc 1.103.0-nightly (7e1da703d 2026-12-22)",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "seguro",
+      "orden": "rustc --edition 2024 seguro.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0499]: cannot borrow `*datos` as mutable more than once at a time\n --> seguro.rs:3:32\n  |\n2 | fn parte<T>(datos: &mut [T], medio: usize) -> (&mut [T], &mut [T]) {\n  |                    - let's call the lifetime of this reference `'1`\n3 |     (&mut datos[..medio], &mut datos[medio..])\n  |     ---------------------------^^^^^----------\n  |     |     |                    |\n  |     |     |                    second mutable borrow occurs here\n  |     |     first mutable borrow occurs here\n  |     returning this value requires that `*datos` is borrowed for `'1`\n  |\n  = help: use `.split_at_mut(position)` to obtain two mutable non-overlapping sub-slices\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0499`.\n"
+    },
+    {
+      "id": "ejecutar",
+      "orden": "rustc --edition 2024 partir.rs -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[4, 7, 9, 5]\n",
+      "errores": ""
+    },
+    {
+      "id": "miri",
+      "orden": "miri partir.rs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[4, 7, 9, 5]\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "parametrizar/medir",
+  "huella": "65a63210068a6d43395956cb975aa84f246d170348a8b9bef9f20329afee48a6",
+  "huellas": {
+    "manifiesto": "790b431dcc7fe37c024402b11fe8a2d5a5d6a1b2279bce8c187e3054631c7351",
+    "archivos": [
+      {
+        "nombre": "medir.cpp",
+        "huella": "456228b7c375cc3df583ca7721259da510ce13300d29cfe9a426fa97b802bf9c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:13:33.519Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 51.88
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra medir.cpp -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "qsort       2018 ms\nstd::sort    930 ms\nproporción   2.2\n",
+      "errores": ""
+    },
+    {
+      "id": "medir-clang",
+      "orden": "clang++ -std=c++23 -O2 -Wall -Wextra medir.cpp -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "qsort       2083 ms\nstd::sort    952 ms\nproporción   2.2\n",
+      "errores": ""
+    }
+  ]
+}

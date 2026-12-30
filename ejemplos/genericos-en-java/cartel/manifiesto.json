@@ -1,0 +1,38 @@
+{
+  "id": "genericos-en-java/cartel",
+  "titulo": "Un año entre los títulos de un cartel",
+  "archivos": ["Archivo.java", "Cartel.java", "Vigilado.java", "Misma.java"],
+  "pasos": [
+    {
+      "id": "falla",
+      "titulo": "El error sale al medir",
+      "orden": "javac Archivo.java Cartel.java 2>/dev/null && java Cartel",
+      "espera": { "clase": "termina-con", "codigo": 1 }
+    },
+    {
+      "id": "bytecodes",
+      "titulo": "El bucle, en bytecodes",
+      "orden": "javap -c Cartel | sed -n '/int ancho/,/length:/p'",
+      "espera": { "clase": "exito", "salida": { "contiene": "checkcast" } }
+    },
+    {
+      "id": "misma",
+      "titulo": "Dos listas, una clase",
+      "orden": "javac Misma.java && java Misma",
+      "espera": { "clase": "exito", "salida": { "contiene": "true" } }
+    },
+    {
+      "id": "aviso",
+      "titulo": "Lo que había avisado el compilador",
+      "orden": "javac -Xlint:unchecked Archivo.java",
+      "espera": { "clase": "avisa", "diagnostico": "unchecked call to add" }
+    },
+    {
+      "id": "vigilado",
+      "titulo": "Una lista que mira lo que entra",
+      "orden": "javac Vigilado.java 2>/dev/null && java Vigilado",
+      "espera": { "clase": "termina-con", "codigo": 1 }
+    }
+  ],
+  "determinista": true
+}

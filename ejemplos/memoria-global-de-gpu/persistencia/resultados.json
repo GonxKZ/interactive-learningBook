@@ -1,0 +1,37 @@
+{
+  "id": "memoria-global-de-gpu/persistencia",
+  "huella": "b5eacf14b2a44e115b981edd10a684f0d9d2dc9e72b70a160420a959e46ce537",
+  "huellas": {
+    "manifiesto": "1d8a2ee89d9224627b28ca8bcc313566041cc4ac7b84dd07e19982dc9ecc8e04",
+    "archivos": [
+      {
+        "nombre": "ventana.cu",
+        "huella": "053df52071c093209805c0cc42898e41bbfee0eb087c1d121ca70df91ee9c506"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:51:26.963Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 60.75
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 ventana.cu -o ventana && ./ventana",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "L2 32768 KiB, se pueden apartar 22528 KiB, ventana de hasta 131068 KiB\n\ntabla     us, tal cual   us, apartada\n 4 MiB            29             17\n 8 MiB            46             19\n16 MiB            82             23\n20 MiB            97             26\n22 MiB           105             27\n24 MiB           114             38\n32 MiB           147            147\n\nreleer otros 16 MiB, con la de 20 sin apartar: 22 us\nreleer otros 16 MiB, con la de 20 apartada:    78 us\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "id": "lo-que-hace-el-compilador/areas",
+  "titulo": "Sumar las áreas de unas formas",
+  "archivos": [
+    "formas.hpp",
+    "formas.cpp",
+    "suma.hpp",
+    "suma.cpp",
+    "medir.hpp",
+    "medir.cpp",
+    "construir.sh",
+    "circulo.cpp",
+    "solo-circulos.cpp",
+    "por-tipos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "normal",
+      "titulo": "Con `-O2`",
+      "orden": "sh construir.sh g++ normal && ./normal 100 98 50 0",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "98 % de círculos: 1[123]\\.\\d"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "lto",
+      "titulo": "Con el programa entero",
+      "orden": "sh construir.sh g++ lto -flto=auto && ./lto 98",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "98 % de círculos: 1[123]\\.\\d"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "perfil",
+      "titulo": "Con el programa entero y un perfil del 98 %",
+      "orden": "sh construir.sh g++ apunta -flto=auto -fprofile-generate\n./apunta 98 > entrenamiento.txt\nsh construir.sh g++ con-perfil -flto=auto -fprofile-use && ./con-perfil 100 98 50 0",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "98 % de círculos: +[34]\\.\\d"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "bucle",
+      "titulo": "El bucle que queda",
+      "orden": "objdump -d --no-show-raw-insn --no-addresses -M intel con-perfil | c++filt |\n  sed -n '/<suma_de_areas/,/^$/p' | grep -v '^$\\|nop\\|endbr64\\|xchg' |\n  sed 's/(std::vector.*const&)//' |\n  sed -n '/movsd  xmm1,QWORD PTR \\[rdi+0x8\\]/,/jne/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "call"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "sin-lto",
+      "titulo": "Solo con el perfil",
+      "orden": "sh construir.sh g++ apunta -fprofile-generate && ./apunta 98 > entrenamiento.txt\nsh construir.sh g++ solo-perfil -fprofile-use && ./solo-perfil 98",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "98 % de círculos: 1[123]\\.\\d"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Lo que ha apuntado Clang",
+      "orden": "sh construir.sh clang++ apunta -flto=thin -fprofile-generate\nLLVM_PROFILE_FILE=areas.profraw ./apunta 98 > entrenamiento.txt\nllvm-profdata merge -o areas.profdata areas.profraw\nllvm-profdata show --function=suma_de_areas --ic-targets areas.profdata | c++filt | sed -n \"/Target Results/,/2.00/p\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "98.00%"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "clang-perfil",
+      "titulo": "Con ThinLTO y ese perfil",
+      "orden": "sh construir.sh clang++ con-clang -flto=thin -fprofile-use=areas.profdata && ./con-clang 98",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "98 % de círculos: +[34]\\.\\d"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "una-clase",
+      "titulo": "Un programa que solo tiene círculos",
+      "orden": "clang++ -std=c++23 -O2 -flto -fvisibility=hidden -fwhole-program-vtables -c circulo.cpp suma.cpp solo-circulos.cpp\nclang++ -O2 -flto -fuse-ld=lld -fwhole-program-vtables -Wl,-mllvm,-pass-remarks=wholeprogramdevirt \\\n  circulo.o suma.o solo-circulos.o -o solo-circulos 2>&1 | c++filt | grep -o \"single-impl.*area.*\"\n./solo-circulos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "devirtualized a call to Circulo::area"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "bucle-una-clase",
+      "titulo": "El bucle de ese programa",
+      "orden": "objdump -d --no-show-raw-insn --no-addresses -M intel solo-circulos | c++filt |\n  sed -n '/^<suma_de_areas/,/ret/p' | sed 's/(std::vector.*const&)//' | sed -n '/mov    rax/,/jne/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mulsd"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "por-tipos",
+      "titulo": "Un array para cada clase",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 por-tipos.cpp -o por-tipos && ./por-tipos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "50 % de círculos: +\\d\\.\\d"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "perfil",
+    "pregunta": "¿Cuánto cuesta una llamada virtual que casi siempre va al mismo sitio?",
+    "magnitud": "Ciclos por forma",
+    "unidad": "ciclos",
+    "variable": "Lo que sabe el compilador al generar el bucle",
+    "amenazas": [
+      "Se cuentan ciclos del núcleo, no segundos. La frecuencia a la que iba no cambia el resultado mientras los datos estén en la caché.",
+      "Había otros programas en marcha. Se repite cien veces y se apunta la más corta.",
+      "Las formas se han creado una detrás de otra y en orden. Repartidas por la memoria, lo más caro sería ir a buscarlas.",
+      "El perfil se ha sacado con el mismo reparto que se mide, y por eso se prueban otros tres."
+    ]
+  }
+}

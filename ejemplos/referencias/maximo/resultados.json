@@ -1,0 +1,89 @@
+{
+  "id": "referencias/maximo",
+  "huella": "18769d6b779ffc376999f4ec73132e483ff8208ab67937e2c11b28647058635e",
+  "huellas": {
+    "manifiesto": "a92dc86f35fff072eac0155c098c9e9c104dc91b9820ab38dc01389a93b395dc",
+    "archivos": [
+      {
+        "nombre": "maximo.cpp",
+        "huella": "c21619cd2a8934d0ac25a1efd06aa4940a19539ca8c2c36bddc2bcf1b1630802"
+      },
+      {
+        "nombre": "arreglado.cpp",
+        "huella": "faaac8556152c6d94768321544e69dc628ef4d668a82372cc11c01721345258a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:51:04.972Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 57.1
+  },
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "orden": "g++ -std=c++23 -Wall maximo.cpp -o maximo && ./maximo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2\n",
+      "errores": ""
+    },
+    {
+      "id": "optimizado",
+      "orden": "g++ -std=c++23 -Wall -O2 maximo.cpp -o maximo && ./maximo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0\n",
+      "errores": "In file included from /usr/include/c++/15/print:43,\n                 from maximo.cpp:2:\nIn function ‘std::string std::format(format_string<_Args ...>, _Args&& ...) [with _Args = {const int&}]’,\n    inlined from ‘void std::println(FILE*, format_string<_Args ...>, _Args&& ...) [with _Args = {const int&}]’ at /usr/include/c++/15/print:125:15,\n    inlined from ‘void std::println(format_string<_Args ...>, _Args&& ...) [with _Args = {const int&}]’ at /usr/include/c++/15/print:131:19,\n    inlined from ‘int main()’ at maximo.cpp:6:17:\n/usr/include/c++/15/format:4893:61: warning: ‘<anonymous>’ is used uninitialized [-Wuninitialized]\n 4893 |     { return std::vformat(__fmt.get(), std::make_format_args(__args...)); }\n      |                                        ~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~\nmaximo.cpp: In function ‘int main()’:\nmaximo.cpp:5:32: note: ‘<anonymous>’ was declared here\n    5 |     int const& mejor = std::max(3, 7);\n      |                        ~~~~~~~~^~~~~~\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra maximo.cpp -o maximo && ./maximo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n",
+      "errores": ""
+    },
+    {
+      "id": "con-wextra",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c maximo.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "maximo.cpp: In function ‘int main()’:\nmaximo.cpp:5:16: warning: possibly dangling reference to a temporary [-Wdangling-reference]\n    5 |     int const& mejor = std::max(3, 7);\n      |                ^~~~~\nmaximo.cpp:5:33: note: ‘const int’ temporary created here\n    5 |     int const& mejor = std::max(3, 7);\n      |                                 ^\n"
+    },
+    {
+      "id": "vigilado",
+      "orden": "g++ -std=c++23 -g -fsanitize=address maximo.cpp -o maximo && ./maximo",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "=================================================================\n==‹pid›==ERROR: AddressSanitizer: stack-use-after-scope on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x10›\nREAD of size 4 at ‹A› thread T0\n    #0 ‹B-0x1› in std::basic_format_arg<std::basic_format_context<std::__format::_Sink_iter<char>, char> >::basic_format_arg<int const>(int const&) /usr/include/c++/15/format:3984\n    #1 ‹B-0xeec› in std::__format::_Arg_value<std::basic_format_context<std::__format::_Sink_iter<char>, char> > std::__format::_Arg_store<std::basic_format_context<std::__format::_Sink_iter<char>, char>, int>::_S_make_elt<int const>(int const&) /usr/include/c++/15/format:4279\n    #2 ‹B-0x45ab› in std::__format::_Arg_store<std::basic_format_context<std::__format::_Sink_iter<char>, char>, int>::_Arg_store<int const>(int const&) /usr/include/c++/15/format:4290\n    #3 ‹B-0x45ab› in auto std::make_format_args<std::basic_format_context<std::__format::_Sink_iter<char>, char>, int const>(int const&) /usr/include/c++/15/format:4340\n    #4 ‹B-0x45ab› in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > std::format<int const&>(std::basic_format_string<char, std::type_identity<int const&>::type>, int const&) /usr/include/c++/15/format:4893\n    #5 ‹B-0x74ef› in void std::println<int const&>(_IO_FILE*, std::basic_format_string<char, std::type_identity<int const&>::type>, int const&) /usr/include/c++/15/print:125\n    #6 ‹B-0xf8bf› in void std::println<int const&>(std::basic_format_string<char, std::type_identity<int const&>::type>, int const&) /usr/include/c++/15/print:131\n    #7 ‹D› in main maximo.cpp:6\n    #8 ‹E› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #9 ‹E+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #10 ‹D-0x2b1› in _start (maximo+0x6a44) (BuildId: eed1761fe1d61038a702bf2e7224c6be5a41b94c)\n\nAddress ‹A› is located in stack of thread T0 at offset 48 in frame\n    #0 ‹D-0x1dd› in main maximo.cpp:4\n\n  This frame has 3 object(s):\n    [32, 36) '<unknown>'\n    [48, 52) '<unknown>' <== Memory access at offset 48 is inside this variable\n    [64, 80) '<unknown>'\nHINT: this may be a false positive if your program uses some custom stack unwind mechanism, swapcontext or vfork\n      (longjmp and C++ exceptions *are* supported)\nSUMMARY: AddressSanitizer: stack-use-after-scope maximo.cpp:6 in main\nShadow bytes around the buggy address:\n  ‹A-0x2b0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x230›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x1b0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x130›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0xb0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>‹A-0x30›: f1 f1 f1 f1 f8 f2[f8]f2 00 00 f3 f3 f3 f3 f3 f3\n  ‹A+0x50›: f1 f1 f1 f1 00 00 00 00 f3 f3 f3 f3 f3 f3 f3 f3\n  ‹A+0xd0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A+0x150›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A+0x1d0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A+0x250›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==‹pid›==ABORTING\n"
+    },
+    {
+      "id": "arreglado",
+      "orden": "g++ -std=c++23 -Wall -Wextra arreglado.cpp -o arreglado && ./arreglado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n",
+      "errores": ""
+    },
+    {
+      "id": "arreglado-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra arreglado.cpp -o arreglado && ./arreglado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n",
+      "errores": ""
+    }
+  ]
+}

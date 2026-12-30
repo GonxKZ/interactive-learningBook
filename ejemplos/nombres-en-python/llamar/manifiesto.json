@@ -1,0 +1,45 @@
+{
+  "id": "nombres-en-python/llamar",
+  "titulo": "Lo que puede cambiar una función",
+  "archivos": [
+    "doblar.py",
+    "tres.py",
+    "intercambiar.py"
+  ],
+  "pasos": [
+    {
+      "id": "doblar",
+      "titulo": "La misma función con un número y con una lista",
+      "orden": "python3 doblar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4 [0, 3, 0, 3]"
+        }
+      }
+    },
+    {
+      "id": "tres",
+      "titulo": "Meter, cambiar y vaciar",
+      "orden": "python3 tres.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cambiar [0, 3]\nvaciar []"
+        }
+      }
+    },
+    {
+      "id": "intercambiar",
+      "titulo": "Intercambiar dos nombres",
+      "orden": "python3 intercambiar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 2\n2 1"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

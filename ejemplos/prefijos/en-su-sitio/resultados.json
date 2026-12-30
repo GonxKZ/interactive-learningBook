@@ -1,0 +1,46 @@
+{
+  "id": "prefijos/en-su-sitio",
+  "huella": "d8fb9201c6c159fa41566413a05bb83512ab3e1a4b784dea06403e2bd9484355",
+  "huellas": {
+    "manifiesto": "df841fa85fb41773a15c9f7a0be5eddfddcb949eaa2512fbbc5cd16c4668a12c",
+    "archivos": [
+      {
+        "nombre": "en-su-sitio.cu",
+        "huella": "28b0631791b0b32aa398cafb5795c7b71f46152a2726c20ddc804fff351d80e1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:14:51.498Z",
+  "herramientas": {
+    "compute-sanitizer": "Version 2026.3.0.0 (build 38855100) (public-release)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 45.25
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 en-su-sitio.cu -o prefijos && ./prefijos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  32 hilos, un vector  :   32 bien\n  32 hilos, dos vectores:   32 bien\n1024 hilos, un vector  :  608 bien, y en el sitio 224 hay 257\n1024 hilos, dos vectores: 1024 bien\n",
+      "errores": ""
+    },
+    {
+      "id": "sanitizador",
+      "orden": "compute-sanitizer --tool racecheck ./prefijos 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "========= COMPUTE-SANITIZER\n========= Error: Race reported between Read access at con_un_vector(int *)+0xe0\n=========     and Write access at con_un_vector(int *)+0x100 [26900 hazards]\n========= \n1024 hilos, un vector  :   38 bien, y en el sitio 32 hay 39\n========= RACECHECK SUMMARY: 1 hazard displayed (1 error, 0 warnings)\n",
+      "errores": ""
+    }
+  ]
+}

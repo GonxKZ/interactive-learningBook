@@ -1,0 +1,29 @@
+{
+  "id": "historia-de-cpp/que-edicion",
+  "huella": "56519cca712ce85d835973ea1f6ac9dc747a3fe927d8baa9f32a70bf76a6444e",
+  "huellas": {
+    "manifiesto": "7503e5f7295e64a5b2af8c710fa5b214eca98dba6511bf67ad4e9e9d5223313d",
+    "archivos": [
+      {
+        "nombre": "ediciones.sh",
+        "huella": "ef0241edb5c99cb354ff67a02dcf7c394ca5035e6833a2bf67b7ee8c9aab4c8e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:52:40.837Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "numeros",
+      "orden": "bash ediciones.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                   GCC       Clang\nsin decir nada     201703L   201703L\n-std=c++98         199711L   199711L\n-std=c++11         201103L   201103L\n-std=c++14         201402L   201402L\n-std=c++17         201703L   201703L\n-std=c++20         202002L   202002L\n-std=c++23         202302L   202302L\n-std=c++26         202400L   202400L\n",
+      "errores": ""
+    }
+  ]
+}

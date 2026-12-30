@@ -1,0 +1,35 @@
+{
+  "id": "colas-de-prioridad/construir",
+  "titulo": "Hacer un montículo con números que ya están",
+  "archivos": [
+    "construir.hpp",
+    "contada.hpp",
+    "ver.cpp",
+    "contar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ver",
+      "titulo": "Quince números al revés",
+      "orden": "g++ -std=c++23 -Wall -Wextra ver.cpp -o ver && ./ver",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "11 intercambios para 15 números"
+        }
+      }
+    },
+    {
+      "id": "contar",
+      "titulo": "Mil números y un millón",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 contar.cpp -o contar && ./contar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "uno a uno        al revés  1000000          17.95          17.95"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

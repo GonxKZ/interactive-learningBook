@@ -1,0 +1,125 @@
+{
+  "id": "modelos-de-memoria-reales/maquinas",
+  "huella": "38f788ac92e9a01dbc7cd019fa7282edff2b3a24244b1353e5a3a21046afef43",
+  "huellas": {
+    "manifiesto": "b66661d60ac35bb0e2dd2e88df8a1f5397345fe912aaafb226f8f7c44d2dc186",
+    "archivos": [
+      {
+        "nombre": "prueba.py",
+        "huella": "bfe11485c6454aeede14d8f65cb0fe01ed7c22b49e7f057516b9231b542241d4"
+      },
+      {
+        "nombre": "tso.py",
+        "huella": "6c5f8e3ea318a4f47ea93862c5494bfdc2db74e868f5e073c65f4aca259128df"
+      },
+      {
+        "nombre": "flechas.py",
+        "huella": "b9be31a4fc6f072972d4574b6751de8a15544dd35fbb05e88220b69c330b1779"
+      },
+      {
+        "nombre": "propaga.py",
+        "huella": "e4076f9eaefee6d468297f7734db4e7d4493261d504a68b00202ec6623742220"
+      },
+      {
+        "nombre": "compara.py",
+        "huella": "e83847aefa05ab7c6621e3cababe9e6c112580383ddbb1df94ee233a9bbf4ce6"
+      },
+      {
+        "nombre": "pruebas.txt",
+        "huella": "76264d8ee7d7a7034119078750636ad5ce4ddcb45969b9060dde1248057b8bc2"
+      },
+      {
+        "nombre": "con-xchg.txt",
+        "huella": "22c11b4c3f3dc9a270aebb3110c8d4ee123314c22ddd1906dc81209a404dec54"
+      },
+      {
+        "nombre": "pruebas-arm.txt",
+        "huella": "366f7a3d96b9a4db9d0f68c63b7144b30d64d796a64d7e7c65a3bcb9646f924d"
+      },
+      {
+        "nombre": "dependencias.txt",
+        "huella": "43395b8bb4cc42d7285b29fc959fca7c5f0826c4cdae953d8684b2879f7b8cb1"
+      },
+      {
+        "nombre": "pruebas-power.txt",
+        "huella": "1d4eb464f1495086d08ec66dd7da4dc851476ae6aff79a71c0dc86478b19e632"
+      },
+      {
+        "nombre": "quien-espera.txt",
+        "huella": "84de2264ad204a3cc58836f470d70b5eb40d2f44c49ab0dc2457045b5b11d4ee"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:31:30.777Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "tso",
+      "orden": "python3 -B tso.py pruebas.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                se busca              ¿sale?  finales  situaciones\nbanderas        r1=0 r2=0             sí            4           34\nbanderas+vallas r1=0 r2=0             no            3           31\naviso           r1=1 r2=0             no            3           23\ndel-futuro      r1=1 r2=1             no            3           22\ntestigos        r1=1 r2=0 r3=1 r4=0   no           15          164\nn6              r1=1 r2=0 x=1         sí            5           54\n",
+      "errores": ""
+    },
+    {
+      "id": "con-xchg",
+      "orden": "python3 -B tso.py con-xchg.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                se busca              ¿sale?  finales  situaciones\nal escribir     r1=0 r2=0             no            3           13\nen la pila      r1=0 r2=0             no            3           31\nen un hilo solo r1=0 r2=0             sí            4           22\n",
+      "errores": ""
+    },
+    {
+      "id": "flechas",
+      "orden": "python3 -B flechas.py pruebas.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                        se busca               en una fila         x86         Arm\nbanderas                r1=0 r2=0                       no          sí          sí\nbanderas+vallas         r1=0 r2=0                       no          no          no\naviso                   r1=1 r2=0                       no          no          sí\ndel-futuro              r1=1 r2=1                       no          no          sí\ntestigos                r1=1 r2=0 r3=1 r4=0             no          no          sí\nn6                      r1=1 r2=0 x=1                   no          sí          sí\n",
+      "errores": ""
+    },
+    {
+      "id": "compara",
+      "orden": "python3 -B compara.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pruebas con los mismos finales en las dos: 1000 de 1000\ncon alguno que no cabe en una fila: 33\n",
+      "errores": ""
+    },
+    {
+      "id": "arm",
+      "orden": "python3 -B flechas.py pruebas-arm.txt Arm",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                        se busca                       Arm\naviso, dmb y dmb        r1=1 r2=0                       no\naviso, stlr y ldar      r1=1 r2=0                       no\naviso, solo stlr        r1=1 r2=0                       sí\nbanderas, stlr y ldar   r1=0 r2=0                       no\nbanderas, stlr y ldapr  r1=0 r2=0                       sí\ntestigos, ldar          r1=1 r2=0 r3=1 r4=0             no\n",
+      "errores": ""
+    },
+    {
+      "id": "dependencias",
+      "orden": "python3 -B flechas.py dependencias.txt Arm",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                        se busca                       Arm\ndirección               r1=1 r2=0                       no\nun if, y se lee         r1=1 r2=0                       sí\nun if, y se escribe     r1=1 r2=1                       no\ntestigos, dirección     r1=1 r2=0 r3=1 r4=0             no\n",
+      "errores": ""
+    },
+    {
+      "id": "power",
+      "orden": "python3 -B propaga.py pruebas-power.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                    se busca               uno a uno  a la vez\ntestigos            r1=1 r2=0 r3=1 r4=0           sí        no\ntestigos+lwsync     r1=1 r2=0 r3=1 r4=0           sí        no\ntestigos+sync       r1=1 r2=0 r3=1 r4=0           no        no\nde oídas            r1=1 r2=1 r3=0                sí        no\nde oídas+lwsync     r1=1 r2=1 r3=0                no        no\nbanderas+lwsync     r1=0 r2=0                     sí        sí\nbanderas+sync       r1=0 r2=0                     no        no\n",
+      "errores": ""
+    },
+    {
+      "id": "quien-espera",
+      "orden": "python3 -B propaga.py quien-espera.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                    se busca               uno a uno  a la vez\nal que lo cuenta    r1=1 r2=1 r3=0                no        no\nal que lo oye       r1=1 r2=1 r3=0                sí        no\n",
+      "errores": ""
+    }
+  ]
+}

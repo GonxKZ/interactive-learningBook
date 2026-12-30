@@ -1,0 +1,59 @@
+{
+  "id": "deduccion-con-auto/cuatro",
+  "huella": "5b2255738e2f76d219968afcde0f0c1036420266df22e6f76f77a8410a8272d9",
+  "huellas": {
+    "manifiesto": "53ec070c40afdc9bf691c15ce8e7fa3fff17f100cd1b5849de1d363e30361f5a",
+    "archivos": [
+      {
+        "nombre": "partida.cpp",
+        "huella": "dc1d697627005fc880a6f26f901026fe1d2344f8a9f994ffece58b4e7d2cd04d"
+      },
+      {
+        "nombre": "cambiar.sh",
+        "huella": "96ce927cf9e1ccde986af2373d4cc4e33421781d5f15ff8ff54a051466d7f31e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:42:15.948Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "partida",
+      "orden": "g++ -std=c++23 -Wall -Wextra partida.cpp -o partida && ./partida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8 casillas, 1 jugador, turno 1, fondo d01c1c\n",
+      "errores": ""
+    },
+    {
+      "id": "partida-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra partida.cpp -o partida && ./partida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8 casillas, 1 jugador, turno 1, fondo d01c1c\n",
+      "errores": ""
+    },
+    {
+      "id": "cambiar",
+      "orden": "COMPILADOR=g++ bash cambiar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "            const       constexpr   constinit   consteval   \ncasillas    sí          sí          no          no          \nturnos      no          no          sí          no          \ncolor       sí          sí          no          sí          \njugadores   sí          no          no          no          \n",
+      "errores": ""
+    },
+    {
+      "id": "cambiar-clang",
+      "orden": "COMPILADOR=clang++ bash cambiar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "            const       constexpr   constinit   consteval   \ncasillas    sí          sí          no          no          \nturnos      no          no          sí          no          \ncolor       sí          sí          no          sí          \njugadores   sí          no          no          no          \n",
+      "errores": ""
+    }
+  ]
+}

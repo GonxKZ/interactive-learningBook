@@ -1,0 +1,112 @@
+{
+  "id": "dividir-un-sistema/kwic",
+  "titulo": "El mismo índice, partido de dos maneras",
+  "archivos": [
+    "titulos.txt",
+    "pasos/comun.hpp",
+    "pasos/entrada.cpp",
+    "pasos/giros.cpp",
+    "pasos/orden.cpp",
+    "pasos/salida.cpp",
+    "pasos/principal.cpp",
+    "decisiones/lineas.hpp",
+    "decisiones/lineas.cpp",
+    "decisiones/giros.hpp",
+    "decisiones/giros.cpp",
+    "decisiones/orden.hpp",
+    "decisiones/orden.cpp",
+    "decisiones/entrada.hpp",
+    "decisiones/entrada.cpp",
+    "decisiones/salida.hpp",
+    "decisiones/salida.cpp",
+    "decisiones/principal.cpp",
+    "cambios/entrada/pasos/entrada.cpp",
+    "cambios/entrada/decisiones/entrada.cpp",
+    "cambios/letras/pasos/comun.hpp",
+    "cambios/letras/pasos/entrada.cpp",
+    "cambios/letras/pasos/orden.cpp",
+    "cambios/letras/pasos/salida.cpp",
+    "cambios/letras/decisiones/lineas.cpp",
+    "cambios/letras/decisiones/lineas.hpp",
+    "cambios/giros/pasos/comun.hpp",
+    "cambios/giros/pasos/giros.cpp",
+    "cambios/giros/pasos/orden.cpp",
+    "cambios/giros/pasos/salida.cpp",
+    "cambios/giros/decisiones/giros.cpp",
+    "cambios/giros/decisiones/giros.hpp",
+    "cambios/orden/pasos/comun.hpp",
+    "cambios/orden/pasos/orden.cpp",
+    "cambios/orden/pasos/salida.cpp",
+    "cambios/orden/decisiones/orden.cpp",
+    "cambios/orden/decisiones/orden.hpp",
+    "cambios/casillas/decisiones/lineas.cpp",
+    "cambios/casillas/decisiones/lineas.hpp",
+    "cambios/vacias/decisiones/giros.cpp",
+    "cambios/vacias/pasos/giros.cpp",
+    "titulos-seguidos.txt",
+    "comparar.sh",
+    "generar.py",
+    "llamadas.py",
+    "precio.sh",
+    "vacias.sh"
+  ],
+  "pasos": [
+    {
+      "id": "indice",
+      "titulo": "Hacer el índice de tres títulos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror pasos/*.cpp -o por-pasos && ./por-pasos < titulos.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "memoria del reloj la"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "comparar",
+      "titulo": "Hacer cuatro cambios en las dos divisiones",
+      "orden": "bash comparar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "orden"
+        }
+      },
+      "limites": {
+        "segundos": 900
+      }
+    },
+    {
+      "id": "precio",
+      "titulo": "Contar instrucciones y llamadas",
+      "orden": "bash precio.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con -flto"
+        }
+      },
+      "limites": {
+        "segundos": 900
+      }
+    },
+    {
+      "id": "vacias",
+      "titulo": "Dejar fuera las palabras vacías",
+      "orden": "bash vacias.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "memoria del reloj la"
+        }
+      },
+      "limites": {
+        "segundos": 900
+      }
+    }
+  ],
+  "determinista": true
+}

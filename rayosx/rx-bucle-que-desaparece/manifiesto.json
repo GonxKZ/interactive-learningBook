@@ -1,0 +1,32 @@
+{
+  "id": "rx-bucle-que-desaparece",
+  "titulo": "Esperar una bandera que otro hilo levanta",
+  "archivo": "recoge.cpp",
+  "capas": [
+    {
+      "id": "gcc-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -fno-pic -fcf-protection=none -masm=intel"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "while (!listo) {}",
+      "texto": "No hay ninguna instrucción que salga de esta línea. `listo` no se lee ni una vez."
+    },
+    {
+      "capa": "gcc-o2",
+      "de": "int recoge() {",
+      "contiene": "_Z6recogev:",
+      "texto": "Entre este nombre y el `ret` hay una sola instrucción, la que lee `dato`."
+    },
+    {
+      "capa": "gcc-o2",
+      "de": "while (!avisado.load(std::memory_order_relaxed)) {}",
+      "contiene": "movzx\teax, BYTE PTR avisado[rip]",
+      "texto": "Aquí el bucle sigue entero. Lee la bandera, mira si es cero y vuelve."
+    }
+  ]
+}

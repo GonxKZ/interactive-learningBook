@@ -1,0 +1,57 @@
+{
+  "id": "prestamos/pinchar",
+  "huella": "feb4d5ec904da636381f7bd59536214c57add69156052fa6b77b49e74a518e70",
+  "huellas": {
+    "manifiesto": "3cecf09952ba51347d85e8a3e696e26f6d51f57cfac48fbfe1946d1e7956cf23",
+    "archivos": [
+      {
+        "nombre": "pinchar.cpp",
+        "huella": "a365c562c01513e48b921f8ca597398bf2aa0d75ac9d474e0fc00e32541656ca"
+      },
+      {
+        "nombre": "pinchar.rs",
+        "huella": "fb00618525bdedb42d5c7b8fa34ec989f32f31a287137481880229d46a474ef9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:34:42.133Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 42.35
+  },
+  "pasos": [
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra pinchar.cpp -o pinchar && ./pinchar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-90692342\n",
+      "errores": ""
+    },
+    {
+      "id": "vigilado",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address pinchar.cpp -o pinchar && ./pinchar",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "=================================================================\n==‹pid›==ERROR: AddressSanitizer: heap-use-after-free on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x10›\nREAD of size 4 at ‹A› thread T0\n    #0 ‹B-0x1› in main pinchar.cpp:8\n    #1 ‹D› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #2 ‹D+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #3 ‹B-0x278› in _start (pinchar+0x2344) (BuildId: 36f8c2b8c3a80a1f7751efdcca8d6e28ad4b5f93)\n\n‹A› is located 0 bytes inside of 12-byte region [‹A›,‹A+0xc›)\nfreed by thread T0 here:\n    #0 ‹E› in operator delete(void*, unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:190\n    #1 ‹B+0x2c56› in std::__new_allocator<int>::deallocate(int*, unsigned long) /usr/include/c++/15/bits/new_allocator.h:172\n    #2 ‹B+0x126e› in std::allocator<int>::deallocate(int*, unsigned long) /usr/include/c++/15/bits/allocator.h:215\n    #3 ‹B+0x126e› in std::allocator_traits<std::allocator<int> >::deallocate(std::allocator<int>&, int*, unsigned long) /usr/include/c++/15/bits/alloc_traits.h:649\n    #4 ‹B+0x126e› in std::_Vector_base<int, std::allocator<int> >::_M_deallocate(int*, unsigned long) /usr/include/c++/15/bits/stl_vector.h:396\n    #5 ‹B+0x29fc› in std::vector<int, std::allocator<int> >::_Guard_alloc::~_Guard_alloc() /usr/include/c++/15/bits/stl_vector.h:1883\n    #6 ‹B+0x22d0› in void std::vector<int, std::allocator<int> >::_M_realloc_append<int>(int&&) /usr/include/c++/15/bits/vector.tcc:640\n    #7 ‹B+0x1634› in int& std::vector<int, std::allocator<int> >::emplace_back<int>(int&&) /usr/include/c++/15/bits/vector.tcc:123\n    #8 ‹B+0x11ee› in std::vector<int, std::allocator<int> >::push_back(int&&) /usr/include/c++/15/bits/stl_vector.h:1434\n    #9 ‹B-0x4c› in main pinchar.cpp:7\n    #10 ‹D› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #11 ‹D+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #12 ‹B-0x278› in _start (pinchar+0x2344) (BuildId: 36f8c2b8c3a80a1f7751efdcca8d6e28ad4b5f93)\n\npreviously allocated by thread T0 here:\n    #0 ‹E-0x1160› in operator new(unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:109\n    #1 ‹B+0x1119› in std::__new_allocator<int>::allocate(unsigned long, void const*) /usr/include/c++/15/bits/new_allocator.h:151\n    #2 ‹B+0xd02› in std::allocator<int>::allocate(unsigned long) /usr/include/c++/15/bits/allocator.h:203\n    #3 ‹B+0xd02› in std::allocator_traits<std::allocator<int> >::allocate(std::allocator<int>&, unsigned long) /usr/include/c++/15/bits/alloc_traits.h:614\n    #4 ‹B+0xd02› in std::_Vector_base<int, std::allocator<int> >::_M_allocate(unsigned long) /usr/include/c++/15/bits/stl_vector.h:387\n    #5 ‹B+0x5fd› in void std::vector<int, std::allocator<int> >::_M_range_initialize_n<int const*, int const*>(int const*, int const*, unsigned long) /usr/include/c++/15/bits/stl_vector.h:1985\n    #6 ‹B+0x29c› in std::vector<int, std::allocator<int> >::vector(std::initializer_list<int>, std::allocator<int> const&) /usr/include/c++/15/bits/stl_vector.h:712\n    #7 ‹B-0xd0› in main pinchar.cpp:5\n    #8 ‹D› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #9 ‹D+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #10 ‹B-0x278› in _start (pinchar+0x2344) (BuildId: 36f8c2b8c3a80a1f7751efdcca8d6e28ad4b5f93)\n\nSUMMARY: AddressSanitizer: heap-use-after-free pinchar.cpp:8 in main\nShadow bytes around the buggy address:\n  ‹A-0x290›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x210›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x190›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x110›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x90›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>‹A-0x10›: fa fa[fd]fd fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x70›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0xf0›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x170›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x1f0›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x270›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==‹pid›==ABORTING\n"
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 pinchar.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0502]: cannot borrow `notas` as mutable because it is also borrowed as immutable\n --> pinchar.rs:4:5\n  |\n3 |     let primera = &notas[0];\n  |                    ----- immutable borrow occurs here\n4 |     notas.push(10);\n  |     ^^^^^^^^^^^^^^ mutable borrow occurs here\n5 |     println!(\"{primera}\");\n  |                ------- immutable borrow later used here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0502`.\n"
+    }
+  ]
+}

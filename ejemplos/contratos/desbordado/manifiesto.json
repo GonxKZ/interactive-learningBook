@@ -1,0 +1,21 @@
+{
+  "id": "contratos/desbordado",
+  "titulo": "Un predicado con comportamiento indefinido",
+  "archivos": [
+    "recargo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "codigo",
+      "titulo": "El código de las dos",
+      "orden": "g++ -std=c++23 -fcontracts -O2 -fcf-protection=none -fno-stack-protector -c recargo.cpp && objdump -d -M intel --no-show-raw-insn -r -C recargo.o | sed -n '/<mitad(int)>:/,/^Dis/p' | grep -vE 'nop|^$|^Dis' | sed -E ':a; N; $!ba; s/jg +[^\\n]*\\n[^\\n]*PC32\\t[^\\n]*/jg     avisar/g'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mitad_bien"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,30 @@
+{
+  "id": "categorias-de-valor/izquierda",
+  "titulo": "A los dos lados del igual",
+  "archivos": [
+    "izquierda.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "constante",
+      "titulo": "Asignar a una constante",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -DCONSTANTE -c izquierda.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "assignment of read-only variable"
+      }
+    },
+    {
+      "id": "temporal",
+      "titulo": "Asignar a un temporal",
+      "orden": "g++ -std=c++23 -Wall -Wextra izquierda.cpp -o izquierda && ./izquierda",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tope sigue en 10"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

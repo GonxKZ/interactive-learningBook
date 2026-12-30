@@ -1,0 +1,44 @@
+{
+  "id": "limites-del-recolector/finalizar",
+  "titulo": "Lo que se hace al final",
+  "archivos": [
+    "Vuelve.java",
+    "Limpia.java"
+  ],
+  "pasos": [
+    {
+      "id": "vuelve",
+      "titulo": "Un objeto que vuelve",
+      "orden": "javac -Xlint:-removal Vuelve.java 2> n; java Vuelve",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "después de la segunda: no está"
+        }
+      }
+    },
+    {
+      "id": "apagado",
+      "titulo": "Con la finalización apagada",
+      "orden": "javac -Xlint:-removal Vuelve.java 2> n; java --finalization=disabled Vuelve",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "después de la primera: no está"
+        }
+      }
+    },
+    {
+      "id": "limpia",
+      "titulo": "Con un `Cleaner`",
+      "orden": "javac Limpia.java && java Limpia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se cierra b"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

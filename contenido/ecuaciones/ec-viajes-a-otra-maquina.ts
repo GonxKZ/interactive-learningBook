@@ -1,0 +1,83 @@
+import type { Ecuacion } from '#dominio/explicaciones/ecuacion.ts';
+
+const ecuacion: Ecuacion = {
+  id: 'ec-viajes-a-otra-maquina',
+  titulo: 'Lo que se tarda en pedir cosas a otro ordenador',
+  tex: 'T = v \\cdot r + n \\cdot s',
+  seLee: 'Los viajes por lo que tarda cada uno, más las cosas pedidas por lo que cuesta mandar cada una.',
+  simbolos: [
+    {
+      id: 'v',
+      tex: 'v',
+      nombre: 'los viajes',
+      seLee: 'uve',
+      queEs: 'Cuántas veces se pregunta y se espera la respuesta.',
+      unidad: null,
+      minimo: 1,
+      maximo: 1000,
+      paso: 1,
+      inicial: 201,
+      escala: 'logaritmica',
+    },
+    {
+      id: 'r',
+      tex: 'r',
+      nombre: 'ir y volver',
+      seLee: 'erre',
+      queEs: 'Lo que pasa desde que se pregunta hasta que llega la respuesta, aunque sea muy corta.',
+      unidad: 'ms',
+      minimo: 0.1,
+      maximo: 300,
+      paso: 0.1,
+      inicial: 30,
+      escala: 'logaritmica',
+    },
+    {
+      id: 'n',
+      tex: 'n',
+      nombre: 'las cosas que se piden',
+      seLee: 'ene',
+      queEs: 'Las mismas, se pidan juntas o de una en una.',
+      unidad: null,
+      minimo: 1,
+      maximo: 10_000,
+      paso: 1,
+      inicial: 200,
+      escala: 'logaritmica',
+    },
+    {
+      id: 's',
+      tex: 's',
+      nombre: 'mandar una',
+      seLee: 'ese',
+      queEs: 'Lo que tarda en pasar por el cable, sin contar el viaje.',
+      unidad: 'ms',
+      minimo: 0.001,
+      maximo: 1,
+      paso: 0.001,
+      inicial: 0.01,
+      escala: 'logaritmica',
+    },
+  ],
+  resultado: {
+    tex: 'T',
+    nombre: 'lo que se espera',
+    seLee: 'te',
+    unidad: 'ms',
+    queEs: 'Desde que se pide la primera hasta que se tienen todas.',
+    escala: 'logaritmica',
+  },
+  calcular: ({ v = 201, r = 30, n = 200, s = 0.01 }) => v * r + n * s,
+  ejemplo: {
+    valores: { v: 201, r: 30, n: 200, s: 0.01 },
+    desarrollo: ['201 · 30 + 200 · 0,01', '6030 + 2', '6032 ms'],
+  },
+  limites:
+    'Supone que no se pregunta nada más hasta tener la respuesta anterior. Si se mandan varias preguntas seguidas, los viajes se solapan y se espera menos. No cuenta los mensajes que se pierden.',
+  cita: {
+    recurso: '16_pap_1994_waldo_wyant_wollrath_kendall_note_distributed_computing',
+    lugar: '§4.1, p. 5',
+  },
+};
+
+export default ecuacion;

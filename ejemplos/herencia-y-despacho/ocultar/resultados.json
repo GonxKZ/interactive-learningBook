@@ -1,0 +1,41 @@
+{
+  "id": "herencia-y-despacho/ocultar",
+  "huella": "4f6ca43ef3cef028e51743645a94bc26aacb05d9a081b68f294c4af22314c18a",
+  "huellas": {
+    "manifiesto": "d23c7fb47df52205fab87e50affc05d29d540ae129dde13c5ccc81111fc238ef",
+    "archivos": [
+      {
+        "nombre": "ocultar.cpp",
+        "huella": "c9f70ef0029148034fe1c3ae26a320d52d83a2cee968c25b992099851cf8e36e"
+      },
+      {
+        "nombre": "recuperar.cpp",
+        "huella": "959c4371fc54ae20f85fd9a781184d3c14e1cd6d69d5241b434f9ada1211a7ba"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:22:49.089Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ocultar",
+      "orden": "g++ -std=c++23 -Wall -Wextra ocultar.cpp -o ocultar && ./ocultar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Numero, a escala 3\n",
+      "errores": ""
+    },
+    {
+      "id": "recuperar",
+      "orden": "g++ -std=c++23 -Wall -Wextra recuperar.cpp -o recuperar && ./recuperar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Nodo, 3 veces\n",
+      "errores": ""
+    }
+  ]
+}

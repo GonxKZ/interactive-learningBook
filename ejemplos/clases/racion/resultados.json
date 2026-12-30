@@ -1,0 +1,59 @@
+{
+  "id": "clases/racion",
+  "huella": "8aa6498f6d0714fa8447371f726128ca84761fc3a281175a5972801401b2dcf5",
+  "huellas": {
+    "manifiesto": "01eea8d79bc1cb1961bd2226125161b3ccd36cca03d3b3884fb03a45f5eff3df",
+    "archivos": [
+      {
+        "nombre": "racion.cpp",
+        "huella": "9aaf27dab441e7e33b78a33d2ff914f2b9181f02e1821edc50f6c66db26d6be7"
+      },
+      {
+        "nombre": "racion.c",
+        "huella": "e34577940a2e369b30a454c2c315eb61b078da27d7e697424d0414d1182d0754"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:56:30.402Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "bytes",
+      "orden": "g++ -std=c++23 -g -O2 -c racion.cpp && pahole -C Racion --suppress_force_paddings racion.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "class Racion {\npublic:\n\n\tvoid Racion(class Racion *, class Fraccion, int);\n\n\tvoid servir(class Racion *);\n\n\tbool servida(const class Racion  *);\n\n\textern int                        creadas_;\n\n\tclass Fraccion            parte_;                /*     0     8 */\n\tint                        gramos_;              /*     8     4 */\n\tbool                       servida_;             /*    12     1 */\n\n\t/* size: 16, cachelines: 1, members: 3 */\n\t/* padding: 3 */\n\t/* last cacheline: 16 bytes */\n};\n\n",
+      "errores": ""
+    },
+    {
+      "id": "en-cpp",
+      "orden": "g++ -std=c++23 -O2 -fcf-protection=none -c racion.cpp && objdump -d --no-show-raw-insn -M att,suffix -j .text racion.o | grep -E '>:|%|ret'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <_ZN6Racion6servirEv>:\n   0:\tmovb   $0x1,0xc(%rdi)\n   4:\tretq\n   6:\tcs nopw 0x0(%rax,%rax,1)\n0000000000000010 <_ZNK6Racion7servidaEv>:\n  10:\tmovzbl 0xc(%rdi),%eax\n  14:\tretq\n",
+      "errores": ""
+    },
+    {
+      "id": "en-c",
+      "orden": "gcc -std=c23 -O2 -fcf-protection=none -c racion.c && objdump -d --no-show-raw-insn -M att,suffix -j .text racion.o | grep -E '>:|%|ret'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <racion_servir>:\n   0:\tmovb   $0x1,0xc(%rdi)\n   4:\tretq\n   5:\tdata16 cs nopw 0x0(%rax,%rax,1)\n0000000000000010 <racion_servida>:\n  10:\tmovzbl 0xc(%rdi),%eax\n  14:\tretq\n",
+      "errores": ""
+    },
+    {
+      "id": "donde",
+      "orden": "g++ -std=c++23 -O2 -c racion.cpp && objdump -tC racion.o | grep -E 'creadas_|comida|servi'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 l     F .text.startup\t000000000000002b _GLOBAL__sub_I__ZN6Racion6servirEv\n0000000000000000 g     F .text\t0000000000000009 Racion::servir()\n0000000000000010 g     F .text\t0000000000000009 Racion::servida() const\n0000000000000000 u     O .bss._ZN6Racion8creadas_E\t0000000000000004 Racion::creadas_\n0000000000000000 g     O .bss\t0000000000000010 comida\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "algoritmos-de-cadenas/varios",
+  "titulo": "Muchas palabras a la vez",
+  "archivos": [
+    "aho_corasick.hpp",
+    "articulo.cpp",
+    "medir.cpp",
+    "reloj.hpp",
+    "libro.txt"
+  ],
+  "pasos": [
+    {
+      "id": "articulo",
+      "titulo": "Las cuatro palabras del artículo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 articulo.cpp -o articulo && ./articulo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "14 nodos sin contar la raíz"
+        }
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "Una a una o todas juntas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 medir.cpp -o medir && ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": " 1000 +3845 +\\d{3,4}\\.\\d +[1-3]\\d\\.\\d +4460"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

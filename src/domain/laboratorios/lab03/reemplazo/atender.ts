@@ -60,10 +60,16 @@ export const tieneCopia = ({ disco, configuracion }: EstadoDeReemplazo, clave: s
   disco[clave] !== undefined || configuracion.primeraVez === 'disco';
 
 /** Saca una página de su marco: si está sucia la escribe en el disco, y si está limpia la tira. */
-function soltar(estado: EstadoDeReemplazo, indice: number, marco: Marco): Paso {
+function soltar(antes: EstadoDeReemplazo, indice: number, marco: Marco): Paso {
   const clave = claveDePagina(marco);
-  const pagina = nombrar(estado, marco);
-  const marcos = conMarco(estado.marcos, indice, null);
+  const pagina = nombrar(antes, marco);
+  const marcos = conMarco(antes.marcos, indice, null);
+  const estado: EstadoDeReemplazo = {
+    ...antes,
+    estancias: antes.estancias.map((una) =>
+      una.marco === indice && una.hasta === null ? { ...una, hasta: antes.instante } : una,
+    ),
+  };
   const { cuentas, configuracion } = estado;
   if (marco.sucia && configuracion.escribirSucias) {
     return {
@@ -422,6 +428,16 @@ export function cargar(estado: EstadoDeReemplazo): Paso {
   const cargado: EstadoDeReemplazo = {
     ...estado,
     marcos: conMarco(estado.marcos, indice, marco),
+    estancias: [
+      ...estado.estancias,
+      {
+        proceso: peticion.proceso,
+        pagina: peticion.pagina,
+        marco: indice,
+        desde: fallo.instante,
+        hasta: null,
+      },
+    ],
     escrituras: peticion.escritura ? sumarEscritura(estado.escrituras, clave) : estado.escrituras,
     manecilla:
       esReloj(configuracion.politica) && fallo.expulsada !== null

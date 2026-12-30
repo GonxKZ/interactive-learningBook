@@ -1,0 +1,16 @@
+--- interprete.ts
++++ copia.ts
+@@ -80,3 +80,3 @@
+     case 'funcion':
+-      return { clase: 'clausura', codigo: e, entorno };
++      return { clase: 'clausura', codigo: e, entorno: copia(entorno) };
+     case 'llamada': {
+@@ -205,2 +205,8 @@
+ 
++function copia(entorno: Entorno | null): Entorno | null {
++  if (entorno === null) return null;
++  const { nombre, celda, fuera } = entorno;
++  return { nombre, celda: { valor: celda.valor }, fuera: copia(fuera) };
++}
++
+ function comoEntero(valor: Valor): bigint {

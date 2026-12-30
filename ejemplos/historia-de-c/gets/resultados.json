@@ -1,0 +1,61 @@
+{
+  "id": "historia-de-c/gets",
+  "huella": "d3912262f9fa8d2e650ec10099968d9fffdcfd9eae58ecc7898f144383214438",
+  "huellas": {
+    "manifiesto": "fde6499bef84fe632c2087ecfbc6f41c5c976a5e986108bc37796d9990546c9c",
+    "archivos": [
+      {
+        "nombre": "saluda.c",
+        "huella": "bdaef909a775a536d2146a791e385013c8c0263feac9406f1e7dcce1c4b3521f"
+      },
+      {
+        "nombre": "corto.txt",
+        "huella": "8c60ecb2e1a61c2318f03482b80f42c930f0234fbc224565db593fbb154889ea"
+      },
+      {
+        "nombre": "largo.txt",
+        "huella": "189dc148b31004ffee2e7177cf235bf86c1713fdd128e7c66a8c2a8e608cf938"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:39:50.089Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "c99",
+      "orden": "gcc -std=c99 saluda.c -o saluda",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "saluda.c: In function ‘main’:\nsaluda.c:5:5: warning: ‘gets’ is deprecated [-Wdeprecated-declarations]\n    5 |     gets(nombre);\n      |     ^~~~\nIn file included from saluda.c:1:\n/usr/include/stdio.h:671:14: note: declared here\n  671 | extern char *gets (char *__s) __wur __attribute_deprecated__;\n      |              ^~~~\n/usr/bin/x86_64-linux-gnu-ld.bfd: ‹temporal 1›.o: in function `main':\nsaluda.c:(.text+0x23): warning: the `gets' function is dangerous and should not be used.\n"
+    },
+    {
+      "id": "corto",
+      "orden": "./saluda < corto.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola, Ana\n",
+      "errores": ""
+    },
+    {
+      "id": "largo",
+      "orden": "exec ./saluda < largo.txt",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "*** stack smashing detected ***: terminated\n"
+    },
+    {
+      "id": "c11",
+      "orden": "gcc -std=c11 saluda.c -o saluda",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "saluda.c: In function ‘main’:\nsaluda.c:5:5: error: implicit declaration of function ‘gets’; did you mean ‘fgets’? [-Wimplicit-function-declaration]\n    5 |     gets(nombre);\n      |     ^~~~\n      |     fgets\n"
+    }
+  ]
+}

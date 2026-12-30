@@ -1,0 +1,62 @@
+{
+  "id": "funciones/puntero-a-miembro",
+  "huella": "5cadc5bea180e867b81556109064e4cf606404e3e6f5a8409ae06d9b0aa7374b",
+  "huellas": {
+    "manifiesto": "eba5b0ae247dbc949c3b75330ddcdabceaadc3840e1275ab504cdf2dba654241",
+    "archivos": [
+      {
+        "nombre": "girar.cpp",
+        "huella": "730731bfec465424be6aa3f85112cb613a6cad6f7c9d66b930b95d07979eee03"
+      },
+      {
+        "nombre": "palabras.cpp",
+        "huella": "34edc89c70789f1a15992063dde01b309156054a6a45031cf7231f407b77999f"
+      },
+      {
+        "nombre": "sin-parentesis.cpp",
+        "huella": "1a067bfe80c32291ec3b856728032525a788114f1c109051b5f6ce210692ea05"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:19:47.660Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "girar",
+      "orden": "g++ -std=c++23 -Wall -Wextra girar.cpp -o p && ./p && clang++ -std=c++23 -Wall -Wextra girar.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n-7\n8 16\n7\n-7\n8 16\n",
+      "errores": ""
+    },
+    {
+      "id": "palabras",
+      "orden": "g++ -std=c++23 -Wall -Wextra palabras.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "girar    ptr = dirección  adj = 0\npintar   ptr = 17         adj = 0\nmover    ptr = 25         adj = 0\nsonar    ptr = dirección  adj = 8\n",
+      "errores": ""
+    },
+    {
+      "id": "palabras-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra palabras.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "girar    ptr = dirección  adj = 0\npintar   ptr = 17         adj = 0\nmover    ptr = 25         adj = 0\nsonar    ptr = dirección  adj = 8\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-parentesis",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c sin-parentesis.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-parentesis.cpp:8:25: error: called object type 'int (Motor::*)(double) const' is not a function or function pointer\n    8 |     return motor.*metodo(3.5);\n      |                   ~~~~~~^\n1 error generated.\n"
+    }
+  ]
+}

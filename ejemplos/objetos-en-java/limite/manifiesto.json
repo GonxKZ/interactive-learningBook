@@ -1,0 +1,10 @@
+{
+  "id": "objetos-en-java/limite",
+  "titulo": "Cómo se guardan las referencias según el montón",
+  "archivos": ["modo.sh"],
+  "pasos": [
+    { "id": "modos", "titulo": "Con montones de cinco tamaños", "orden": "bash modo.sh", "espera": { "clase": "exito", "salida": { "contiene": "Zero based" } } },
+    { "id": "alineacion", "titulo": "33 GB con los objetos de 16 en 16", "orden": "java -Xmx33g -XX:ObjectAlignmentInBytes=16 -Xlog:gc+heap+coops=debug -version 2>&1 | grep -o 'Compressed Oops mode.*'", "espera": { "clase": "exito", "salida": { "contiene": "Oop shift amount: 4" } } }
+  ],
+  "determinista": true
+}

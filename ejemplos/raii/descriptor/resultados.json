@@ -1,0 +1,33 @@
+{
+  "id": "raii/descriptor",
+  "huella": "39665588373aa64b46dff565e4b60c72fef3717e587fc21f12d2b2304ed90700",
+  "huellas": {
+    "manifiesto": "c8697d6c63b4b99d9035e078fb088df7d17330c0d94ed7a449ad031f15fc73e1",
+    "archivos": [
+      {
+        "nombre": "descriptor.hpp",
+        "huella": "81e8ebc5b4364c20f725ed906842f732a3b2d6419bc5cafc10568afc84f077d2"
+      },
+      {
+        "nombre": "leer.cpp",
+        "huella": "6a8bfddc73d5d21022ae82599231c10be28b32fec73a29df9408b1a55a41a274"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:11:37.709Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "con-tope",
+      "orden": "g++ -std=c++23 -Wall -Wextra leer.cpp -o leer && (ulimit -n 64; ./leer)",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "buena.part: 1000\nbuena.part: 1000\nno-existe.part: No such file or directory\n",
+      "errores": ""
+    }
+  ]
+}

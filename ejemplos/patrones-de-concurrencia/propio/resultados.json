@@ -1,0 +1,37 @@
+{
+  "id": "patrones-de-concurrencia/propio",
+  "huella": "6fe88b129d5db071f3a83feef47b307be02e9ccb79ee76db681888d664bdf928",
+  "huellas": {
+    "manifiesto": "a2360d46bfb47f5d7092643cb3dac7ca058aa57a3b0cd96436c3cc5c08edcd87",
+    "archivos": [
+      {
+        "nombre": "cuentas.hpp",
+        "huella": "a973089c13151b3bd3f9d7a90b9aeba4ede573872b7b04f125252de912a74113"
+      },
+      {
+        "nombre": "usa.cpp",
+        "huella": "f305c83750a45c3229d97a92e11206cc2355cf07165a4b8556ccf02f4c7e5145"
+      },
+      {
+        "nombre": "cuesta.sh",
+        "huella": "b45ac40f206d0644ad2e3b9f78b8e6393a987b7c28e5e07f4c9377691354c4fd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:43:32.839Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cuesta",
+      "orden": "bash cuesta.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de todos, con un cerrojo     71,0\ncon pthread_getspecific      34,0\ncon thread_local              5,0\nsuya, como parámetro         4,0\n",
+      "errores": ""
+    }
+  ]
+}

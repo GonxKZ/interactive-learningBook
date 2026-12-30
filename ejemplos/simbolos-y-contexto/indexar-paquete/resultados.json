@@ -1,0 +1,46 @@
+{
+  "id": "simbolos-y-contexto/indexar-paquete",
+  "huella": "a7873b0e4e81682abde5fa5783d2f47e63d84940be5c15f34f9f41a90127bab8",
+  "huellas": {
+    "manifiesto": "434ae412ff8d7ecca0c956d39b1c6417fe701b543114b63a3405e2c35b96e318",
+    "archivos": [
+      {
+        "nombre": "primero.cpp",
+        "huella": "9a45837c7f81629d5e8f375a6fa6215fe07604a207afabd341d5192da1158a2b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:41:57.172Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++26 -Wall -Wextra primero.cpp -o primero && ./primero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 9.5\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++26 -Wall -Wextra primero.cpp -o primero && ./primero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 9.5\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp23",
+      "orden": "clang++ -std=c++23 -c primero.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "primero.cpp:4:17: warning: pack indexing is a C++2c extension [-Wc++26-extensions]\n    4 | using Primero = Ts...[0];\n      |                 ^\nprimero.cpp:8:12: warning: pack indexing is a C++2c extension [-Wc++26-extensions]\n    8 |     return valores...[sizeof...(valores) - 1];\n      |            ^\n2 warnings generated.\n"
+    }
+  ]
+}

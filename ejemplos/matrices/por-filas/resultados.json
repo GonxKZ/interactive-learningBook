@@ -1,0 +1,30 @@
+{
+  "id": "matrices/por-filas",
+  "huella": "a9afb143430c0ec772bce666bc33a76233d60f38cb053dfe8587564178b63a6c",
+  "huellas": {
+    "manifiesto": "01c371320042eefc5ee6a65cb1a62a7309fa7ad5c6955f323250dff7aa1208ae",
+    "archivos": [
+      {
+        "nombre": "por-filas.cu",
+        "huella": "fc37664c314c485eaa192b063b5977bdc1eb7219e32bd8d7540dcfb76183789f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:28:20.261Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 por-filas.cu -lcublas -o por-filas && ./por-filas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "los tres bucles\n   16   15   14   21   16\n   19   34   21   16   19\n   12   18   28   26   12\nB delante y A detras\n   16   15   14   21   16\n   19   34   21   16   19\n   12   18   28   26   12\nsuccess\nsin cambiar nada de sitio\n   23   17   11   18   18\n   23   17   23   19   20\n   32   19   23   17   11\nsuccess\n",
+      "errores": ""
+    }
+  ]
+}

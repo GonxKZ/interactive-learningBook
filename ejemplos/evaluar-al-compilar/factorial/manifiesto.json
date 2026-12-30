@@ -1,0 +1,54 @@
+{
+  "id": "evaluar-al-compilar/factorial",
+  "titulo": "La misma cuenta, pedida de dos maneras",
+  "archivos": [
+    "factorial.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "clang-corriente",
+      "titulo": "Sin nada, en Clang con -O0",
+      "orden": "clang++ -std=c++23 -O0 -fcf-protection=none -fno-asynchronous-unwind-tables -masm=intel -S factorial.cpp -o - | c++filt | grep -vE \"^\\s+\\.|^\\s*#|^\\.L[A-Zf]\" | sed \"s/ *#.*//\" | sed -n \"/^corriente/,/ret/p\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "\tcall\tfactorial(int)"
+        }
+      }
+    },
+    {
+      "id": "clang-exigida",
+      "titulo": "Con constexpr en la variable, en Clang con -O0",
+      "orden": "clang++ -std=c++23 -O0 -fcf-protection=none -fno-asynchronous-unwind-tables -masm=intel -S factorial.cpp -o - | c++filt | grep -vE \"^\\s+\\.|^\\s*#|^\\.L[A-Zf]\" | sed \"s/ *#.*//\" | sed -n \"/^exigida/,/ret/p\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "\tmov\teax, 3628800"
+        }
+      }
+    },
+    {
+      "id": "gcc-corriente",
+      "titulo": "Sin nada, en GCC con -O0",
+      "orden": "g++ -std=c++23 -O0 -fcf-protection=none -fno-asynchronous-unwind-tables -masm=intel -S factorial.cpp -o - | c++filt | grep -vE \"^\\s+\\.|^\\s*#|^\\.L[A-Zf]\" | sed \"s/ *#.*//\" | sed -n \"/^corriente/,/ret/p\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "\tmov\tDWORD PTR -4[rbp], 3628800"
+        }
+      }
+    },
+    {
+      "id": "o2",
+      "titulo": "Las dos, con -O2",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -O2 -fcf-protection=none -fno-asynchronous-unwind-tables -masm=intel -S factorial.cpp -o - | c++filt | grep -vE \"^\\s+\\.|^\\s*#|^\\.L[A-Zf]\" | sed \"s/ *#.*//\" | grep 3628800; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "\tmov\teax, 3628800"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

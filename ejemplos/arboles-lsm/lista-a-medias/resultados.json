@@ -1,0 +1,29 @@
+{
+  "id": "arboles-lsm/lista-a-medias",
+  "huella": "a0897fa0ef6520b8f2d98979176d565db4a27154df1ddcdb4a4dbad5a5ee2cd8",
+  "huellas": {
+    "manifiesto": "7e7bacd922530bbafb3757ee1304a534c6ba75c1bc21c4a1498e988d98932914",
+    "archivos": [
+      {
+        "nombre": "lista.cpp",
+        "huella": "b462e8b7e93fa8069486e5fc3946c13cd17857a2500c06910cc6486547c9a743"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:02:11.639Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra lista.cpp -o lista && ./lista",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de abajo arriba\n  enlazado el piso 0, no encuentra:\n  enlazado el piso 1, no encuentra:\n  enlazado el piso 2, no encuentra:\nde arriba abajo\n  enlazado el piso 2, no encuentra: 20 30\n  enlazado el piso 1, no encuentra: 20\n  enlazado el piso 0, no encuentra:\n",
+      "errores": ""
+    }
+  ]
+}

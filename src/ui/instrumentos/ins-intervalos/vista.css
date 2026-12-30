@@ -1,0 +1,286 @@
+/*
+ * Una hoja de cuadrícula con dieciséis columnas, una por número. Cada estructura va debajo de la anterior, con las mismas
+ * columnas. Lo que se lee se tiñe, lo que se quita lleva su signo y el borde a rayas, y lo que se corrige, un subrayado.
+ * Encima de todo, un carril con dos tiradores de papel como el de la barra de los pasos.
+ */
+@layer componentes {
+  .tramos {
+    --regla: 2.75rem;
+    --titulo: 1.375rem;
+    display: grid;
+    gap: 0.3125rem;
+    /* Si no cabe todo, encoge la hoja, que se desliza. Lo que se ha pedido se ve siempre. */
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    max-block-size: var(--alto-de-dibujo);
+    line-height: 1.4;
+  }
+
+  .tramos p {
+    margin: 0;
+  }
+
+  .tramos p > span {
+    color: var(--tinta-secundaria);
+  }
+
+  .tramos__tarea {
+    justify-self: start;
+    min-block-size: 24px;
+  }
+
+  .tramos__hoja {
+    /* Las dieciséis columnas enteras, mientras quepan sus cifras. */
+    --lado: clamp(var(--cifras) * 0.35rem + 0.1875rem, (100cqi - 4px) / 16, 2rem);
+    --renglon-de-tramo: clamp(
+      0.9375rem,
+      (
+          var(--alto-de-dibujo, 100rem) - 1.5rem - var(--regla) - var(--estructuras) *
+            (var(--titulo) + 0.25rem) - 4px
+        ) /
+        var(--renglones),
+      1.625rem
+    );
+    display: grid;
+    gap: 0.25rem;
+    justify-content: start;
+    grid-template-columns: max-content;
+    /* Se ven columnas enteras, y el margen del final solo si está la última. */
+    inline-size: fit-content;
+    max-inline-size: calc(
+      round(down, 100cqi - 3px, var(--lado)) + 1px + var(--contorno) +
+        clamp(0px, (100cqi - 3px - 16 * var(--lado)) * 1000, var(--contorno))
+    );
+  }
+
+  /* Los números, pegados a sus columnas. Encima, el carril por el que corren los dos tiradores de la pinza. */
+  .tramos__regla {
+    --tirador: min(1rem, var(--lado) - 2px);
+
+    display: grid;
+    align-items: end;
+    grid-template-rows: 1fr auto;
+    grid-template-columns: repeat(16, var(--lado));
+    block-size: var(--regla);
+    padding: 0;
+    border: 0;
+    background: var(--papel-elevado);
+  }
+
+  .tramos__regla::before {
+    content: '';
+    grid-area: 1 / 1 / auto / -1;
+    align-self: center;
+    block-size: 0.375rem;
+    margin-inline: calc(var(--lado) / 2);
+    border-radius: 0.1875rem;
+    background: linear-gradient(var(--sombra-de-papel), var(--papel-hundido) 3px);
+  }
+
+  /* La pinza va de la mitad de una columna a la mitad de otra. Si las dos son la misma, se ve un solo tirador. */
+  .tramos__regla > i {
+    position: relative;
+    grid-row: 1;
+    block-size: 100%;
+    background: linear-gradient(var(--acento), var(--acento)) 50% 50% / calc(100% - var(--lado)) 0.25rem
+      no-repeat;
+  }
+
+  .tramos__regla > i[data-como='espera'] {
+    background-image: linear-gradient(var(--linea-firme), var(--linea-firme));
+  }
+
+  .tramos__regla > i::before,
+  .tramos__regla > i::after {
+    content: '';
+    position: absolute;
+    inset-block: 1px;
+    inline-size: var(--tirador);
+    border-radius: 0.25rem;
+    /* Tres rayas donde se apoya el dedo. */
+    background:
+      repeating-linear-gradient(90deg, var(--tinta-secundaria) 0 1px, transparent 1px 3px) 50% 50% / 7px
+        0.625rem no-repeat,
+      linear-gradient(var(--brillo-de-papel), transparent 45%),
+      var(--papel-elevado);
+    box-shadow:
+      0 0 0 1px var(--linea-firme),
+      0 3px 5px -2px var(--sombra-de-papel);
+  }
+
+  .tramos__regla > i::before {
+    inset-inline-start: calc((var(--lado) - var(--tirador)) / 2);
+  }
+
+  .tramos__regla > i::after {
+    inset-inline-end: calc((var(--lado) - var(--tirador)) / 2);
+  }
+
+  button.tramos__regla {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  button.tramos__regla:active {
+    cursor: grabbing;
+  }
+
+  .tramos__regla > span {
+    grid-row: 2;
+    padding-block-end: 0.1875rem;
+    border-block-end: 2px solid var(--linea);
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-codigo);
+    font-size: clamp(0.6875rem, var(--lado) * 0.4, 0.8125rem);
+    text-align: center;
+  }
+
+  .tramos__regla > [data-marca='espera'] {
+    border-color: var(--linea-firme);
+    color: var(--tinta);
+  }
+
+  .tramos__regla > :is([data-marca='dentro'], [data-marca='cambia']) {
+    border-color: var(--acento);
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .tramos__regla > [data-marca='cambia'] {
+    border-block-end-style: double;
+    border-block-end-width: 4px;
+  }
+
+  /* El sitio al que han llegado las flechas del teclado. */
+  .tramos__regla > [data-cursor] {
+    outline: 2px solid var(--foco);
+    outline-offset: -2px;
+    background: var(--acento-tenue);
+    color: var(--tinta);
+  }
+
+  .tramos__una > p {
+    block-size: var(--titulo);
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .tramos__casillas {
+    display: grid;
+    grid-auto-rows: var(--renglon-de-tramo);
+    grid-template-columns: repeat(16, var(--lado));
+  }
+
+  .tramos__casilla {
+    display: grid;
+    margin: 0 -0.5px -1px;
+    border: 1px solid var(--linea);
+    place-items: center;
+    color: var(--tinta);
+    font-family: var(--letra-codigo);
+    font-size: clamp(0.6875rem, var(--lado) * 0.4, 0.8125rem);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  /* Cada una se guarda en la casilla en la que acaba su tramo. */
+  .tramos__una[data-cual='fenwick'] .tramos__casilla {
+    justify-items: end;
+    padding-inline-end: calc(var(--lado) / 2 - 1ch);
+  }
+
+  .tramos__casilla[data-toque] {
+    z-index: 1;
+    border-color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .tramos__casilla[data-toque='leida'] {
+    background: var(--acento-suave);
+  }
+
+  .tramos__casilla[data-toque='quitada'] {
+    letter-spacing: -0.06em;
+    border-style: dashed;
+    background: var(--papel-elevado);
+  }
+
+  .tramos__casilla[data-toque='escrita'] {
+    background: var(--acento-tenue);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 2px;
+  }
+
+  /* Un trozo mide lo que tapa, y los números que están en los dos van a rayas. */
+  .tramos__trozo {
+    display: flex;
+    align-items: center;
+    margin: 1px 0 2px;
+    border: 1px dashed var(--linea-firme);
+    background: repeating-linear-gradient(-45deg, var(--linea-firme) 0 1px, transparent 1px 5px) 100% 0 /
+      var(--pisa) 100% no-repeat;
+    font-family: var(--letra-codigo);
+    font-size: clamp(0.6875rem, var(--lado) * 0.4, 0.8125rem);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .tramos__trozo + .tramos__trozo {
+    justify-content: end;
+    background-position: 0 0;
+  }
+
+  .tramos__trozo[data-como='preguntado'] {
+    border: 1px solid var(--acento);
+    background-color: var(--acento-suave);
+    background-image: repeating-linear-gradient(-45deg, var(--acento) 0 1px, transparent 1px 5px);
+  }
+
+  /* Si los dos trozos son el mismo, el número va encima de las rayas. */
+  .tramos__trozo > b {
+    padding: 0.125rem 0.25rem;
+    background: var(--acento-suave);
+  }
+
+  .tramos__largo {
+    align-self: center;
+    padding-inline-start: 0.25rem;
+    color: var(--tinta-secundaria);
+    font-size: 0.75rem;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .tramos__largo > i {
+    font-style: normal;
+  }
+
+  /* Donde solo queda una columna estrecha basta con el número. */
+  @container vista (max-width: 30rem) {
+    .tramos__largo > i {
+      display: none;
+    }
+  }
+
+  /* En un teléfono la hoja puede deslizarse, y la regla se queda arriba. */
+  @container vista (max-width: 20rem) {
+    .tramos__regla {
+      position: sticky;
+      z-index: 2;
+      inset-block-start: 0;
+    }
+  }
+
+  /* Con la letra al doble, los títulos ocupan los renglones que pidan y no se van con las columnas. */
+  @container vista (max-width: 12rem) {
+    .tramos__una > p {
+      position: sticky;
+      inset-inline-start: 0;
+      inline-size: calc(100cqi - 0.5rem);
+      block-size: auto;
+      line-height: 1.25;
+      white-space: normal;
+    }
+  }
+}

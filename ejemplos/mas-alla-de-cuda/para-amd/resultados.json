@@ -1,0 +1,54 @@
+{
+  "id": "mas-alla-de-cuda/para-amd",
+  "huella": "487e52b819d4b9d14858c87f243b516adccccfd56d919370a7edb8e874dcd4f5",
+  "huellas": {
+    "manifiesto": "ef0341778a665b3fa1a7a4a34639dea553ad1479352063aba05454d2a251b3d6",
+    "archivos": [
+      {
+        "nombre": "suma.cu",
+        "huella": "679aafbae6fae5e6ff887359cda26812a780c41cb8b980ca0c6ccd5007dcfc8a"
+      },
+      {
+        "nombre": "nombres.h",
+        "huella": "b2f005da7ec6c3eabc590d77c29a834b8ea9bf33fa3e23ee421ed5ec7159e55a"
+      },
+      {
+        "nombre": "matrices.cu",
+        "huella": "2bdbd75f6807bc99e8040f3ac61b74aa0d5f8103a6e85b3649b24512497993b5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:05:10.682Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "suma",
+      "orden": "clang -x hip --offload-arch=gfx942 --cuda-device-only -nogpuinc -nogpulib -O3 -S suma.cu -o suma.s\nsed -n '/^_Z4suma.*:/,/s_endpgm/p' suma.s | sed 's/ *; @.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "_Z4sumaPKfS0_Pfj:\n; %bb.0:\n\ts_load_dword s3, s[0:1], 0x2c\n\ts_load_dword s4, s[0:1], 0x18\n\ts_waitcnt lgkmcnt(0)\n\ts_and_b32 s3, s3, 0xffff\n\ts_mul_i32 s2, s2, s3\n\tv_add_u32_e32 v0, s2, v0\n\tv_cmp_gt_u32_e32 vcc, s4, v0\n\ts_and_saveexec_b64 s[2:3], vcc\n\ts_cbranch_execz .LBB0_2\n; %bb.1:\n\ts_load_dwordx4 s[4:7], s[0:1], 0x0\n\ts_load_dwordx2 s[2:3], s[0:1], 0x10\n\tv_mov_b32_e32 v1, 0\n\tv_lshlrev_b64 v[0:1], 2, v[0:1]\n\ts_waitcnt lgkmcnt(0)\n\tv_lshl_add_u64 v[4:5], s[4:5], 0, v[0:1]\n\tv_lshl_add_u64 v[2:3], s[6:7], 0, v[0:1]\n\tglobal_load_dword v6, v[4:5], off\n\tglobal_load_dword v7, v[2:3], off\n\tv_lshl_add_u64 v[0:1], s[2:3], 0, v[0:1]\n\ts_waitcnt vmcnt(0)\n\tv_add_f32_e32 v2, v6, v7\n\tglobal_store_dword v[0:1], v2, off\n.LBB0_2:\n\ts_endpgm\n",
+      "errores": ""
+    },
+    {
+      "id": "mascara",
+      "orden": "echo 'MI300'\nclang -x hip --offload-arch=gfx942 --cuda-device-only -nogpuinc -nogpulib -O3 -S suma.cu -o - | grep -E 'saveexec|, exec'\necho 'Radeon 780M'\nclang -x hip --offload-arch=gfx1103 --cuda-device-only -nogpuinc -nogpulib -O3 -S suma.cu -o - | grep -E 'saveexec|, exec'\necho 'Radeon 780M, de 64 en 64'\nclang -x hip --offload-arch=gfx1103 -mwavefrontsize64 --cuda-device-only -nogpuinc -nogpulib -O3 -S suma.cu -o - | grep -E 'saveexec|, exec'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "MI300\n\ts_and_saveexec_b64 s[2:3], vcc\nRadeon 780M\n\ts_mov_b32 s2, exec_lo\nRadeon 780M, de 64 en 64\n\ts_mov_b64 s[2:3], exec\n",
+      "errores": ""
+    },
+    {
+      "id": "matrices",
+      "orden": "clang -x hip --offload-arch=gfx942 --cuda-device-only -nogpuinc -nogpulib -O3 -S matrices.cu -o - | grep -E 'mfma|nop'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tv_mfma_f32_32x32x1_2b_f32 v[0:31], v32, v33, v[0:31]\n\ts_nop 7\n\ts_nop 7\n\ts_nop 1\n",
+      "errores": ""
+    }
+  ]
+}

@@ -175,6 +175,11 @@ describe('lo que queda al guardar', () => {
     expect(cabe(guardado, { tipo, bytes }) ? guardado.numero : null).toBe(queda);
   });
 
+  it('uno de Python no se recorta, porque no tiene un tamaño fijo', () => {
+    expect(alGuardar(entero(4294967301), { tipo: 'int', bytes: null }).numero).toBe(4294967301);
+    expect(alGuardar(entero(4294967301), { tipo: 'int', bytes: 4 }).numero).toBe(5);
+  });
+
   it('un entero de más de 2⁵³ se copia con todas sus cifras', () => {
     const grande = literal('9007199254740993');
     expect(grande.cifras).toBe('9007199254740993');

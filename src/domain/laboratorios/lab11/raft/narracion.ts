@@ -104,7 +104,7 @@ function contarEfecto(efecto: Efecto, mensaje: MensajeContado, mandato: number):
       return `${yo} rechaza ${deSuMandato(mensaje)}. ${yo} ya va por el ${mandato}.`;
     case 'sabe-que-coincide': {
       if (efecto.posicion === 0) {
-        return `${yo} recibe la respuesta de ${nombre(efecto.con)}. Como en su propio registro no hay nada, tampoco hay nada que comparar.`;
+        return `${yo} recibe la respuesta de ${nombre(efecto.con)}. Cuando le escribió, ${yo} no tenía nada en su registro, así que no hay nada que comparar.`;
       }
       const sabe = `${yo} sabe que ${nombre(efecto.con)} tiene lo mismo que él hasta la posición ${efecto.posicion}.`;
       if (efecto.aplicadas.length === 0) return sabe;

@@ -1,0 +1,55 @@
+{
+  "id": "patrones-de-recorrido-y-creacion/prototipos",
+  "huella": "fcad577418f8d8654cb56fb3019f8fa9de45ad604f9e4309f5f977a4ea5ca9f8",
+  "huellas": {
+    "manifiesto": "4d59658e8514eed24f8ba78c19cf31894e4193e6a5b071d844dd10a6520a6989",
+    "archivos": [
+      {
+        "nombre": "clonar.cpp",
+        "huella": "baba190795e0e237810e4113155acfd7cf145c64edd23c51ad62704f7b1917c3"
+      },
+      {
+        "nombre": "datos.py",
+        "huella": "91f079842dd4d24283b4e7d71306e9c3ee7b3d00e8b2e4d6fbe8255b102f413b"
+      },
+      {
+        "nombre": "delegar.js",
+        "huella": "3909476d0a0f7d684789995682be54c406f20614d6712a6f09b8bc46fdd10a98"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:14:00.149Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "clonar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror clonar.cpp -o clonar && ./clonar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "copiando el puntero    filo 6 y 6, y el del siguiente, 6\ncopiando el tridente   filo 6 y 10, y el del siguiente, 10\n",
+      "errores": ""
+    },
+    {
+      "id": "datos",
+      "orden": "python3 datos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "duende          vida 20, teme fuego, armas None\nduende mago     vida 20, teme fuego, armas None\nduende arquero  vida 20, teme fuego, armas ['arco corto']\nduende jefe     vida 60, teme fuego, armas ['arco corto']\nse cambia la vida del duende a 25\nduende          vida 25, teme fuego, armas None\nduende mago     vida 25, teme fuego, armas None\nduende arquero  vida 25, teme fuego, armas ['arco corto']\nduende jefe     vida 60, teme fuego, armas ['arco corto']\n",
+      "errores": ""
+    },
+    {
+      "id": "delegar",
+      "orden": "node delegar.js",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "uno:  vida 5, mochila [una llave]\notro: vida 20, mochila [una llave]\nlo que tiene uno de suyo: vida\nlo que tiene otro de suyo: 0 cosas\nmago tiene vida\ny su prototipo, constructor,hechiza\ntras cambiar el prototipo, hechiza: PUM\n",
+      "errores": ""
+    }
+  ]
+}

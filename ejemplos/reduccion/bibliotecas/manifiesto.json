@@ -1,0 +1,25 @@
+{
+  "id": "reduccion/bibliotecas",
+  "titulo": "La misma suma con Thrust y con CUB",
+  "archivos": [
+    "sumar.cu"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y sumar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 sumar.cu -o sumar && ./sumar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "CUB: 301989876"
+        }
+      },
+      "limites": {
+        "segundos": 900,
+        "memoriaMiB": 6000
+      }
+    }
+  ],
+  "determinista": true
+}

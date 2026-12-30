@@ -1,0 +1,36 @@
+{
+  "id": "caminos-y-flujos/parejas",
+  "titulo": "Quién hace cada turno",
+  "archivos": [
+    "red.hpp",
+    "dinic.hpp",
+    "parejas.hpp",
+    "turnos.cpp",
+    "probar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "turnos",
+      "titulo": "Cinco personas y cinco días",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 turnos.cpp -o turnos && ./turnos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "solo pueden lunes martes"
+        }
+      }
+    },
+    {
+      "id": "probar",
+      "titulo": "Contra todas las maneras posibles",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -O1 -fsanitize=address,undefined probar.cpp -o probar && ./probar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nunca cabían más"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

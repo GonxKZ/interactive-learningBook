@@ -1,0 +1,41 @@
+{
+  "id": "rasgos-en-rust/ventanas",
+  "huella": "4db600074b199257437e0da25332ad37d7c58880cce1bdbaf71fc2740a443665",
+  "huellas": {
+    "manifiesto": "c133ee6b3356c60d1b40ddc9ebc0969fa069cbba19dfea1457b2693736f89c0f",
+    "archivos": [
+      {
+        "nombre": "con-iterator.rs",
+        "huella": "2b9b850590239941b6221503f65d8de2603db9ff5f401321ed2d2957b763f1c5"
+      },
+      {
+        "nombre": "ventanas.rs",
+        "huella": "3afcd7ae380e3b8b9eca20b58e435b71627c4335b7aa5516e2341137cac02a63"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:42:43.640Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "con-iterator",
+      "orden": "rustc --edition 2024 con-iterator.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error: associated type `Iterator::Item` is declared without lifetime parameters, so using a borrowed type for them requires that lifetime to come from the implemented type\n --> con-iterator.rs:7:17\n  |\n7 |     type Item = &mut [i32];\n  |                 ^\n  |\nnote: you can't create an `Iterator` that borrows each `Item` from itself, but you can instead create a new type that borrows your existing type and implement `Iterator` for that new type\n --> con-iterator.rs:6:19\n  |\n6 | impl Iterator for Parejas {\n  |                   ^^^^^^^\n\nerror: aborting due to 1 previous error\n\n"
+    },
+    {
+      "id": "ventanas",
+      "orden": "rustc --edition 2024 ventanas.rs && ./ventanas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[1, 3, 6, 10]\n",
+      "errores": ""
+    }
+  ]
+}

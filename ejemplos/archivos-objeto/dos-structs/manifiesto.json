@@ -1,0 +1,66 @@
+{
+  "id": "archivos-objeto/dos-structs",
+  "titulo": "Dos tipos distintos que se llaman igual",
+  "archivos": [
+    "disco.cpp",
+    "pantalla.cpp",
+    "fisica.cpp",
+    "principal.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "titulo": "Sin optimizar",
+      "orden": "g++ -std=c++23 -Wall -Wextra disco.cpp pantalla.cpp -o programa && ./programa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pantalla: 24 bytes"
+        }
+      }
+    },
+    {
+      "id": "al-reves",
+      "titulo": "Los archivos en el otro orden",
+      "orden": "g++ -std=c++23 -Wall -Wextra pantalla.cpp disco.cpp -o programa && ./programa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "disco: 40 bytes"
+        }
+      }
+    },
+    {
+      "id": "optimizado",
+      "titulo": "Con `-O2`, en los dos órdenes",
+      "orden": "for orden in \"disco.cpp pantalla.cpp\" \"pantalla.cpp disco.cpp\"; do\n  echo \"$orden\"; g++ -std=c++23 -Wall -Wextra -O2 $orden -o programa && ./programa; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pantalla: 40 bytes"
+        }
+      }
+    },
+    {
+      "id": "cruza",
+      "titulo": "La partícula pasa de un archivo al otro",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 fisica.cpp principal.cpp -o programa && ./programa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "y = 1"
+        }
+      }
+    },
+    {
+      "id": "lto",
+      "titulo": "Lo mismo, con los dos archivos a la vista",
+      "orden": "g++ -std=c++23 -O2 -flto fisica.cpp principal.cpp -o programa",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "-Wodr"
+      }
+    }
+  ],
+  "determinista": true
+}

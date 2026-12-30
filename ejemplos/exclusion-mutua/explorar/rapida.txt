@@ -1,0 +1,16 @@
+empezar: b[yo] = 1
+x = yo
+si y == 0 ve a libre
+b[yo] = 0
+espera y == 0
+ve a empezar
+libre: y = yo
+si x == yo ve a entrar
+b[yo] = 0
+espera b[otro] == 0
+si y == yo ve a entrar
+espera y == 0
+ve a empezar
+entrar: DENTRO
+y = 0
+b[yo] = 0

@@ -1,0 +1,309 @@
+{
+  "id": "analisis-semantico/de-l",
+  "huella": "5643f18a08822d4438a59e8f986e101e0be19a3caf18093422d2c5c9d0914183",
+  "huellas": {
+    "manifiesto": "9408e5bf7b0fa2d7ef4868203397cb3b06bed185b90f9b81d2dfd48eeaac35de",
+    "archivos": [
+      {
+        "nombre": "analiza.ts",
+        "huella": "737731ab550eba05081bf7ab4e1b8619e665fa04a17a853d24508a05d09661dc"
+      },
+      {
+        "nombre": "arbol.ts",
+        "huella": "6cde9e5cf902d4e37b539a640708813982046c6a42bf32c80223a249ab5093a1"
+      },
+      {
+        "nombre": "caja.l",
+        "huella": "b3b39f187e3f2b464971a9555cda401f656a8b47029a4af55e816f70580ac203"
+      },
+      {
+        "nombre": "cascada.l",
+        "huella": "d171ef21d501399d84c446852d3936d1cd3a12aa08b760273729a7f66ba5261d"
+      },
+      {
+        "nombre": "clima.l",
+        "huella": "30980f9743c6a9c12f6bb36646cc740d50f7a3ee64fd1449d15bc8cc3731a783"
+      },
+      {
+        "nombre": "comprueba.ts",
+        "huella": "63959e02205647de95f3475e9e916f4a4c86fe5d8d18478ce163c6f05a1e0d99"
+      },
+      {
+        "nombre": "decora.ts",
+        "huella": "caaa2f947f0b682cb816d79da6d3e045cd57f6eda19f9c723c97c957d9cd2b2a"
+      },
+      {
+        "nombre": "deriva.ts",
+        "huella": "656794c646c7a51bfc09af290c268ec7f27318bdea6a08361f958bbac150cbff"
+      },
+      {
+        "nombre": "errores.ts",
+        "huella": "1f5dbf9c091b89a9710af5e0b409e509312f78f4f98c4510fa7222d9a744da06"
+      },
+      {
+        "nombre": "expresiones.ts",
+        "huella": "9bd27d69feae9fa7de489dc3e73d8b9865d1f6e671ff678f953322c744328a0e"
+      },
+      {
+        "nombre": "factura.l",
+        "huella": "495260c4ab4f6360c739c94274ab03b971f02fa76878f4890a648bae076e1b37"
+      },
+      {
+        "nombre": "fichas.ts",
+        "huella": "00a88604c79305d7b4cec71066337b15b4374c0a892379ace5517f5ce51e831a"
+      },
+      {
+        "nombre": "lector.ts",
+        "huella": "5228f0d0297f4f97c12a5e6c5dd01f5410016b82ccfc10d5afffb50ca0174094"
+      },
+      {
+        "nombre": "medidas.l",
+        "huella": "6e89ff91d9f2963206f039cf97fc3baeacf77b2b9044c8f474b3e3340a9ac777"
+      },
+      {
+        "nombre": "mezcla.l",
+        "huella": "0c4407fb5bdd9bd5b582fa69c010d891fc21657311fd8d761d8d6682c9c5e4b6"
+      },
+      {
+        "nombre": "nombra.ts",
+        "huella": "028b515656d4748076548be019e8059131cf1e16e96b9c470a1706bd506a5f43"
+      },
+      {
+        "nombre": "nombres.ts",
+        "huella": "1cc268303038e66f84c639ddbc124b2e2e5d305ac815482d213f783203e26f5c"
+      },
+      {
+        "nombre": "nunca.l",
+        "huella": "8e6233587d0f7d701dd0cba0d1b342505643fd197c2090c1966b4b7419206363"
+      },
+      {
+        "nombre": "olvidos.l",
+        "huella": "2d7fc2597ed31b4cfdd8ca56c3ae14478a7ce745270295d703cd13e3f22b0c3e"
+      },
+      {
+        "nombre": "olvidos.ts",
+        "huella": "121584e679ee0d688403bdb88ce501f08998a5252a8cef4b2b956cf0f518ab5d"
+      },
+      {
+        "nombre": "ramas.l",
+        "huella": "19aaff0ec28957933ae5fe2973abbe24e4e6f73a4ab25c5e90ef8bb97c8cd01f"
+      },
+      {
+        "nombre": "recupera.ts",
+        "huella": "2c15f94beeda119f8a13fb6bcec8eb1bccbdecbd3e325f5815b599f22f9fe217"
+      },
+      {
+        "nombre": "reparto.l",
+        "huella": "29844d26280660a209880794ac7659bfd42ae76710b074218a504831820416e2"
+      },
+      {
+        "nombre": "sentencias.ts",
+        "huella": "4ff748de7061e798493a1750e0fdf7dd2786cc5d77c215bee5a8bbad98475976"
+      },
+      {
+        "nombre": "signo-bien.l",
+        "huella": "9efed6d18335285f11f45cdc96d640c64d5a9dbfc967dbb7b204e0e0cb74260b"
+      },
+      {
+        "nombre": "signo.l",
+        "huella": "fb85f390cf52b887dbe44ac926b7b9e415d326c83ad647521200448693f104e4"
+      },
+      {
+        "nombre": "suya.l",
+        "huella": "3f38f147853b750167af72eac6c6921af2c04250753cdef1b7afa9008fdc2416"
+      },
+      {
+        "nombre": "tipos.ts",
+        "huella": "c069e8218adcc5c78083bee56e609bd02a4bad291e08efa11f779da8824c1cb3"
+      },
+      {
+        "nombre": "tope.l",
+        "huella": "fc47cbe35c6c9fdfa4709fcd01f9cd647bc5441bee24b20ff9fda9729ebe6c17"
+      },
+      {
+        "nombre": "visitas.l",
+        "huella": "2d20c984c40a6fcfc98c1c81e6db743295819eaa2f3848e9bc23b8e25e1bc378"
+      },
+      {
+        "nombre": "vuelta.l",
+        "huella": "d3bbe8329c333f169c18100e45f7914029d301182927700830205bdae6572c17"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:55:47.580Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0"
+  },
+  "pasos": [
+    {
+      "id": "caja",
+      "orden": "node errores.ts caja.l",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "línea 2, columna 23: «*» no puede con Texto y Ent\nlínea 3, columna 24: «iva» no está declarado aquí\nlínea 4, columna 3: «total» no se puede cambiar\nlínea 5, columna 10: argumentos: pide 1 y hay 2\nlínea 6, columna 7: «total» ya está declarado, en la línea 3\n",
+      "errores": ""
+    },
+    {
+      "id": "pasos",
+      "orden": "node nombra.ts pasos visitas.l",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 1  abre un ámbito                            { } { }\n 1  declara nombre                            { } { nombre }\n 2  declara n                                 { } { nombre n }\n 3  abre un ámbito                            { } { nombre n } { }\n 4  busca n           es el de la línea 2     { } { nombre n } { }\n 4  busca n           es el de la línea 2     { } { nombre n } { }\n 5  busca nombre      es el de la línea 1     { } { nombre n } { }\n 5  busca texto       es de L                 { } { nombre n } { }\n 5  busca n           es el de la línea 2     { } { nombre n } { }\n    cierra el ámbito                          { } { nombre n } { }\n    cierra el ámbito                          { } { nombre n }\n 1  declara contador                          { contador }\n 8  abre un ámbito                            { contador } { }\n 9  busca contador    es el de la línea 1     { contador } { }\n 9  declara portada                           { contador } { portada }\n10  abre un ámbito                            { contador } { portada } { }\n10  declara i                                 { contador } { portada } { i }\n11  busca portada     es el de la línea 9     { contador } { portada } { i }\n11  declara frase                             { contador } { portada } { i frase }\n12  busca escribe     es de L                 { contador } { portada } { i frase }\n12  busca frase       es el de la línea 11    { contador } { portada } { i frase }\n    cierra el ámbito                          { contador } { portada } { i frase }\n14  declara n                                 { contador } { portada n }\n15  busca escribe     es de L                 { contador } { portada n }\n15  busca texto       es de L                 { contador } { portada n }\n15  busca n           es el de la línea 14    { contador } { portada n }\n    cierra el ámbito                          { contador } { portada n }\n 8  declara principal                         { contador principal }\n",
+      "errores": ""
+    },
+    {
+      "id": "tabla",
+      "orden": "node nombra.ts tabla visitas.l",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "contador: 2 ranuras\n  0  nombre    parametro línea 1, capturada\n  1  n         var       línea 2, capturada\nfn: 0 ranuras\n  captura n, nombre\nprincipal: 5 ranuras\n  0  portada   sea       línea 9\n  3  i         para      línea 10\n  4  frase     sea       línea 11\n  1  n         sea       línea 14\n",
+      "errores": ""
+    },
+    {
+      "id": "clima",
+      "orden": "node nombra.ts usos clima.l",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4:26   escribe   de L\n4:34   clima     2:7\n5:5    informa   4:9\n7:5    informa   4:9\n8:5    escribe   de L\n8:13   clima     6:9\n",
+      "errores": ""
+    },
+    {
+      "id": "suya",
+      "orden": "node errores.ts suya.l\nnode nombra.ts usos suya.l",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suya.l: ningún error\n4:13   x         2:7\n5:14   x         4:9\n7:12   x         2:7\n",
+      "errores": ""
+    },
+    {
+      "id": "deriva",
+      "orden": "node deriva.ts 'precio * 2 > 10' precio:Ent",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(precio : Ent) ∈ Γ\n──────────────────   ───────────\n Γ ⊢ precio : Ent    Γ ⊢ 2 : Ent\n────────────────────────────────   ────────────\n      Γ ⊢ precio * 2 : Ent         Γ ⊢ 10 : Ent\n───────────────────────────────────────────────\n          Γ ⊢ precio * 2 > 10 : Bool\n",
+      "errores": ""
+    },
+    {
+      "id": "deriva-mal",
+      "orden": "node deriva.ts 'precio * 2.0 > 10' precio:Ent",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(precio : Ent) ∈ Γ\n──────────────────   ─────────────\n Γ ⊢ precio : Ent    Γ ⊢ 2.0 : Num\n──────────────────────────────────   ────────────\n       Γ ⊢ precio * 2.0 : ?          Γ ⊢ 10 : Ent\n─────────────────────────────────────────────────\n          Γ ⊢ precio * 2.0 > 10 : Bool\n\n«*» no puede con Ent y Num\n",
+      "errores": ""
+    },
+    {
+      "id": "deriva-ejercicio",
+      "orden": "node deriva.ts 'no (dias == 0) y precio < 9.5' dias:Ent precio:Num",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(dias : Ent) ∈ Γ\n────────────────   ───────────\n Γ ⊢ dias : Ent    Γ ⊢ 0 : Ent   (precio : Num) ∈ Γ\n──────────────────────────────   ──────────────────   ─────────────\n     Γ ⊢ dias == 0 : Bool         Γ ⊢ precio : Num    Γ ⊢ 9.5 : Num\n──────────────────────────────   ──────────────────────────────────\n   Γ ⊢ no dias == 0 : Bool            Γ ⊢ precio < 9.5 : Bool\n───────────────────────────────────────────────────────────────────\n              Γ ⊢ no dias == 0 y precio < 9.5 : Bool\n",
+      "errores": ""
+    },
+    {
+      "id": "mezcla",
+      "orden": "node errores.ts mezcla.l",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "línea 2, columna 19: «*» no puede con Num y Ent\n",
+      "errores": ""
+    },
+    {
+      "id": "decora",
+      "orden": "node decora.ts factura.l",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fn factura                     fn(Num, Ent) -> Num\n  parametro precio             Num\n  parametro dias               Ent\n  bloque\n    sea total                  Num\n      binaria *                Num\n        binaria *              Num\n          nombre precio        Num    el de la línea 1\n          llamada (            Num\n            nombre num         fn(Ent) -> Num\n            nombre dias        Ent    el de la línea 1\n        real 1.21              Num\n    devuelve\n      llamada (                Num     max_n\n        nombre max\n        nombre total           Num    el de la línea 2\n        real 30.0              Num\n",
+      "errores": ""
+    },
+    {
+      "id": "medidas",
+      "orden": "node errores.ts medidas.l",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "línea 9, columna 22: el argumento 1 es Metros, y hay Pies\n",
+      "errores": ""
+    },
+    {
+      "id": "vuelta",
+      "orden": "node errores.ts vuelta.l",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "línea 2, columna 7: una «var» no puede guardar fn(Ent) -> Ent\n",
+      "errores": ""
+    },
+    {
+      "id": "signo",
+      "orden": "node errores.ts signo.l",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "línea 1, columna 4: hay un camino que no devuelve ningún Texto\n",
+      "errores": ""
+    },
+    {
+      "id": "signo-bien",
+      "orden": "node errores.ts signo-bien.l",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "signo-bien.l: ningún error\n",
+      "errores": ""
+    },
+    {
+      "id": "cascada",
+      "orden": "node errores.ts cascada.l",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "línea 2, columna 23: «*» no puede con Texto y Ent\n",
+      "errores": ""
+    },
+    {
+      "id": "cascada-sin",
+      "orden": "node errores.ts cascada.l sin-comodin",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "línea 2, columna 23: «*» no puede con Texto y Ent\nlínea 3, columna 20: «*» no puede con ? y Ent\nlínea 3, columna 25: «/» no puede con ? y Ent\nlínea 4, columna 22: «+» no puede con ? y ?\nlínea 5, columna 12: «>» no puede con ? y Ent\n",
+      "errores": ""
+    },
+    {
+      "id": "nunca",
+      "orden": "node errores.ts nunca.l",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "línea 2, columna 29: «*» no puede con Texto y Ent\n",
+      "errores": ""
+    },
+    {
+      "id": "tope",
+      "orden": "node errores.ts tope.l",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tope.l: ningún error\n",
+      "errores": ""
+    },
+    {
+      "id": "reparto",
+      "orden": "node nombra.ts tabla reparto.l",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "reparto: 5 ranuras\n  0  total     parametro línea 1\n  1  amigos    parametro línea 1\n  2  parte     sea       línea 2, capturada\n  3  justo     sea       línea 4, capturada\n  3  sobra     sea       línea 7, capturada\n  4  uno       sea       línea 8, capturada\nfn: 1 ranuras\n  0  quien     parametro línea 5\n  captura justo\nfn: 1 ranuras\n  0  quien     parametro línea 9\n  captura sobra, uno, parte\n",
+      "errores": ""
+    },
+    {
+      "id": "ramas",
+      "orden": "node errores.ts ramas.l",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "línea 2, columna 26: lo que se devuelve es Num, y hay Ent\n",
+      "errores": ""
+    },
+    {
+      "id": "olvidos",
+      "orden": "node olvidos.ts olvidos.l",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "línea 4: «sillas» no se usa\nlínea 5: «ultima» se le dan valores y nadie los lee\n",
+      "errores": ""
+    }
+  ]
+}

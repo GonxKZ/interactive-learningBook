@@ -1,0 +1,33 @@
+{
+  "id": "salir-del-proceso/eco",
+  "titulo": "Un servidor que repite lo que le mandan",
+  "archivos": [
+    "eco.c",
+    "cliente.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar los dos y ponerlos a hablar",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 eco.c -o eco && gcc -std=gnu23 -Wall -Wno-unused-result -O1 cliente.c -o cliente && (./eco & ./cliente; wait)",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mando tres, vuelve tres"
+        }
+      }
+    },
+    {
+      "id": "strace",
+      "titulo": "Lo que el servidor le pide al núcleo",
+      "orden": "(strace -o servidor.txt ./eco & ./cliente > /dev/null; wait); sed -n '/^socket/,/^close(3/p' servidor.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "write(4, \"tres\", 4)"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

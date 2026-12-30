@@ -1,0 +1,70 @@
+{
+  "id": "nombres-dependientes/comienzo",
+  "huella": "7ba9ec514662440d8f5d93599281343ed48a6f33298f84a1a22d2c220b189c3a",
+  "huellas": {
+    "manifiesto": "8f25425a0f7f93262eebdb52a629c498775f5dbff1f2ba00f240806ef9766a29",
+    "archivos": [
+      {
+        "nombre": "comienzo.cpp",
+        "huella": "b50600bc56fc783eab4e03ea24c0cd1cf4db87e364fa14dff0898f2fdeaeae48"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T10:23:05.551Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "comienzo",
+      "orden": "g++ -std=c++23 -Wall -Wextra comienzo.cpp -o comienzo && ./comienzo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8\n7\n1\n",
+      "errores": ""
+    },
+    {
+      "id": "comienzo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra comienzo.cpp -o comienzo && ./comienzo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8\n7\n1\n",
+      "errores": ""
+    },
+    {
+      "id": "temporal",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DTEMPORAL -c comienzo.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "comienzo.cpp: In function ‘int main()’:\ncomienzo.cpp:18:38: error: no match for call to ‘(const std::ranges::__access::_Begin) (std::vector<int, std::allocator<int> >)’\n   18 |     auto primera = std::ranges::begin(std::vector{7, 9, 4});\n      |                    ~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~\nIn file included from /usr/include/c++/15/string_view:58,\n                 from /usr/include/c++/15/bits/basic_string.h:51,\n                 from /usr/include/c++/15/string:56,\n                 from /usr/include/c++/15/bits/locale_classes.h:42,\n                 from /usr/include/c++/15/locale:43,\n                 from /usr/include/c++/15/format:49,\n                 from /usr/include/c++/15/print:43,\n                 from comienzo.cpp:1:\n/usr/include/c++/15/bits/ranges_base.h:112:12: note: there is 1 candidate\n  112 |     struct _Begin\n      |            ^~~~~~\n/usr/include/c++/15/bits/ranges_base.h:132:9: note: candidate 1: ‘template<class _Tp>  requires (__maybe_borrowed_range<_Tp>) && ((is_array_v<typename std::remove_reference<_Tp>::type>) || (__member_begin<_Tp>) || (__adl_begin<_Tp>)) constexpr auto std::ranges::__access::_Begin::operator()(_Tp&&) const’\n  132 |         operator()[[nodiscard]](_Tp&& __t) const noexcept(_S_noexcept<_Tp&>())\n      |         ^~~~~~~~\n/usr/include/c++/15/bits/ranges_base.h:132:9: note: template argument deduction/substitution failed:\n/usr/include/c++/15/bits/ranges_base.h:132:9: note: constraints not satisfied\ncomienzo.cpp: In substitution of ‘template<class _Tp>  requires (__maybe_borrowed_range<_Tp>) && ((is_array_v<typename std::remove_reference<_Tp>::type>) || (__member_begin<_Tp>) || (__adl_begin<_Tp>)) constexpr auto std::ranges::__access::_Begin::operator()(_Tp&&) const [with _Tp = std::vector<int, std::allocator<int> >]’:\ncomienzo.cpp:18:38:   required from here\n   18 |     auto primera = std::ranges::begin(std::vector{7, 9, 4});\n      |                    ~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~\n/usr/include/c++/15/bits/ranges_base.h:100:15:   required for the satisfaction of ‘__maybe_borrowed_range<_Tp>’ [with _Tp = std::vector<int, std::allocator<int> >]\n/usr/include/c++/15/bits/ranges_base.h:102:11: note: no operand of the disjunction is satisfied\n  101 |         = is_lvalue_reference_v<_Tp>\n      |           ~~~~~~~~~~~~~~~~~~~~~~~~~~\n  102 |           || enable_borrowed_range<remove_cvref_t<_Tp>>;\n      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\ncc1plus: note: set ‘-fconcepts-diagnostics-depth=’ to at least 2 for more detail\n"
+    },
+    {
+      "id": "temporal-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DTEMPORAL -c comienzo.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "comienzo.cpp:18:20: error: no matching function for call to object of type 'const ranges::__access::_Begin'\n   18 |     auto primera = std::ranges::begin(std::vector{7, 9, 4});\n      |                    ^~~~~~~~~~~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/ranges_base.h:132:2: note: candidate template ignored: constraints not satisfied [with _Tp = std::vector<int>]\n  132 |         operator()[[nodiscard]](_Tp&& __t) const noexcept(_S_noexcept<_Tp&>())\n      |         ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/ranges_base.h:128:16: note: because 'std::vector<int>' does not satisfy '__maybe_borrowed_range'\n  128 |       template<__maybe_borrowed_range _Tp>\n      |                ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/ranges_base.h:101:4: note: because 'is_lvalue_reference_v<std::vector<int>>' evaluated to false\n  101 |         = is_lvalue_reference_v<_Tp>\n      |           ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/ranges_base.h:102:7: note: and 'enable_borrowed_range<remove_cvref_t<std::vector<int, std::allocator<int>>>>' evaluated to false\n  102 |           || enable_borrowed_range<remove_cvref_t<_Tp>>;\n      |              ^\n1 error generated.\n"
+    },
+    {
+      "id": "la-de-siempre",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DLA_DE_SIEMPRE comienzo.cpp -o comienzo && ./comienzo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8\n7\n1\n",
+      "errores": ""
+    },
+    {
+      "id": "la-de-siempre-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DLA_DE_SIEMPRE comienzo.cpp -o comienzo && ./comienzo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8\n7\n1\n",
+      "errores": "comienzo.cpp:21:48: warning: object backing the pointer will be destroyed at the end of the full-expression [-Wdangling-gsl]\n   21 |     [[maybe_unused]] auto primera = std::begin(std::vector{7, 9, 4});\n      |                                                ^~~~~~~~~~~~~~~~~~~~\n1 warning generated.\n"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+programa usa archivos, red
+red usa registro, memoria
+archivos usa disco, registro, memoria
+registro usa archivos
+disco usa memoria

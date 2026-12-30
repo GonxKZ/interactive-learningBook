@@ -1,0 +1,41 @@
+{
+  "id": "funciones/por-defecto",
+  "titulo": "Un argumento que se calcula al llamar",
+  "archivos": [
+    "turno.cpp",
+    "ambigua.cpp",
+    "puntero.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "En los dos",
+      "orden": "g++ -std=c++23 -Wall -Wextra turno.cpp -o p && ./p && clang++ -std=c++23 -Wall -Wextra turno.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1\n9\n2"
+        }
+      }
+    },
+    {
+      "id": "ambigua",
+      "titulo": "Dos candidatas igual de buenas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c ambigua.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call of overloaded ‘pintar(int)’ is ambiguous"
+      }
+    },
+    {
+      "id": "puntero",
+      "titulo": "El puntero no se acuerda",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c puntero.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "too few arguments to function call, expected 1, have 0"
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,21 @@
+{
+  "id": "c-frente-a-cpp/fragmentos",
+  "titulo": "Ocho fragmentos, compilados como C y como C++",
+  "archivos": [
+    "probar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "tabla",
+      "titulo": "Los ocho",
+      "orden": "bash probar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2  no   sí   int sumar(int); double sumar(double);"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

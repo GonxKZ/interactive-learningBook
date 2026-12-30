@@ -1,0 +1,25 @@
+{
+  "id": "memoria-unificada/consejos",
+  "titulo": "Los consejos de cudaMemAdvise",
+  "archivos": [
+    "consejos.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "La CPU y la GPU leen lo mismo, por turnos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 consejos.cu -o consejos && ./consejos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^casi siempre se lee +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    }
+  ],
+  "determinista": false
+}

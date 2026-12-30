@@ -1,0 +1,31 @@
+{
+  "id": "inferencia/sin-tipos",
+  "titulo": "Lo que cuesta declararlos y no tenerlos",
+  "archivos": [
+    "dos_veces.c",
+    "agenda.py"
+  ],
+  "pasos": [
+    {
+      "id": "c",
+      "titulo": "Tres maneras de dar la vuelta",
+      "orden": "gcc -std=c23 -Wall -Wextra dos_veces.c -o dos_veces && ./dos_veces",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "9 4.25 7.5"
+        }
+      }
+    },
+    {
+      "id": "agenda",
+      "titulo": "Una agenda con un nombre suelto",
+      "orden": "python3 agenda.py",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    }
+  ],
+  "determinista": true
+}

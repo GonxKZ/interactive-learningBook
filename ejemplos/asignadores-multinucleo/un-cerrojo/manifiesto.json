@@ -1,0 +1,46 @@
+{
+  "id": "asignadores-multinucleo/un-cerrojo",
+  "titulo": "Un cerrojo para todos y una lista por hilo",
+  "archivos": [
+    "medir.h",
+    "cerrojo.c",
+    "linea.c"
+  ],
+  "pasos": [
+    {
+      "id": "cerrojo",
+      "titulo": "Parejas de pedir y liberar por segundo, con uno, dos y cuatro hilos",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 cerrojo.c -o cerrojo && ./cerrojo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^hilos +un cerrojo"
+        }
+      }
+    },
+    {
+      "id": "linea",
+      "titulo": "Dos contadores, según quién dio la memoria",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 linea.c -o linea && ./linea",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "a la fila de todos +la misma"
+        }
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "cerrojo",
+    "pregunta": "¿Cuántas parejas de pedir y liberar por segundo salen al añadir hilos?",
+    "magnitud": "parejas por segundo",
+    "unidad": "millones",
+    "variable": "hilos",
+    "amenazas": [
+      "La máquina estaba compartida con otros programas. Se tiran las tandas en las que algún hilo pasa más de un 5 % del tiempo haciendo cola por su procesador, y se da la mediana de las demás.",
+      "Los hilos no hacen nada con los bloques entre una petición y la siguiente, así que se pelean por el cerrojo mucho más que en un programa corriente.",
+      "No hay medidas con más de cuatro hilos. Con otros programas en marcha apenas hay tandas en las que ocho hilos trabajen a la vez."
+    ]
+  }
+}

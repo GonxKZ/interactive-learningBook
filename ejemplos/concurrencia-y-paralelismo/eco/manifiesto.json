@@ -1,0 +1,21 @@
+{
+  "id": "concurrencia-y-paralelismo/eco",
+  "titulo": "Un servidor con un solo hilo",
+  "archivos": [
+    "eco.c"
+  ],
+  "pasos": [
+    {
+      "id": "servir",
+      "titulo": "Tres clientes, y uno pide algo lento",
+      "orden": "gcc -std=gnu23 -O2 -Wall -Wextra eco.c -o eco && ./eco | sort",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cliente 2: su peor respuesta tardó más de 250 ms"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

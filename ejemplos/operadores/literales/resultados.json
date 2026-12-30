@@ -1,0 +1,29 @@
+{
+  "id": "operadores/literales",
+  "huella": "5d8e647d10951a00814e603f29851cf337a4d455537e4a5cc09a2a609773e335",
+  "huellas": {
+    "manifiesto": "ab3b275d3261af36ca4f94330940f0324c4912461b48dba226dd755b0878ff19",
+    "archivos": [
+      {
+        "nombre": "literales.cpp",
+        "huella": "6f50804b126105728030b3ddb85e292130913c333ce68a25261f7d62d31859f4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:30:41.886Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra literales.cpp -o literales && ./literales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1500 2000 metros\n3 1 letras\nes lo mismo\n",
+      "errores": ""
+    }
+  ]
+}

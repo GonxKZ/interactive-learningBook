@@ -1,0 +1,21 @@
+{
+  "id": "limites-del-recolector/arena",
+  "titulo": "Memoria con llave de cierre",
+  "archivos": [
+    "Prestada.java"
+  ],
+  "pasos": [
+    {
+      "id": "fuera",
+      "titulo": "Leerla después de cerrar",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java Prestada.java 2>&1 | head -n 2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Already closed"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

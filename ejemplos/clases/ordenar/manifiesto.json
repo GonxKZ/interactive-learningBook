@@ -1,0 +1,21 @@
+{
+  "id": "clases/ordenar",
+  "titulo": "Los mismos miembros en menos sitio",
+  "archivos": [
+    "ordenar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "pahole",
+      "titulo": "Mirar las dos clases con pahole",
+      "orden": "g++ -std=c++23 -g -c ordenar.cpp && pahole ordenar.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "size: 16"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

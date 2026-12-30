@@ -1,0 +1,68 @@
+{
+  "id": "reenvio-perfecto/intentos",
+  "titulo": "Con `T&` y con `T const&`",
+  "determinista": true,
+  "archivos": [
+    "intentos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "intentos",
+      "titulo": "Lo que cada una sabe hacer, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra intentos.cpp -o intentos && ./intentos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Hola, Ana\n8"
+        }
+      }
+    },
+    {
+      "id": "intentos-clang",
+      "titulo": "Lo que cada una sabe hacer, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra intentos.cpp -o intentos && ./intentos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Hola, Ana\n8"
+        }
+      }
+    },
+    {
+      "id": "temporal",
+      "titulo": "Un temporal para `T&`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DTEMPORAL intentos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot bind non-const lvalue reference"
+      }
+    },
+    {
+      "id": "temporal-clang",
+      "titulo": "Un temporal para `T&`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DTEMPORAL intentos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "expects an lvalue for 2nd argument"
+      }
+    },
+    {
+      "id": "cambiar",
+      "titulo": "Un `T const&` para quien quiere cambiarlo, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCAMBIAR intentos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "discards qualifiers"
+      }
+    },
+    {
+      "id": "cambiar-clang",
+      "titulo": "Un `T const&` para quien quiere cambiarlo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCAMBIAR intentos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "drops 'const' qualifier"
+      }
+    }
+  ]
+}

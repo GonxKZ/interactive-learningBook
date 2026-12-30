@@ -1,5 +1,5 @@
 CUATRO PROCESOS QUE DICEN OCUPAR CUATRO PÁGINAS
-A tiene cuatro páginas escritas y crea a B, a C y a D. Después C escribe en una y D termina. Cada proceso dice cuántas páginas tiene en la memoria, y los tres que quedan dicen lo mismo. Mira cómo cambia la parte que le toca a cada uno.
+A tiene cuatro páginas escritas y crea a B, a C y a D. Después C escribe en una y D termina. Cada proceso dice cuántas páginas tiene en la memoria, y los tres que quedan dicen lo mismo. Mira cómo cambia la parte que le toca a cada uno, y prueba con otros que escriban o que mueran.
 
 ¿Cuánta memoria ocuparán al final entre los tres que quedan?
   · 4 páginas

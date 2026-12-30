@@ -1,0 +1,105 @@
+{
+  "id": "unidades-de-traduccion/modulo",
+  "titulo": "Un módulo de C++ con su interfaz y su implementación",
+  "archivos": [
+    "fisica.cppm",
+    "fisica.cpp",
+    "principal.cpp",
+    "gravedad.cpp",
+    "raiz.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sin-interfaz",
+      "titulo": "Compilar `principal.cpp` antes que el módulo",
+      "orden": "clang++ -std=c++23 -c principal.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "module 'fisica' not found"
+      }
+    },
+    {
+      "id": "sin-interfaz-gcc",
+      "titulo": "Lo mismo en GCC",
+      "orden": "g++ -std=c++23 -fmodules -c principal.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "imports must be built before being imported"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "La interfaz primero, con Clang",
+      "orden": "clang++ -std=c++23 --precompile fisica.cppm -o fisica.pcm\nclang++ -std=c++23 -c fisica.pcm -o interfaz.o\nclang++ -std=c++23 -fmodule-file=fisica=fisica.pcm -c fisica.cpp principal.cpp\nclang++ principal.o fisica.o interfaz.o -o particulas\n./particulas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "x=0.2500 y=1.3875"
+        }
+      }
+    },
+    {
+      "id": "sin-exportar",
+      "titulo": "Usar lo que el módulo no exporta",
+      "orden": "clang++ -std=c++23 -fmodule-file=fisica=fisica.pcm -c gravedad.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of undeclared identifier 'GRAVEDAD'"
+      }
+    },
+    {
+      "id": "cmath",
+      "titulo": "Usar lo que el módulo incluye para él",
+      "orden": "clang++ -std=c++23 -fmodule-file=fisica=fisica.pcm -c raiz.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "missing '#include <cmath>'"
+      }
+    },
+    {
+      "id": "nombres",
+      "titulo": "Los nombres que `principal.o` busca",
+      "orden": "nm -C principal.o | grep ' U '",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "avanza@fisica"
+        }
+      }
+    },
+    {
+      "id": "una-fase",
+      "titulo": "La interfaz y el objeto en una sola orden",
+      "orden": "clang++ -std=c++23 -c fisica.cppm -fmodule-output=una.pcm -fmodules-reduced-bmi -o interfaz.o\nclang++ -std=c++23 -fmodule-file=fisica=una.pcm -c fisica.cpp principal.cpp\nclang++ principal.o fisica.o interfaz.o -o particulas && ./particulas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "x=0.2500 y=1.3875"
+        }
+      }
+    },
+    {
+      "id": "gcc",
+      "titulo": "El mismo programa con GCC",
+      "orden": "g++ -std=c++23 -fmodules -c fisica.cppm -o interfaz.o\ng++ -std=c++23 -fmodules -c fisica.cpp principal.cpp\ng++ principal.o fisica.o interfaz.o -o particulas\n./particulas; ls gcm.cache",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fisica.gcm"
+        }
+      }
+    },
+    {
+      "id": "tamanos",
+      "titulo": "Lo que ocupa cada interfaz construida",
+      "orden": "stat -c '%8s  %n' fisica.pcm una.pcm gcm.cache/fisica.gcm",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fisica.pcm"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

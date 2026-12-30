@@ -1,0 +1,85 @@
+{
+  "id": "unsafe-rust/prestado",
+  "titulo": "Tres programas con punteros crudos, y qué dice de ellos cada modelo",
+  "archivos": [
+    "primero.rs",
+    "lecturas.rs",
+    "escribe.rs"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Los tres, sin optimizar y optimizados",
+      "orden": "for f in primero lecturas escribe; do rustc --edition 2024 $f.rs -o d && rustc --edition 2024 -O $f.rs -o o && echo \"$f: $(./d) $(./o)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "escribe: 2 1"
+        }
+      }
+    },
+    {
+      "id": "primero-pila",
+      "titulo": "primero.rs, con Stacked Borrows",
+      "orden": "miri primero.rs",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "miri",
+        "aviso": "does not exist in the borrow stack"
+      }
+    },
+    {
+      "id": "primero-arbol",
+      "titulo": "primero.rs, con Tree Borrows",
+      "orden": "miri -Zmiri-tree-borrows primero.rs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[5, 10, 9, 4]"
+        }
+      }
+    },
+    {
+      "id": "lecturas-pila",
+      "titulo": "lecturas.rs, con Stacked Borrows",
+      "orden": "miri lecturas.rs",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "miri",
+        "aviso": "does not exist in the borrow stack"
+      }
+    },
+    {
+      "id": "lecturas-arbol",
+      "titulo": "lecturas.rs, con Tree Borrows",
+      "orden": "miri -Zmiri-tree-borrows lecturas.rs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10"
+        }
+      }
+    },
+    {
+      "id": "escribe-pila",
+      "titulo": "escribe.rs, con Stacked Borrows",
+      "orden": "miri escribe.rs",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "miri",
+        "aviso": "does not exist in the borrow stack"
+      }
+    },
+    {
+      "id": "escribe-arbol",
+      "titulo": "escribe.rs, con Tree Borrows",
+      "orden": "miri -Zmiri-tree-borrows escribe.rs",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "miri",
+        "aviso": "forbids this child write access"
+      }
+    }
+  ],
+  "determinista": true
+}

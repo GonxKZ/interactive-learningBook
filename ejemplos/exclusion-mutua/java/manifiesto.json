@@ -1,0 +1,21 @@
+{
+  "id": "exclusion-mutua/java",
+  "titulo": "Peterson en Java",
+  "archivos": [
+    "Peterson.java"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Diez millones de entradas",
+      "orden": "javac Peterson.java && java Peterson",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "faltan 0"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

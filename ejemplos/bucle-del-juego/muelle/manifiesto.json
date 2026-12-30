@@ -1,0 +1,44 @@
+{
+  "id": "bucle-del-juego/muelle",
+  "titulo": "Un muelle que da pasos tan largos como sus fotogramas",
+  "archivos": [
+    "muelle.cpp",
+    "tiron.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "de-120-a-30",
+      "titulo": "A 120, 60 y 30 imágenes por segundo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror muelle.cpp -o muelle && ./muelle",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "30 imágenes por segundo: 1.18 m"
+        }
+      }
+    },
+    {
+      "id": "a-15",
+      "titulo": "A 15 imágenes por segundo",
+      "orden": "./muelle 15",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "15 imágenes por segundo: 709395866 m"
+        }
+      }
+    },
+    {
+      "id": "tiron",
+      "titulo": "Diez segundos a 60, con un solo fotograma lento",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror tiron.cpp -o tiron && ./tiron",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "justo después      779125 J    516 J"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

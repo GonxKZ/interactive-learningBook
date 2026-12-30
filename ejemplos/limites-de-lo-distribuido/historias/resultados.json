@@ -1,0 +1,93 @@
+{
+  "id": "limites-de-lo-distribuido/historias",
+  "huella": "b88ca6ec27011fb9e0ebe6cd08bc2d410049198b6d3eabf31170ded38a461db6",
+  "huellas": {
+    "manifiesto": "74d7f8885048299221d7a2e7465f4932c3c01cba07bc735fd65dcd92cd020fce",
+    "archivos": [
+      {
+        "nombre": "historia.py",
+        "huella": "9e9ee2dad7ccc5647f400c3073c6e1e23a95fdc600523ee57b2e8c441efc4f0d"
+      },
+      {
+        "nombre": "lineal.py",
+        "huella": "648e84ca278d9611aa810d92e4afa9f481467b96485b911f6bbff1dca7b1c644"
+      },
+      {
+        "nombre": "modelos.py",
+        "huella": "448565fe9636e05118214ead9d5891a1653923223f47bde402a5770b82fd56b6"
+      },
+      {
+        "nombre": "todas.py",
+        "huella": "66779ab370fea35b200cbc1051ca698e2e950c45df78ac66485fc212fd08222e"
+      },
+      {
+        "nombre": "cuesta.py",
+        "huella": "73a38175e662061b25ebdbd590fbf5430bdadc577bfa8d0014c09ea9f371cf41"
+      },
+      {
+        "nombre": "cap.py",
+        "huella": "f8c5cb4a97a740ffb4c8422f7120547c53163ed641d53f3709716fe4efc8a12b"
+      },
+      {
+        "nombre": "pendientes.py",
+        "huella": "f82a8daaa5027aa185a90625f0e1fcb44c3fc03183f77394fe28e6ce47805d0d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:15:48.909Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "lineal",
+      "orden": "python3 lineal.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se pisan, y vale lo nuevo\nana  x=1-------\nbea     x?1--\n  → ana x=1, bea x?1 \n\nse pisan, y vale lo viejo\nana  x=1-------\nbea     x?0--\n  → bea x?0, ana x=1 \n\nya había acabado de escribir\nana  x=1--\nbea         x?0--\n  → no hay ningún orden \n\nlo nuevo y después lo viejo\nana  x=1----------------\nbea     x?1--\ncaro           x?0--\n  → no hay ningún orden \n\n",
+      "errores": ""
+    },
+    {
+      "id": "modelos",
+      "orden": "python3 modelos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una lectura atrasada\nana  x=1--\nbea         x?0--\n  → linealizable: no   secuencial: sí   causal: sí \n\ndos escrituras a la vez, vistas al revés\nana  x=1--\nbea  x=2--\ncaro        x?1-- x?2--\ndani        x?2-- x?1--\n  → linealizable: no   secuencial: no   causal: sí \n\nla respuesta sin la pregunta\nana  p=1--\nbea        p?1-- r=1--\ncaro                    r?1-- p?0--\n  → linealizable: no   secuencial: no   causal: no \n\ncada uno pone lo suyo y no ve lo del otro\nana  x=1-- y?0--\nbea  y=1-- x?0--\n  → linealizable: no   secuencial: no   causal: sí \n\n",
+      "errores": ""
+    },
+    {
+      "id": "todas",
+      "orden": "python3 todas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "55440 historias\nlinealizable  secuencial  causal\n     sí           sí        sí      26032\n     no           sí        sí      10928\n     no           no        sí        280\n     no           no        no      18200\n",
+      "errores": ""
+    },
+    {
+      "id": "cuesta",
+      "orden": "python3 cuesta.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "escrituras a la vez      órdenes   situaciones probadas\n                  2            2                      5\n                  4           24                     33\n                  6          720                    193\n                  8        40320                   1025\n                 10      3628800                   5121\n                 12    479001600                  24577\n                 14  87178291200                 114689\n",
+      "errores": ""
+    },
+    {
+      "id": "cap",
+      "orden": "python3 cap.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el sur contesta   si Ana ya escribió   si no escribió nadie\n              0                  mal                    bien\n              1                 bien                     mal\n    no contesta           Bea espera              Bea espera\n",
+      "errores": ""
+    },
+    {
+      "id": "pendientes",
+      "orden": "python3 pendientes.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ana? x=1--\nbea         x?0-- x?0--\n  → x?0, x?0 \n\nana? x=1--\nbea         x?0-- x?1--\n  → x?0, x=1, x?1 \n\nana? x=1--\nbea         x?1-- x?0--\n  → no hay ningún orden \n\n",
+      "errores": ""
+    }
+  ]
+}

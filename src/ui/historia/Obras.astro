@@ -1,0 +1,31 @@
+---
+/** Unas obras de la biblioteca, con quién las firma y de cuándo son. Cada una lleva a su página. */
+import { sePublica } from '#aplicacion/biblioteca/catalogo.ts';
+import { autoresBreves } from '#aplicacion/biblioteca/fila.ts';
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import type { Biblioteca } from '#aplicacion/libro/libro.ts';
+import type { IdRecurso } from '#dominio/compartido/identificadores.ts';
+
+interface Props {
+  readonly biblioteca: Biblioteca;
+  readonly ids: readonly IdRecurso[];
+}
+const { biblioteca, ids } = Astro.props;
+/** Si una obra está guardada dos veces, la copia lleva a su original. */
+const obras = [...new Set(ids.map((id) => biblioteca.recursos.get(id)?.copiaDe ?? id))].flatMap((id) => {
+  const obra = biblioteca.recursos.get(id);
+  return obra === undefined || !sePublica(obra) ? [] : [obra];
+});
+---
+
+<ul class="his-obras">
+  {obras.map((obra) => (
+    <li>
+      {obra.autores.length > 0 && <>{autoresBreves(obra.autores)}, </>}
+      {obra.anioOriginal}.{' '}
+      <a href={direccionDe(`recurso:${obra.id}`, import.meta.env.BASE_URL)} lang={obra.idioma}>
+        {obra.titulo}
+      </a>
+    </li>
+  ))}
+</ul>

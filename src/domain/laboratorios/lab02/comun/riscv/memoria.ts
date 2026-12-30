@@ -46,6 +46,26 @@ export function falloDeAcceso(memoria: Memoria, direccion: number, ancho: Ancho)
 
 const indiceDe = (direccion: number): number => (direccion - DIRECCION_DE_LOS_DATOS) >>> 2;
 
+/** La dirección de la palabra a la que pertenece un byte. */
+export const palabraDe = (direccion: number): number => (direccion & ~3) >>> 0;
+
+const PALABRAS_AL_EMPEZAR = 8;
+const PALABRAS_VISIBLES = 16;
+
+/** Las palabras que se enseñan antes de empezar: las primeras que tienen datos. */
+export const primerasPalabras = ({ bytes }: Memoria, datos: readonly number[] = []): readonly number[] =>
+  Array.from(
+    { length: Math.min(datos.length, PALABRAS_AL_EMPEZAR, bytes / 4) },
+    (_, indice) => DIRECCION_DE_LOS_DATOS + 4 * indice,
+  );
+
+/** Añade a las palabras que se enseñan la que se acaba de tocar, mientras quede sitio. */
+export function recordarPalabra(palabras: readonly number[], direccion: number): readonly number[] {
+  const palabra = palabraDe(direccion);
+  if (palabras.includes(palabra) || palabras.length >= PALABRAS_VISIBLES) return palabras;
+  return [...palabras, palabra].toSorted((a, b) => a - b);
+}
+
 /** La palabra entera en la que cae `direccion`, con signo. */
 export function palabraEn(memoria: Memoria, direccion: number): number {
   const indice = indiceDe(direccion);

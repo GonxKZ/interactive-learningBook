@@ -1,0 +1,51 @@
+{
+  "id": "evaluar-al-compilar/color",
+  "titulo": "Un color que se comprueba al compilar",
+  "archivos": [
+    "color.cpp",
+    "errata.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "bien",
+      "titulo": "El color bien escrito",
+      "orden": "g++ -std=c++23 -Wall -Wextra color.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "208 28 28"
+        }
+      }
+    },
+    {
+      "id": "errata",
+      "titulo": "Con una g, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c errata.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "las cifras van de 0 a 9"
+      }
+    },
+    {
+      "id": "errata-gcc",
+      "titulo": "Con una g, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c errata.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "las cifras van de 0 a 9"
+      }
+    },
+    {
+      "id": "sin-rastro",
+      "titulo": "Lo que queda de cifra y color en el ejecutable",
+      "orden": "g++ -std=c++23 -Wall -Wextra color.cpp -o p && nm -C p | grep -E \"cifra|color\" || echo \"ninguna de las dos está\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ninguna de las dos está"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

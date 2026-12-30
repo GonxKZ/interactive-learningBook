@@ -1,0 +1,29 @@
+{
+  "id": "semantica-de-valor/copia-que-no-lo-es",
+  "huella": "42c8b83d1b6b3216921153c12848bf7e4a4fce0314d52f08fb2f74afa532c317",
+  "huellas": {
+    "manifiesto": "8e01015a498d177264787751dab9207aa6a8193f4d9756da0b88da0687a164eb",
+    "archivos": [
+      {
+        "nombre": "doblar.cpp",
+        "huella": "77fd028701a05a5e87fef8e6253836b4cda8a4d7aa6441b1ac614e3a16cb46ff"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:55:19.724Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra doblar.cpp -o doblar && ./doblar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con el vector   12, y queda 1 2 3\notra vez        12\ncon la vista    12\notra vez        24\n",
+      "errores": ""
+    }
+  ]
+}

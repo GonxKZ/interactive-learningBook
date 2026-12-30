@@ -1,0 +1,19 @@
+{
+  "id": "mover-datos/limite",
+  "titulo": "El tamaño a partir del cual memcpy no pasa por las cachés",
+  "archivos": ["limite.sh"],
+  "pasos": [
+    {
+      "id": "mirar",
+      "titulo": "Preguntar a la glibc por sus límites en esta máquina",
+      "orden": "bash limite.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "x86_non_temporal_threshold: 0x"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

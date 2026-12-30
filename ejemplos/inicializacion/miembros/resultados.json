@@ -1,0 +1,29 @@
+{
+  "id": "inicializacion/miembros",
+  "huella": "40ecf965bffaf0c021ceef9daf86c71ab1000e50ef1fc6eb7b40bd1058fb3e3b",
+  "huellas": {
+    "manifiesto": "c45b72c7ef802f5a06513fc5298e58740378fc9e975ff1da65b769385446d18f",
+    "archivos": [
+      {
+        "nombre": "nave.cpp",
+        "huella": "1252d3908ea98cfd26ead1de54b3f83b9bbaf198ec1fc1b5917ec9dea015d17e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:20:12.811Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra nave.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 100 3\n70 100 1\n2 100 3\n",
+      "errores": ""
+    }
+  ]
+}

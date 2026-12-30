@@ -1,0 +1,49 @@
+{
+  "id": "colas-de-prioridad/pedir-antes",
+  "titulo": "Pedir a los descendientes por adelantado",
+  "archivos": [
+    "medir.hpp",
+    "medir.cpp",
+    "resumen.awk"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Seis tandas de meter y sacar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 medir.cpp -o medir && ./medir | tee medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^8388608 pidiendo-antes \\d+\\.\\d$"
+        }
+      },
+      "limites": {
+        "segundos": 900
+      }
+    },
+    {
+      "id": "resumen",
+      "titulo": "La tanda más corta de cada caso",
+      "orden": "LC_ALL=C awk -f resumen.awk medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^pidiendo-antes +\\d+ +\\d+ +\\d+ +\\d+$"
+        }
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "medir",
+    "pregunta": "¿Cuánto se gana pidiendo una línea cuatro pisos antes de necesitarla?",
+    "magnitud": "Ciclos por meter y sacar un número",
+    "unidad": "ciclos",
+    "variable": "Si se pide o no la línea, y cuántos números hay",
+    "amenazas": [
+      "El procesador iba en modo de bajo consumo. A más frecuencia, la memoria principal queda más lejos contada en ciclos.",
+      "Había otros programas usando la caché de tercer nivel y la memoria. Las tandas se reparten a lo largo de la medida y en el texto se usa la más corta.",
+      "Se meten todos y después se sacan todos. En una cola de verdad se mezcla, y el tamaño cambia menos."
+    ]
+  }
+}

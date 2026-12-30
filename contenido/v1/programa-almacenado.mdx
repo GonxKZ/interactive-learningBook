@@ -167,7 +167,7 @@ Una tabla con entradas a un lado y salidas al otro ya sabes convertirla en puert
 
 A todo lo que no es el control, es decir, los registros, los multiplexores, la ALU y los cables que los unen, se le llama <Define id="camino-de-datos">camino de datos</Define> <F id="dive-into-systems-2020-c5-cpu" en="§5.5.3" />. Los números van por él, y el control decide en cada ciclo qué puertas de paso se abren.
 
-Haz la cuenta de lo que lleva dentro. El contador tiene 4 cifras y la instrucción, el dato y el acumulador, 8 cada uno. Con los dos biestables de la fase salen 30, a 32 transistores cada uno si se hacen como los nuestros, 960. La ALU son 80 NAND, otros 320. Con menos de mil trescientos transistores, la máquina calcula y sabe por dónde va. La memoria, que son 128 cifras hechas con los mismos biestables, se lleva otros 4096, más del triple. Quedan sin contar el control, los multiplexores, el circuito que le suma uno al contador y la puerta de la bandera de cero.
+Haz la cuenta de lo que lleva dentro. El contador tiene 4 cifras y la instrucción, el dato y el acumulador, 8 cada uno. Con los dos biestables de la fase salen 30, a 32 transistores cada uno si se hacen como los nuestros, 960. La ALU son 80 NAND, otros 320. Con menos de mil trescientos transistores, la máquina calcula y sabe por dónde va. La memoria, que son 128 cifras hechas con los mismos biestables, se lleva otros 4096, más del triple. Quedan sin contar el control, los multiplexores, el circuito que le suma uno al contador y las puertas de la bandera de cero.
 
 ## Buscar, preparar, ejecutar
 
@@ -201,7 +201,7 @@ Con lo que hay hasta aquí, cada orden se ejecuta una vez. Para sumar mil númer
 
 El contador es un registro, y se puede escribir en él como en cualquier otro. JUMP 0 copia un 0 en el contador, y la próxima orden que se busque será la de la celda 0. A una orden que cambia el contador se le llama <Define id="salto">salto</Define>. El informe de 1945 ya cuenta con ello, y trata el salto como una excepción: lo normal es que el control siga las órdenes en su orden, y de vez en cuando una le manda conectarse a otro sitio <F id="von-neumann-1945-edvac" en="§14.3, p. 37" />.
 
-Un salto que ocurre siempre da un bucle que no acaba nunca. Hace falta otro que dependa de algo. El nuestro es JZ, que salta solo si el acumulador es 0. Las ocho cifras entran en una puerta que da un 1 cuando todas son 0, la <T id="bandera">bandera</T> de cero, y el control la mira al ejecutar.
+Un salto que ocurre siempre da un bucle que no acaba nunca. Hace falta otro que dependa de algo. El nuestro es JZ, que salta solo si el acumulador es 0. Las ocho cifras entran en unas puertas que dan un 1 cuando todas son 0. Ese 1 es la <T id="bandera">bandera</T> de cero, y el control la mira al ejecutar.
 
 Con eso se puede multiplicar aunque la ALU solo sume. Este programa calcula 7 · 3 sumando tres veces el 7. En la celda 15 lleva la cuenta de las vueltas que faltan.
 

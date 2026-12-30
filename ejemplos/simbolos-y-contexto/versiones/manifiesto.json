@@ -1,0 +1,32 @@
+{
+  "id": "simbolos-y-contexto/versiones",
+  "titulo": "Dos versiones de una biblioteca a la vez",
+  "determinista": true,
+  "archivos": [
+    "versiones.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "GCC, con C++23",
+      "orden": "g++ -std=c++23 -Wall -Wextra versiones.cpp -o versiones && ./versiones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con degradado\na un color"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Clang, con C++23",
+      "orden": "clang++ -std=c++23 -Wall -Wextra versiones.cpp -o versiones && ./versiones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con degradado\na un color"
+        }
+      }
+    }
+  ]
+}

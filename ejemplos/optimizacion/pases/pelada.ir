@@ -1,0 +1,23 @@
+area(n.1, lado.1)
+entrada:
+  %1 = menor_e 0, n.1
+  si %1, primera, fin
+primera:
+  gasta @3
+  cada = mul_e lado.1, lado.1 @4
+  salta mira
+mira:
+  total.1 = phi primera: cada, vuelta: total.2
+  i.1 = phi primera: 1, vuelta: i.2
+  %5 = menor_e i.1, n.1
+  si %5, vuelta, sale
+vuelta:
+  gasta @3
+  total.2 = suma_e total.1, cada @4
+  i.2 = suma_e i.1, 1
+  salta mira
+sale:
+  salta fin
+fin:
+  total.3 = phi entrada: 0, sale: total.1
+  devuelve total.3

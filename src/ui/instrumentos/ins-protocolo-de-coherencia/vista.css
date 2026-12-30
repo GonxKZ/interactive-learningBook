@@ -1,0 +1,417 @@
+@layer componentes {
+  /*
+   * Arriba, la lista de accesos escrita como una partitura. Debajo, los tres protocolos uno encima de otro, con las
+   * mismas columnas: la diferencia entre ellos se ve mirando de arriba abajo. Al pie, lo que lleva gastado cada uno.
+   */
+  .pro {
+    /* Lo que necesita un dedo: 24 px con la letra más pequeña. */
+    --toque: 2.2em;
+    --bandas: max(19.4em, calc(3.5em + var(--columnas) * 5.3em));
+    --parte: clamp(0, var(--paso, var(--este-paso)) - var(--este-paso) + 1, 1);
+    --siglas: 3.5em;
+    display: grid;
+    grid-template-columns: minmax(var(--bandas), 1fr);
+    gap: 0.9em;
+    max-block-size: var(--alto-de-dibujo, none);
+    font-size: clamp(0.6875rem, 0.38rem + 1.35cqi, 0.875rem);
+    line-height: 1.2;
+    font-family: var(--letra-interfaz);
+    font-variant-numeric: tabular-nums;
+    print-color-adjust: exact;
+  }
+
+  .pro p {
+    margin: 0;
+  }
+
+  .pro i {
+    font-style: normal;
+  }
+
+  .pro :is(.pro-nota, .pro-letra, .pro-numeros, .pro-mensaje) {
+    font-family: var(--letra-codigo);
+  }
+
+  .pro-sitio {
+    position: relative;
+  }
+
+  /* Lo de antes tapa a lo nuevo hasta que llega lo que viaja. Con el paso acabado no se ve nunca. */
+  .pro-antes {
+    position: absolute;
+    inset: 0;
+    background: var(--papel-elevado);
+    --tapa: clamp(0, (var(--hasta) + 0.05 - var(--parte)) * 25, 1);
+
+    clip-path: inset(0 0 calc((1 - var(--tapa)) * 100%) 0);
+    opacity: var(--tapa);
+    pointer-events: none;
+  }
+
+  .pro-arriba {
+    display: grid;
+    gap: 0.6em;
+  }
+
+  /* — La partitura ———————————————————————————————————————————————————————— */
+
+  .pro-partitura {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pro-renglon {
+    display: grid;
+    grid-template-columns: 5em repeat(var(--notas), minmax(0, 2.4em));
+    align-items: stretch;
+    block-size: 1.7em;
+  }
+
+  .pro-renglon__quien {
+    align-self: center;
+    white-space: nowrap;
+  }
+
+  /* La línea del pentagrama, que cruza todos los compases. */
+  .pro-compas {
+    display: grid;
+    place-content: center;
+    background: linear-gradient(var(--linea-firme) 0 0) 0 50% / 100% 1px no-repeat;
+  }
+
+  .pro-compas[data-cuando='ahora'] {
+    background:
+      linear-gradient(var(--linea-firme) 0 0) 0 50% / 100% 1px no-repeat,
+      var(--acento-suave);
+  }
+
+  .pro-nota {
+    display: inline-grid;
+    place-content: center;
+    box-sizing: border-box;
+    inline-size: 1.4em;
+    block-size: 1.4em;
+    border: 1.5px solid var(--tinta);
+    border-radius: 50%;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .pro-nota[data-clase='escribe'] {
+    background: var(--tinta);
+    color: var(--papel-elevado);
+  }
+
+  .pro-compas[data-cuando='despues'] > .pro-nota {
+    border-style: dashed;
+  }
+
+  .pro-compas[data-cuando='despues'] > .pro-nota[data-clase='escribe'] {
+    border-style: solid;
+    border-color: var(--tinta-tenue);
+    background: var(--tinta-tenue);
+  }
+
+  .pro-partitura > .pro-clave {
+    display: flex;
+    gap: 1em;
+    padding: 0.2em 0 0 5em;
+    color: var(--tinta-secundaria);
+  }
+
+  .pro-clave .pro-nota {
+    inline-size: 0.75em;
+    block-size: 0.75em;
+  }
+
+  /* — Los tres protocolos ————————————————————————————————————————————————— */
+
+  .pro-sistemas {
+    display: grid;
+    grid-template-columns: var(--siglas) repeat(var(--columnas), minmax(0, 1fr));
+  }
+
+  .pro-cabecera,
+  .pro-banda {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  .pro-sistemas > .pro-cabecera {
+    padding-block-end: 0.25em;
+    color: var(--tinta-secundaria);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .pro-banda {
+    padding-block: 0.4em 0;
+    border-block-start: var(--trazo) solid var(--linea-firme);
+  }
+
+  .pro-siglas {
+    padding-block-start: 0.5em;
+    font-weight: 700;
+  }
+
+  .pro-cache {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(max(4.6em, 50% - 0.2em), 1fr));
+    gap: 0.2em 0.3em;
+    align-content: start;
+    padding-inline: 0.2em;
+  }
+
+  .pro[data-de-dos-en-dos] .pro-cache {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25em 0.2em;
+    padding-inline: 0.12em;
+  }
+
+  .pro[data-de-dos-en-dos] .pro-hoja:not(.pro-hoja--memoria) {
+    grid-template-columns: 1.15em minmax(0, 1fr);
+  }
+
+  .pro-hoja {
+    display: grid;
+    grid-template-columns: 1.4em minmax(0, 1fr);
+    block-size: var(--toque);
+    min-inline-size: 0;
+  }
+
+  .pro-hoja--memoria {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pro-letra {
+    display: grid;
+    place-content: center;
+    border: var(--trazo) solid var(--linea-firme);
+    border-inline-end: 0;
+    background: var(--papel-elevado);
+  }
+
+  .pro-hoja[data-responde] > .pro-letra {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .pro-numeros {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5em;
+    min-inline-size: 0;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-elevado);
+    white-space: nowrap;
+  }
+
+  .pro-numero {
+    display: flex;
+    gap: 0.25em;
+  }
+
+  .pro-numero i {
+    color: var(--tinta-secundaria);
+  }
+
+  .pro-hoja--memoria > .pro-numeros {
+    background: var(--papel-hundido);
+  }
+
+  .pro-hoja--memoria:has([data-vieja]) > .pro-numeros {
+    border-style: dashed;
+    border-color: var(--tinta-secundaria);
+  }
+
+  .pro-numero[data-vieja] b {
+    font-weight: var(--peso-normal);
+    text-decoration: line-through;
+  }
+
+  .pro-hoja[data-vacia] > * {
+    border-style: dashed;
+    background: none;
+    color: var(--tinta-secundaria);
+  }
+
+  /* Boca abajo: el envés, con rayas. */
+  .pro-hoja[data-caducada] > * {
+    background: repeating-linear-gradient(-45deg, var(--linea) 0 1px, transparent 1px 0.45em)
+      var(--papel-hundido);
+    color: var(--tinta-secundaria);
+  }
+
+  .pro-hoja[data-caducada] > .pro-letra {
+    background: var(--papel-hundido);
+  }
+
+  .pro-hoja[data-caducada] .pro-numero {
+    padding-inline: 0.1em;
+    background: var(--papel-hundido);
+  }
+
+  /* — El carril ——————————————————————————————————————————————————————————— */
+
+  .pro-carril {
+    position: relative;
+    grid-column: 2 / -1;
+    block-size: 2.4em;
+  }
+
+  .pro-hilo {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .pro-hilo path {
+    fill: none;
+    stroke: var(--acento);
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .pro-punta {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: calc(var(--x) - 0.35em);
+    inline-size: 0.7em;
+    block-size: 0.55em;
+    background: var(--acento);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+
+  .pro-mensaje,
+  .pro-pierde {
+    position: absolute;
+    inset-inline-start: var(--x);
+    padding-inline: 0.25em;
+    background: var(--papel-elevado);
+    white-space: nowrap;
+    translate: -50% 0;
+  }
+
+  .pro-mensaje {
+    inset-block-start: 0.9em;
+    border: 1.5px solid var(--acento);
+    font-weight: 700;
+  }
+
+  .pro-mensaje[data-calla] {
+    inset-block-start: 0.15em;
+    border: 0;
+    background: none;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+    font-weight: var(--peso-normal);
+  }
+
+  .pro-pierde {
+    inset-block-start: 0.15em;
+    color: var(--tinta-secundaria);
+  }
+
+  /* — Las cuentas ————————————————————————————————————————————————————————— */
+
+  .pro-cuentas {
+    display: grid;
+    grid-template-columns: max-content repeat(var(--protocolos), minmax(max-content, 1fr));
+    column-gap: 0.7em;
+    align-content: start;
+  }
+
+  .pro-cuentas__que,
+  .pro-cuenta {
+    display: grid;
+    grid-auto-rows: 1.5em;
+    align-items: center;
+  }
+
+  .pro-cuentas__que > *,
+  .pro-cuenta > * {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    gap: 0.35em;
+    border-block-end: var(--trazo) solid var(--linea);
+    white-space: nowrap;
+  }
+
+  .pro-cuentas__que {
+    color: var(--tinta-secundaria);
+  }
+
+  .pro-cuenta span > b {
+    min-inline-size: 2ch;
+    text-align: end;
+  }
+
+  .pro-palotes {
+    flex: 0 1 calc(var(--cuantos) * 0.32em);
+    min-inline-size: 0;
+    block-size: 0.8em;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--tinta) 0 1.5px,
+      transparent 1.5px calc((100% + 1px) / max(1, var(--cuantos)))
+    );
+  }
+
+  @container vista (max-width: 15rem) or ((min-width: 26rem) and (max-width: 36rem)) {
+    .pro-cuentas {
+      column-gap: 0.15em;
+      letter-spacing: -0.03em;
+    }
+  }
+
+  /* En una página de dos, las cuentas van al lado: en un portátil no hay altura para ponerlas debajo. */
+  @container vista (min-width: 26rem) {
+    .pro {
+      grid-template-columns: minmax(var(--bandas), 1.15fr) minmax(19.4em, 1fr);
+      gap: 0.6em;
+      align-items: start;
+      font-size: clamp(0.6875rem, 2.4cqi, 0.9375rem);
+    }
+
+    /* Con dos hojas en cada caché hace falta algo más de sitio. */
+    .pro[data-de-dos-en-dos] {
+      --siglas: 3.2em;
+      --bandas: calc(3.2em + var(--columnas) * 5.9em);
+    }
+  }
+
+  @container vista (min-width: 40rem) {
+    .pro {
+      grid-template-columns: minmax(var(--bandas), 1.7fr) minmax(19.4em, 1fr);
+      gap: 1.5em;
+    }
+  }
+
+  /* Con la letra al doble no caben uno encima de otro: las cuentas van al lado y se pasa con el dedo. */
+
+  @container vista (max-width: 12rem) {
+    .pro {
+      grid-template-columns: max(94%, var(--bandas)) max(94%, 19.4em);
+      align-items: start;
+    }
+  }
+
+  @media (max-height: 40rem) {
+    @container vista (max-width: 26rem) {
+      .pro {
+        grid-template-columns: max(94%, var(--bandas)) max(94%, 19.4em);
+        align-items: start;
+      }
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "id": "historia-de-c/c2y-hoy",
+  "titulo": "Qué compila hoy del borrador de C2y",
+  "archivos": [
+    "countof.c",
+    "si.c",
+    "bucles.c",
+    "rangos.c",
+    "octal.c",
+    "contador.c",
+    "aplazar.c",
+    "tabla.sh"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "En GCC",
+      "orden": "bash tabla.sh gcc",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "aplazar"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "En Clang",
+      "orden": "bash tabla.sh clang",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "aplazar"
+        }
+      }
+    },
+    {
+      "id": "ejecutar-gcc",
+      "titulo": "Los que compila GCC",
+      "orden": "for f in si bucles rangos octal contador; do gcc -std=c2y $f.c -o p && ./p; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6 x 7"
+        }
+      }
+    },
+    {
+      "id": "countof",
+      "titulo": "_Countof, en Clang",
+      "orden": "clang -std=c2y countof.c -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7"
+        }
+      }
+    },
+    {
+      "id": "si-c23",
+      "titulo": "Lo que dice GCC si se le pide C23 a rajatabla",
+      "orden": "gcc -std=c23 -pedantic-errors si.c -o si",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "before C2Y"
+      }
+    },
+    {
+      "id": "aplazar",
+      "titulo": "_Defer, en GCC",
+      "orden": "gcc -std=c2y aplazar.c -o aplazar",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "unknown type name"
+      }
+    }
+  ],
+  "determinista": true
+}

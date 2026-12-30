@@ -1,0 +1,29 @@
+{
+  "id": "raii/vista-colgante",
+  "titulo": "Una vista de un texto que ya no está",
+  "archivos": [
+    "vista.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "vigilante",
+      "titulo": "Con AddressSanitizer",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address vista.cpp -o vista && ./vista",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "heap-use-after-free"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Lo que avisa Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c vista.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wreturn-stack-address]"
+      }
+    }
+  ],
+  "determinista": false
+}

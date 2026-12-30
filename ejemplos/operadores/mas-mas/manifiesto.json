@@ -1,0 +1,22 @@
+{
+  "id": "operadores/mas-mas",
+  "titulo": "Sumar uno antes y después",
+  "archivos": [
+    "fraccion.hpp",
+    "avanzar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Las dos formas",
+      "orden": "g++ -std=c++23 -Wall -Wextra avanzar.cpp -o avanzar && ./avanzar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "f++ vale 3/2"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

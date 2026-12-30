@@ -1,0 +1,10 @@
+{
+  "id": "patrones-clasicos-de-estructura/terreno",
+  "titulo": "Un mapa con un millón de casillas y tres terrenos",
+  "archivos": ["terreno.cpp"],
+  "pasos": [
+    { "id": "memoria", "titulo": "Lo que ocupa el mapa", "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror terreno.cpp -o terreno && ./terreno", "espera": { "clase": "exito", "salida": { "contiene": "un puntero al que toca" } }, "limites": { "segundos": 600 } },
+    { "id": "lluvia", "titulo": "Llueve en una casilla", "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror terreno.cpp -o terreno && ./terreno llueve", "espera": { "clase": "exito", "salida": { "contiene": "se han embarrado" } }, "limites": { "segundos": 600 } }
+  ],
+  "determinista": true
+}

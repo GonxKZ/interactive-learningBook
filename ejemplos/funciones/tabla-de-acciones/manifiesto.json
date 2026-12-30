@@ -1,0 +1,50 @@
+{
+  "id": "funciones/tabla-de-acciones",
+  "titulo": "Una tabla de funciones que no lanzan",
+  "archivos": [
+    "acciones.cpp",
+    "noexcept.cpp",
+    "al-reves.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "clang",
+      "titulo": "Sin noexcept, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra acciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "different exception specifications"
+      }
+    },
+    {
+      "id": "gcc",
+      "titulo": "Sin noexcept, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra acciones.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid conversion from ‘int (*)(int, int)’ to ‘Accion’"
+      }
+    },
+    {
+      "id": "noexcept",
+      "titulo": "Con noexcept, en los dos",
+      "orden": "g++ -std=c++23 -Wall -Wextra noexcept.cpp -o p && ./p && clang++ -std=c++23 -Wall -Wextra noexcept.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7"
+        }
+      }
+    },
+    {
+      "id": "al-reves",
+      "titulo": "De un tipo al otro y vuelta",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c al-reves.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "different exception specifications"
+      }
+    }
+  ],
+  "determinista": true
+}

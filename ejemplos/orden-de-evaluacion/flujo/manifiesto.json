@@ -1,0 +1,21 @@
+{
+  "id": "orden-de-evaluacion/flujo",
+  "titulo": "Dos números en una línea de cout",
+  "archivos": [
+    "flujo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con cada compilador",
+      "orden": "for c in g++ clang++; do $c -std=c++23 flujo.cpp -o p && ./p; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 2\n3 y 4"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

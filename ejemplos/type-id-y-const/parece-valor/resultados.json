@@ -1,0 +1,38 @@
+{
+  "id": "type-id-y-const/parece-valor",
+  "huella": "ceefe715bc224d558b64689e6564e6476aa5df687bcec170c90fde1c36de6fb2",
+  "huellas": {
+    "manifiesto": "1bac96418b92a7ac79bb318eb6f8589380e62dee23cf1162e7947b12d124c3c5",
+    "archivos": [
+      {
+        "nombre": "medir.cpp",
+        "huella": "1016c56c5cd8271924e33d023af19aa8f51b7a55282503223333c20d4630995d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:52:40.322Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 medir.cpp -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4\n1\n",
+      "errores": "medir.cpp: In function ‘int main()’:\nmedir.cpp:5:24: warning: invalid application of ‘sizeof’ to a function type [-Wpointer-arith]\n    5 |     std::println(\"{}\", sizeof(int()));\n      |                        ^~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -c medir.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "medir.cpp:5:24: error: invalid application of 'sizeof' to a function type\n    5 |     std::println(\"{}\", sizeof(int()));\n      |                        ^     ~~~~~~~\n1 error generated.\n"
+    }
+  ]
+}

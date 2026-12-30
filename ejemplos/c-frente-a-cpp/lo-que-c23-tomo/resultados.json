@@ -1,0 +1,77 @@
+{
+  "id": "c-frente-a-cpp/lo-que-c23-tomo",
+  "huella": "ff42c90e3fa4d03dd070fdc2b9b5c0f30bb406d3b3e9583dd8eb0c6417315ebc",
+  "huellas": {
+    "manifiesto": "0fca0fa0b642196a807cf578a51c413000e4e17412e99033ba626a11f002f87d",
+    "archivos": [
+      {
+        "nombre": "iguales.c",
+        "huella": "0642ea8c5e5f10ac48fda7e27b3f1f3374c71391b732c978a374bab748c7428e"
+      },
+      {
+        "nombre": "funcion.c",
+        "huella": "2ac7e05a3813de76267fb6f2bd3394690111be82b273fd4afca5719988634bab"
+      },
+      {
+        "nombre": "deducir.c",
+        "huella": "79de6f9976fe89d7f13a0b65cc1bc13207c2d88424bd0564ab21a55fb7ede54a"
+      },
+      {
+        "nombre": "typeof.c",
+        "huella": "4b729d5d44a5354967afe2a70eb0e05cfd0dbaa92e92ce618237025bd26f97b2"
+      },
+      {
+        "nombre": "decltype.cpp",
+        "huella": "7aba73d34d5d0599bd585188cbe21e19430677cf55111f9ca30b1b72c30f75d8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:42:38.445Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "iguales",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra -Wpedantic -c iguales.c && echo \"$c lo acepta\"; done; for c in g++ clang++; do $c -std=c++23 -Wall -Wextra -Wpedantic -x c++ -c iguales.c && echo \"$c lo acepta\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc lo acepta\nclang lo acepta\ng++ lo acepta\nclang++ lo acepta\n",
+      "errores": ""
+    },
+    {
+      "id": "funcion",
+      "orden": "gcc -std=c23 -Wall -Wextra -c funcion.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "funcion.c:1:1: error: ‘constexpr’ requires an initialized data declaration\n    1 | constexpr int doble(int x) { return 2 * x; }\n      | ^~~~~~~~~\n"
+    },
+    {
+      "id": "deducir",
+      "orden": "gcc -std=c23 -Wall -Wextra -c deducir.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "deducir.c:1:1: error: ‘auto’ requires a plain identifier, possibly with attributes, as declarator\n    1 | auto doble(int x) { return 2 * x; }\n      | ^~~~\n"
+    },
+    {
+      "id": "typeof",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra typeof.c -o p && ./p; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5\n5\n",
+      "errores": ""
+    },
+    {
+      "id": "decltype",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra decltype.cpp -o p && ./p; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4\n4\n",
+      "errores": ""
+    }
+  ]
+}

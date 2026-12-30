@@ -1,0 +1,54 @@
+{
+  "id": "especializar-y-sobrecargar/orden",
+  "huella": "6739d327efedef3906011f4baf06687360b6f2d5dbc8e6a89c3a5fcdcf86aa6a",
+  "huellas": {
+    "manifiesto": "9fd060ef9e722c14735271bffe1075d40f76492f9f4768b429028c048291d987",
+    "archivos": [
+      {
+        "nombre": "orden.cpp",
+        "huella": "a6ccb1984db62a0390107cd5320045127fedf67c1230598a08f76dcd7da9d549"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:47:39.240Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "orden",
+      "orden": "g++ -std=c++23 -Wall -Wextra orden.cpp -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "T\nT*\nT const*\nentero\ncualquiera\n",
+      "errores": ""
+    },
+    {
+      "id": "orden-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra orden.cpp -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "T\nT*\nT const*\nentero\ncualquiera\n",
+      "errores": ""
+    },
+    {
+      "id": "tocar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DTOCAR orden.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "orden.cpp: In function ‘int main()’:\norden.cpp:30:10: error: call of overloaded ‘tocar(int&)’ is ambiguous\n   30 |     tocar(nota);\n      |     ~~~~~^~~~~~\norden.cpp:30:10: note: there are 2 candidates\norden.cpp:17:6: note: candidate 1: ‘void tocar(T) [with T = int]’\n   17 | void tocar(T) {}\n      |      ^~~~~\norden.cpp:19:6: note: candidate 2: ‘void tocar(T&) [with T = int]’\n   19 | void tocar(T&) {}\n      |      ^~~~~\n"
+    },
+    {
+      "id": "tocar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DTOCAR orden.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "orden.cpp:30:5: error: call to 'tocar' is ambiguous\n   30 |     tocar(nota);\n      |     ^~~~~\norden.cpp:17:6: note: candidate function [with T = int]\n   17 | void tocar(T) {}\n      |      ^\norden.cpp:19:6: note: candidate function [with T = int]\n   19 | void tocar(T&) {}\n      |      ^\n1 error generated.\n"
+    }
+  ]
+}

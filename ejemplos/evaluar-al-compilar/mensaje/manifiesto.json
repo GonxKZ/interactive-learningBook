@@ -1,0 +1,28 @@
+{
+  "id": "evaluar-al-compilar/mensaje",
+  "titulo": "Un static_assert que dice cuánto sobra",
+  "archivos": [
+    "cabecera.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "En GCC",
+      "orden": "g++ -std=c++26 -Wall -Wextra -c cabecera.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "la cabecera ocupa 24 bytes y caben 16"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "En Clang",
+      "orden": "clang++ -std=c++26 -Wall -Wextra -c cabecera.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "la cabecera ocupa 24 bytes y caben 16"
+      }
+    }
+  ],
+  "determinista": true
+}

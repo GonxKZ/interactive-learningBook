@@ -1,0 +1,523 @@
+Un vector de notas se pone entre llaves para hacer otro. En la línea siguiente se ponen dos.
+
+<Codigo ejemplo="deduccion-de-plantillas/sorpresa" archivo="sorpresa.cpp" resalta="5-7" />
+
+<Predice id="una-o-dos" pregunta="¿Qué escriben las dos últimas líneas?" ejemplo="deduccion-de-plantillas/sorpresa" paso="sorpresa">
+  <Opcion salida={'[[7, 9]]\n[[7, 9], [7, 9]]'}>Dos vectores de vectores, uno con un elemento y otro con dos</Opcion>
+  <Opcion salida={'[7, 9]\n[[7, 9], [7, 9]]'}>Un vector de números, y un vector de vectores</Opcion>
+  <Opcion salida={'[7, 9]\n[7, 9, 7, 9]'}>Dos vectores de números, el segundo con cuatro</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="deduccion-de-plantillas/sorpresa" paso="sorpresa" />
+
+  </Respuesta>
+</Predice>
+
+En ningún sitio pone qué guardan esos vectores. Lo ha decidido el compilador mirando lo que hay entre las llaves, y con uno y con dos ha decidido cosas distintas. Con las funciones hace lo mismo a todas horas. Casi nadie escribe `maximo<int>(a, b)`, porque el `int` se saca de `a` y de `b`. A eso se le llama <Define id="deduccion-de-argumentos-de-plantilla">deducir los argumentos de la plantilla</Define>. Las reglas son pocas, y con ellas se sabe qué va a salir, y por qué a veces no sale nada.
+
+## Un patrón y una pieza
+
+<Desarrolla tema="encaje-de-patrones" />
+
+En una llamada hay dos tipos a la vista. Uno es el del parámetro, que tiene un hueco dentro, y la norma lo llama P. El otro es el del argumento, y lo llama A <F id="08-spec-2026-eel-temp-deduct-call" en="párr. 1" />. El compilador pone el uno encima del otro y mira qué trozo de A cae en el hueco.
+
+Con `template <typename T> void lista(std::vector<T> const&)` y un argumento de tipo `std::vector<char*>`, el `std::vector` de arriba tapa al de abajo, y por el hueco asoma `char*`. Eso es `T`:
+
+<Lamina id="lam-p-encaja-con-a" recorrido="comparar" />
+
+Si abajo hay un `double`, no hay nada que tapar, y la plantilla se descarta para esa llamada. Eso solo no es un error, porque puede haber otra función con el mismo nombre que sí encaje, y el compilador se queja cuando no le queda ninguna.
+
+Se comparan tipos, y nada más. El valor del argumento no interviene, y tampoco lo que la función hace por dentro ni dónde se va a guardar lo que devuelva. Por eso se puede seguir a mano, capa por capa:
+
+<Laboratorio id="lab05" escena="deduccion/encajar-p-con-a" />
+
+## Lo que se quita antes de comparar
+
+<Desarrolla tema="ajustes-previos" />
+
+El patrón puede pedir un objeto, `T`, o una referencia, `T&`. Este programa prueba tres patrones con tres argumentos. `nombre<T>()` escribe lo que el compilador ha puesto en `T`:
+
+<Codigo ejemplo="deduccion-de-plantillas/ajustes" archivo="ajustes.cpp" resalta="4-6,11-12,14-16,18-20,22-23" />
+
+<Predice id="t-de-un-array" pregunta="`notas` es un `int[3]`. ¿Qué es `T` en `valor(notas)`?">
+  <Opcion>`int`</Opcion>
+  <Opcion>`int[3]`</Opcion>
+  <Opcion correcta>`int*`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="deduccion-de-plantillas/ajustes" paso="ajustes" />
+
+  </Respuesta>
+</Predice>
+
+Cuando P no es una referencia, la función va a recibir un objeto nuevo, y A se retoca antes de comparar. Un array se cambia por un puntero a su primer elemento, una función, por un puntero a ella, y el `const` de fuera se quita <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.3.2, párr. 2" />. Es lo que hace `auto` a secas en <C id="deduccion-con-auto">Lo que deducen auto y decltype</C>, porque `auto` copia estas reglas.
+
+Cuando P es una referencia no se crea nada, y A se queda como está. `T` es `int[3]`, con su tres. Con `T&`, el `const` de `fija` acaba dentro de `T`, porque en el patrón no hay ninguno y sin él se podría cambiar una constante. Con `T const&` ya está en el patrón, y por el hueco solo asoma `int`.
+
+Es corriente creer que `T` es el tipo de la variable que se pasa. En los ocho casos de la tabla lo es cuatro veces, las tres de `T&` y la del array con `T const&`.
+
+## Las formas que puede tener el patrón
+
+<Desarrolla tema="formas-de-p" />
+
+El hueco puede estar en casi cualquier sitio de un tipo, y puede haber más de uno:
+
+<Codigo ejemplo="deduccion-de-plantillas/formas" archivo="formas.cpp" resalta="6-14,19-25" />
+
+<Salida ejemplo="deduccion-de-plantillas/formas" paso="formas" />
+
+`T*` tapa el puntero y deja lo apuntado. `std::vector<T>` tapa el vector y deja lo de dentro, que aquí es otro vector. En `T (*)(U)` los huecos son lo que la función devuelve y lo que recibe. Y en `C<T>` hasta la plantilla es un hueco, de los de <C id="plantillas-de-clase">Familias de tipos</C>, y `std::vector<char>` se reparte entre los dos.
+
+La norma tiene la lista de formas, y cada una se puede meter dentro de otra <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.3.6, párr. 8" />. Por eso valen también `std::vector<T*> const&` o un puntero a una función que recibe un `T&`.
+
+Con un `double` donde se pide un `T*` no hay encaje posible, y Clang lo cuenta con las palabras de este apartado. Dice que no ha podido hacer coincidir P con A:
+
+<Salida ejemplo="deduccion-de-plantillas/formas" paso="no-encaja-clang" />
+
+<Instrumento id="ins-deduccion-paso-a-paso" />
+
+## Cada argumento opina por su cuenta
+
+<Desarrolla tema="deducciones-que-chocan" />
+
+Si `T` sale en dos parámetros, se deduce dos veces, una con cada argumento, y las dos tienen que dar lo mismo <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.3.6, párr. 2" />. En <C id="parametrizar">Parametrizar lo que estaba fijo</C> se vio con `maximo(1, 2.5)`. Un argumento dice `int`, el otro dice `double`, y la llamada no compila. Es fácil pensar que el compilador podría quedarse con `double`, ya que un `int` se convierte en `double` sin perder nada. Pero no busca un punto medio, y las conversiones vienen después.
+
+Con dos textos parece que no puede pasar. Esta función mira si empiezan por la misma letra:
+
+<Codigo ejemplo="deduccion-de-plantillas/chocan" archivo="iguales.cpp" resalta="3-4,7,9" />
+
+<Predice id="ana-y-marta" pregunta="La llamada con `Ana` y `Eva` compila. ¿Y con `Ana` y `Marta`?">
+  <Opcion>También, porque las cuatro cosas son textos</Opcion>
+  <Opcion correcta>No, porque son de tipos distintos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="deduccion-de-plantillas/chocan" paso="marta-clang" />
+
+  </Respuesta>
+</Predice>
+
+`"Ana"` es un array de cuatro letras, contando el cero del final, y `"Marta"`, uno de seis. Como los parámetros son referencias, los arrays no se convierten en punteros, y el tamaño forma parte del tipo, así que uno dice `char[4]` y el otro, `char[6]`. Si la función los recibiera por valor, los dos serían `char const*` y compilaría.
+
+Hay tres salidas. Los argumentos de una plantilla se pueden escribir en vez de deducirse <F id="08-spec-2026-eel-temp-deduct" en="[temp.deduct.general], párr. 1" />, y con `maximo<double>(1, 2.5)` no hay nada que discutir. Se puede convertir un argumento. Y quien escribe la plantilla puede poner dos huecos, o hacer que uno de los parámetros no opine, que son los dos apartados siguientes.
+
+### Escribir unos y deducir los demás
+
+Tampoco hay que elegir entre escribirlos todos y no escribir ninguno. Se pueden poner los primeros y dejar que el resto se deduzca <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.2, párr. 4" />:
+
+<Codigo ejemplo="deduccion-de-plantillas/unos" archivo="convertir.cpp" resalta="11-12,14-15,18-20,22" />
+
+En `convertir<int>(7.9)`, el `int` va al primer hueco, que es `Destino`, y `Origen` se saca del argumento. Lo que una función devuelve no es un argumento, así que un hueco que solo sale ahí hay que escribirlo, si no tiene un valor por defecto, y lo mejor es que sea el primero. En `al_reves` es el segundo, y para llegar a él hay que escribir también el otro, que se podía deducir:
+
+<Salida ejemplo="deduccion-de-plantillas/unos" paso="uno-clang" />
+
+Con ese orden está hecha `std::make_unique`. Se le dice qué clase tiene que construir, y los tipos de lo que va entre los paréntesis los averigua ella.
+
+## Dos `auto` son dos huecos
+
+<Desarrolla tema="dos-auto" />
+
+<Codigo ejemplo="deduccion-de-plantillas/autos" archivo="autos.cpp" resalta="4,6-7,9-10,13-14,16" />
+
+`sumar(1, 2.5)` compila y da 3.5. Cada `auto` de los parámetros es un hueco distinto, con un nombre que nadie ve <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.4.6, párr. 22" />, y `lo_mismo` es la misma función con los dos nombres puestos. En `una_sola` hay un hueco para dos argumentos, y se vuelve al choque de antes:
+
+<Salida ejemplo="deduccion-de-plantillas/autos" paso="una-clang" />
+
+Las dos cosas hacen falta. Para sumar da igual que los tipos sean distintos. Para `maximo` no, porque tiene que devolver uno de los dos, y la plantilla lo dice repitiendo la `T`. Con `auto` no hay manera de decirlo, porque no hay ninguna letra que repetir.
+
+## Donde el compilador no mira
+
+<Desarrolla tema="contextos-no-deducidos" />
+
+Hay sitios de un parámetro en los que puede salir `T` y de los que el compilador no saca nada. Se llaman <Define id="contexto-no-deducido">contextos no deducidos</Define>, y la norma los enumera <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.3.6, párr. 5" />. Aquí hay tres:
+
+<Codigo ejemplo="deduccion-de-plantillas/sin-deducir" archivo="dentro.cpp" resalta="3-4,6-7,9-10,15-17,19,22,25" />
+
+Las tres primeras llamadas llevan el argumento escrito y compilan. Las tres últimas fallan, y el mensaje es el mismo salvo en la letra:
+
+<Salida ejemplo="deduccion-de-plantillas/sin-deducir" paso="primera-clang" />
+
+<Comparativa titulo="Por qué no se puede volver atrás">
+
+| En el parámetro | Lo que habría que hacer |
+|---|---|
+| `typename Lista::value_type` | Buscar qué clases tienen dentro un `value_type` que sea `int`. Puede haber muchas, y pueden estar sin escribir |
+| `int (&)[N + 1]` | Despejar `N` de una cuenta, que podría ser mucho peor que esta |
+| `T = 7`, sin dar el argumento | Mirar el valor por defecto, que no es parte de la llamada |
+| `F`, con una función que tiene varias versiones | Elegir una versión sin saber para qué se quiere |
+
+</Comparativa>
+
+La última es la que más se encuentra. `doble` tiene una versión para `int` y otra para `double`, y se la quiere dar a una plantilla:
+
+<Codigo ejemplo="deduccion-de-plantillas/sin-deducir" archivo="sobrecargada.cpp" resalta="3-4,6-7,10,12" />
+
+<Salida ejemplo="deduccion-de-plantillas/sin-deducir" paso="suelta-clang" />
+
+`doble` son dos funciones de dos tipos, y `F` tiene que ser uno. La lambda de la línea 10 lo arregla, porque es un solo objeto con un solo tipo, y deja la elección entre las dos versiones para cuando se la llame con un número. Con muchas funciones de la biblioteca pasa lo mismo, porque tienen una versión para cada tipo de número.
+
+Unas llaves sueltas tampoco sirven:
+
+<Codigo ejemplo="deduccion-de-plantillas/sin-deducir" archivo="llaves.cpp" resalta="6-7,9-10,13-14,16" />
+
+<Salida ejemplo="deduccion-de-plantillas/sin-deducir" paso="sueltas-clang" />
+
+`{7, 9, 4}` es una lista de tres cosas y no tiene un tipo propio, de manera que no hay ningún A que poner debajo del patrón <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.3.6, párr. 5.6" />. Para admitirlas, el parámetro puede ser una `std::initializer_list<T>`, como en `cuantas`, o la referencia a un array que se verá más abajo, y entonces `T` se saca de lo que hay dentro <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.3.2, párr. 1" />. `std::max` tiene una versión así, y por eso se le pueden dar tres números entre llaves. En esto `auto` va por libre, y la línea 13 compila.
+
+### Un parámetro que no opina
+
+A veces interesa lo contrario, que un parámetro use `T` sin participar. Esta función multiplica una lista de notas por un número:
+
+<Codigo ejemplo="deduccion-de-plantillas/sin-deducir" archivo="escalar.cpp" resalta="5-6,10-11,16-17,20" />
+
+Con `escalar`, el vector dice que `T` es `double`, el 2 dice que es `int`, y no compila. Lo razonable es que mande la lista y que el 2 se convierta. `std::type_identity_t<T>` es otra manera de escribir `T`, con un rodeo que pasa por la izquierda de unos `::`, y ahí no se deduce:
+
+<Diseccion id="dis-type-identity" />
+
+<Salida ejemplo="deduccion-de-plantillas/sin-deducir" paso="escalar" />
+
+Está en la biblioteca desde C++20 <F id="07-spec-2023-wg21-cpp23-n4950" en="§21.3.8.7, tabla 55" />. El truco es más viejo, y en código antiguo se ve con nombres como `identity` o `nodeduce`, porque se escribe en dos líneas.
+
+<Laboratorio id="lab05" escena="deduccion/el-parametro-que-no-opina" />
+
+## Las conversiones van después
+
+<Desarrolla tema="conversiones-despues" />
+
+Una `Caja<int>` se puede construir a partir de un `int`. Con una función corriente que pidiera una `Caja<int>`, pasarle un 5 funcionaría. `abrir` es una plantilla:
+
+<Codigo ejemplo="deduccion-de-plantillas/conversiones" archivo="caja.cpp" resalta="4-8,14-15,24-28,30" />
+
+<Salida ejemplo="deduccion-de-plantillas/conversiones" paso="cinco-clang" />
+
+Es el mismo mensaje del `double` y el `T*`. Para saber que el 5 se puede convertir en una `Caja<int>` habría que saber antes que se busca una `Caja<int>`, y no una de `double` o de `long`, y eso es justo lo que se está averiguando. Los tipos se comparan primero. Los argumentos se convierten al final, con la función ya elegida.
+
+Las otras cuatro llamadas compilan:
+
+<Salida ejemplo="deduccion-de-plantillas/conversiones" paso="caja" />
+
+`abrir<int>(5)` lleva el tipo escrito. No queda nada que deducir, y el 5 se convierte en caja como en cualquier función. En `repetir(5, " y ")`, el segundo parámetro es un `std::string`, sin huecos, y en él vale también cualquier conversión <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.2, párr. 7" />.
+
+Con las otras dos, lo deducido no coincide del todo con el argumento, y la norma lo permite. Hay tres diferencias toleradas <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.3.2, párr. 4" />:
+
+- Una referencia puede llevar un `const` de más. Es el `T const&` de antes con una variable corriente.
+- Un puntero puede convertirse en otro que añade un `const`, o que deja de prometer `noexcept`. `mirar` pide un `T const*` y recibe un `int*`.
+- Donde se pide una plantilla vale una clase que herede de ella. `Hucha` hereda de `Caja<int>`, y `abrir(Hucha{})` deduce `int`.
+
+Las conversiones que escribe quien hace una clase no están en la lista, y por eso un constructor como el de `Caja` no cuenta.
+
+## Muchos tipos, y un tamaño
+
+<Desarrolla tema="paquetes-y-tamanos" />
+
+<Codigo ejemplo="deduccion-de-plantillas/paquetes" archivo="paquetes.cpp" resalta="5-6,12-13,16-17,19-21" />
+
+<Salida ejemplo="deduccion-de-plantillas/paquetes" paso="paquetes" />
+
+`Tipos const&...` es un patrón que se usa tantas veces como argumentos queden, y de cada uno sale un tipo <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.3.2, párr. 1" />. Si no queda ninguno, la lista está vacía, y no es un fallo. Lo que se puede hacer con una lista así está en <C id="paquetes-y-lambdas">Paquetes y lambdas</C>.
+
+`T const (&)[N]` tiene un hueco para el tipo y otro para el número. Solo funciona con la referencia, porque sin ella el array llega como un puntero y ya no se sabe cuántos hay. `cuantos` está hecha así, y `std::size` también. A `cuantos` se le pueden dar también unas llaves, `cuantos({7, 9, 4})`, que cuentan como un array de tres. Devuelve un número que se conoce al compilar, así que con él se puede declarar otro array, como en la línea 20. Con `"hola"` da 5, por el cero del final.
+
+## La clase sin sus argumentos
+
+<Desarrolla tema="ctad" />
+
+Hasta C++17 esto solo servía para funciones. Con una clase había que escribirlo todo, y la biblioteca traía funciones como `std::make_pair` y `std::make_tuple` sin otro oficio que deducir. Mike Spertus, Faisal Vali y Richard Smith sacaron de otra propuesta una línea que cogía dos cerrojos, `std::lock_guard<std::shared_timed_mutex, std::shared_lock<std::shared_timed_mutex>> lck(mut_, r1);`, y pidieron que se pudiera escribir `std::lock_guard(mut_, r1)` <F id="08-paper-2016-spertus-p0091r3-ctad" en="«Summary»" />. Se puede desde <Hito id="ms-2017-cpp17-elision-ctad-sumtypes">C++17</Hito>, y se llama <Define id="ctad">CTAD</Define>, por *class template argument deduction*:
+
+<Codigo ejemplo="deduccion-de-plantillas/ctad" archivo="ctad.cpp" resalta="7-11,16-21" />
+
+Los seis `static_assert` se cumplen en GCC y en Clang.
+
+Las reglas son las de antes. Por cada constructor, el compilador se inventa una función con los mismos parámetros que en lugar de un valor «devuelve» la clase, y con todas ellas hace una llamada de mentira. La que gana dice qué clase es <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.2.9, párr. 1" />. Clang las tiene en su árbol:
+
+<RayosX id="rx-guia-de-deduccion-implicita" />
+
+Una sale del constructor, `(T) -> Caja<T>`. La otra, `(Caja<T>) -> Caja<T>`, está siempre, y contesta que hacer una caja a partir de otra es copiarla.
+
+Vale donde se crea un objeto. Un parámetro de función no puede ser `std::vector` a secas, y un miembro de una clase tampoco, salvo que sea `static`. Y es todo o nada, porque con las clases no se pueden escribir unos y deducir los demás:
+
+<Codigo ejemplo="deduccion-de-plantillas/ctad" archivo="todo-o-nada.cpp" resalta="5,8" />
+
+<Salida ejemplo="deduccion-de-plantillas/ctad" paso="mitad-clang" />
+
+En `std::array todos` salen de las llaves el tipo y el tamaño. En cuanto se escribe `std::array<int>` ya no hay deducción, y falta un argumento.
+
+## Decirle qué clase es
+
+<Desarrolla tema="guias-de-deduccion" />
+
+Los constructores no siempre bastan. Esta pila se llena con lo que hay entre dos iteradores:
+
+<Codigo ejemplo="deduccion-de-plantillas/guias" archivo="pila.cpp" resalta="6-10,18-19,24" />
+
+Sin las líneas 18 y 19 no compila:
+
+<Salida ejemplo="deduccion-de-plantillas/guias" paso="pila-sin-clang" />
+
+El constructor recibe dos `It` y la clase está hecha de `T`. De comparar tipos sale un iterador, y nada dice qué tiene que ver con la pila. Los autores de la propuesta contaban este mismo caso con `std::vector` <F id="08-paper-2016-spertus-p0091r3-ctad" en="«Explicitly specified Deduction Guides»" />. Para eso está la <Define id="guia-de-deduccion">guía de deducción</Define>, que se escribe detrás de la clase:
+
+<Diseccion id="dis-guia-de-deduccion" />
+
+Una guía contesta a qué clase es, y ahí termina su trabajo. El objeto se construye después con los constructores, como si alguien hubiera escrito `Pila<std::string>`.
+
+También sirve para corregir una respuesta mala. Esta pareja recibe referencias, para no copiar de más:
+
+<Codigo ejemplo="deduccion-de-plantillas/guias" archivo="pareja.cpp" resalta="5-7,11-12,16" />
+
+Sin la guía, el compilador deduce algo que no se puede construir:
+
+<Salida ejemplo="deduccion-de-plantillas/guias" paso="pareja-sin-clang" />
+
+Con una referencia, el array no pasa a puntero, y sale una `Pareja<int, char[5]>`. La guía recibe por valor. Con ella `"hola"` se retoca antes de comparar, y `U` es `char const*`. Las dos respuestas encajan igual de bien, y en un empate así gana la guía que ha escrito alguien <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.4.1, párr. 2.11" />. `std::pair` lleva esa misma guía, letra por letra <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.3.2" />.
+
+Y puede contestar un tipo que no esté en los argumentos:
+
+<Codigo ejemplo="deduccion-de-plantillas/guias" archivo="texto.cpp" resalta="7,12,16" />
+
+El constructor diría `Caja<char const*>`, y la guía dice `Caja<std::string>`. Gana la guía, que no tiene ningún hueco. Entre una función corriente y una plantilla que encajan igual se elige la corriente <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.4.1, párr. 2.4" />. La caja guarda una copia del texto, y no la dirección de uno que puede desaparecer.
+
+## Con uno sale otra cosa
+
+<Desarrolla tema="sorpresas-de-ctad" />
+
+Ya se puede explicar el principio. Para `std::vector una{notas}` hay dos respuestas. Una es un vector que tiene dentro el vector `notas`, y sale del constructor que recibe una lista. La otra es una copia de `notas`. Cuando hay llaves, la norma mira primero los constructores que reciben una lista <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.2.8, párr. 1.1" />, y para este caso hace una excepción. Si dentro hay una sola cosa y ya es un `std::vector`, se salta esa vuelta, y gana la copia <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.2.9, párr. 5.1" />. Con dos dentro no hay copia que valga, y sale un vector de vectores.
+
+Cada decisión, por separado, es la que casi todo el mundo querría. En una plantilla se juntan:
+
+<Codigo ejemplo="deduccion-de-plantillas/sorpresas" archivo="guardar.cpp" resalta="5-6,14-15" />
+
+<Predice id="guardar-uno" pregunta="`guardar` mete lo que le den en un vector, y `notas` tiene tres números. ¿Qué escribe la línea 15?">
+  <Opcion>`2 1`</Opcion>
+  <Opcion correcta>`2 3`</Opcion>
+  <Opcion>`6 3`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="deduccion-de-plantillas/sorpresas" paso="guardar" />
+
+  </Respuesta>
+</Predice>
+
+Con un argumento, `guardar` no guarda nada. Devuelve una copia de lo que le han dado. Quien la probó con dos y con tres vectores no se enteró, y el fallo aparece el día en que llega uno solo. `guardar_bien` dice el tipo, y da un vector de uno.
+
+Con las llaves hay otra parecida:
+
+<Codigo ejemplo="deduccion-de-plantillas/sorpresas" archivo="llaves.cpp" resalta="7-8" />
+
+<Salida ejemplo="deduccion-de-plantillas/sorpresas" paso="llaves" />
+
+Con paréntesis se copian los tres números que hay entre los dos iteradores. Con llaves sale un vector con dos elementos, que son los dos iteradores.
+
+En `std::pair p{1, 2.5}` o en `std::scoped_lock l{cerrojo}` el tipo se ve en los argumentos, y escribirlo es repetirse. En una plantilla que no sabe qué le van a dar, y con cualquier `std::vector` hecho a partir de otra cosa, escríbelo. Clang tiene además un aviso, `-Wctad-maybe-unsupported`, para las clases en las que nadie ha pensado en esto. No viene con `-Wall` ni con `-Wextra`, y hay que pedirlo. Salta con `Caja` si no tiene ninguna guía escrita, porque quizá su autor no se paró a mirar qué se deduciría.
+
+## Lo que faltaba en C++17
+
+<Desarrolla tema="ctad-en-cpp20" />
+
+En la primera versión quedaron fuera dos casos corrientes:
+
+<Codigo ejemplo="deduccion-de-plantillas/cpp20" archivo="cpp20.cpp" resalta="3-6,8-9,12-13" />
+
+`Par` es un <T id="agregado">agregado</T>. No tiene constructores, se rellena poniendo sus miembros entre llaves, y no había de dónde sacar la guía. `Lista` es otro nombre de `std::vector`. En C++17 no valía ninguno de los dos:
+
+<Salida ejemplo="deduccion-de-plantillas/cpp20" paso="cpp17" />
+
+Desde <Hito id="ms-2020-cpp20-concepts-ranges-bitcast">C++20</Hito>, para un agregado se inventa además una función que recibe sus miembros en orden <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.2.9, párr. 1" />, y para un alias se adaptan las guías de la clase que hay detrás <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.2.9, párr. 3" />. GCC hace las dos cosas desde la versión 10 <F id="07-spec-2026-gcc-cxx-status" en="P1814R0 y P1816R0" />. Clang tardó más. Los agregados llegaron en la 17 y los alias en la 19, y todavía los da por incompletos <F id="07-spec-2026-clang-cxx-status" en="P1814R0 y P1816R0" />. El programa de arriba compila en los dos.
+
+## Una llamada, o el programa entero
+
+<Desarrolla tema="local-frente-a-global" />
+
+Todo lo anterior ocurre mirando una línea. Aquí hace falta mirar dos:
+
+<Codigo ejemplo="deduccion-de-plantillas/global" archivo="vacio.cpp" resalta="4-5" />
+
+<Salida ejemplo="deduccion-de-plantillas/global" paso="vacio" />
+
+Una persona ve en la línea 5 que es un vector de enteros. El compilador tiene que decidirlo en la 4, y ahí no hay ningún argumento. En una llamada, tampoco mira hacia la izquierda:
+
+<Codigo ejemplo="deduccion-de-plantillas/global" archivo="leer.cpp" resalta="5-6,13,16" />
+
+<Salida ejemplo="deduccion-de-plantillas/global" paso="sin-decirlo-clang" />
+
+En `int otra = leer("41")` está claro para qué se quiere el número. En una llamada, la deducción solo cuenta con los argumentos, y el de `leer` es un texto. Lo que la función devuelve hay que decirlo entre ángulos. El tipo de la izquierda sí cuenta cuando no se llama a la función y se guarda su dirección. `int (*p)(std::string_view) = leer;` deduce `int` sin ningún argumento <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.3.3, párr. 1" />.
+
+En Rust, las dos cosas valen:
+
+<Codigo ejemplo="deduccion-de-plantillas/global" archivo="leer.rs" resalta="2-4" />
+
+<Salida ejemplo="deduccion-de-plantillas/global" paso="rust" />
+
+`parse` sabe qué tiene que leer por el tipo de `edad`, y `Vec::new()`, qué va a guardar por el `push` de la línea siguiente. El compilador apunta lo que no sabe y lo rellena cuando encuentra algo que lo aclara, dentro de la misma función.
+
+La idea viene de ML. Luis Damas y Robin Milner demostraron en 1982 que, en la parte de ese lenguaje que no cambia el valor de las variables, un algoritmo encuentra el tipo más general de cualquier expresión, sin que quien programa escriba ninguno <F id="08-paper-1982-damas-milner-principal-types" en="§1, pág. 1" />. Su ejemplo es `map`, que aplica una función a cada elemento de una lista. Del texto de `map` y de los tipos de las cinco funciones que usa sale su tipo, ∀α∀β((α → β) → (α list → β list)) <F id="08-paper-1982-damas-milner-principal-types" en="§1, pág. 2" />. Recibe una función de α en β y una lista de α, y devuelve una lista de β, para cualquier α y cualquier β.
+
+En C++, de una función con `auto` en los parámetros no sale ningún tipo hasta que alguien la llama, y entonces sale uno para esa llamada. Cómo trabaja un algoritmo como el de Damas y Milner, y a qué hay que renunciar para que funcione, está en <C id="inferencia-de-tipos">Tipos que se deducen</C>. Falta también una forma de P, `T&&`, que tiene una regla para ella sola. Es la de <C id="reenvio-perfecto">Reenviar argumentos sin cambiarlos</C>.
+
+## Ejercicios
+
+<Ejercicio id="seis-pares" titulo="Seis patrones" tipo="lapiz">
+
+Di qué es `T` en cada llamada, sin ejecutar nada.
+
+```cpp
+template <typename T> void a(T);
+template <typename T> void b(T const&);
+template <typename T> void c(T*);
+template <typename T> void d(T const*);
+template <typename T> void e(std::vector<T*> const&);
+template <typename T> void f(T (*)(int));
+
+char const* mensaje(int);
+int const fija = 7;
+
+a("hola");
+b("hola");
+c(&fija);
+d(&fija);
+e(std::vector<char const*>{});
+f(mensaje);
+```
+
+<Pista>
+
+Escribe P arriba y A abajo. Antes de comparar, mira si P es una referencia. `"hola"` es un `char const[5]`.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="deduccion-de-plantillas/ejercicios" paso="seis" />
+
+En `a` el array pasa a puntero, y en `b` no. En `b`, el `const` de las letras ya está en el patrón, y `T` es `char[5]`. `&fija` es un `int const*`, así que `c` deja `int const` en el hueco, y `d`, que lleva el `const` escrito, deja `int`. En `e` hay dos capas que tapar, el vector y el puntero. En `f`, `T` es lo que devuelve la función.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-vector" titulo="De qué es cada uno" tipo="lapiz">
+
+Con `std::vector notas{7, 9};` delante, di el tipo completo de estas seis variables.
+
+```cpp
+std::vector a{notas};
+std::vector b{notas, notas};
+std::vector c{&notas};
+std::optional d{std::optional{7}};
+std::tuple e{std::tuple{7, 'x'}};
+std::tuple f{notas, 7};
+```
+
+<Pista>
+
+La pregunta que decide es si lo que hay entre las llaves es una sola cosa, y si esa cosa es ya de la misma plantilla.
+
+</Pista>
+
+<Solucion>
+
+`a` es una copia, un `std::vector<int>`. `b` es un `std::vector<std::vector<int>>`. En `c` hay una sola cosa, pero es un puntero, y sale un `std::vector<std::vector<int>*>` con un elemento.
+
+`d` y `e` son copias, un `std::optional<int>` y un `std::tuple<int, char>`. Si esperabas un `optional` dentro de otro, hay que escribirlo. `f` es un `std::tuple<std::vector<int>, int>`.
+
+<Codigo ejemplo="deduccion-de-plantillas/ejercicios" archivo="que-tipo.cpp" resalta="11-16,18-23" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="limitar" titulo="Que mande el primero" tipo="codigo">
+
+`limitar(valor, menor, mayor)` devuelve `valor`, o el límite que se haya pasado. Escríbela para que `limitar(10.4, 0, 10)` compile y dé 10, y para que `limitar(7, 0, 10)` siga siendo un entero.
+
+<Pista>
+
+Con `T valor, T menor, T mayor`, la primera llamada tiene dos opiniones. ¿Cuál quieres que cuente?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="deduccion-de-plantillas/ejercicios" archivo="limitar.cpp" resalta="4-9,13" />
+
+<Salida ejemplo="deduccion-de-plantillas/ejercicios" paso="limitar" />
+
+`T` sale solo de `valor`, y los límites se convierten. A cambio, `limitar(7, 0, 9.5)` usa 9 como límite, y con `-Wconversion` el compilador lo avisa. Con dos o tres letras distintas compilaría cualquier mezcla, y habría que decidir qué se devuelve.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="mismo-largo" titulo="Dos listas igual de largas" tipo="codigo">
+
+Escribe `producto`, que recibe dos arrays, multiplica cada elemento de uno por el que ocupa el mismo sitio en el otro, y devuelve la suma. Si no son del mismo tamaño, no tiene que compilar.
+
+<Pista>
+
+Un hueco que sale en dos parámetros obliga a que los dos argumentos digan lo mismo. También si es un número.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="deduccion-de-plantillas/ejercicios" archivo="escalar.cpp" resalta="4-5,14-16" />
+
+<Salida ejemplo="deduccion-de-plantillas/ejercicios" paso="escalar" />
+
+Con un array de tres y otro de dos, `N` sale dos veces y no coincide:
+
+<Salida ejemplo="deduccion-de-plantillas/ejercicios" paso="escalar-corto-clang" />
+
+El choque de deducciones, que con `maximo(1, 2.5)` molestaba, aquí es la comprobación que se pedía.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="hace-falta-guia" titulo="Cuál necesita una guía" tipo="codigo">
+
+`Tramo` guarda dos iteradores. `Total` recibe dos iteradores, suma lo que hay entre ellos y guarda la suma. Escribe las dos clases para que `Tramo tramo{desde, hasta};` y `Total total(desde, hasta);` compilen. ¿Cuál necesita una guía, y por qué?
+
+<Pista>
+
+Mira de qué está hecha cada una, y si eso sale en los argumentos.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="deduccion-de-plantillas/ejercicios" archivo="guias.cpp" resalta="8-11,13-24,26-27" />
+
+<Salida ejemplo="deduccion-de-plantillas/ejercicios" paso="guias" />
+
+`Tramo` está hecho de iteradores, y es lo que recibe. Como es un agregado, desde C++20 no necesita nada. `Total` está hecho del tipo de los elementos, que en los argumentos no sale, y sin la guía no compilaría.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tres-mensajes" titulo="Tres mensajes de Clang" tipo="lapiz">
+
+Los tres son de este capítulo. Di qué ha pasado en cada uno y por dónde empezarías a arreglarlo, sin ver el programa.
+
+```txt
+candidate template ignored: could not match 'Caja<T>' against 'int'
+candidate template ignored: deduced conflicting types for parameter 'T' ('double' vs. 'int')
+candidate template ignored: couldn't infer template argument 'F'
+```
+
+<Pista>
+
+En el primero no ha habido encaje. En el segundo ha habido dos. ¿Y en el tercero?
+
+</Pista>
+
+<Solucion>
+
+En el primero, el patrón y el argumento no tienen la misma forma. Quien llama esperaba que se convirtiera solo, así que hay que construir la caja, `abrir(Caja{5})`, o decir el tipo, `abrir<int>(5)`.
+
+En el segundo, cada argumento encaja y dan respuestas distintas. Se arregla en la llamada, convirtiendo uno, o en la plantilla, con otro hueco o con `std::type_identity_t`.
+
+En el tercero no hay de dónde sacar `F`. O no sale en ningún parámetro, o solo en un contexto no deducido, o el argumento es una función con varias versiones. Hay que decirlo entre ángulos, o dar algo que tenga un solo tipo.
+
+</Solucion>
+
+</Ejercicio>

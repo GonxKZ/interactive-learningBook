@@ -1,0 +1,40 @@
+{
+  "id": "jerarquia-de-caches/fallan-lo-mismo",
+  "titulo": "Dos listas que fallan lo mismo",
+  "archivos": [
+    "recorridos.c"
+  ],
+  "pasos": [
+    {
+      "id": "lista",
+      "titulo": "Contar los fallos de la lista en orden y de la barajada",
+      "orden": "gcc -Wall -Wextra -O1 recorridos.c -o recorridos && for orden in seguidos barajados; do echo \"nodos $orden: $(valgrind --tool=callgrind --cache-sim=yes --callgrind-out-file=/dev/null --D1=32768,8,64 --toggle-collect=por_las_senas ./recorridos $orden senas 2>&1 | awk '/D1  misses/ { gsub(\",\", \"\", $4); print $4 }') fallos\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^nodos barajados: \\d+ fallos$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "dos-maneras",
+      "titulo": "Contar los de las dos maneras de recorrer los nodos barajados",
+      "orden": "echo \"con las señas dentro: $(valgrind --tool=callgrind --cache-sim=yes --callgrind-out-file=/dev/null --D1=32768,8,64 --toggle-collect=por_las_senas ./recorridos barajados senas 2>&1 | awk '/D1  misses/ { gsub(\",\", \"\", $4); print $4 }') fallos\" && echo \"con la lista de paradas: $(valgrind --tool=callgrind --cache-sim=yes --callgrind-out-file=/dev/null --D1=32768,8,64 --toggle-collect=por_la_lista_de_paradas ./recorridos barajados paradas 2>&1 | awk '/D1  misses/ { gsub(\",\", \"\", $4); print $4 }') fallos\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^con la lista de paradas: \\d+ fallos$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

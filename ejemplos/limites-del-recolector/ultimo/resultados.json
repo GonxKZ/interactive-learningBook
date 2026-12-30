@@ -1,0 +1,45 @@
+{
+  "id": "limites-del-recolector/ultimo",
+  "huella": "02907169346af75902fa01172bc6753c739e25cea0ea70e1520e5f81712788df",
+  "huellas": {
+    "manifiesto": "d2cdcb1cc2bcbb69b32a82c610d1808511eb56ead07f875f42b90986fd1015b1",
+    "archivos": [
+      {
+        "nombre": "Cierre.java",
+        "huella": "65e552879a3c0e29f0f4210b88cf3426b0dd76a992d2f43fa0f48982753829a3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:20:20.573Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 31.31
+  },
+  "pasos": [
+    {
+      "id": "interpretado",
+      "orden": "javac Cierre.java && java -Xint Cierre",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin valla: leído\ncon valla: leído\n",
+      "errores": ""
+    },
+    {
+      "id": "compilado",
+      "orden": "javac Cierre.java && java -Xcomp Cierre",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin valla: se ha cerrado a mitad de leer\ncon valla: leído\n",
+      "errores": ""
+    }
+  ]
+}

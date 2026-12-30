@@ -1,0 +1,6 @@
+programa usa archivos, red
+volcado usa archivos, apuntes
+red usa apuntes, memoria
+archivos usa disco, apuntes, memoria
+disco usa memoria
+apuntes usa memoria

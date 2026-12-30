@@ -25,6 +25,7 @@ export function crearAlmacenDiferido(): AlmacenDiferido {
       guardar: async (marca) => (await real).guardar(marca),
       quitar: async (clase, elemento) => (await real).quitar(clase, elemento),
       vaciar: async () => (await real).vaciar(),
+      completo: async () => (await real).completo(),
     },
     conectar: (almacen) => {
       conectado = true;

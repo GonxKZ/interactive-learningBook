@@ -1,0 +1,38 @@
+{
+  "id": "declaradores/alias",
+  "huella": "c562b3cc31a0cd8ffbd980de21f41fc9f4e651fff99344ad5a9f12efa9b6a5e0",
+  "huellas": {
+    "manifiesto": "e8144f273025becd84b3afadc197e2222af863fb6834704418deeec00ce3fe60",
+    "archivos": [
+      {
+        "nombre": "alias.cpp",
+        "huella": "9f45bcf216fe597e012618057984ecc42335a136cbd932f39108118b47c860cf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:25:45.066Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "alias",
+      "orden": "g++ -std=c++23 -Wall -Wextra alias.cpp -o alias && ./alias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\ntrue\n",
+      "errores": ""
+    },
+    {
+      "id": "alias-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra alias.cpp -o alias && ./alias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\ntrue\n",
+      "errores": ""
+    }
+  ]
+}

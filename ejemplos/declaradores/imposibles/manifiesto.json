@@ -1,0 +1,28 @@
+{
+  "id": "declaradores/imposibles",
+  "titulo": "Lo que la gramática deja escribir y los tipos no",
+  "determinista": true,
+  "archivos": [
+    "imposibles.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Cinco tipos que no existen, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c imposibles.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "declared as function returning an array"
+      }
+    },
+    {
+      "id": "gcc-clang",
+      "titulo": "Cinco tipos que no existen, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c imposibles.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "function cannot return array type"
+      }
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+import type { Lamina } from '#dominio/anatomia/lamina.ts';
+
+const CHASE = (lugar: string) => ({ recurso: 'chase-lev-2005-work-stealing', lugar });
+const MIT = (lugar: string) => ({ recurso: 'mit-6172-2018-lec07', lugar });
+
+const lamina: Lamina = {
+  id: 'lam-colas-de-robo',
+  titulo: 'Una cola para cada uno',
+  pregunta: '¿De dónde saca cada hilo lo que va a hacer?',
+  omite: [
+    'Son cuatro hilos en vez de los ocho del capítulo.',
+    'Las colas dan la vuelta en un array de 1024 casillas, y aquí se ven como una fila.',
+    'No salen las tareas que ya se han hecho.',
+  ],
+  fuentes: [MIT('diap. 47 a 57'), CHASE('§1 y §2.1, pp. 1 y 2')],
+  piezas: [
+    {
+      id: 'dueno',
+      padre: null,
+      nombre: 'El hilo que empezó',
+      categoria: 'ilustracion',
+      termino: 'hilo',
+      queEs: 'Tenía las 512 filas del dibujo. Las ha ido partiendo por la mitad y está pintando la primera.',
+      porQue: 'Cada vez que parte, se queda con una mitad y guarda la otra en su cola.',
+      sinElla: 'No habría nada que robar.',
+    },
+    {
+      id: 'cola',
+      padre: null,
+      nombre: 'Su cola',
+      ingles: 'work deque',
+      categoria: 'ilustracion',
+      termino: 'cola-de-dos-extremos',
+      queEs: 'Las mitades que ha ido dejando, de la más grande a la más pequeña.',
+      porQue: 'Son suyas mientras nadie se las lleve. Nadie más puede meter nada aquí.',
+      sinElla: 'Tendría que ofrecer las tareas a los demás y esperar a que las cogieran.',
+      cita: MIT('diap. 47'),
+    },
+    {
+      id: 'cola/arriba',
+      padre: 'cola',
+      nombre: 'La de arriba, 128 filas',
+      categoria: 'ilustracion',
+      queEs: 'La tarea más vieja de las que quedan.',
+      porQue: 'Por aquí se roba. Es la más grande, y quien se la lleve tardará en volver.',
+      sinElla: 'Los ladrones y el dueño irían a por la misma.',
+      cita: CHASE('§1, p. 1'),
+    },
+    {
+      id: 'cola/medio',
+      padre: 'cola',
+      nombre: 'Las de en medio',
+      categoria: 'ilustracion',
+      queEs: 'Cada una tiene la mitad de filas que la anterior.',
+      porQue: 'Esperan. Unas acabarán robadas y otras las hará el dueño.',
+      sinElla: 'El dueño se quedaría sin trabajo en cuanto acabara la fila en la que está.',
+    },
+    {
+      id: 'cola/abajo',
+      padre: 'cola',
+      nombre: 'La de abajo, una fila',
+      categoria: 'ilustracion',
+      termino: 'pila',
+      queEs: 'La última que ha metido.',
+      porQue:
+        'Por aquí mete y saca el dueño, como en una pila. Lo último que partió está al lado de lo que acaba de hacer.',
+      sinElla: 'Tendría que ir a por la más grande y volver a empezar a partir.',
+      cita: CHASE('§1, p. 1'),
+    },
+    {
+      id: 'ladron',
+      padre: null,
+      nombre: 'El que robó primero',
+      categoria: 'ilustracion',
+      termino: 'robo-de-trabajo',
+      queEs: 'Se llevó 256 filas, la mitad del dibujo, y ya las está partiendo.',
+      porQue: 'Con un solo robo tiene trabajo para rato y algo que ofrecer a los otros.',
+      sinElla: 'Los demás tendrían que robar todos al mismo.',
+      detalle: ['Su cola se ha llenado sola, con las mitades que va dejando.'],
+    },
+    {
+      id: 'cola-del-ladron',
+      padre: null,
+      nombre: 'La cola del que robó',
+      categoria: 'ilustracion',
+      termino: 'cola-de-dos-extremos',
+      queEs: 'Empieza con una tarea de 128 filas arriba.',
+      porQue: 'A partir de ahora se le puede robar igual que al primero.',
+      sinElla: 'El trabajo robado no se podría volver a repartir.',
+    },
+    {
+      id: 'ocioso',
+      padre: null,
+      nombre: 'Uno que no tiene nada',
+      categoria: 'ilustracion',
+      termino: 'robo-de-trabajo',
+      queEs: 'Su cola está vacía y ha elegido a otro al azar.',
+      porQue: 'Es él quien paga el trabajo de buscar, y no quien está pintando.',
+      sinElla: 'Acabaría antes que los demás y se quedaría mirando.',
+      cita: MIT('diap. 52'),
+    },
+    {
+      id: 'sin-suerte',
+      padre: null,
+      nombre: 'Otro que ha preguntado mal',
+      categoria: 'ilustracion',
+      queEs: 'También buscaba, y le ha preguntado al que no tiene nada.',
+      porQue: 'Vuelve con las manos vacías y prueba con otro.',
+      sinElla: 'Nada cambia. Los intentos fallidos solo le cuestan a quien no tenía qué hacer.',
+    },
+  ],
+  relaciones: [
+    { tipo: 'posee', desde: 'dueno', hacia: 'cola', explicacion: 'Solo él mete tareas en ella.' },
+    { tipo: 'alimenta', desde: 'cola/abajo', hacia: 'dueno', explicacion: 'Será la siguiente que haga.' },
+    { tipo: 'alimenta', desde: 'cola/arriba', hacia: 'ocioso', explicacion: 'Es la que se va a llevar.' },
+    {
+      tipo: 'precede',
+      desde: 'cola/arriba',
+      hacia: 'cola/medio',
+      explicacion: 'Entró antes, y saldrá antes si la roban.',
+    },
+    {
+      tipo: 'precede',
+      desde: 'cola/medio',
+      hacia: 'cola/abajo',
+      explicacion: 'Entraron antes que la última.',
+    },
+    {
+      tipo: 'posee',
+      desde: 'ladron',
+      hacia: 'cola-del-ladron',
+      explicacion: 'Desde que robó, tiene la suya llena.',
+    },
+    {
+      tipo: 'compite',
+      desde: 'ocioso',
+      hacia: 'ladron',
+      explicacion: 'Los dos roban por arriba. Si coinciden, uno se queda sin nada.',
+    },
+    {
+      tipo: 'espera',
+      desde: 'sin-suerte',
+      hacia: 'ocioso',
+      explicacion: 'Le ha preguntado, y no tiene nada que darle.',
+    },
+  ],
+  recorridos: [
+    {
+      id: 'del-primero-a-todos',
+      titulo: 'Cómo llega el trabajo a los cuatro',
+      pasos: [
+        { pieza: 'dueno', texto: 'El primero parte las 512 filas en dos y guarda la mitad de abajo.' },
+        { pieza: 'ladron', texto: 'Mientras parte la suya, otro le roba esa mitad. Son 256 filas.' },
+        { pieza: 'cola/arriba', texto: 'La más grande que le queda al primero es ahora de 128.' },
+        {
+          pieza: 'cola-del-ladron',
+          texto: 'El que robó hace lo mismo y también tiene 128 para quien venga.',
+        },
+        { pieza: 'ocioso', texto: 'El tercero mira en su cola, que está vacía, y elige a uno al azar.' },
+        { pieza: 'sin-suerte', texto: 'El cuarto ha elegido al tercero. Tendrá que probar otra vez.' },
+      ],
+    },
+    {
+      id: 'cada-uno-por-su-lado',
+      titulo: 'Por qué no se estorban',
+      pasos: [
+        {
+          pieza: 'cola/abajo',
+          texto: 'El dueño trabaja en esta punta. Mete, saca y no le pide permiso a nadie.',
+        },
+        { pieza: 'cola/arriba', texto: 'El ladrón, en la otra. No toca lo que toca el dueño.' },
+        { pieza: 'cola/medio', texto: 'Mientras haya tareas en medio no se pueden encontrar.' },
+        {
+          pieza: 'ocioso',
+          texto: 'Cuando solo quede una, las dos puntas serán la misma, y habrá que decidir de quién es.',
+        },
+      ],
+    },
+  ],
+};
+
+export default lamina;

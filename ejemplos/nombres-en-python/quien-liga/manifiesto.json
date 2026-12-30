@@ -1,0 +1,45 @@
+{
+  "id": "nombres-en-python/quien-liga",
+  "titulo": "Qué instrucciones ponen un nombre",
+  "archivos": [
+    "ligan.py",
+    "tabla.py",
+    "tipos.py"
+  ],
+  "pasos": [
+    {
+      "id": "ligan",
+      "titulo": "A qué se refiere cada nombre",
+      "orden": "python3 ligan.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "avanzar -> <class 'function'>"
+        }
+      }
+    },
+    {
+      "id": "tabla",
+      "titulo": "La tabla de los nombres",
+      "orden": "python3 tabla.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5\n6\n7"
+        }
+      }
+    },
+    {
+      "id": "tipos",
+      "titulo": "Un nombre que cambia de tipo",
+      "orden": "python3 tipos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "<class 'int'>\n<class 'str'>"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

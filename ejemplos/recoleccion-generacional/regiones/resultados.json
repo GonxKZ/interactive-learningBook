@@ -1,0 +1,45 @@
+{
+  "id": "recoleccion-generacional/regiones",
+  "huella": "c8a57c3009d5fd23ec3651de93a95c8aff07f16e15b454370bf4f33828c2b078",
+  "huellas": {
+    "manifiesto": "755604f44cdc9fd9d7f56052c7fb73ed4ea6820c11c48c017b49625146d1f812",
+    "archivos": [
+      {
+        "nombre": "Edades.java",
+        "huella": "489b7a7c1e02f42dec593bb0f07b6e93d539f9942597c2d98b0829e87dcd386a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:06:55.169Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 76.77
+  },
+  "pasos": [
+    {
+      "id": "regiones",
+      "orden": "javac Edades.java\njava -XX:+UseG1GC -Xms256m -Xmx256m -Xlog:gc+init,gc+heap Edades | sed -E 's/^(\\[[^]]*\\])+ *//' | grep -E 'Region Size|GC\\([01]\\) (Eden|Survivor|Old)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Heap Region Size: 1M\nGC(0) Eden regions: 23->0(85)\nGC(0) Survivor regions: 0->1(3)\nGC(0) Old regions: 2->2\nGC(1) Eden regions: 85->0(151)\nGC(1) Survivor regions: 1->2(11)\nGC(1) Old regions: 2->2\n",
+      "errores": ""
+    },
+    {
+      "id": "objetivo",
+      "orden": "for ms in 200 5; do echo \"objetivo, $ms ms\"; java -XX:+UseG1GC -Xms1g -Xmx1g -XX:MaxGCPauseMillis=$ms -Xlog:gc+heap Edades | sed -E 's/^(\\[[^]]*\\])+ *//' | grep Eden; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "objetivo, 200 ms\nGC(0) Eden regions: 51->0(118)\nGC(1) Eden regions: 118->0(596)\nobjetivo, 5 ms\nGC(0) Eden regions: 51->0(50)\nGC(1) Eden regions: 50->0(49)\nGC(2) Eden regions: 49->0(48)\n",
+      "errores": ""
+    }
+  ]
+}

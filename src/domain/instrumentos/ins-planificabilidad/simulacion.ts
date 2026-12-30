@@ -23,10 +23,30 @@ export interface TareaViva extends Pedida {
   readonly peorRespuesta: number;
 }
 
+/** Un trabajo que no tenía el procesador y lo quería. */
+export interface Espera {
+  readonly tarea: number;
+  readonly plazo: number;
+}
+
 export interface Tramo {
   readonly tarea: number;
   readonly desde: number;
   readonly hasta: number;
+  /** Cuándo había llegado el trabajo en el que se gastó. */
+  readonly llego: number;
+  readonly esperaban: readonly Espera[];
+}
+
+/** Un trabajo que ya no está entre manos, porque ha acabado o porque ha vencido su plazo. */
+export interface Cerrado {
+  readonly tarea: number;
+  readonly llego: number;
+  readonly plazo: number;
+  /** `null` si venció el plazo sin que acabara. */
+  readonly acabo: number | null;
+  /** Lo que se tiró. */
+  readonly faltaba: number;
 }
 
 export interface Estado {
@@ -41,6 +61,8 @@ export interface Estado {
   readonly alargada: boolean;
   readonly ocioso: number;
   readonly diario: readonly Tramo[];
+  /** Los trabajos que ya no están entre manos, en el orden en que se cerraron. */
+  readonly cerrados: readonly Cerrado[];
 }
 
 export type Accion = { readonly tipo: 'seguir' } | { readonly tipo: 'alargar'; readonly tarea: number };
@@ -93,6 +115,7 @@ export function iniciar({ regla, tareas }: Configuracion): Estado {
     alargada: false,
     ocioso: 0,
     diario: [],
+    cerrados: [],
   };
 }
 
@@ -120,6 +143,16 @@ export function proximo(estado: Estado): number {
   return Math.min(hasta, acaba, ...tareas.map(plazoDe));
 }
 
+const tramoDe = ({ tareas, ahora }: Estado, corre: number, hasta: number): Tramo => ({
+  tarea: corre,
+  desde: ahora,
+  hasta,
+  llego: tareas[corre]?.llego ?? 0,
+  esperaban: tareas.flatMap((viva, tarea) =>
+    tarea === corre || viva.queda === 0 ? [] : [{ tarea, plazo: plazoDe(viva) }],
+  ),
+});
+
 function seguir(estado: Estado): Paso {
   const { ahora: desde, hasta: fin, coinciden } = estado;
   if (desde >= fin) return { estado, sucesos: [{ tipo: 'se-acabo', ahora: desde, coinciden }] };
@@ -130,12 +163,14 @@ function seguir(estado: Estado): Paso {
       ? [{ tipo: 'descansa', desde, hasta }]
       : [{ tipo: 'corre', tarea: corre, nombre: estado.tareas[corre]?.nombre ?? '', desde, hasta }];
 
+  const cerrados = [...estado.cerrados];
   const trabajadas = estado.tareas.map((viva, tarea): TareaViva => {
     if (tarea !== corre) return viva;
     const queda = viva.queda - (hasta - desde);
     if (queda > 0) return { ...viva, queda };
     const respuesta = hasta - viva.llego;
     sucesos.push({ tipo: 'acaba', tarea, nombre: viva.nombre, ahora: hasta, respuesta });
+    cerrados.push({ tarea, llego: viva.llego, plazo: plazoDe(viva), acabo: hasta, faltaba: 0 });
     return {
       ...viva,
       queda,
@@ -149,7 +184,10 @@ function seguir(estado: Estado): Paso {
     const { nombre, queda, computo, periodo } = viva;
     const incumple = queda > 0;
     // Lo que faltaba se tira: empezar tarde el trabajo siguiente no arregla el anterior.
-    if (incumple) sucesos.push({ tipo: 'incumple', tarea, nombre, ahora: hasta, faltaba: queda });
+    if (incumple) {
+      sucesos.push({ tipo: 'incumple', tarea, nombre, ahora: hasta, faltaba: queda });
+      cerrados.push({ tarea, llego: viva.llego, plazo: hasta, acabo: null, faltaba: queda });
+    }
     const incumplidos = viva.incumplidos + (incumple ? 1 : 0);
     if (hasta === fin) return { ...viva, incumplidos };
     sucesos.push({ tipo: 'llega', tarea, nombre, ahora: hasta, plazo: hasta + periodo });
@@ -162,7 +200,8 @@ function seguir(estado: Estado): Paso {
       tareas,
       ahora: hasta,
       ocioso: estado.ocioso + (corre === null ? hasta - desde : 0),
-      diario: corre === null ? estado.diario : [...estado.diario, { tarea: corre, desde, hasta }],
+      diario: corre === null ? estado.diario : [...estado.diario, tramoDe(estado, corre, hasta)],
+      cerrados,
     },
     sucesos,
   };

@@ -1,0 +1,22 @@
+{
+  "id": "semantica-formal/orden",
+  "titulo": "Dos llamadas en la misma línea",
+  "archivos": ["orden.c"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "dos",
+      "titulo": "Con GCC y con Clang",
+      "orden": "for c in gcc clang; do\n  $c -std=c23 -Wall -Wextra orden.c -o orden && echo \"$c: $(./orden)\"\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gcc: 2 y 1"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    }
+  ]
+}

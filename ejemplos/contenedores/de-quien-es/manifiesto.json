@@ -1,0 +1,21 @@
+{
+  "id": "contenedores/de-quien-es",
+  "titulo": "De quién son los archivos, visto desde dentro",
+  "archivos": [
+    "dueno.sh"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "sh dueno.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nobody"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,29 @@
+{
+  "id": "mutabilidad-interior/bloque",
+  "huella": "2749d286a3e8d1d09bedd6e29d25b03f2b58df92c551d3c0c7a349f543b13b7f",
+  "huellas": {
+    "manifiesto": "508c022965e79dda2898a04bb314da9484ea0ef4f7c7e6c4e2116fac295f5f4f",
+    "archivos": [
+      {
+        "nombre": "bloque.rs",
+        "huella": "99959ab8eb16388832aed8122bbfa13682c7103eb09a1b5421d49dab0ad1c298"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:01:30.216Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "bloque",
+      "orden": "rustc --edition 2024 bloque.rs && ./bloque",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes de empezar\ncon el Rc, 1016 bytes\nse destruye la foto, que empieza por 7\nsin el Rc, 1016 bytes, ¿se puede ver? false\nsin el Weak, 0 bytes\n",
+      "errores": ""
+    }
+  ]
+}

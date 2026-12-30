@@ -1,0 +1,24 @@
+{
+  "id": "patrones-clasicos-de-comportamiento/sustituir",
+  "titulo": "Una cola que se hace pasar por pila",
+  "archivos": [
+    "sustituir.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Deshacer con una pila y con una cola",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror sustituir.cpp -o sustituir && ./sustituir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el cielo"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    }
+  ],
+  "determinista": true
+}

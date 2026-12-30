@@ -1,0 +1,261 @@
+import type { Lamina } from '#dominio/anatomia/lamina.ts';
+
+const triton = (lugar: string) => ({ recurso: '17-2019-tillet-kung-cox-triton-mapl', lugar });
+const TUTORIAL = { recurso: '17-2026-openai-triton-matmul-tutorial', lugar: '«Compute Kernel»' };
+const KITTENS = { recurso: '17-2024-spector-thunderkittens-stanford', lugar: 'págs. 5 a 7' };
+
+const lamina: Lamina = {
+  id: 'lam-el-mismo-kernel-tres-veces',
+  titulo: 'Una tesela de C, escrita de tres maneras',
+  pregunta:
+    '¿Quién se ocupa de cada trabajo cuando el kernel se escribe por hilos, y quién cuando se escribe por teselas?',
+  omite: [
+    'Las máscaras de los bordes. Las tres versiones suponen que las matrices miden un múltiplo exacto de la tesela.',
+    'La versión de Triton no se ha ejecutado. Lo que hace su compilador es lo que cuenta el artículo de 2019.',
+  ],
+  fuentes: [triton('págs. 3 a 6'), TUTORIAL],
+  piezas: [
+    {
+      id: 'tesela',
+      padre: null,
+      nombre: 'La tesela de C',
+      categoria: 'implementacion',
+      queEs: '128 × 128 resultados, los que calcula un bloque.',
+      porQue: 'Es el trabajo que tienen en común las tres versiones.',
+      sinElla: 'Cada hilo leería A y B por su cuenta, y los mismos números viajarían muchas veces.',
+      cifras: [
+        { nombre: 'Resultados', valor: '16 384', categoria: 'norma' },
+        { nombre: 'Hilos', valor: '128', categoria: 'implementacion' },
+      ],
+      termino: 'tesela-de-bloque',
+    },
+    {
+      id: 'a-mano',
+      padre: null,
+      nombre: 'En CUDA, por hilos',
+      categoria: 'implementacion',
+      queEs: 'Cincuenta líneas que dicen lo que hace cada hilo.',
+      porQue: 'Se puede tocar todo, hasta la última instrucción.',
+      sinElla: 'No habría sitio para lo que un lenguaje de teselas no sabe decir.',
+    },
+    {
+      id: 'a-mano/reparto',
+      padre: 'a-mano',
+      nombre: 'Las cuentas con `threadIdx`',
+      categoria: 'implementacion',
+      queEs: 'Divisiones y restos que dan a cada hilo ocho números de A y ocho de B.',
+      porQue: 'Los hilos de un warp tienen que pedir números seguidos para que las lecturas salgan baratas.',
+      sinElla: 'Dos hilos traerían lo mismo y otros números no los traería nadie.',
+    },
+    {
+      id: 'a-mano/bucle',
+      padre: 'a-mano',
+      nombre: 'Los bucles de `mma_sync`',
+      categoria: 'implementacion',
+      queEs: 'Cada warp carga ocho fragmentos y hace dieciséis multiplicaciones por tramo.',
+      porQue: 'La instrucción solo multiplica matrices de 16 × 16, y la parte de un warp son 64 × 64.',
+    },
+    {
+      id: 'a-mano/barreras',
+      padre: 'a-mano',
+      nombre: 'Las barreras y los dos búferes',
+      categoria: 'implementacion',
+      queEs: '`__syncthreads()` y un índice que alterna entre dos copias de cada tesela.',
+      porQue: 'Mientras se multiplica un tramo, el siguiente ya está de camino.',
+      sinElla: 'Algún warp leería una tesela a medio traer.',
+      termino: 'barrera-de-bloque',
+    },
+    {
+      id: 'con-tipos',
+      padre: null,
+      nombre: 'En C++, con tipos',
+      categoria: 'implementacion',
+      queEs: 'El mismo kernel sobre una biblioteca pequeña de teselas.',
+      porQue: 'El reparto entre hilos se escribe una vez y sirve para cualquier tamaño.',
+      sinElla: 'Habría que rehacer las cuentas en cada kernel.',
+      cita: KITTENS,
+    },
+    {
+      id: 'con-tipos/en-camino',
+      padre: 'con-tipos',
+      nombre: '`EnCamino`',
+      categoria: 'implementacion',
+      queEs: 'Una tesela que viene de la memoria global. Tiene dos funciones, `pedir` y `dejar`.',
+      porQue: 'Guarda dentro las divisiones y los restos.',
+    },
+    {
+      id: 'con-tipos/suma',
+      padre: 'con-tipos',
+      nombre: '`Suma`',
+      categoria: 'implementacion',
+      queEs: 'Los 64 × 64 resultados de un warp, en sus registros. Sabe sumarse un producto.',
+      porQue: 'Esconde los bucles, y deja aplicar una función a cada número antes de guardarlo.',
+    },
+    {
+      id: 'con-tipos/etapas',
+      padre: 'con-tipos',
+      nombre: '`por_etapas`',
+      categoria: 'implementacion',
+      queEs: 'Una función que recibe qué pedir, qué dejar y qué calcular, y pone las barreras.',
+      porQue: 'Cambiar de una etapa a dos es cambiar un número.',
+      cita: KITTENS,
+    },
+    {
+      id: 'en-triton',
+      padre: null,
+      nombre: 'En Triton, por bloque',
+      categoria: 'implementacion',
+      queEs: 'Una función de Python en la que no hay hilos.',
+      porQue: 'La puede escribir alguien que no sepa cómo se reparte el trabajo dentro de un bloque.',
+      sinElla: 'Una operación nueva tendría que esperar a que la escribiera un experto.',
+      termino: 'triton',
+      cita: triton('pág. 4'),
+    },
+    {
+      id: 'en-triton/load',
+      padre: 'en-triton',
+      nombre: '`tl.load`',
+      categoria: 'implementacion',
+      queEs: 'Recibe una tesela de punteros y devuelve una de números.',
+      porQue: 'No dice qué hilo trae cada uno, y así el compilador los puede ordenar.',
+      cita: TUTORIAL,
+    },
+    {
+      id: 'en-triton/dot',
+      padre: 'en-triton',
+      nombre: '`tl.dot`',
+      categoria: 'implementacion',
+      queEs: 'Multiplica dos teselas y suma el resultado a una tercera.',
+      porQue: 'No nombra ninguna unidad de cálculo. La elige el compilador.',
+      cita: TUTORIAL,
+    },
+    {
+      id: 'compilador',
+      padre: null,
+      nombre: 'El compilador de Triton',
+      categoria: 'implementacion',
+      queEs: 'Convierte lo que se hace con teselas en lo que hace cada hilo.',
+      porQue: 'Como el reparto es suyo, puede cambiarlo sin que cambie el programa.',
+      sinElla: 'La función de Python no se podría ejecutar en la GPU.',
+      cita: triton('pág. 6'),
+    },
+    {
+      id: 'compilador/repartir',
+      padre: 'compilador',
+      nombre: 'Partir y ordenar',
+      ingles: 'hierarchical tiling, memory coalescing',
+      categoria: 'implementacion',
+      queEs: 'Da un trozo de la tesela a cada warp y a cada hilo, de forma que las lecturas vayan seguidas.',
+      porQue: 'Es lo que a mano se hace con `threadIdx`.',
+      cita: triton('§5.2.1 y §5.2.2, pág. 6'),
+    },
+    {
+      id: 'compilador/esperar',
+      padre: 'compilador',
+      nombre: 'Guardar y esperar',
+      ingles: 'shared memory allocation, shared memory synchronization',
+      categoria: 'implementacion',
+      queEs: 'Elige qué teselas van a la memoria compartida y pone las barreras que hacen falta.',
+      porQue: 'Sigue la pista de lo que se lee y lo que se escribe, y así sabe dónde hay peligro.',
+      sinElla: 'Un hilo podría multiplicar una tesela que otro no ha acabado de traer.',
+      cita: triton('§5.2.3 y §5.2.4, pág. 6'),
+    },
+  ],
+  relaciones: [
+    {
+      tipo: 'alimenta',
+      desde: 'a-mano',
+      hacia: 'tesela',
+      explicacion: 'Cada hilo calcula y escribe su parte.',
+    },
+    {
+      tipo: 'alimenta',
+      desde: 'con-tipos',
+      hacia: 'tesela',
+      explicacion: 'Da los mismos bits que la versión a mano y tarda lo mismo.',
+    },
+    {
+      tipo: 'equivale',
+      desde: 'a-mano/reparto',
+      hacia: 'con-tipos/en-camino',
+      explicacion: 'Son las mismas cuentas, metidas en dos funciones.',
+    },
+    {
+      tipo: 'equivale',
+      desde: 'a-mano/bucle',
+      hacia: 'con-tipos/suma',
+      explicacion: 'Compiladas, las dos tienen 32 instrucciones de multiplicar.',
+    },
+    {
+      tipo: 'equivale',
+      desde: 'a-mano/barreras',
+      hacia: 'con-tipos/etapas',
+      explicacion: 'Las barreras están en los mismos sitios.',
+    },
+    {
+      tipo: 'traduce',
+      desde: 'compilador',
+      hacia: 'en-triton',
+      explicacion: 'Lo hace la primera vez que se llama a la función.',
+    },
+    {
+      tipo: 'traduce',
+      desde: 'compilador/repartir',
+      hacia: 'en-triton/load',
+      explicacion: 'De una línea salen las lecturas de todos los hilos.',
+    },
+    {
+      tipo: 'necesita',
+      desde: 'en-triton/dot',
+      hacia: 'compilador/esperar',
+      explicacion: 'Sin una barrera, multiplicaría antes de que hubieran llegado los números.',
+    },
+    {
+      tipo: 'alimenta',
+      desde: 'compilador',
+      hacia: 'tesela',
+      explicacion: 'Lo que ejecuta la GPU es el kernel que escribe él.',
+    },
+  ],
+  recorridos: [
+    {
+      id: 'una-tesela',
+      titulo: 'Traer, multiplicar y esperar',
+      pasos: [
+        {
+          pieza: 'tesela',
+          texto: 'El trabajo es el mismo en las tres. Un bloque calcula 128 × 128 resultados.',
+        },
+        {
+          pieza: 'a-mano/reparto',
+          texto:
+            'Escrito por hilos, para traer los datos hay que decir qué ocho números le tocan a cada uno.',
+        },
+        {
+          pieza: 'con-tipos/en-camino',
+          texto:
+            'Con tipos, esas cuentas están dentro de `EnCamino`, y el kernel solo dice qué tesela quiere.',
+        },
+        {
+          pieza: 'en-triton/load',
+          texto: 'En Triton es `tl.load`. Las cuentas no las ha escrito nadie todavía.',
+        },
+        { pieza: 'compilador/repartir', texto: 'Las hace su compilador, que decide qué trae cada hilo.' },
+        {
+          pieza: 'a-mano/barreras',
+          texto: 'Antes de multiplicar hay que esperar a que lleguen los números. A mano, con una barrera.',
+        },
+        {
+          pieza: 'con-tipos/etapas',
+          texto: 'Con tipos, la pone la función que reparte el trabajo en etapas.',
+        },
+        {
+          pieza: 'compilador/esperar',
+          texto: 'En Triton la pone el compilador, después de mirar quién escribe y quién lee.',
+        },
+      ],
+    },
+  ],
+};
+
+export default lamina;

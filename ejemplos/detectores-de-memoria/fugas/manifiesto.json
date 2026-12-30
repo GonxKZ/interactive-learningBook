@@ -1,0 +1,30 @@
+{
+  "id": "detectores-de-memoria/fugas",
+  "titulo": "Cuatro bloques sin liberar y cuatro nombres",
+  "archivos": [
+    "fugas.c"
+  ],
+  "pasos": [
+    {
+      "id": "con-memcheck",
+      "titulo": "Con Memcheck",
+      "orden": "gcc -std=c23 -g fugas.c -o fugas && valgrind --leak-check=full --show-leak-kinds=all ./fugas 2>&1 | grep -E 'loss record|main|lost:|reachable:|SUMMARY' >&2",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "valgrind",
+        "aviso": "definitely lost"
+      }
+    },
+    {
+      "id": "con-asan",
+      "titulo": "Con AddressSanitizer",
+      "orden": "gcc -std=c23 -g -fsanitize=address fugas.c -o fugas && ./fugas 2>&1 | grep -E 'ERROR|leak of|main|SUMMARY' >&2",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "leak",
+        "aviso": "Direct leak of 64 byte(s)"
+      }
+    }
+  ],
+  "determinista": true
+}

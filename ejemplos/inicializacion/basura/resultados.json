@@ -1,0 +1,69 @@
+{
+  "id": "inicializacion/basura",
+  "huella": "9775799065bba679f1513abe84722b463f72bf61496a12fdfa59c58016c58bb3",
+  "huellas": {
+    "manifiesto": "79be3c0b99eafeb2898939a022b461577da508f4f795c6dfb9ae4fc06c029507",
+    "archivos": [
+      {
+        "nombre": "puntos.cpp",
+        "huella": "8f65f6941e550855009ce29bef87b251a20c655d2d35cc8a9f87b53e7d6d4f71"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:16:58.495Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 46.93
+  },
+  "pasos": [
+    {
+      "id": "dos-veces",
+      "orden": "g++ -std=c++23 -Wall -Wextra puntos.cpp -o p && ./p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "29247\n32396\n",
+      "errores": ""
+    },
+    {
+      "id": "optimizado",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 puntos.cpp -o p && ./p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10\n10\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp26",
+      "orden": "g++ -std=c++26 puntos.cpp -o p && ./p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "31709\n31216\n",
+      "errores": ""
+    },
+    {
+      "id": "patron",
+      "orden": "g++ -std=c++23 -Wall -Wextra -ftrivial-auto-var-init=pattern puntos.cpp -o p && ./p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-16843010\n-16843010\n",
+      "errores": ""
+    },
+    {
+      "id": "patron-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -ftrivial-auto-var-init=pattern puntos.cpp -o p && ./p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-1431655766\n-1431655766\n",
+      "errores": ""
+    }
+  ]
+}

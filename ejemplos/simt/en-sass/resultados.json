@@ -1,0 +1,39 @@
+{
+  "id": "simt/en-sass",
+  "huella": "b0b4cc0a34a8f15ec5e3dcf1f69711c6473cb2ca82fe1cd26faf7309116e7f54",
+  "huellas": {
+    "manifiesto": "e0ea5e712e07a1528a1db715617b3e56a05fcc2cd4a9d62b820a9886abe30ede",
+    "archivos": [
+      {
+        "nombre": "ramas.cu",
+        "huella": "a940d7f9691bba1667ad0661cd8609d4e4370564dcbc48f2c0399c4721f870aa"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:59:03.449Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "largas",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin ramas.cu -o ramas.cubin && cuobjdump -sass -fun _Z6largasPf ramas.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/EXIT/q'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000  IMAD.MOV.U32 R1, RZ, RZ, c[0x0][0x28] ;\n0010  S2R R0, SR_TID.X ;\n0020  IMAD.MOV.U32 R3, RZ, RZ, 0x4 ;\n0030  ULDC.64 UR4, c[0x0][0x118] ;\n0040  IMAD.WIDE R2, R0, R3, c[0x0][0x160] ;\n0050  LDG.E R5, [R2.64] ;\n0060  LOP3.LUT R0, R0, 0x1, RZ, 0xc0, !PT ;\n0070  BSSY B0, 0x190 ;\n0080  ISETP.NE.U32.AND P0, PT, R0, 0x1, PT ;\n0090  @P0 BRA 0x120 ;\n00a0  MOV R0, 0x3f7ff972 ;\n00b0  IMAD.MOV.U32 R4, RZ, RZ, 0x1 ;\n00c0  FFMA R5, R5, R0, -0.5 ;\n00d0  IADD3 R4, R4, 0x1, RZ ;\n00e0  FFMA R5, R5, R0, -0.5 ;\n00f0  ISETP.NE.AND P0, PT, R4, 0x186a0, PT ;\n0100  @P0 BRA 0xd0 ;\n0110  BRA 0x180 ;\n0120  MOV R4, RZ ;\n0130  IMAD.MOV.U32 R0, RZ, RZ, 0x3f800347 ;\n0140  IADD3 R4, R4, 0x1, RZ ;\n0150  FFMA R5, R5, R0, 0.5 ;\n0160  ISETP.NE.AND P0, PT, R4, 0x186a0, PT ;\n0170  @P0 BRA 0x140 ;\n0180  BSYNC B0 ;\n0190  STG.E [R2.64], R5 ;\n01a0  EXIT ;\n",
+      "errores": ""
+    },
+    {
+      "id": "cortas",
+      "orden": "cuobjdump -sass -fun _Z6cortasPi ramas.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/EXIT/q'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000  IMAD.MOV.U32 R1, RZ, RZ, c[0x0][0x28] ;\n0010  S2R R0, SR_TID.X ;\n0020  MOV R3, 0x4 ;\n0030  ULDC.64 UR4, c[0x0][0x118] ;\n0040  IMAD.WIDE R2, R0, R3, c[0x0][0x160] ;\n0050  LDG.E R4, [R2.64] ;\n0060  LOP3.LUT R0, R0, 0x1, RZ, 0xc0, !PT ;\n0070  ISETP.NE.U32.AND P0, PT, R0, 0x1, PT ;\n0080  IADD3 R5, R4, -0x5, RZ ;\n0090  @P0 IMAD R5, R4, 0x3, RZ ;\n00a0  STG.E [R2.64], R5 ;\n00b0  EXIT ;\n",
+      "errores": ""
+    }
+  ]
+}

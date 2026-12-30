@@ -1,0 +1,21 @@
+{
+  "id": "paradigmas/mover-sin-tocar",
+  "titulo": "Una caja nueva en cada paso",
+  "archivos": [
+    "Pasos.java"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cien pasos de las dos maneras",
+      "orden": "javac Pasos.java && java Pasos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "una caja por paso: 400001600 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

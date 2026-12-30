@@ -1,0 +1,68 @@
+{
+  "id": "unidades-de-traduccion/cabecera-importada",
+  "titulo": "Incluir una cabecera e importarla",
+  "archivos": [
+    "ajustes.h",
+    "incluye.cpp",
+    "importa.cpp",
+    "usa.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "incluye",
+      "titulo": "La macro de antes entra en la cabecera",
+      "orden": "g++ -std=c++23 incluye.cpp -o caida && ./caida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0.8 metros"
+        }
+      }
+    },
+    {
+      "id": "importa",
+      "titulo": "La macro de antes se queda fuera",
+      "orden": "g++ -std=c++23 -fmodule-header ajustes.h\ng++ -std=c++23 -fmodules importa.cpp -o caida && ./caida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4.9 metros"
+        }
+      }
+    },
+    {
+      "id": "importa-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -fmodule-header ajustes.h -o ajustes.pcm\nclang++ -std=c++23 -fmodule-file=ajustes.pcm importa.cpp -o caida && ./caida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4.9 metros"
+        }
+      }
+    },
+    {
+      "id": "usa",
+      "titulo": "La macro de la cabecera sí sale",
+      "orden": "g++ -std=c++23 -fmodules usa.cpp -o usa && ./usa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "9.8"
+        }
+      }
+    },
+    {
+      "id": "precompilada",
+      "titulo": "Una cabecera precompilada, y cuándo no vale",
+      "orden": "g++ -std=c++23 -x c++-header ajustes.h -o ajustes.h.gch\nprintf '#include \"ajustes.h\"\\n' > primera.cpp\nprintf '#include <cstdio>\\n#include \"ajustes.h\"\\n' > segunda.cpp\nfor f in primera segunda; do\n  echo $f; g++ -std=c++23 -H -c $f.cpp 2>&1 | grep ' ajustes'\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "! ajustes.h.gch"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

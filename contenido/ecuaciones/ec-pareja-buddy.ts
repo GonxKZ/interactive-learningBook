@@ -3,9 +3,9 @@ import type { Ecuacion } from '#dominio/explicaciones/ecuacion.ts';
 const ecuacion: Ecuacion = {
   id: 'ec-pareja-buddy',
   titulo: 'Dónde está la pareja de un bloque',
-  tex: 'p = b \\oplus 2^{o}',
+  tex: 'p = b \\oplus 2^{o}, \\quad b = i \\cdot 2^{o}',
   seLee:
-    'La pareja del bloque que empieza en la página be está donde diga be después de cambiarle el bit número o.',
+    'La pareja del bloque que empieza en la página be está donde diga be después de cambiarle el bit número o. Be es i por dos elevado a o.',
   simbolos: [
     {
       id: 'o',

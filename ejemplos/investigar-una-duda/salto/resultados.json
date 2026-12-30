@@ -1,0 +1,149 @@
+{
+  "id": "investigar-una-duda/salto",
+  "huella": "c896268878ff6e2e807e14d0d309c02a50c67362239d1907650882f7785a8ced",
+  "huellas": {
+    "manifiesto": "d44275b11c516f26263b86070819ff18cedbb9496f4077bca4aab4d532fb0b6d",
+    "archivos": [
+      {
+        "nombre": "particulas.h",
+        "huella": "b1b9a8aa5968b2c98fe10790c2ed8fb39e6b8380201cc5a38d6ad2135fcc97d4"
+      },
+      {
+        "nombre": "mundo.c",
+        "huella": "8ca11b526fd74fd77164e952c9161e85d0ca5e5efd5119045fcb5d89b4398a4b"
+      },
+      {
+        "nombre": "sigue.c",
+        "huella": "aa9c7af27d1f3e9aae024fd73cbfe8f3597aa081963edc7ff52db689f0d3c48d"
+      },
+      {
+        "nombre": "vigila.gdb",
+        "huella": "a481138de8b2f9b22a434e380f0058de061a64e23273e9fdceb2fb677f836e00"
+      },
+      {
+        "nombre": "vigila.lldb",
+        "huella": "359edf55cd31aa2f3a665a210bbd88d245e68a78b548cdee0f6a02bb4b710a02"
+      },
+      {
+        "nombre": "turno.diff",
+        "huella": "b9a9c879f109de18244acee94d3d2bd99bbbb0e64aebe6d993e2c87c9ffa1b45"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:05:12.261Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gdb": "GNU gdb (Ubuntu 17.1-2ubuntu1) 17.1",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "ejecuta",
+      "orden": "clang -std=c23 -g -Wall -Wextra sigue.c mundo.c -o sigue && ./sigue",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 1: x = 21\npaso 2: x = 22\npaso 3: x = 92\npaso 4: x = 93\npaso 5: x = 94\n",
+      "errores": ""
+    },
+    {
+      "id": "busca",
+      "orden": "grep -n -e '->x' mundo.c sigue.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mundo.c:12:    p->x += p->vx * dt;\nsigue.c:11:        printf(\"paso %d: x = %.0f\\n\", paso, sigo->x);\n",
+      "errores": ""
+    },
+    {
+      "id": "objetos",
+      "orden": "clang -std=c23 -g -c sigue.c mundo.c\nfor f in sigue.o mundo.o; do echo \"$f\"; nm $f | grep -E 'cuantas|quita'; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sigue.o\n                 U cuantas\n                 U quita\nmundo.o\n0000000000000070 D cuantas\n0000000000000070 T quita\n",
+      "errores": ""
+    },
+    {
+      "id": "hueco",
+      "orden": "readelf -rW sigue.o | grep cuantas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "000000000000003c  0000000e0000002a R_X86_64_REX_GOTPCRELX 0000000000000000 cuantas - 4\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecutable",
+      "orden": "nm sigue | grep cuantas\nobjdump -d --no-show-raw-insn sigue | grep -E '<cuantas>|^[0-9a-f]+ <(main|quita)>'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000004090 D cuantas\n0000000000001140 <main>:\n    1179:\tlea    0x2f10(%rip),%rcx        # 4090 <cuantas>\n0000000000001280 <quita>:\n    1299:\tmov    0x2df1(%rip),%ecx        # 4090 <cuantas>\n    12a2:\tmov    %ecx,0x2de8(%rip)        # 4090 <cuantas>\n",
+      "errores": ""
+    },
+    {
+      "id": "dwarf",
+      "orden": "llvm-dwarfdump --name=cuantas sigue | grep -E 'name|type|decl' | sed 's#\"/.*/#\"#'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "              DW_AT_name\t(\"cuantas\")\n              DW_AT_type\t(0x00000156 \"int\")\n              DW_AT_decl_file\t(\"mundo.c\")\n              DW_AT_decl_line\t(9)\n",
+      "errores": ""
+    },
+    {
+      "id": "vigila",
+      "orden": "gdb -q -batch -nx -x vigila.gdb ./sigue 2>&1 | grep -vE '^\\[|^Using host|^$'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Breakpoint 1 at 0x115e: file sigue.c, line 6.\nBreakpoint 1, main () at sigue.c:6\n6\t    for (int paso = 1; paso <= 5; paso++) {\nHardware watchpoint 2: -location sigo->x\nHardware watchpoint 2: -location sigo->x\nOld value = 23\nNew value = 92\n‹A› in quita (cual=2) at mundo.c:19\n19\t    mundo[cual] = mundo[--cuantas];\n#0  ‹A› in quita (cual=2) at mundo.c:19\n#1  ‹A-0xfc› in main () at sigue.c:9\n$1 = 2\n$2 = 3\n",
+      "errores": ""
+    },
+    {
+      "id": "vigila-lldb",
+      "orden": "lldb --batch --source vigila.lldb ./sigue 2>&1 | sed -n '/^paso 2/,$p' |\n  grep -E '^(old|new) value|^  [*] frame #0|frame #1|^\\((int|lldb)\\) [^t]' |\n  sed 's/value: 0x0*/value: /'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "old value: 41a00000\nnew value: 42b80000\n  * frame #0: ‹A› sigue`quita(cual=2) at mundo.c:19:19\n    frame #1: ‹A-0xfc› sigue`main at sigue.c:9:37\n(lldb) frame variable cual\n(int) cual = 2\n(lldb) expression mundo[cual].id\n(int) $5 = 3\n",
+      "errores": ""
+    },
+    {
+      "id": "turno",
+      "orden": "patch -s -o bien.c sigue.c turno.diff && clang -std=c23 -g mundo.c bien.c -o bien && ./bien",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 1: x = 21\npaso 2: x = 22\npaso 3: x = 93\npaso 4: x = 94\npaso 5: x = 95\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-l",
+      "orden": "gdb -q -batch -nx -ex 'set debuginfod enabled off' -ex 'break avanza if p == &mundo[2]' -ex run -ex 'watch p->x' -ex continue -ex continue ./sigue 2>&1 | grep -vE '^\\[|^Using host|^$' | tail -n 10",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Hardware watchpoint 2: p->x\nHardware watchpoint 2: p->x\nOld value = 20\nNew value = 21\navanza (p=‹A› <mundo+56>, dt=1) at mundo.c:13\n13\t    p->y += p->vy * dt;\nWatchpoint 2 deleted because the program has left the block in\nwhich its expression is valid.\nmain () at sigue.c:9\n9\t            if (mundo[i].edad == 8) quita(i);\n",
+      "errores": ""
+    },
+    {
+      "id": "demasiados",
+      "orden": "gdb -q -batch -nx -ex 'set debuginfod enabled off' -ex 'break sigue.c:6' -ex run -ex 'watch -l mundo[0]' -ex 'watch -l mundo[1].x' -ex continue ./sigue 2>&1 | grep -vE '^\\[|^Using host|^$' | tail -n 5",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Warning:\nCould not insert hardware watchpoint 3.\nCould not insert hardware breakpoints:\nYou may have requested too many hardware breakpoints/watchpoints.\nCommand aborted.\n",
+      "errores": ""
+    },
+    {
+      "id": "optimizado",
+      "orden": "clang -std=c23 -g -O2 sigue.c mundo.c -o sigue-o2\ngdb -q -batch -nx -ex 'set debuginfod enabled off' -ex 'break printf' -ex run -ex up -ex 'info locals' ./sigue-o2 2>&1 | grep -vE '^\\[|^Using host|^$' | tail -n 3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "11\t        printf(\"paso %d: x = %.0f\\n\", paso, sigo->x);\npaso = 1\nsigo = <optimized out>\n",
+      "errores": ""
+    },
+    {
+      "id": "sanitizadores",
+      "orden": "clang -std=c23 -g -fsanitize=address,undefined sigue.c mundo.c -o vigilado && ./vigilado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 1: x = 21\npaso 2: x = 22\npaso 3: x = 92\npaso 4: x = 93\npaso 5: x = 94\n",
+      "errores": ""
+    }
+  ]
+}

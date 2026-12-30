@@ -1,0 +1,79 @@
+{
+  "id": "objetos-en-java/cajas",
+  "huella": "e0ae7ba2b160702925d9ce2c1cc32de74dec766ae2bbe7756bc65715207d79c6",
+  "huellas": {
+    "manifiesto": "82390f889a36ef951fe19e3d3ca1a3f2a0b6ac72f62f11013747bed411f9e551",
+    "archivos": [
+      {
+        "nombre": "Iguales.java",
+        "huella": "5fb552781b24da54a5375d6c83cec3768a5ddd06565974cdd18142f62e041627"
+      },
+      {
+        "nombre": "Vacia.java",
+        "huella": "f6e4259d24af4261185fcbb6b2d8ad68b528b9042aa3327f5f24c02ed24c1093"
+      },
+      {
+        "nombre": "Hasta.java",
+        "huella": "6516cb2286984290d1b3b1439df41294c036eca1917f3f57b8c8ecca306a4292"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:49:21.885Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "iguales",
+      "orden": "javac Iguales.java && java Iguales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\nfalse\ntrue\n",
+      "errores": ""
+    },
+    {
+      "id": "bytecode",
+      "orden": "javap -c Iguales | grep -m1 valueOf",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "       2: invokestatic  #7                  // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;\n",
+      "errores": ""
+    },
+    {
+      "id": "mas-grande",
+      "orden": "java -XX:AutoBoxCacheMax=1000 Iguales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\ntrue\ntrue\n",
+      "errores": ""
+    },
+    {
+      "id": "vacia",
+      "orden": "javac Vacia.java && java Vacia",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Exception in thread \"main\" java.lang.NullPointerException: Cannot invoke \"java.lang.Integer.intValue()\" because the return value of \"java.util.Map.get(Object)\" is null\n\tat Vacia.main(Vacia.java:9)\n"
+    },
+    {
+      "id": "hasta",
+      "orden": "javac Hasta.java && java Hasta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hasta el 127\n",
+      "errores": ""
+    },
+    {
+      "id": "hasta-mil",
+      "orden": "java -XX:AutoBoxCacheMax=1000 Hasta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hasta el 1000\n",
+      "errores": ""
+    }
+  ]
+}

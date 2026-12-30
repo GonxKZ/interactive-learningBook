@@ -1,140 +1,84 @@
 /**
- * Un punto de código que se reparte entre los huecos de sus bytes, en papel.
+ * La mesa en la que un punto de código se reparte entre los huecos de sus bytes, en papel.
  *
  * Los bits del número están en una tira. Delante hay una bandeja por byte, con sus marcas ya pegadas y los huecos
- * vacíos. Al repartir, cada bit viaja a su hueco: es la misma tarjeta, con el mismo nombre en los dos sitios. Al leer
- * hace el viaje de vuelta, y hasta que no llega no se sabe qué carácter era. Vale para cualquiera, y también para las
- * formas demasiado largas que la norma prohíbe.
+ * vacíos. Al guardar, cada bit baja a su hueco: es la misma tarjeta, con el mismo nombre en los dos sitios. Al leer hace
+ * el viaje de vuelta, y los bytes llegan de uno en uno.
  */
-import type { Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import { anchoDeLetra } from '#dominio/montaje/camara.ts';
+import type { Hoja, Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import {
+  bytesDe,
+  comoPunto,
+  deCaracter,
+  esValido,
+  marcaDe,
+  plantillaDe,
+  PLANTILLAS,
+  reparto,
+} from './reparto.ts';
+import type { Bit, EnSuSitio, EstadoDelReparto } from './reparto.ts';
 
-export interface EstadoDelReparto {
-  readonly codigo: number;
-  /** Cuántos bytes se usan. Con más de los necesarios sale una forma prohibida. */
-  readonly bytes: number;
-  /** Cuántos bytes tienen ya sus bits, empezando por el último. */
-  readonly llenos: number;
-  /** Lo último que ha averiguado quien lee, o `null` si se está guardando y se sabe todo desde el principio. */
-  readonly leido: 'bytes' | 'bits' | 'punto' | 'caracter' | null;
-  /** Los bytes que se están mirando. Si no hay ninguno, todos por igual. */
-  readonly mirados: readonly number[];
-}
-type Forma = Pick<EstadoDelReparto, 'codigo' | 'bytes'>;
-
-/** Hasta qué número llega cada plantilla y cuántos bits le caben. Lo dice el RFC 3629, §3. */
-export const PLANTILLAS = [
-  { bytes: 1, hasta: 0x7f, huecos: 7, delPrimero: 7, marca: '0' },
-  { bytes: 2, hasta: 0x7ff, huecos: 11, delPrimero: 5, marca: '110' },
-  { bytes: 3, hasta: 0xffff, huecos: 16, delPrimero: 4, marca: '1110' },
-  { bytes: 4, hasta: 0x10_ffff, huecos: 21, delPrimero: 3, marca: '11110' },
-] as const;
-type Plantilla = (typeof PLANTILLAS)[number];
-
-const plantillaDe = (bytes: number): Plantilla =>
-  PLANTILLAS.find((una) => una.bytes === bytes) ?? PLANTILLAS[3];
-
-export const bytesQueTocan = (codigo: number): number =>
-  PLANTILLAS.find(({ hasta }) => codigo <= hasta)?.bytes ?? 4;
-
-/** Unicode acaba en U+10FFFF, y los sustitutos se los reservó UTF-16. Ni unos ni otros son caracteres. */
-const esCaracter = (codigo: number): boolean =>
-  codigo <= 0x10_ffff && !(codigo >= 0xd800 && codigo <= 0xdfff);
-
-export const esValido = ({ codigo, bytes }: Forma): boolean =>
-  esCaracter(codigo) && bytes === bytesQueTocan(codigo);
-
-/** Un número y los bytes que se le dan, que no tienen por qué ser los que le tocan. */
-export const conBytes = (codigo: number, bytes: number): EstadoDelReparto => ({
-  codigo,
-  bytes,
-  llenos: 0,
-  leido: null,
-  mirados: [],
-});
-export function deCaracter(caracter: string): EstadoDelReparto {
-  const codigo = caracter.codePointAt(0) ?? 0;
-  return conBytes(codigo, bytesQueTocan(codigo));
-}
-/** El mismo, con todos los bits en su byte. */
-export const repartido = (estado: EstadoDelReparto): EstadoDelReparto => ({
-  ...estado,
-  llenos: estado.bytes,
-});
-
-const estaLleno = ({ bytes, llenos }: EstadoDelReparto, byte: number): boolean => byte >= bytes - llenos;
-/** Si se está mirando otro byte, y este no. */
-const seAparta = ({ mirados }: EstadoDelReparto, byte: number): boolean =>
-  mirados.length > 0 && !mirados.includes(byte);
-
-interface Bit {
-  /** Contado desde la derecha: el 0 es el de las unidades. */
-  readonly peso: number;
-  readonly valor: 0 | 1;
-  /** Está ahí para completar: el número no lo necesita. */
-  readonly sobra: boolean;
-  /** En qué byte cae, contando desde el primero. */
-  readonly byte: number;
-  /** En qué casilla de ese byte, de 0 a 7 desde la izquierda. */
-  readonly casilla: number;
-}
-
-/** Los bits del número, de izquierda a derecha, con el sitio que le toca a cada uno. */
-export function reparto({ codigo, bytes }: Forma): readonly Bit[] {
-  const { huecos, delPrimero, marca } = plantillaDe(bytes);
-  const cifras = codigo.toString(2).length;
-  return Array.from({ length: huecos }, (_, i): Bit => {
-    const peso = huecos - 1 - i;
-    const enElPrimero = i < delPrimero;
-    return {
-      peso,
-      valor: ((codigo >>> peso) & 1) === 1 ? 1 : 0,
-      sobra: peso >= cifras,
-      byte: enElPrimero ? 0 : 1 + Math.floor((i - delPrimero) / 6),
-      casilla: enElPrimero ? marca.length + i : 2 + ((i - delPrimero) % 6),
-    };
-  });
-}
-
-/** Los bytes que quedan escritos, sumando las marcas y los bits. */
-export function bytesDe(estado: Forma): readonly number[] {
-  const bits = reparto(estado);
-  return Array.from({ length: estado.bytes }, (_, byte) =>
-    Array.from(marcaDe(estado.bytes, byte)).reduce(
-      (total, cifra, i) => total + (cifra === '1' ? 2 ** (7 - i) : 0),
-      bits.reduce(
-        (total, bit) => total + (bit.byte === byte && bit.valor === 1 ? 2 ** (7 - bit.casilla) : 0),
-        0,
-      ),
-    ),
-  );
-}
-
-const marcaDe = (bytes: number, byte: number): string => (byte === 0 ? plantillaDe(bytes).marca : '10');
+export { estadoDelPaso } from './casos.ts';
 
 /* ---- Medidas. Una unidad, un centímetro de papel ---- */
 
 const PASO = 1.05;
 const ENTRE_BYTES = 9.4;
+const ENTRE_GRUPOS = 0.6;
 const MESA = 0.2;
 const BANDEJA = 0.22;
 const TARJETA = { ancho: 0.92, alto: 0.12, fondo: 1.1 } as const;
-const Z = { caracter: -5.6, tira: -1.6, bandeja: 2.6 } as const;
+const VALOR = { ancho: 2, fondo: 1 } as const;
+/** El de las cifras. Con menos no se leerían en un teléfono las veintiuna de un carácter de cuatro bytes. */
+const CUERPO = 1;
+const Z = { tira: -1.6, bandeja: 2.6, valor: 4.35, archivo: 5.4, borde: 6.4 } as const;
 const TURNOS = { caracter: 0, bits: 0.35, marcas: 0.7, bandejas: 1 } as const;
+const DE_LA_BANDEJA = { aparte: [0, 0.35, 0.4], turno: TURNOS.bandejas } as const;
 
-const xDeLaCasilla = (bytes: number, byte: number, casilla: number): number =>
-  (byte - (bytes - 1) / 2) * ENTRE_BYTES + (casilla - 3.5) * PASO;
-
-/** En la tira van seguidos, con un hueco pequeño entre un grupo y el siguiente. */
-function xEnLaTira({ peso, byte }: Bit, bytes: number): number {
-  const { huecos } = plantillaDe(bytes);
-  const i = huecos - 1 - peso;
-  return (i - (huecos - 1) / 2) * PASO + (byte - (bytes - 1) / 2) * 0.6;
+/** Los tres papeles del fondo: la letra, su número y la regla. */
+const FONDO = { caracter: -8.35, punto: -4.3, regla: 4.25, delante: -2.7 } as const;
+const REGLA = { ancho: 11, fondo: 5.5, cuerpo: 1.06, renglon: 1.3, margen: 0.28 } as const;
+/** Cuánto crecen, y dónde quedan sus centros. */
+interface Fondo {
+  readonly veces: number;
+  readonly z: number;
+}
+/** Con tres y con cuatro bytes la mesa se mira desde más lejos, y sin crecer con ella no se leerían en un teléfono. */
+function fondoDe({ bytes }: EstadoDelReparto): Fondo {
+  const veces = bytes > 2 ? 1.32 : 1;
+  return { veces, z: FONDO.delante - (REGLA.fondo * veces) / 2 };
 }
 
-const letrero = (texto: string, cuerpo = 0.85): readonly Impreso[] => [
+const desdeElCentro = (byte: number, bytes: number): number => byte - (bytes - 1) / 2;
+const xDeLaCasilla = (bytes: number, byte: number, casilla: number): number =>
+  desdeElCentro(byte, bytes) * ENTRE_BYTES + (casilla - 3.5) * PASO;
+
+/** Dónde va un bit en la tira. Seguidos hasta que se hacen los grupos, y entonces con un hueco entre uno y otro. */
+function xEnLaTira({ peso, byte }: Bit, { codigo, bytes, cifras }: EstadoDelReparto): number {
+  const cuantas = cifras === 'las-suyas' ? codigo.toString(2).length : plantillaDe(bytes).huecos;
+  const seguido = ((cuantas - 1) / 2 - peso) * PASO;
+  return cifras === 'en-grupos' ? seguido + desdeElCentro(byte, bytes) * ENTRE_GRUPOS : seguido;
+}
+
+const letrero = (texto: string, cuerpo = CUERPO): readonly Impreso[] => [
   { texto, en: [0, 0], cuerpo, letra: 'codigo' },
 ];
 const enHexadecimal = (valor: number): string => valor.toString(16).padStart(2, '0');
+
+const sitioDe = ({ sitios }: EstadoDelReparto, byte: number): EnSuSitio => sitios[byte] ?? 'nada';
+/** El byte está y es suyo, tenga o no sus bits dentro. */
+const haLlegado = (sitio: EnSuSitio): boolean => sitio === 'entero' || sitio === 'vaciado';
+
+/** Dónde está la tarjeta de un bit, si está en alguna parte. */
+function dondeEsta({ byte, sobra }: Bit, estado: EstadoDelReparto): 'tira' | 'hueco' | null {
+  const { cifras, leyendo } = estado;
+  const sitio = sitioDe(estado, byte);
+  if (sitio === 'entero') return 'hueco';
+  if (leyendo) return sitio === 'vaciado' ? 'tira' : null;
+  const soloLasSuyas = cifras === 'las-suyas' || cifras === 'a-la-derecha';
+  return cifras === 'ninguna' || (sobra && soloLasSuyas) ? null : 'tira';
+}
 
 /** Con un solo byte no se reparte nada: los siete bits son los del número y ya está. */
 function piezaDelGrupo(bytes: number, byte: number): string {
@@ -142,25 +86,25 @@ function piezaDelGrupo(bytes: number, byte: number): string {
   return byte === 0 ? 'los-de-arriba' : 'grupo-de-seis';
 }
 
-/** Un byte: la bandeja, sus marcas pegadas, los huecos y, detrás, lo que vale en hexadecimal. */
-function bandeja(estado: EstadoDelReparto, byte: number, valor: number): readonly Solido[] {
-  const { bytes, leido, mirados } = estado;
-  const pieza = byte === 0 ? 'primer-byte' : 'byte-que-sigue';
-  // Quien lee tiene los bytes desde el principio. Quien guarda los va escribiendo.
-  const escrito = leido !== null || estaLleno(estado, byte);
+/** Las cifras de un byte que ha venido en el sitio de otro. Ninguna es una marca: son ocho iguales. */
+const cifrasSueltas = (bytes: number, byte: number, valor: number): readonly Solido[] =>
+  Array.from(valor.toString(2).padStart(8, '0'), (cifra, i) => ({
+    id: `ajeno-${byte}-${i}`,
+    pieza: 'byte-que-sigue',
+    forma: 'caja',
+    en: [xDeLaCasilla(bytes, byte, i), MESA + BANDEJA, Z.bandeja],
+    mide: [TARJETA.ancho, TARJETA.alto, TARJETA.fondo],
+    material: 'papel',
+    tono: 0.3,
+    aparte: [0, 1.1, 0.4],
+    turno: TURNOS.marcas,
+    impresos: letrero(cifra),
+  }));
+
+/** La marca de un byte y los huecos que deja. Para quien no sabe que es una marca, son cifras como las demás. */
+function marcaYHuecos({ bytes, sinMarcas }: EstadoDelReparto, byte: number): readonly Solido[] {
   const marca = marcaDe(bytes, byte);
-  const centro = (byte - (bytes - 1) / 2) * ENTRE_BYTES;
-  const abajo = { aparte: [0, 0.35, 0.4], turno: TURNOS.bandejas } as const;
   return [
-    {
-      id: `bandeja-${byte}`,
-      pieza,
-      forma: 'caja',
-      en: [centro, MESA, Z.bandeja],
-      mide: [8 * PASO + 0.3, BANDEJA, 1.6],
-      material: 'carton',
-      ...abajo,
-    },
     ...Array.from(marca, (cifra, i): Solido => ({
       id: `marca-${byte}-${i}`,
       pieza: byte === 0 ? 'marca-de-cuantos' : 'marca-de-seguir',
@@ -168,8 +112,8 @@ function bandeja(estado: EstadoDelReparto, byte: number, valor: number): readonl
       en: [xDeLaCasilla(bytes, byte, i), MESA + BANDEJA, Z.bandeja],
       mide: [TARJETA.ancho, TARJETA.alto, TARJETA.fondo],
       material: 'papel',
-      tono: -0.45,
-      luz: mirados.includes(byte) ? 0.7 : 0,
+      tono: sinMarcas ? 0.3 : -0.45,
+      luz: sinMarcas ? (cifra === '1' ? 1 : 0.12) : 0,
       aparte: [0, 1.1, 0.4],
       turno: TURNOS.marcas,
       impresos: letrero(cifra),
@@ -183,275 +127,337 @@ function bandeja(estado: EstadoDelReparto, byte: number, valor: number): readonl
       material: 'carton',
       tono: -0.6,
       copias: { cuantas: [8 - marca.length, 1, 1], paso: [PASO, 1, 1] },
-      ...abajo,
-    },
-    {
-      id: `valor-${byte}`,
-      pieza,
-      forma: 'caja',
-      en: [centro, MESA, Z.bandeja + 1.75],
-      mide: [2, 0.06, 1],
-      material: 'papel',
-      tono: 0.3,
-      luz: escrito && !seAparta(estado, byte) ? 1 : 0,
-      ...abajo,
-      impresos: letrero(escrito ? enHexadecimal(valor) : '··', 0.9),
+      ...DE_LA_BANDEJA,
     },
   ];
 }
 
-/** La tarjeta de un bit, en la tira o en su hueco. */
-function tarjetaDelBit(bit: Bit, estado: EstadoDelReparto): Solido {
-  const { bytes } = estado;
-  const enSuByte = estaLleno(estado, bit.byte);
-  const en: V3 = enSuByte
-    ? [xDeLaCasilla(bytes, bit.byte, bit.casilla), MESA + BANDEJA + 0.02, Z.bandeja]
-    : [xEnLaTira(bit, bytes), MESA + 0.1, Z.tira];
-  return {
-    id: `bit-${bit.peso}`,
-    pieza: bit.sobra ? 'ceros-de-delante' : piezaDelGrupo(bytes, bit.byte),
-    forma: 'caja',
-    en,
-    mide: [TARJETA.ancho, TARJETA.alto, TARJETA.fondo],
-    material: 'papel',
-    tono: bit.sobra ? -0.1 : 0.3,
-    luz: bit.valor === 1 && !seAparta(estado, bit.byte) ? 1 : 0.12,
-    aparte: enSuByte ? [0, 1.9, 0.4] : [0, 1.75, 0],
-    turno: TURNOS.bits,
-    impresos: letrero(String(bit.valor)),
-  };
+/** El sitio de un byte que no ha llegado. */
+const ochoHuecos = (bytes: number, byte: number): Solido => ({
+  id: `falta-${byte}`,
+  pieza: byte === 0 ? 'primer-byte' : 'byte-que-sigue',
+  forma: 'caja',
+  en: [xDeLaCasilla(bytes, byte, 0), MESA + BANDEJA, Z.bandeja],
+  mide: [TARJETA.ancho, 0.02, TARJETA.fondo],
+  material: 'carton',
+  tono: -0.6,
+  copias: { cuantas: [8, 1, 1], paso: [PASO, 1, 1] },
+  ...DE_LA_BANDEJA,
+});
+
+/** Un byte: la bandeja, lo que hay en ella y, delante, lo que vale en hexadecimal. */
+function bandeja(estado: EstadoDelReparto, byte: number, valor: number): readonly Solido[] {
+  const { bytes, leyendo, enElArchivo } = estado;
+  const sitio = sitioDe(estado, byte);
+  if (sitio === 'nada') return [];
+  const pieza = byte === 0 ? 'primer-byte' : 'byte-que-sigue';
+  const centro = desdeElCentro(byte, bytes) * ENTRE_BYTES;
+  const ajeno = typeof sitio === 'object' ? sitio.ajeno : null;
+  // Quien lee sabe lo que vale un byte en cuanto llega. Quien guarda, cuando le ha puesto sus bits.
+  const vale = ajeno ?? (sitio === 'entero' || (leyendo && sitio === 'vaciado') ? valor : null);
+  return [
+    {
+      id: `bandeja-${byte}`,
+      pieza,
+      forma: 'caja',
+      en: [centro, MESA, Z.bandeja],
+      mide: [8 * PASO + 0.3, BANDEJA, 1.6],
+      material: 'carton',
+      ...DE_LA_BANDEJA,
+    },
+    ...(ajeno === null ? [] : cifrasSueltas(bytes, byte, ajeno)),
+    ...(haLlegado(sitio) ? marcaYHuecos(estado, byte) : []),
+    ...(sitio === 'falta' ? [ochoHuecos(bytes, byte)] : []),
+    {
+      id: `valor-${byte}`,
+      pieza,
+      forma: 'caja',
+      en: enElArchivo
+        ? [desdeElCentro(byte, bytes) * (VALOR.ancho + 0.05), MESA + 0.05, Z.archivo]
+        : [centro, MESA, Z.valor],
+      mide: [VALOR.ancho, 0.06, VALOR.fondo],
+      material: 'papel',
+      tono: 0.3,
+      luz: vale !== null && ajeno === null ? 1 : 0,
+      ...DE_LA_BANDEJA,
+      impresos: letrero(vale === null ? '··' : enHexadecimal(vale)),
+    },
+  ];
 }
 
-/** Un hilo por grupo, de su sitio en la tira a su byte. Dice de dónde ha salido lo que ya no está. */
+/** La hoja en la que quedan los bytes, uno pegado al otro. */
+const hojaDelArchivo = (bytes: number): Solido => ({
+  id: 'archivo',
+  pieza: 'primer-byte',
+  forma: 'caja',
+  en: [0, MESA, Z.archivo],
+  mide: [bytes * (VALOR.ancho + 0.05) + 1.2, 0.05, VALOR.fondo + 0.5],
+  material: 'papel',
+  tono: -0.2,
+  ...DE_LA_BANDEJA,
+});
+
+/** La tarjeta de un bit, en la tira o en su hueco. */
+function tarjetaDelBit(bit: Bit, estado: EstadoDelReparto): readonly Solido[] {
+  const { bytes, sinMarcas } = estado;
+  const donde = dondeEsta(bit, estado);
+  if (donde === null) return [];
+  const en: V3 =
+    donde === 'hueco'
+      ? [xDeLaCasilla(bytes, bit.byte, bit.casilla), MESA + BANDEJA + 0.02, Z.bandeja]
+      : [xEnLaTira(bit, estado), MESA + 0.1, Z.tira];
+  return [
+    {
+      id: `bit-${bit.peso}`,
+      pieza: bit.sobra ? 'ceros-de-delante' : piezaDelGrupo(bytes, bit.byte),
+      forma: 'caja',
+      en,
+      mide: [TARJETA.ancho, TARJETA.alto, TARJETA.fondo],
+      material: 'papel',
+      tono: bit.sobra && !sinMarcas ? -0.1 : 0.3,
+      luz: bit.valor === 1 ? 1 : 0.12,
+      aparte: donde === 'hueco' ? [0, 1.9, 0.4] : [0, 1.75, 0],
+      turno: TURNOS.bits,
+      impresos: letrero(String(bit.valor)),
+    },
+  ];
+}
+
+/** Un hilo por grupo que ya ha viajado, de su sitio en la tira a su byte. Dice de dónde ha salido lo que ya no está. */
 function hilos(estado: EstadoDelReparto): readonly Solido[] {
-  const { bytes } = estado;
+  const { bytes, leyendo } = estado;
   const bits = reparto(estado);
   return Array.from({ length: bytes }, (_, byte): Solido => {
-    const lleno = estaLleno(estado, byte);
+    const haViajado = sitioDe(estado, byte) === (leyendo ? 'vaciado' : 'entero');
     const suyos = bits.filter((bit) => bit.byte === byte);
     const medio = (x: (bit: Bit) => number): number =>
       suyos.reduce((total, bit) => total + x(bit), 0) / Math.max(1, suyos.length);
-    const de: V3 = [medio((bit) => xEnLaTira(bit, bytes)), MESA + 0.12, Z.tira + 0.7];
+    const de: V3 = [medio((bit) => xEnLaTira(bit, estado)), MESA + 0.12, Z.tira + 0.7];
     return {
       id: `hilo-${byte}`,
       pieza: piezaDelGrupo(bytes, byte),
       forma: 'hilo',
       en: de,
-      hasta: lleno
+      hasta: haViajado
         ? [medio((bit) => xDeLaCasilla(bytes, bit.byte, bit.casilla)), MESA + BANDEJA, Z.bandeja - 0.8]
         : [de[0], de[1] + 0.01, de[2]],
-      radio: lleno ? 0.05 : 0.001,
-      arco: lleno ? 0.5 : 0,
+      radio: haViajado ? 0.05 : 0.001,
+      arco: haViajado ? 0.5 : 0,
       material: 'papel',
-      luz: lleno && !seAparta(estado, byte) ? 0.7 : 0,
+      luz: haViajado ? 0.7 : 0,
     };
   });
 }
 
-const REGLA = { ancho: 5.4, fondo: 3.6 } as const;
+/** Al guardar, donde había una tarjeta que ya ha bajado queda escrito lo que decía. */
+const escritoEnLaTira = (estado: EstadoDelReparto): readonly Impreso[] =>
+  estado.leyendo
+    ? []
+    : reparto(estado)
+        .filter((bit) => dondeEsta(bit, estado) === 'hueco')
+        .map((bit) => ({
+          texto: String(bit.valor),
+          en: [xEnLaTira(bit, estado), 0],
+          cuerpo: CUERPO,
+          letra: 'codigo',
+        }));
 
-/** Las cuatro plantillas y la pestaña de la que se está usando. */
-function reglaDelTamano(estado: EstadoDelReparto, x: number): readonly Solido[] {
-  const fila = estado.bytes - 1;
-  return [
-    {
-      id: 'regla',
-      pieza: 'tamano',
+/** Al leer, el sitio de cada bit que falta, en cuanto el primer byte ha dicho cuántos van a ser. */
+function porSaber(estado: EstadoDelReparto): readonly Solido[] {
+  const { leyendo, sitios } = estado;
+  const seSabeCuantos = haLlegado(sitioDe(estado, 0)) && !sitios.includes('nada');
+  if (!leyendo || !seSabeCuantos) return [];
+  return reparto(estado)
+    .filter((bit) => dondeEsta(bit, estado) !== 'tira')
+    .map((bit) => ({
+      id: `falta-bit-${bit.peso}`,
+      pieza: 'bits',
       forma: 'caja',
-      en: [x, MESA, Z.caracter + 0.2],
-      mide: [REGLA.ancho, 0.06, REGLA.fondo],
-      material: 'papel',
-      tono: -0.15,
-      aparte: [0, 1.6, 0],
-      turno: TURNOS.caracter,
-      impresos: PLANTILLAS.map(({ bytes, hasta }, i): Impreso => ({
-        texto: `${bytes}  hasta ${comoPunto(hasta)}`,
-        en: [0.2, (i - 1.5) * 0.85],
-        cuerpo: 0.42,
-        letra: 'codigo',
-      })),
-    },
-    {
-      id: 'pestana-del-tamano',
-      pieza: 'tamano',
-      forma: 'caja',
-      en: [x - REGLA.ancho / 2 - 0.1, MESA + 0.06, Z.caracter + 0.2 + (fila - 1.5) * 0.85],
-      mide: [0.6, 0.12, 0.6],
-      material: 'papel',
-      // La luz se apaga cuando se usan más bytes de los que tocan: ahí la regla dice que no.
-      luz: esValido(estado) ? 1 : 0,
-      tono: esValido(estado) ? 0 : -0.8,
-      aparte: [0, 1.6, 0],
-      turno: TURNOS.caracter,
-    },
-  ];
+      en: [xEnLaTira(bit, estado), MESA + 0.1, Z.tira],
+      mide: [0.34, 0.02, 0.34],
+      material: 'carton',
+      tono: -0.6,
+      aparte: [0, 0.35, 0],
+      turno: TURNOS.bandejas,
+    }));
 }
 
-const CARA = 0x1_f600;
+const enLaFila = (i: number, veces: number): number => (i - 1.5) * REGLA.renglon * veces;
+
+/** Las cuatro plantillas. */
+const reglaDelTamano = ({ veces, z }: Fondo): Solido => ({
+  id: 'regla',
+  pieza: 'tamano',
+  forma: 'caja',
+  en: [FONDO.regla * veces, MESA, z],
+  mide: [REGLA.ancho * veces, 0.06, REGLA.fondo * veces],
+  material: 'papel',
+  tono: -0.15,
+  aparte: [0, 1.6, 0],
+  turno: TURNOS.caracter,
+  impresos: PLANTILLAS.map(({ bytes, hasta }, i): Impreso => {
+    const texto = `${bytes} hasta ${comoPunto(hasta)}`;
+    const izquierda = REGLA.margen - REGLA.ancho / 2;
+    return {
+      texto,
+      en: [(izquierda + anchoDeLetra(texto, REGLA.cuerpo) / 2) * veces, enLaFila(i, veces)],
+      cuerpo: REGLA.cuerpo * veces,
+      letra: 'codigo',
+    };
+  }),
+});
+/** La que se ha elegido. Se apaga cuando se usan más bytes de los que tocan: ahí la regla dice que no. */
+const pestana = (talla: number, vale: boolean, { veces, z }: Fondo): Solido => ({
+  id: 'pestana-del-tamano',
+  pieza: 'tamano',
+  forma: 'caja',
+  en: [(FONDO.regla - REGLA.ancho / 2 - 0.1) * veces, MESA + 0.06, z + enLaFila(talla - 1, veces)],
+  mide: [0.6 * veces, 0.12, 0.6 * veces],
+  material: 'papel',
+  luz: vale ? 1 : 0,
+  tono: vale ? 0 : -0.8,
+  aparte: [0, 1.6, 0],
+  turno: TURNOS.caracter,
+});
+
+const CARA = '😀';
+/** La boca abierta de la cara: recta por arriba y redonda por abajo. */
+const boca = (veces: number): Hoja => ({
+  contorno: Array.from({ length: 13 }, (_, i) => {
+    const giro = (Math.PI * i) / 12;
+    return [0.72 * veces * Math.cos(giro), 0.6 * veces * Math.sin(giro)] as const;
+  }),
+});
 /**
  * La cara sonriente va recortada en papel: impresa en un solo color sería un disco negro. Mientras quien lee no sabe
  * que es ella, está metida en la mesa, debajo de su papel.
  */
-const caraDePapel = (seSabe: boolean): readonly Solido[] =>
-  (
-    [
-      ['cara', [0, 0], [2.2, 0.14, 2.2], -0.25],
-      ['ojo-izquierdo', [-0.42, -0.3], [0.26, 0.2, 0.42], -1],
-      ['ojo-derecho', [0.42, -0.3], [0.26, 0.2, 0.42], -1],
-      ['boca', [0, 0.38], [1.15, 0.2, 0.52], -1],
-    ] as const
-  ).map(([id, [x, z], mide, tono]) => ({
-    id,
+function caraDePapel(seSabe: boolean, { veces, z }: Fondo): readonly Solido[] {
+  const medio = FONDO.caracter * veces;
+  const comun = {
     pieza: 'caracter',
-    forma: 'cilindro',
-    en: [-6 + x, seSabe ? MESA + 0.1 : 0, Z.caracter + 0.2 + z],
-    mide,
-    material: id === 'cara' ? 'papel' : 'carton',
-    tono,
     aparte: [0, seSabe ? 1.6 : 0, 0],
     turno: TURNOS.caracter,
-  }));
+  } as const;
+  const ojo = (id: string, x: number): Solido => ({
+    ...comun,
+    id,
+    forma: 'cilindro',
+    en: [medio + x * veces, seSabe ? MESA + 0.1 : 0, z - 0.35 * veces],
+    mide: [0.26 * veces, 0.2, 0.42 * veces],
+    material: 'carton',
+    tono: -1,
+  });
+  return [
+    {
+      ...comun,
+      id: 'cara',
+      forma: 'cilindro',
+      en: [medio, seSabe ? MESA + 0.1 : 0, z],
+      mide: [2.2 * veces, 0.14, 2.2 * veces],
+      material: 'papel',
+      tono: -0.25,
+    },
+    ojo('ojo-izquierdo', -0.42),
+    ojo('ojo-derecho', 0.42),
+    {
+      ...comun,
+      id: 'boca',
+      forma: 'hoja',
+      hoja: boca(veces),
+      grosor: 0.05,
+      en: [medio, seSabe ? MESA + 0.25 : 0.05, z + 0.12 * veces],
+      material: 'carton',
+      tono: -1,
+    },
+  ];
+}
 
-const comoPunto = (codigo: number): string => `U+${codigo.toString(16).toUpperCase().padStart(4, '0')}`;
+/** Hasta tres letras van en una fila, más pequeñas cuantas más hay. Cuatro, en dos filas. */
+function dibujoDe({ letra }: EstadoDelReparto, { veces }: Fondo): readonly Impreso[] {
+  if (letra === '' || letra === CARA) return [];
+  // Una «e» y su acento suelto son dos puntos de código y un solo dibujo.
+  const dibujos = Array.from(letra.normalize('NFC'));
+  if (dibujos.length > 3)
+    return [dibujos.slice(0, 2), dibujos.slice(2)].map((fila, i) => ({
+      texto: fila.join(''),
+      en: [0, (i === 0 ? -0.75 : 0.75) * veces],
+      cuerpo: 1.2 * veces,
+    }));
+  const cuerpo = [2, 1.45, 1.15][dibujos.length - 1] ?? 2;
+  return [{ texto: dibujos.join(''), en: [0, 0], cuerpo: cuerpo * veces }];
+}
 
 /** En el papel, la eñe del capítulo, todavía sin repartir. */
 export const REPOSO: EstadoDelReparto = deCaracter('ñ');
 
-/** Lo que va impreso en el papel del carácter. Un número que no es de ninguno se dibuja como lo haría un navegador. */
-function dibujoDe({ codigo, leido }: EstadoDelReparto): readonly Impreso[] {
-  if (codigo === CARA || (leido !== null && leido !== 'caracter')) return [];
-  return [{ texto: esCaracter(codigo) ? String.fromCodePoint(codigo) : '\uFFFD', en: [0, 0], cuerpo: 2 }];
-}
-
 export function montaje(estado: EstadoDelReparto = REPOSO): Montaje {
-  const { codigo, bytes, leido } = estado;
-  const seSabeElCaracter = leido === null || leido === 'caracter';
-  const seSabeElPunto = seSabeElCaracter || leido === 'punto';
-  const ancho = Math.max(bytes * ENTRE_BYTES, 16.6) + 0.3;
-  const valores = bytesDe(estado);
-  const bits = reparto(estado);
+  const { codigo, bytes, letra, numero, talla, enElArchivo } = estado;
+  const ancho = Math.max(bytes * ENTRE_BYTES, 19.6) + 0.3;
+  const fondo = fondoDe(estado);
+  const { veces, z } = fondo;
+  const atras = z - (REGLA.fondo * veces) / 2 - 0.3;
+  const medio = (Z.borde + atras) / 2;
   const arriba = { material: 'papel', aparte: [0, 1.6, 0], turno: TURNOS.caracter } as const;
   return {
     metros: 1e-2,
     pose: {
-      mira: [0, 0.4, -0.8],
+      mira: [0, 0.4, medio],
       // La justa para que la mesa quepa en un marco de 4 a 3 con uno, dos, tres y cuatro bytes.
-      distancia: 4.4 + ancho * 1.68,
+      distancia: 4.4 * veces + ancho * 1.68,
       grados: 0,
       altura: 56,
     },
     solidos: [
-      { id: 'mesa', forma: 'caja', en: [0, 0, -0.8], mide: [ancho, MESA, 14.4], material: 'carton' },
+      {
+        id: 'mesa',
+        forma: 'caja',
+        en: [0, 0, medio],
+        mide: [ancho, MESA, Z.borde - atras],
+        material: 'carton',
+      },
       {
         id: 'caracter',
         pieza: 'caracter',
         forma: 'caja',
-        en: [-6, MESA, Z.caracter + 0.2],
-        mide: [3, 0.1, 3.6],
+        en: [FONDO.caracter * veces, MESA, z],
+        mide: [2.8 * veces, 0.1, 3.6 * veces],
         ...arriba,
         tono: 0.4,
-        luz: seSabeElCaracter ? 0.5 : 0,
-        impresos: dibujoDe(estado),
+        luz: letra === '' ? 0 : 0.5,
+        impresos: dibujoDe(estado, fondo),
       },
-      ...(codigo === CARA ? caraDePapel(seSabeElCaracter) : []),
+      ...(codigo === CARA.codePointAt(0) ? caraDePapel(letra === CARA, fondo) : []),
       {
         id: 'punto',
         pieza: 'punto',
         forma: 'caja',
-        en: [-1.6, MESA, Z.caracter + 0.2],
-        mide: [4.2, 0.1, 1.3],
+        en: [FONDO.punto * veces, MESA, z],
+        mide: [4.8 * veces, 0.1, 1.5 * veces],
         ...arriba,
         tono: 0.2,
-        luz: seSabeElPunto ? 1 : 0,
-        impresos: letrero(seSabeElPunto ? comoPunto(codigo) : 'U+····', 0.8),
+        luz: numero === '' ? 0 : 1,
+        impresos: letrero(numero === '' ? 'U+····' : numero, veces),
       },
-      ...reglaDelTamano(estado, 5.2),
+      reglaDelTamano(fondo),
+      ...(talla === null ? [] : [pestana(talla, esValido(estado), fondo)]),
       {
         id: 'tira',
         pieza: 'bits',
         forma: 'caja',
         en: [0, MESA, Z.tira],
-        mide: [plantillaDe(bytes).huecos * PASO + bytes * 0.6 + 0.3, 0.1, 1.5],
+        mide: [plantillaDe(bytes).huecos * PASO + bytes * ENTRE_GRUPOS + 0.3, 0.1, 1.5],
         material: 'papel',
         tono: -0.3,
         aparte: [0, 0.35, 0],
         turno: TURNOS.bandejas,
-        // Al irse una tarjeta queda escrito lo que había en su sitio. Quien lee aún no ha puesto ninguna.
-        impresos: bits
-          .filter(({ byte }) => estaLleno(estado, byte))
-          .map((bit): Impreso => ({
-            texto: leido === 'bytes' ? '·' : String(bit.valor),
-            en: [xEnLaTira(bit, bytes), 0],
-            cuerpo: 0.75,
-            letra: 'codigo',
-          })),
+        impresos: escritoEnLaTira(estado),
       },
-      ...bits.map((bit) => tarjetaDelBit(bit, estado)),
+      ...porSaber(estado),
+      ...reparto(estado).flatMap((bit) => tarjetaDelBit(bit, estado)),
       ...hilos(estado),
-      ...valores.flatMap((valor, byte) => bandeja(estado, byte, valor)),
+      ...bytesDe(estado).flatMap((valor, byte) => bandeja(estado, byte, valor)),
+      ...(enElArchivo ? [hojaDelArchivo(bytes)] : []),
     ],
   };
-}
-
-const repetido = <T>(uno: T, veces: number): readonly T[] => Array.from({ length: veces }, () => uno);
-
-/** Lo que tiene delante quien lee: los bits en sus bytes, y nada más. */
-const alLlegar = (caracter: string): EstadoDelReparto => ({
-  ...repartido(deCaracter(caracter)),
-  leido: 'bytes',
-});
-/** Los bits dejan sus huecos y se juntan en la tira. */
-const juntar = (estado: EstadoDelReparto, leido: 'bits' | 'punto' | 'caracter'): EstadoDelReparto => ({
-  ...estado,
-  llenos: 0,
-  leido,
-  mirados: [],
-});
-const mirar = (estado: EstadoDelReparto, ...mirados: readonly number[]): EstadoDelReparto => ({
-  ...estado,
-  mirados,
-});
-
-const EURO = alLlegar('€');
-const CARITA = alLlegar('😀');
-/** El punto de una ruta metido en dos bytes: `c0 ae`. */
-const PUNTO_LARGO = conBytes(0x2e, 2);
-
-/** Un estado por paso de cada recorrido de la lámina. */
-export const PASOS: Readonly<Record<string, readonly EstadoDelReparto[]>> = {
-  // Primero bajan los seis de la derecha y después, los cinco que quedan.
-  'una-enie': [
-    ...repetido(REPOSO, 6),
-    { ...REPOSO, llenos: 1 },
-    { ...REPOSO, llenos: 1 },
-    { ...REPOSO, llenos: 2 },
-    { ...REPOSO, llenos: 2 },
-  ],
-  'de-vuelta': [
-    ...repetido(mirar(EURO, 0), 3),
-    ...repetido(mirar(EURO, 1, 2), 2),
-    juntar(EURO, 'bits'),
-    juntar(EURO, 'punto'),
-    juntar(EURO, 'caracter'),
-  ],
-  // `f0 9f 98 80`: se cae en el tercero y se retrocede hasta el primero.
-  'caer-en-medio': [
-    mirar(CARITA, 2),
-    mirar(CARITA, 2),
-    mirar(CARITA, 1),
-    mirar(CARITA, 0),
-    juntar(CARITA, 'caracter'),
-  ],
-  'demasiado-largo': [
-    repartido(deCaracter('.')),
-    PUNTO_LARGO,
-    repartido(PUNTO_LARGO),
-    repartido(PUNTO_LARGO),
-  ],
-};
-
-export function estadoDelPaso(recorrido: string, paso: number): EstadoDelReparto {
-  const suyo = PASOS[recorrido]?.[paso];
-  if (suyo === undefined) throw new RangeError(`No hay un paso ${paso + 1} en «${recorrido}»`);
-  return suyo;
 }

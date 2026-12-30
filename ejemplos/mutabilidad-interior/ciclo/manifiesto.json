@@ -1,0 +1,67 @@
+{
+  "id": "mutabilidad-interior/ciclo",
+  "titulo": "Dos estaciones que se sujetan",
+  "archivos": [
+    "ciclo.rs",
+    "debil.rs",
+    "ciclo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ciclo",
+      "titulo": "Se apuntan la una a la otra",
+      "orden": "rustc --edition 2024 ciclo.rs && ./ciclo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fuertes: 2 y 2"
+        }
+      }
+    },
+    {
+      "id": "ciclo-valgrind",
+      "titulo": "Lo que queda sin liberar",
+      "orden": "valgrind --leak-check=full ./ciclo 2>&1 | sed 's/^==[0-9]*== *//' | grep -E '^(fuertes|se destruye|Sol:|antes)|definitely lost: |indirectly lost: '",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "definitely lost: 48 bytes"
+        }
+      }
+    },
+    {
+      "id": "debil",
+      "titulo": "La de vuelta no sujeta",
+      "orden": "rustc --edition 2024 debil.rs && ./debil",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "antes de Ópera está None"
+        }
+      }
+    },
+    {
+      "id": "debil-valgrind",
+      "titulo": "Lo que queda ahora",
+      "orden": "rustc --edition 2024 debil.rs && valgrind --leak-check=full ./debil 2>&1 | sed 's/^==[0-9]*== *//' | grep -E '^(fuertes|se destruye|Sol:|antes)|definitely lost: |indirectly lost: '",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "definitely lost: 0 bytes"
+        }
+      }
+    },
+    {
+      "id": "cpp",
+      "titulo": "El mismo ciclo en C++",
+      "orden": "g++ -std=c++23 ciclo.cpp -o ciclo-cpp && valgrind --leak-check=full ./ciclo-cpp 2>&1 | sed 's/^==[0-9]*== *//' | grep -E '^(fuertes|se destruye|Sol:|antes)|definitely lost: |indirectly lost: '",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "definitely lost: 40 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

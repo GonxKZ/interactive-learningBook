@@ -1,0 +1,44 @@
+{
+  "id": "dos-streams/etapas",
+  "titulo": "De qué está hecha una tubería",
+  "archivos": [
+    "Tarde.java",
+    "Etapas.java"
+  ],
+  "pasos": [
+    {
+      "id": "tarde",
+      "titulo": "Añadir a la lista cuando la tubería ya está hecha",
+      "orden": "javac Tarde.java && java Tarde",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[do, re, mi]"
+        }
+      }
+    },
+    {
+      "id": "etapas",
+      "titulo": "Tres objetos, y sacar dos ramas del mismo",
+      "orden": "javac Etapas.java && java Etapas 2>&1 | grep -v 'at java.base'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "already been operated upon"
+        }
+      }
+    },
+    {
+      "id": "campos",
+      "titulo": "Lo que guarda cada etapa",
+      "orden": "javap -p java.util.stream.AbstractPipeline | grep -E ' (previousStage|nextStage|sourceSpliterator|linkedOrConsumed);' | sed 's/java.util.stream.//; s/java.util.//; s/^ *//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "linkedOrConsumed"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

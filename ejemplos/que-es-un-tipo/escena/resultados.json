@@ -1,0 +1,36 @@
+{
+  "id": "que-es-un-tipo/escena",
+  "huella": "605bff9b973bed3d765233f242bfda0c559860ef241026909608d5e5555e03bd",
+  "huellas": {
+    "manifiesto": "f8f3c8983b66ba6aacd4b4fbee05afeb98b23faffbbdaaad030e1d6c0165661b",
+    "archivos": [
+      {
+        "nombre": "escena.h",
+        "huella": "6cbad45b570667b3eed0a9674922f4f3ecfce7f47849c2f9171a1bed84f2a667"
+      },
+      {
+        "nombre": "escena.cpp",
+        "huella": "815eb1d8c542dc68604ab9751a8cfb3d63cedac4a15bcfe18ee714c92bde7ef3"
+      },
+      {
+        "nombre": "usa.cpp",
+        "huella": "1e90b838c8f4cef4e7ca51150e9b65e936208785883fb736b588b5a9dc045e23"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:39:26.484Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra escena.cpp usa.cpp -o usa && ./usa; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "creada y destruida sin saber qué es una Particula\ncreada y destruida sin saber qué es una Particula\n",
+      "errores": ""
+    }
+  ]
+}

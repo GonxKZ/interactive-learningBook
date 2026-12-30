@@ -1,0 +1,28 @@
+{
+  "id": "operadores/por-valor",
+  "titulo": "Devolver la suma por referencia",
+  "archivos": [
+    "referencia.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cpp23",
+      "titulo": "En C++23",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -c referencia.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot bind non-const lvalue reference"
+      }
+    },
+    {
+      "id": "cpp20",
+      "titulo": "En C++20",
+      "orden": "g++ -std=c++20 -Wall -Wextra -fno-diagnostics-show-caret -c referencia.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "reference to local variable"
+      }
+    }
+  ],
+  "determinista": true
+}

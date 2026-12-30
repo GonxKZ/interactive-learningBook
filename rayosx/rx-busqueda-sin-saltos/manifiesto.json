@@ -1,0 +1,36 @@
+{
+  "id": "rx-busqueda-sin-saltos",
+  "titulo": "Dos búsquedas binarias y dos compiladores",
+  "archivo": "buscar.cpp",
+  "capas": [
+    { "id": "gcc-o2", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c++23 -O2" },
+    { "id": "clang-o2", "genera": "ensamblador", "compilador": "clang", "opciones": "-std=c++23 -O2" }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "t += (t[mitad - 1] < x) * mitad;",
+      "texto": "La comparación da un 0 o un 1. Multiplicada por `mitad`, avanza eso o no avanza nada."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "jge .L5",
+      "texto": "El salto de `std::lower_bound`. Según salga la comparación, sigue por un sitio o por otro, y con claves al azar no hay manera de adivinar cuál."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "cmovge %r8, %rcx",
+      "texto": "En `rcx` está lo que hay que avanzar y en `r8` hay un 0. Si la clave no es menor, el 0 ocupa su sitio. Las dos posibilidades pasan por las mismas instrucciones."
+    },
+    {
+      "capa": "clang-o2",
+      "contiene": "cmovlq %rsi, %rax",
+      "texto": "Con Clang es `std::lower_bound` la que no salta. Se queda con el principio nuevo o con el que tenía."
+    },
+    {
+      "capa": "clang-o2",
+      "contiene": "jl .LBB1_3",
+      "texto": "Y aquí ha puesto un salto donde el programa tenía una multiplicación. Hace lo mismo y es correcto. Lo que cambia es el tiempo."
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "archivos-objeto/nombres",
+  "titulo": "Qué nombres llegan al objeto",
+  "archivos": [
+    "nombres.c"
+  ],
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "titulo": "Con `-O0`",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 -c nombres.c && nm nombres.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "t doble"
+        }
+      }
+    },
+    {
+      "id": "optimizado",
+      "titulo": "Con `-O2`",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -c nombres.c && nm nombres.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "b llamadas.0"
+        }
+      }
+    },
+    {
+      "id": "puntero",
+      "titulo": "La nota de un puntero global",
+      "orden": "echo 'int contador; int *quien = &contador;' > puntero.c\ngcc -std=c23 -c puntero.c && readelf -rW puntero.o | grep contador | cut -c1-54,75-",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "R_X86_64_64"
+        }
+      }
+    },
+    {
+      "id": "visibilidad",
+      "titulo": "Ligadura y visibilidad",
+      "orden": "readelf -sW nombres.o | grep -E 'Vis|OBJECT|FUNC'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "HIDDEN"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

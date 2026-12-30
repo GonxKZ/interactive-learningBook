@@ -1,0 +1,65 @@
+{
+  "id": "comunicacion-entre-hilos-de-gpu/votar",
+  "huella": "4cd03b331055bfb723f8fc3c8af672c37314d7826df18d0aa6d8b2fede6b7fc8",
+  "huellas": {
+    "manifiesto": "c770d6a908fd21e971e308934da019447a9de0aa09c92518c8162cbadfec0797",
+    "archivos": [
+      {
+        "nombre": "votar.cu",
+        "huella": "5f3c8cd27660b9f49de9cf317dc648f9b8eaebd266daa78ab42e7495e143b2de"
+      },
+      {
+        "nombre": "doce.cu",
+        "huella": "c8ad4d6b721c44c002b2d968ea0af9945d9a83debcc4cb0203e264591baaf412"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:11:20.043Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 38.71
+  },
+  "pasos": [
+    {
+      "id": "votar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 votar.cu -o votar && ./votar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "negativos en los carriles 3 8 13 18 23 28\n\n__ballot_sync  00010000100001000010000100001000\n__any_sync     1\n__all_sync     0\n",
+      "errores": ""
+    },
+    {
+      "id": "dentro",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 doce.cu -o doce && ./doce",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "carril   con quiénes suma   total\n     0     000100010001        12\n     1     001000100010        15\n     2     010001000100        18\n     3     100010001000        21\n     4     000100010001        12\n     5     001000100010        15\n     6     010001000100        18\n     7     100010001000        21\n     8     000100010001        12\n     9     001000100010        15\n    10     010001000100        18\n    11     100010001000        21\n",
+      "errores": ""
+    },
+    {
+      "id": "tranquilos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -DSIN_ENTRETENER doce.cu -o tranquilos && ./tranquilos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "carril   con quiénes suma   total\n     0     111111111111        66\n     1     111111111111        66\n     2     111111111111        66\n     3     111111111111        66\n     4     111111111111        66\n     5     111111111111        66\n     6     111111111111        66\n     7     111111111111        66\n     8     111111111111        66\n     9     111111111111        66\n    10     111111111111        66\n    11     111111111111        66\n",
+      "errores": ""
+    },
+    {
+      "id": "antes",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -DBIEN doce.cu -o antes && ./antes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "carril   con quiénes suma   total\n     0     111111111111        66\n     1     111111111111        66\n     2     111111111111        66\n     3     111111111111        66\n     4     111111111111        66\n     5     111111111111        66\n     6     111111111111        66\n     7     111111111111        66\n     8     111111111111        66\n     9     111111111111        66\n    10     111111111111        66\n    11     111111111111        66\n",
+      "errores": ""
+    }
+  ]
+}

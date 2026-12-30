@@ -1,0 +1,55 @@
+{
+  "id": "orden-de-evaluacion/casilla",
+  "huella": "6fc99dea1cf4706cd6d87c62f78c716cdc6d45ef4cd6eb89263750f3b33bf32c",
+  "huellas": {
+    "manifiesto": "9043f17b5b8e189f3c7144892bf9c52234902df9e88edcc727719cb9b6dcc958",
+    "archivos": [
+      {
+        "nombre": "Casilla.java",
+        "huella": "ad1f2f8554d468ecf017d4c21b32e6fbca03ef11f8337be0c1c2482aa611daa7"
+      },
+      {
+        "nombre": "casilla.py",
+        "huella": "aa3d83523ea3ee9ff6c686a819d38a7bfe205210fbd32aef927abe66240e04fd"
+      },
+      {
+        "nombre": "casilla.rs",
+        "huella": "dca156889a4e0278eb2400a2423386522b66923fe2a6a3a91a2be1d897164950"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:15:35.941Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "java",
+      "orden": "java Casilla.java",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "izquierda derecha \n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 casilla.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "derecha izquierda \n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2021 casilla.rs -o casilla && ./casilla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "derecha izquierda \n",
+      "errores": ""
+    }
+  ]
+}

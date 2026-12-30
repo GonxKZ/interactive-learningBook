@@ -1,0 +1,54 @@
+{
+  "id": "archivos-objeto/lee",
+  "huella": "ac706802dc23c8dad42beacd990e837c918d29af59a240a177428e211921181d",
+  "huellas": {
+    "manifiesto": "c9ca536d1487f11382bfcd33c2f9d7840110d37acd1e4fa38ae9c64726992a82",
+    "archivos": [
+      {
+        "nombre": "lee.c",
+        "huella": "a27ad58510a152cdf259fd175bade1d6cde5891d58bc93ff7a9805c6f1ee2267"
+      },
+      {
+        "nombre": "faltan.c",
+        "huella": "af71c7669a734cd13726f0333aac3e974c67d866c272f1f1741c22dc3fa3a195"
+      },
+      {
+        "nombre": "fisica.c",
+        "huella": "97054c64889a737ff139a6d6480b0212b75d31691d191b4e9fea4a73844f29cc"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "c5937b5bfc44d1a0e34605de3f51ff3130f35b12dcae67f64fe053cc299306d4"
+      },
+      {
+        "nombre": "particulas.h",
+        "huella": "accea61fb6f5cf22ccb997a46179e20372221edeb4c5924418fedccee97a90f6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:30:44.075Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "leer",
+      "orden": "clang -std=c23 -O2 -c fisica.c principal.c\ngcc -std=c23 -Wall -Wextra lee.c -o lee && ./lee fisica.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1: sección 65521, desde   0,  0 bytes  fisica.c\n2: sección     2, desde   0,  0 bytes  \n3: sección     4, desde   0,  0 bytes  .LCPI0_0\n4: sección     4, desde   4,  0 bytes  .LCPI0_1\n5: sección     2, desde   0, 97 bytes  avanza\n6: sección     5, desde   0,  4 bytes  pasos_dados\n7: sección     2, desde 112, 15 bytes  rapidez\n8: sección     0, desde   0,  0 bytes  hypotf\n",
+      "errores": ""
+    },
+    {
+      "id": "faltan",
+      "orden": "gcc -std=c23 -Wall -Wextra faltan.c -o faltan\nfor o in fisica principal; do echo \"$o.o:\"; ./faltan $o.o; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fisica.o:\n  hypotf\nprincipal.o:\n  avanza\n  rapidez\n  printf\n  pasos_dados\n",
+      "errores": ""
+    }
+  ]
+}

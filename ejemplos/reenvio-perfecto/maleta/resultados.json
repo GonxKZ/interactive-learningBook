@@ -1,0 +1,42 @@
+{
+  "id": "reenvio-perfecto/maleta",
+  "huella": "bea30b8ba0d25f97652c16ab9cbff0a76da384901f4f7022b5dc94eb3d28088c",
+  "huellas": {
+    "manifiesto": "b7e2dfd306ed94754d4ab8e6649d57d6d16368c32d14f65c9f2148f4d3c7a1a2",
+    "archivos": [
+      {
+        "nombre": "maleta.hpp",
+        "huella": "fb54f99bdd42c905d7a91e821fe40f1a5b1c4f08761bece1440ae4338669e7ee"
+      },
+      {
+        "nombre": "mostrador.cpp",
+        "huella": "e1c2bc1777a39186d0190a4ecc704d85cc37996f714617c47077c6617c8093b4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:01:27.423Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "mostrador",
+      "orden": "g++ -std=c++23 -Wall -Wextra mostrador.cpp -o mostrador && ./mostrador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "movida facturada\ncopiada facturada\n",
+      "errores": ""
+    },
+    {
+      "id": "mostrador-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mostrador.cpp -o mostrador && ./mostrador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "movida facturada\ncopiada facturada\n",
+      "errores": ""
+    }
+  ]
+}

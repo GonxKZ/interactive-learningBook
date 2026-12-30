@@ -1,0 +1,29 @@
+{
+  "id": "datos-y-cache/a-caballo",
+  "huella": "7ada891b153f087abc02db94d1543e3ef939e387f0015a05a46386ffecf63b7d",
+  "huellas": {
+    "manifiesto": "6af444071effc5cd1f8224a03ab5cec1c50cf6091b82c6c1c0aad84132164f88",
+    "archivos": [
+      {
+        "nombre": "caballo.cpp",
+        "huella": "9b86176aa5649c7d4b68abb6dd80d6a2284472f4cc932ba4fcdf63ba71f08469"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:37:36.309Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra caballo.cpp -o caballo && ./caballo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tamaño    con malloc   con aligned_alloc\n 16 bytes         0 %                0 %\n 20 bytes        25 %               25 %\n 32 bytes        50 %                0 %\n 48 bytes        50 %               50 %\n 64 bytes       100 %                0 %\n\nmalloc empieza en el byte 16 de una línea\nvector con alignas(64), en el 0\n",
+      "errores": ""
+    }
+  ]
+}

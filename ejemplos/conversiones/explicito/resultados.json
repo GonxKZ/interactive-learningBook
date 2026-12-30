@@ -1,0 +1,85 @@
+{
+  "id": "conversiones/explicito",
+  "huella": "410179d6a92da3b9d91c595ac80b45a3e3af72b90712ad070fddcd0fc93eb764",
+  "huellas": {
+    "manifiesto": "a71038d7c96b05ec541f211d47b38ccd6b532a4238a646b9ce05d268d9960318",
+    "archivos": [
+      {
+        "nombre": "caja.cpp",
+        "huella": "1d3b244fed4003994c537438ed434cb0333e86e2e916863a0465859039ead017"
+      },
+      {
+        "nombre": "caja-explicita.cpp",
+        "huella": "d70203fe7db5c257bfda8e9c0a5459fcd186ebcc40b96747e2f3d5c4b7aea6a2"
+      },
+      {
+        "nombre": "envoltorio.cpp",
+        "huella": "bd7d2819a7636bcfef1636193720ad3c9d999952517b38517ad8aa5d2bc34c49"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:55:41.939Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin",
+      "orden": "g++ -std=c++23 -Wall -Wextra caja.cpp -o caja && ./caja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\n2\nfalse\n",
+      "errores": ""
+    },
+    {
+      "id": "con",
+      "orden": "g++ -std=c++23 -Wall -Wextra caja-explicita.cpp -o caja && ./caja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hay monedas\nfalse\nllena\n",
+      "errores": ""
+    },
+    {
+      "id": "comparar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCOMPARAR caja-explicita.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "caja-explicita.cpp: In function ‘int main()’:\ncaja-explicita.cpp:19:29: error: no match for ‘operator==’ (operand types are ‘Caja’ and ‘Caja’)\n   19 |     std::println(\"{}\", roja == roja);\n      |                        ~~~~ ^~ ~~~~\n      |                        |       |\n      |                        Caja    Caja\ncaja-explicita.cpp:19:29: note: there is 1 candidate\n   19 |     std::println(\"{}\", roja == roja);\n      |                        ~~~~~^~~~~~~\ncaja-explicita.cpp:19:29: note: candidate 1: ‘operator==(int, int)’ (built-in)\ncaja-explicita.cpp:19:29: note: no known conversion for argument 2 from ‘Caja’ to ‘int’\n"
+    },
+    {
+      "id": "guardar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DGUARDAR caja-explicita.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "caja-explicita.cpp: In function ‘int main()’:\ncaja-explicita.cpp:22:14: error: cannot convert ‘Caja’ to ‘bool’ in initialization\n   22 |     bool b = roja;\n      |              ^~~~\n      |              |\n      |              Caja\ncaja-explicita.cpp:5:14: note: explicit conversion function was not considered\n    5 |     explicit operator bool() const { return monedas > 0; }\n      |              ^~~~~~~~\ncaja-explicita.cpp:22:10: warning: unused variable ‘b’ [-Wunused-variable]\n   22 |     bool b = roja;\n      |          ^\n"
+    },
+    {
+      "id": "devolver",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DDEVOLVER caja-explicita.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "caja-explicita.cpp: In function ‘bool llena(Caja)’:\ncaja-explicita.cpp:10:29: error: cannot convert ‘Caja’ to ‘bool’ in return\n   10 | bool llena(Caja c) { return c; }\n      |                             ^\n      |                             |\n      |                             Caja\ncaja-explicita.cpp:5:14: note: explicit conversion function was not considered\n    5 |     explicit operator bool() const { return monedas > 0; }\n      |              ^~~~~~~~\n"
+    },
+    {
+      "id": "segun",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c envoltorio.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "segun-copia",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCOPIA envoltorio.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "envoltorio.cpp:21:28: error: conversion from ‘double’ to non-scalar type ‘Envoltorio<Metros>’ requested\n   21 | Envoltorio<Metros> ancho = 3.0;\n      |                            ^~~\n"
+    }
+  ]
+}

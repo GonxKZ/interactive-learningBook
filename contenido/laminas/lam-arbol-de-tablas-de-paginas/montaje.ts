@@ -5,7 +5,7 @@
  * 512 líneas contadas, en 16 filas de 32. La línea que toca se levanta y enseña sus 64 bits. Lo único que brilla son
  * los unos. Las tablas van bajando de izquierda a derecha en el orden de la bajada, y no en el de sus direcciones.
  */
-import { suRecorrido } from '#dominio/montaje/contrato.ts';
+import { pasosDe, suNumero, suRecorrido } from '#dominio/montaje/contrato.ts';
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Montaje, Pose, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import { bloquesDe, centroDe } from '../lam-entrada-de-tabla-de-paginas/bits.ts';
@@ -25,7 +25,7 @@ export const REPOSO: Estado = { recorrido: 'la-bajada', paso: null };
 /** Cada paso de los recorridos de la lámina, contado desde 0. */
 export const estadoDelPaso = ((recorrido, paso) => ({
   recorrido: suRecorrido(RECORRIDOS, recorrido),
-  paso,
+  paso: suNumero(pasosDe(lamina, recorrido), paso),
 })) satisfies EstadoDelPaso<Estado>;
 
 const DE_PIE: V3 = [90, 0, 0];
@@ -382,9 +382,6 @@ const PERMISOS: readonly Ficha[] = [
   ...TABLAS.slice(-1).map((tabla) => encimaDelBit('D = 1', tabla, 6)),
 ];
 
-const pasosDe = (recorrido: Estado['recorrido']) =>
-  lamina.recorridos.find(({ id }) => id === recorrido)?.pasos ?? [];
-
 function fichaDe({ recorrido, paso }: Estado): Ficha & { readonly pieza: string } {
   const lugar = paso ?? 0;
   const [primera] = BAJADA;
@@ -392,7 +389,7 @@ function fichaDe({ recorrido, paso }: Estado): Ficha & { readonly pieza: string 
   return {
     texto: ficha?.texto ?? '',
     en: ficha?.en ?? [0, 0, 0],
-    pieza: paso === null ? 'direccion' : (pasosDe(recorrido)[lugar]?.pieza ?? 'direccion'),
+    pieza: paso === null ? 'direccion' : (pasosDe(lamina, recorrido)[lugar]?.pieza ?? 'direccion'),
   };
 }
 

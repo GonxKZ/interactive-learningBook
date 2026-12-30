@@ -1,0 +1,38 @@
+{
+  "id": "funciones/cuentas",
+  "huella": "fe68f136f536cb7123394988b4e2f6885675354e1f09b90b198ce2c441c5200c",
+  "huellas": {
+    "manifiesto": "d8ab7a6b1d73a375e14c3d6011afca5043270ea37f5fa0f5a7d985c6e094b69b",
+    "archivos": [
+      {
+        "nombre": "cuentas.cpp",
+        "huella": "b4a7f441c766012ed5a650d956c4e98d280ce7b607dac39c2f05e48d5dd109e1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:15:16.072Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuentas.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "main: 1 1 1 1\nmain: 1 2 2 2\notro: 1 3 1 3\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cuentas.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "main: 1 1 1 1\nmain: 1 2 2 2\notro: 1 3 1 3\n",
+      "errores": ""
+    }
+  ]
+}

@@ -127,7 +127,7 @@ const YA_CON_LA_5_2: Estado = {
 };
 const CASILLAS = VERTICES.flatMap((de) => VERTICES.map((a): Arista => [de, a]));
 const estaEn = (aristas: readonly (Arista | null)[], [de, a]: Arista): boolean =>
-  aristas.some((una) => una !== null && una[0] === de && una[1] === a);
+  aristas.some((una) => una?.[0] === de && una[1] === a);
 const CEROS = CASILLAS.filter((una) => !estaEn(ARISTAS, una));
 
 const PASOS: Readonly<Record<string, readonly Estado[]>> = {

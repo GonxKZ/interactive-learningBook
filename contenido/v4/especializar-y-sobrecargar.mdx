@@ -70,13 +70,13 @@ Con cuatro funciones y una carta se podía acertar sin saberse las reglas, pero 
 
 <Lamina id="lam-embudo-de-la-sobrecarga" recorrido="una-carta" />
 
-Con `::enviar(carta)` se envía un 3, que son las páginas de la carta, y nadie avisa. La función hecha para cartas existía y encajaba del todo, pero el compilador solo elige entre las que ha encontrado. Con la plantilla, la respuesta depende de una palabra, porque si pide un `T const&` pierde, y si pide un `T&` gana. La primera pregunta va de lo que entra en la lista y la segunda, de lo que cuesta llegar a cada función, y por ese orden se explican.
+La primera pregunta va de lo que entra en la lista y la segunda, de lo que cuesta llegar a cada función, y por ese orden se explican.
 
 <Instrumento id="ins-resolutor-de-sobrecarga" />
 
 ### La que se ha quedado fuera de la lista
 
-En este programa alguien se ha olvidado el `std::` delante de `abs`:
+Con `::enviar(carta)` se envía un 3, que son las páginas de la carta, y nadie avisa, porque la función hecha para cartas existía y encajaba del todo, pero el compilador solo elige entre las que ha encontrado. En este otro programa alguien se ha olvidado el `std::` delante de `abs`:
 
 <Codigo ejemplo="especializar-y-sobrecargar/absoluto" archivo="sin-std.cpp" resalta="1,4" />
 
@@ -175,7 +175,7 @@ En un método hay un argumento que no se ve, que es el objeto de delante del pun
 
 <Salida ejemplo="especializar-y-sobrecargar/objeto" paso="tablero" />
 
-Es como si fueran dos funciones sueltas, `en(Tablero&, int)` y `en(Tablero const&, int)`. Como `partida` se puede cambiar, las dos la podrían recibir, pero la segunda le añade un `const`, igual que en la primera línea de la tabla. Dentro de `mirar` el tablero es constante, y a la primera no se le puede dar. Con esa pareja, `partida.en(1) = 'x'` escribe en la casilla, y quien recibe el tablero solo para leerlo no puede hacerlo ni por descuido. Los contenedores de la biblioteca tienen así el `operator[]` y el `begin`.
+Es como si fueran dos funciones sueltas, `en(Tablero&, int)` y `en(Tablero const&, int)`. Como `partida` se puede cambiar, las dos la podrían recibir, pero la segunda le añade un `const`, igual que en la primera línea de la tabla, mientras que dentro de `mirar` el tablero es constante y a la primera no se le puede dar. Con esa pareja, `partida.en(1) = 'x'` escribe en la casilla, y quien recibe el tablero solo para leerlo no puede hacerlo ni por descuido. Los contenedores de la biblioteca tienen así el `operator[]` y el `begin`.
 
 ## Mejor en alguno y peor en ninguno
 
@@ -238,11 +238,11 @@ Comparar las que quedan sale barato, porque no hace falta enfrentar a todas con 
   </Respuesta>
 </Predice>
 
-De `int` a `long` y de `int` a `double` son dos conversiones de la misma fila. Que una se quede entre enteros no cuenta, y que ninguna pierda nada tampoco. Con `pagar(20, 12)` sale el mismo error, contado por GCC:
+De `int` a `long` y de `int` a `double` son dos conversiones de la misma fila, y no cuenta que una se quede entre enteros ni que ninguna de las dos pierda nada. Con `pagar(20, 12)` sale el mismo error, contado por GCC:
 
 <Salida ejemplo="especializar-y-sobrecargar/mejor" paso="dos" />
 
-En la lista de debajo solo entran las viables, y comparándolas argumento a argumento se llega al motivo. Para salir del empate se puede escribir el argumento con el tipo que se quiere, como `anotar(7L)`, o declarar una versión más que coincida del todo, como `anotar(int)`. Si es una biblioteca que usarán otros, lo segundo.
+En la lista de debajo solo entran las viables, y comparándolas argumento a argumento se llega al motivo. Para salir del empate se puede escribir el argumento con el tipo que se quiere, como `anotar(7L)`, o declarar una versión más que coincida del todo, como `anotar(int)`, que es lo que conviene en una biblioteca que usarán otros.
 
 Con una clase propia, el empate suele venir de dar demasiadas facilidades. `Dinero` se construye con un `int` y se convierte en un `int`:
 
@@ -295,7 +295,7 @@ A veces se escribe el nombre de la función sin llamarla, para que la llame otro
   </Respuesta>
 </Predice>
 
-Antes de elegir se deduce `T` en cada plantilla (<C id="deduccion-de-plantillas">Cómo se deduce T</C>), y lo que sale entra en la lista como una función más <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.4, párr. 1" />. Con la letra, la plantilla se presenta como `escribir(char)`, que coincide, y la otra necesita una promoción. Con el 7 las dos coinciden, y en un empate se prefiere la que no es plantilla. Los ángulos vacíos de la línea 12 dicen que solo se quieren plantillas.
+Antes de elegir se deduce `T` en cada plantilla (<C id="deduccion-de-plantillas">Cómo se deduce T</C>), y lo que sale entra en la lista como una función más <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.4, párr. 1" />. Con la letra, la plantilla se presenta como `escribir(char)`, que coincide, y la otra necesita una promoción. Con el 7 las dos coinciden, y en un empate se prefiere la que no es plantilla. Por lo mismo pierde en el dibujo la plantilla que pide un `T const&`, que empata con la función de las cartas. La que pide un `T&` gana, porque a la carta no hay que añadirle un `const`. Los ángulos vacíos de la línea 12 dicen que solo se quieren plantillas.
 
 Por eso una plantilla que acepta cualquier cosa acaba quedándose con casi todo. Si solo ha de servir para los casos que nadie más atiende, hay que ponerle una condición (<C id="conceptos">Conceptos</C>).
 

@@ -59,7 +59,7 @@ Para crear una `Medida` hay que decir cuántos centímetros son. Sumar dos `Bote
 
 <Lamina id="lam-anatomia-de-un-concepto" recorrido="preguntar-por-compra" />
 
-A la `Medida` y al `Bote` se les abren las dos barreras y fallan dentro, en una línea que no ha escrito quien llama, igual que las compras cuando no había concepto. Con ellos `Sumable` se queda corto. A un vector de `short`, en cambio, la segunda barrera no lo deja pasar, y conviene mirar qué habría sido de él sin ella:
+A un vector de `short`, la segunda barrera no lo deja pasar, y conviene mirar qué habría sido de él sin ella:
 
 <Predice id="cortos-sin-concepto" pregunta="Se le quita el concepto a `total` y se la llama con un vector de `short` que lleva un 5, un 20 y un 12. ¿Qué pasa?">
   <Opcion>No compila, y el error está en la llamada</Opcion>
@@ -72,7 +72,9 @@ A la `Medida` y al `Bote` se les abren las dos barreras y fallan dentro, en una 
   </Respuesta>
 </Predice>
 
-Cada suma da un `int`, y al guardarla en `suma` se convierte otra vez en `short` sin que nadie lo pida. El cuerpo podía con ellos, y era el concepto el que los echaba, por pedir más de lo que hacía falta. Tanto si se queda corto como si se pasa, la pregunta se puede corregir:
+Cada suma da un `int`, y al guardarla en `suma` se convierte otra vez en `short` sin que nadie lo pida. El cuerpo podía con ellos, y era el concepto el que los echaba, por pedir más de lo que hacía falta.
+
+Con la `Medida` y con el `Bote` se queda corto. Se les abren las dos barreras y fallan dentro, en una línea que no ha escrito quien llama, igual que las compras cuando no había concepto. Tanto si se pasa como si se queda corto, la pregunta se puede corregir:
 
 <Comparativa titulo="Qué pasa al corregir lo que pide `Sumable`">
 

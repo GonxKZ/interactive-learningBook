@@ -123,6 +123,15 @@ describe('cuando no hay sitio', () => {
   });
 });
 
+describe('lo que se pide y no es una partícula', () => {
+  it.each(['escribir-antes', 'sin-memoria'])('en `%s` ningún letrero nombra a las partículas', (caso) => {
+    const pasos = lamina.recorridos.find(({ id }) => id === caso)?.pasos ?? [];
+    expect(pasos.length).toBeGreaterThan(0);
+    for (const [paso] of pasos.entries())
+      expect(escrito(estadoDelPaso(caso, paso)).join(' ')).not.toContain('Particula');
+  });
+});
+
 describe('lo que no se pide con `new`', () => {
   it('una variable estática nace antes de `main` y muere después', () => {
     const lineas = salidaDe(estaticos, 'ejecutar').split('\n');

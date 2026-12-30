@@ -491,7 +491,11 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   ).map(([palabra, dice, mira, columnas]): Estado => ({
     mira,
     palabras: [palabra, ''],
-    letreros: { pide: [dice, '1 pebibyte'] },
+    letreros: {
+      pide: [dice, '1 pebibyte'],
+      destruye: ['destruye', 'n char'],
+      libera: ['libera', '1 pebibyte'],
+    },
     filos: [],
     miembros: ['n char', ''],
     sitios: [],

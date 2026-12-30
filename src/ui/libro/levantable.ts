@@ -46,6 +46,8 @@ const MARGEN = 0.3;
 const POR_PASO = 1100;
 /** Al contar un caso, lo que se espera en cada paso: para llegar con la vista y para leer cada letra. */
 const LECTURA = { alLlegar: 900, porLetra: 48 } as const;
+/** En renglones, lo que ocupan el nombre de la pieza y un par de líneas. Con menos alto no se lee nada. */
+const PARA_LEER = 4;
 
 /** Lo que tarda en volver a su sitio una pieza que se suelta: hasta entonces no se le pone el nombre. */
 const DE_VUELTA = 560;
@@ -188,7 +190,7 @@ class Levantable {
     this.dicho = pedir(raiz, '.dicho', HTMLElement);
     this.relatos = [...raiz.querySelectorAll<HTMLElement>('.relato')];
     this.texto = raiz.querySelector<HTMLElement>('.texto');
-    this.vuelta = ponerVuelta(raiz, pedir(raiz, '.vuelta', HTMLButtonElement), () => this.leyendo);
+    this.vuelta = ponerVuelta(raiz, pedir(raiz, '.relatos', HTMLElement), () => this.leyendo);
     this.entera = pedir(raiz, '.entera', HTMLButtonElement);
     this.entera.addEventListener('click', () => {
       // Al papel, si está levantada; si no, a verla entera.
@@ -216,7 +218,7 @@ class Levantable {
     this.alAcercarse(() => void this.prepararMotor());
     new ResizeObserver(() => {
       this.amoldar(false);
-      this.vuelta.medir();
+      this.medirLoLeido();
     }).observe(raiz);
     this.escuchar();
   }
@@ -913,7 +915,22 @@ class Levantable {
     this.separarDelPapel(false);
     // En una sola página vuelve el texto del capítulo, y el hilo, al principio.
     if (this.leyendo === this.texto) this.ensenar(this.relatos[0]);
+    this.medirLoLeido();
+  }
+
+  /** Al rehacer sus páginas, el libro puede haber cambiado la lámina de sitio, y entonces el relato vuelve a su principio. */
+  seguirLeyendo(): void {
+    if (!this.vuelta.enSuHoja()) this.medirLoLeido();
+  }
+
+  /** En cuántas hojas cae lo que se está leyendo, y si en el papel queda alto para leerlo. */
+  private medirLoLeido(): void {
     this.vuelta.medir();
+    const { leyendo, raiz } = this;
+    if (leyendo === undefined || raiz.dataset['contando'] !== undefined) return;
+    const renglon = Number.parseFloat(getComputedStyle(leyendo).lineHeight);
+    const cabePoco = leyendo.clientHeight < PARA_LEER * renglon;
+    raiz.toggleAttribute('data-sin-sitio', cabePoco && raiz.hasAttribute('data-sigue'));
   }
 
   /** Enseña un relato, y marca de quién es y por qué paso va. */
@@ -936,8 +953,8 @@ class Levantable {
       marcar(boton, i === paso ? 'step' : null);
     });
     relato.toggleAttribute('data-en-paso', pasos[paso] !== undefined);
-    if (nuevo) relato.scrollLeft = 0;
-    this.vuelta.medir();
+    if (nuevo) this.vuelta.olvidar();
+    this.medirLoLeido();
     const actual = pasos[paso];
     if (actual !== undefined) this.vuelta.irA(actual);
     escribir(this.dicho, actual?.textContent ?? relato.dataset['nombre'] ?? '');
@@ -1352,7 +1369,8 @@ function atender(lamina: Levantable, raiz: HTMLElement, palabra: HTMLElement): v
   }
   const relato = palabra.closest<HTMLElement>('[data-caso-de]');
   const puesto = [...(relato?.querySelectorAll('[data-paso]') ?? [])].indexOf(palabra);
-  palabra.addEventListener('click', () => {
+  palabra.addEventListener('click', (suceso) => {
+    suceso.preventDefault();
     lamina.callar();
     void lamina.irAlPaso(relato?.dataset['casoDe'] ?? '', puesto);
   });
@@ -1374,5 +1392,6 @@ export function prepararLevantable(raiz: HTMLElement): void {
   });
   libro?.addEventListener('libro:pagina-quieta', () => {
     lamina.amoldar(true);
+    lamina.seguirLeyendo();
   });
 }

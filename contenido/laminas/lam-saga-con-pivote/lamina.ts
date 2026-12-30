@@ -228,6 +228,79 @@ const lamina: Lamina = {
         { pieza: 'reintentables/billete', texto: 'Y se sigue.' },
       ],
     },
+    {
+      id: 'sin-clave',
+      titulo: 'El mismo corte, si el banco no mira la clave',
+      pasos: [
+        { pieza: 'pivote', texto: 'El dinero está cobrado, y el coordinador se apaga sin apuntarlo.' },
+        { pieza: 'coordinador/registro', texto: 'Al volver pone que van dos pasos, así que toca el pago.' },
+        {
+          pieza: 'pivote',
+          texto: 'Lo pide otra vez y el banco cobra otra vez. A Ana le han quitado 600 euros en vez de 300.',
+        },
+      ],
+    },
+    {
+      id: 'hotel-lleno',
+      titulo: 'No quedan habitaciones',
+      pasos: [
+        { pieza: 'compensables/vuelo', texto: 'Queda un asiento menos.' },
+        { pieza: 'compensables/hotel', texto: 'Las diez camas están ocupadas, y el hotel dice que no.' },
+        { pieza: 'coordinador/registro', texto: 'Va un paso, y ahora hacia atrás.' },
+        {
+          pieza: 'compensaciones',
+          texto: 'Se cancela solo el vuelo. El hotel no llegó a hacer nada, y no se ha cobrado.',
+        },
+      ],
+    },
+    {
+      id: 'no-contesta',
+      titulo: 'El servicio de billetes está caído',
+      pasos: [
+        { pieza: 'reintentables/billete', texto: 'Está cobrado. Se pide el billete y no contesta nadie.' },
+        {
+          pieza: 'coordinador/registro',
+          texto: 'Se vuelve a pedir y se va contando. Hacia atrás ya no se puede ir.',
+        },
+        { pieza: 'persona', texto: 'A los veinte intentos se avisa a alguien, que va a ver qué pasa.' },
+        {
+          pieza: 'reintentables/billete',
+          texto: 'Cuando el servicio arranca, el intento siguiente sale. Ana tiene su billete.',
+        },
+      ],
+    },
+    {
+      id: 'no-se-puede-cancelar',
+      titulo: 'El hotel no contesta cuando toca cancelarlo',
+      pasos: [
+        {
+          pieza: 'compensaciones',
+          texto: 'El banco ha dicho que no. Hay que cancelar la habitación, y el hotel está caído.',
+        },
+        { pieza: 'coordinador/registro', texto: 'Se repite igual que los de después del pago.' },
+        {
+          pieza: 'persona',
+          texto: 'Tampoco sale, y se avisa. No hay otra operación que arregle una cancelación.',
+        },
+        { pieza: 'compensaciones', texto: 'Con el hotel en marcha se cancela, y después el vuelo.' },
+      ],
+    },
+    {
+      id: 'correo-antes',
+      titulo: 'Si el correo fuera antes del pago',
+      pasos: [
+        {
+          pieza: 'reintentables/correo',
+          texto: 'Con el vuelo y el hotel apartados, a Ana le llega que su viaje está hecho.',
+        },
+        { pieza: 'pivote', texto: 'Después el banco dice que no.' },
+        {
+          pieza: 'compensaciones',
+          texto: 'Se cancelan el hotel y el vuelo. El correo sigue en el buzón de Ana.',
+        },
+        { pieza: 'reintentables/correo', texto: 'Solo se puede mandar otro que diga que no.' },
+      ],
+    },
   ],
   omite: [
     'Los plazos. El asiento se aparta durante un rato, y si el pago tarda más se pierde.',

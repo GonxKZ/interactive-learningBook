@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { analizarMarcado, aTextoPlano, escribirMarcado, terminosMencionados } from './marcado.ts';
+import {
+  analizarMarcado,
+  aTextoPlano,
+  citarCodigo,
+  escribirMarcado,
+  terminosMencionados,
+} from './marcado.ts';
 
 const fragmentos = (fuente: string) => {
   const { fragmentos, errores } = analizarMarcado(fuente);
@@ -106,6 +112,19 @@ describe('marcado de los textos en datos', () => {
 
   it('lista los términos mencionados, en orden y con repeticiones', () => {
     expect(terminosMencionados('[[a]] `[[c]]` [[b|x]] [[a]]')).toEqual(['a', 'b', 'a']);
+  });
+
+  it.each([
+    ['a[1]', '`a[1]`'],
+    ['(', '`(`'],
+    ['«', '`«`'],
+    ['', '«»'],
+    ['`', String.raw`«\`»`],
+    ['`(', String.raw`«\`${'`(`'}»`],
+    ['(`', String.raw`«${'`(`'}\`»`],
+    ['a`b``c', String.raw`«${'`a`'}\`${'`b`'}\`\`${'`c`'}»`],
+  ])('cita %s como código, y si lleva un acento grave, entre comillas', (escrito, citado) => {
+    expect(citarCodigo(escrito)).toBe(citado);
   });
 
   it('no escribe un código que luego no se podría leer', () => {

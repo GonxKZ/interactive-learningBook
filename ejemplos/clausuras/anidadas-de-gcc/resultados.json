@@ -1,0 +1,47 @@
+{
+  "id": "clausuras/anidadas-de-gcc",
+  "huella": "1e4f562a29b9b61583a24bd950338b9f212240f5a3ae496f33f3dbd4b1ead035",
+  "huellas": {
+    "manifiesto": "aff33ff0294e837f524c9d324d284e2d87f16af1ee89a2eb6b4f7e5262c7f75d",
+    "archivos": [
+      {
+        "nombre": "anidada.c",
+        "huella": "dfdafabc634e59920861393b1f23cf44d82f088e87b076aad1734b4f862a6a28"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T12:40:37.484Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gdb": "GNU gdb (Ubuntu 17.1-2ubuntu1) 17.1",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -c anidada.c && gcc anidada.o -o anidada && ./anidada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5\n",
+      "errores": "/usr/bin/x86_64-linux-gnu-ld.bfd: warning: anidada.o: requires executable stack (because the .note.GNU-stack section is executable)\n"
+    },
+    {
+      "id": "dentro",
+      "orden": "gdb -q -batch -ex 'set debuginfod enabled off' -ex 'break dos_veces' -ex run -ex 'x/4i $rdi' -ex 'info symbol *(long *)($rdi+6)' ./anidada 2>/dev/null | tail -5 | sed -E 's/(0x7ff+)[0-9a-f]+/\\1…/g; s/ of .*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   0x7fffffff…:\tendbr64\n   0x7fffffff…:\tmovabs $‹A›,%r11\n   0x7fffffff…:\tmovabs $0x7fffffff…,%r10\n   0x7fffffff…:\trex.WB jmp *%r11\nsuma in section .text\n",
+      "errores": ""
+    },
+    {
+      "id": "permisos",
+      "orden": "readelf -lW anidada | grep GNU_STACK | tr -s ' '",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " GNU_STACK 0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RWE 0x10\n",
+      "errores": ""
+    }
+  ]
+}

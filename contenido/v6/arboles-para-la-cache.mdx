@@ -54,7 +54,7 @@ Los viajes se pueden contar en un programa, apuntando las direcciones que mira c
 
 <Salida ejemplo="arboles-para-la-cache/bloques" paso="contar" />
 
-`std::set` toca más o menos una línea por piso. En el array ordenado son algo menos, porque las cuatro últimas preguntas caen ya en la misma línea. La última fila es la que más enseña. Un nodo de 4 KiB hace que se toquen tres páginas, menos que nadie, y 192 líneas, diez veces más que nadie. El tamaño de un nodo se elige para un bloque concreto, y el que es bueno para un disco puede ser malísimo para una caché.
+`std::set` toca más o menos una línea por piso. En el array ordenado son algo menos, porque las tres o cuatro últimas preguntas suelen caer en la misma línea. La última fila es la que más enseña. Un nodo de 4 KiB hace que se toquen tres páginas, menos que nadie, y 192 líneas, diez veces más que nadie. El tamaño de un nodo se elige para un bloque concreto, y el que es bueno para un disco puede ser malísimo para una caché.
 
 ## Un nodo que se parte por la mitad
 
@@ -166,15 +166,27 @@ De 256 bytes a 1024 la diferencia es pequeña. El de 64 tarda más del doble que
 
 Hay dos razones. La primera se ve abriendo el nodo. Cada hijo necesita un puntero de 8 bytes y cada clave ocupa 4, así que en 64 bytes caben cuatro claves y cinco hijos. Con cinco caminos por nodo el árbol tiene diez pisos. Con 256 bytes caben veinte claves.
 
-<Lamina id="lam-nodo-arbol-b-en-lineas" recorrido="buscar" />
+En el dibujo hay uno de esos nodos, partido en sus cuatro líneas, y al lado los cuatro nodos de `std::set` que hacen el mismo trabajo. Busca el 39 en los dos y fíjate en cuántos bytes de los que llegan se usan, y en cuándo se puede pedir cada línea.
 
-La segunda es que las líneas de un nodo no se esperan una detrás de otra. En cuanto se sabe dónde empieza, se sabe dónde están todas, y el procesador las pide a la vez. Ir a buscar cuatro cuesta poco más que ir a buscar una. Lo que no se puede adelantar es el nodo siguiente, porque su dirección está escrita en este. El modelo de los viajes cuenta líneas, y lo que de verdad hace esperar son los pisos.
+<Lamina id="lam-nodo-arbol-b-en-lineas" recorrido="en-el-nodo" />
+
+Del nodo ancho han venido tres líneas, y de sus 192 bytes se usan 88, las veinte claves y una dirección. De los cuatro sueltos han venido 256 y se usan 48. Esa es la primera razón. La segunda es que las líneas de un nodo no se esperan una detrás de otra, porque en cuanto se sabe dónde empieza se sabe dónde están todas, y no hace falta que llegue una para pedir la siguiente. Ir a buscar cuatro cuesta poco más que ir a buscar una.
+
+Lo que no se puede adelantar es el nodo siguiente, porque su dirección está escrita en este. En los sueltos pasa tres veces, una en cada nodo que va detrás de la raíz.
+
+<Lamina id="lam-nodo-arbol-b-en-lineas" recorrido="en-el-binario" />
+
+El modelo de los viajes cuenta líneas, y lo que de verdad hace esperar son los pisos.
 
 Es la cuenta de Bayer y McCreight con otros números, una espera larga al principio y después cada cosa barata. Por eso sale parecida, con un mínimo ancho y bastantes claves por nodo. Pasado el mínimo, el de 4 KiB vuelve a perder, porque leer sesenta y cuatro líneas y comparar cientos de claves también es trabajo. Buscando por mitades dentro del nodo se tocarían muchas menos, pero cada una se pediría cuando hubiera llegado la anterior, y se volvería a esperar en fila.
 
 <Laboratorio id="lab08" escena="arboles/arbol-b-frente-a-binario" />
 
 `std::set` tarda entre cuatro y ocho veces más que el nodo de 512, según cuántas claves haya, y al insertar, unas seis. Mover las claves de una hoja para hacer sitio parecía un gasto, pero están juntas y ya se han traído. `std::set` se ahorra ese trabajo, y a cambio busca el sitio igual de despacio que antes y tiene que pedir memoria para cada clave.
+
+En los nodos de arriba también hay que correr claves, cuando se parte uno de sus hijos.
+
+<Lamina id="lam-nodo-arbol-b-en-lineas" recorrido="meter-una" />
 
 <Laboratorio id="lab08" escena="arboles/lo-mismo-con-menos-saltos" />
 
@@ -183,6 +195,8 @@ Es la cuenta de Bayer y McCreight con otros números, una espera larga al princi
 <Desarrolla tema="csb-mas" />
 
 En un nodo de 256 bytes, 168 son punteros, y en cada búsqueda se usa uno. Rao y Ross vieron que sobraban casi todos. Si los hijos de un nodo se guardan seguidos en la memoria, basta con saber dónde empieza el primero. El tercero está a dos nodos de ahí <F id="rao-ross-2000-csb" en="p. 4" />.
+
+<Lamina id="lam-nodo-arbol-b-en-lineas" recorrido="un-solo-puntero" />
 
 <Codigo ejemplo="arboles-para-la-cache/csb" archivo="arbol-csb.hpp" region="nodo" />
 
@@ -240,11 +254,17 @@ Pedir más pisos por adelantado se pone caro enseguida. Dos más abajo hay cuatr
 
 En el siglo XVI, el austriaco Michaël Eytzinger numeró a los antepasados de una persona sin dibujar el árbol. La persona es el 1. El padre del número k es el 2k y la madre, el 2k + 1 <F id="slotin-2022-alg-10_binary_search_eytzinger" en="«Eytzinger Layout»" />. Con esos números se puede guardar un árbol binario en un array, y las cuentas hacen de punteros. Es la <Define id="disposicion-de-eytzinger">disposición de Eytzinger</Define>.
 
+Aquí están las mismas quince claves de las dos maneras. Sigue al 16, que estaba en el centro, y mira qué claves le tocan al lado cuando cambia de sitio.
+
 <Lamina id="lam-eytzinger" recorrido="colocar" />
+
+En el array ordenado, a los lados del 16 estaban el 14 y el 18, que salen en una búsqueda de cada ocho. Con un millón de claves, las dos de al lado del centro saldrían en una de cada medio millón. Ahora le siguen el 8 y el 24, y uno de los dos es el que toca después de él en todas las búsquedas.
 
 Para colocar las claves se recorre el árbol en orden, con los números, y se van sacando del array ordenado una detrás de otra:
 
 <Codigo ejemplo="arboles-para-la-cache/eytzinger" archivo="eytzinger.hpp" region="colocar" />
+
+<Lamina id="lam-eytzinger" recorrido="como-lo-llena" />
 
 Buscar es más corto que antes. Se empieza en k = 1 y se pasa a 2k o a 2k + 1 hasta salirse del array.
 
@@ -256,7 +276,11 @@ La última línea parece un truco de magia y se puede razonar. En k está escrit
 
 Buscando el 13 se acaba en 10110. No hay unos al final, se quita el cero y queda 1011, la casilla 11, donde está el 14. Con el 31 todos los pasos fueron a la derecha, al quitarlos no queda nada y la respuesta es que no hay ninguna.
 
-Ahora las claves que más se miran están juntas al principio. Aun así, en la medida la fila `eytzinger` tarda más o menos lo mismo que `sin-saltos`. En el array ordenado las cuatro últimas preguntas caían en la misma línea y salían gratis, y aquí cada una va a una línea distinta. Lo que se gana por arriba se pierde por abajo.
+<Lamina id="lam-eytzinger" recorrido="buscar" />
+
+Ahora las claves que más se miran están juntas al principio. Aun así, en la medida la fila `eytzinger` tarda más o menos lo mismo que `sin-saltos`. En el array ordenado las tres o cuatro últimas preguntas solían caer en la misma línea y salían gratis, y aquí cada una va a una distinta. Lo que se gana por arriba se pierde por abajo.
+
+<Lamina id="lam-eytzinger" recorrido="las-que-mas-se-miran" />
 
 ## Pedir la línea antes de saber cuál es
 
@@ -268,9 +292,15 @@ Los dos hijos de la casilla k están juntos, en la 2k y la 2k + 1. Sus cuatro ni
 
 `__builtin_prefetch` pide una línea y sigue sin esperarla. Es la <Define id="prebusqueda-por-software">prebúsqueda por software</Define> <F id="slotin-2022-alg-06_prefetching" en="«Software Prefetching»" />. Mientras se hacen los cuatro pasos siguientes la línea viene de camino, y en todo momento hay cuatro peticiones en marcha en lugar de una.
 
+<Lamina id="lam-eytzinger" recorrido="pedir-la-linea" />
+
 Las filas `eytzinger-pide-1` a `eytzinger-pide-6` son la misma función con distinta antelación. Con un piso, la petición sale tan tarde que ahorra solo parte de la espera. Con dos y con tres mejora. Con cuatro tarda menos de la tercera parte que sin pedir, y con diez millones de claves, más o menos la mitad que `std::lower_bound`. Con seis vuelve a empeorar. Los descendientes son ya sesenta y cuatro, ocupan cuatro líneas y se pide solo la primera, así que tres de cada cuatro veces se ha traído una que no se va a usar.
 
 Con mil claves todo está en la caché y pedir no sirve de nada, ni tampoco molesta. Y nada de esto es gratis para los demás. Una petición sin usar ocupa la memoria lo mismo que una buena, y si hay otro núcleo leyendo a la vez, lo nota <F id="slotin-2022-alg-10_binary_search_eytzinger" en="«Prefetching»" />. La última petición de cada búsqueda cae incluso fuera del array. Es solo una sugerencia al procesador, y una dirección que no existe la descarta sin protestar.
+
+Lo que sí hay que vigilar es dónde empieza el array. Un `std::vector` no promete que sea en un múltiplo de 64, y si no lo es, parte de los dieciséis cae en la línea de al lado y nadie la pide. La búsqueda contesta bien, pero tarda más.
+
+<Lamina id="lam-eytzinger" recorrido="mal-alineado" />
 
 ## Dieciséis comparaciones a la vez
 

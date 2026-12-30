@@ -175,13 +175,13 @@
 
   /*
    * Con la tapa puesta no se ve ningún dibujo, así que no compiten con la letra: el grabado de la primera página se pide
-   * cuando la página ha cargado, y las seis láminas de la vuelta, al abrir.
+   * cuando la página ha cargado, y los de la vuelta, al abrir.
    */
   html[data-js]:not([data-abierto], [data-cargada]) .plancha[data-cual] {
     --dibujo: linear-gradient(#000 0 0);
   }
 
-  html[data-js]:not([data-abierto][data-cargada]) .paginas .parada > .parada__imagen::before {
+  html[data-js]:not([data-abierto][data-cargada]) .paginas :is(.viaje__imagen, .etapas__imagen)::before {
     background-image: none;
   }
 
@@ -815,151 +815,201 @@
     }
   }
 
-  /* — A la vuelta: las seis láminas ———————————————————————————————————————— */
-  /* Una por página, con el dibujo hasta los dos bordes y el texto debajo. El título va por su atributo y no por su
-     `id`, porque la hoja que gira es una copia y a las copias se les quita. */
-  .paginas > [data-descenso] {
-    margin: 0 0 calc(0.5 * var(--renglon));
+  /* — A la vuelta: de dónde ha salido la letra ————————————————————————————— */
+  /*
+   * A la izquierda, la frase ya escrita y la pregunta. A la derecha, las seis paradas apiladas hasta el borde de la hoja,
+   * como las capas de un corte. Cada página se llena entera; si la letra es grande y no cabe, sigue en otra.
+   */
+  .hojas {
+    container-type: size;
   }
 
-  .paginas > .parada {
+  .paginas > .viaje {
     display: flex;
     flex-direction: column;
-    gap: 0.9em;
-    block-size: var(--caja-alto);
+    box-sizing: border-box;
+    min-block-size: var(--caja-alto);
     margin: 0;
-    break-inside: avoid;
     break-after: column;
   }
 
-  .paginas > [data-descenso] + .parada {
-    block-size: calc(var(--caja-alto) - 3 * var(--renglon));
-  }
-
-  /* Empieza página: el blanco de encima sobra. */
-  .paginas > .parada[data-acaba] + h3 {
-    margin-block-start: 0;
-  }
-
-  .parada__imagen {
+  .viaje__imagen,
+  .etapas__imagen {
     position: relative;
     container: imagen / size;
-    flex: 1 1 0;
-    margin-inline: calc(-1 * var(--blanco));
   }
 
-  .parada__imagen::before {
+  .viaje__imagen::before,
+  .etapas__imagen::before {
     content: '';
     position: absolute;
     inset: 0;
     background: var(--cuadrada) 50% 50% / cover no-repeat;
   }
 
-  @container imagen (min-aspect-ratio: 3/2) {
-    .parada__imagen::before {
+  @container imagen (min-aspect-ratio: 5/4) {
+    .viaje__imagen::before,
+    .etapas__imagen::before {
       background-image: var(--ancha);
     }
   }
 
-  .parada__papel {
+  .viaje__imagen {
+    flex: 1 0 4.5rem;
+    margin: 0 calc(-1 * var(--blanco)) var(--renglon);
+  }
+
+  /* Por poco alta que sea la tira, se ve la pantalla con lo que contesta el programa. */
+  .viaje__imagen::before {
+    background-position: 50% 12%;
+  }
+
+  .viaje__papel {
     display: none;
   }
 
-  /*
-   * Con la letra grande, el dibujo y el texto no caben en la misma página. El dibujo se queda con su parte y el texto sigue
-   * en la siguiente, como en cualquier capítulo.
-   */
-  .hojas {
-    container-type: size;
-  }
-
-  @container hojas (max-width: 17rem) or (max-height: 31rem) {
-    .paginas > .parada,
-    .paginas > [data-descenso] + .parada {
-      display: block;
-      block-size: auto;
-      break-inside: auto;
-      break-after: auto;
-    }
-
-    .parada > .parada__imagen {
-      block-size: calc(0.5 * var(--caja-alto));
-      margin-block-end: 0.9em;
-      break-inside: avoid;
-      break-after: avoid;
-    }
-
-    .paginas > .parada + .parada {
-      margin-block-start: var(--renglon);
-    }
-  }
-
-  .parada > figcaption {
+  .viaje__titulo {
     margin: 0;
-    font: max(0.8125rem, min(0.94 * var(--cuerpo-prosa), 0.034 * var(--caja-alto))) / 1.42 var(--letra-prosa);
-    color: var(--tinta);
+    font: 600 clamp(1.45em, 0.0575 * var(--caja-ancho), 2.2em) / 1.12 var(--letra-prosa);
+    letter-spacing: -0.014em;
+    hyphens: none;
+    text-wrap: balance;
+  }
+
+  .viaje > p {
+    margin: 0;
+  }
+
+  .viaje > .viaje__pregunta {
+    margin-block: calc(0.4 * var(--renglon)) calc(0.6 * var(--renglon));
+    font-size: 1.08em;
+    font-style: italic;
+    line-height: 1.35;
+    hyphens: none;
+    text-wrap: pretty;
+  }
+
+  .viaje > p:not(.viaje__pregunta) + p:not(.viaje__empezar) {
+    text-indent: 1.4em;
+  }
+
+  .viaje > .viaje__empezar {
+    margin-block-start: calc(0.6 * var(--renglon));
+    font-weight: 600;
     text-align: start;
-    hyphens: auto;
   }
 
-  .parada > figcaption > h3 {
-    margin: 0 0 0.3em;
-    font: 600 1.16em / 1.2 var(--letra-prosa);
+  @media (min-width: 40rem) and (min-height: 32.01rem) {
+    html[data-parte-palabras] .viaje > p:not(.viaje__pregunta, .viaje__empezar) {
+      text-align: justify;
+    }
   }
 
-  .parada > figcaption > p {
+  .paginas > .etapas {
+    display: grid;
+    grid-auto-rows: 1fr;
+    min-block-size: var(--caja-alto);
     margin: 0;
-    text-indent: 0;
+    padding: 0;
+    list-style: none;
   }
 
-  .parada > figcaption > p + p {
-    margin-block-start: 0.45em;
+  .etapas > li {
+    container: etapa / inline-size;
+    display: grid;
+    break-inside: avoid;
   }
 
-  /* Con altura de sobra se ven las seis a la vez, tres por página: el dibujo por fuera y el texto hacia el lomo. */
-  @media (min-width: 64rem) and (min-aspect-ratio: 6/5) and (min-height: 55rem) {
-    .paginas > [data-descenso] {
-      block-size: calc(1.5 * var(--renglon));
+  .etapas a {
+    display: grid;
+    grid-template: 1fr auto auto 1fr / minmax(0, 1fr) minmax(0, 0.64fr);
+    column-gap: 1.1em;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .etapas__titulo {
+    grid-area: 2 / 1;
+    font: 600 1.06em / 1.22 var(--letra-prosa);
+    hyphens: none;
+    text-wrap: balance;
+  }
+
+  .etapas a:hover > .etapas__titulo {
+    color: var(--acento);
+  }
+
+  .etapas__pregunta {
+    grid-area: 3 / 1;
+    margin-block-start: 0.2em;
+    color: var(--tinta-secundaria);
+    font: italic 0.94em / 1.32 var(--letra-prosa);
+    hyphens: none;
+    text-wrap: pretty;
+  }
+
+  .etapas__imagen {
+    grid-area: 1 / 2 / -1 / 3;
+    margin-inline-end: calc(-1 * var(--blanco));
+  }
+
+  @container etapa (max-width: 17.5rem) {
+    .etapas a {
+      grid-template-columns: minmax(0, 1fr);
     }
 
-    .paginas > .parada {
-      --entre: calc(0.75 * var(--renglon));
+    .etapas__imagen {
+      display: none;
+    }
+  }
 
-      display: grid;
-      grid-template-columns: minmax(0, 0.5fr) minmax(0, 1fr);
-      gap: 1.4em;
-      align-items: center;
-      block-size: calc((var(--caja-alto) - 2 * var(--entre)) / 3 - 1px);
-      margin: 0 0 var(--entre);
+  /* En una página estrecha no cabe todo: el texto sigue en la siguiente, y las paradas, detrás de él. */
+  @container hojas (max-width: 21rem) {
+    .paginas > .viaje {
+      display: block;
+      min-block-size: 0;
       break-after: auto;
     }
 
-    .paginas > [data-descenso] + .parada,
-    .paginas > .parada[data-lado='izquierda'] {
-      block-size: calc((var(--caja-alto) - 2 * var(--renglon) - 2 * var(--entre)) / 3 - 1px);
+    .viaje__imagen {
+      block-size: 5.5rem;
     }
 
-    .paginas > .parada[data-lado='derecha'] {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 0.5fr);
+    .paginas > .etapas {
+      display: block;
+      min-block-size: 0;
+      margin-block-start: calc(0.75 * var(--renglon));
     }
 
-    .paginas > .parada[data-acaba] {
-      margin-block-end: 0;
+    .etapas > li + li {
+      margin-block-start: calc(0.5 * var(--renglon));
+    }
+  }
+
+  /* En una baja, las paradas van de tres en tres. */
+  @container hojas (max-height: 27rem) {
+    .paginas > .viaje {
+      display: block;
+      min-block-size: 0;
       break-after: column;
     }
 
-    .parada__imagen {
-      align-self: stretch;
-      margin-inline: calc(-1 * var(--blanco)) 0;
+    .viaje__imagen {
+      display: none;
     }
 
-    .parada[data-lado='derecha'] > .parada__imagen {
-      order: 1;
-      margin-inline: 0 calc(-1 * var(--blanco));
+    .paginas > .etapas {
+      display: block;
+      min-block-size: 0;
+      margin-block-start: 0;
     }
 
-    .parada > figcaption {
-      font: min(0.78 * var(--cuerpo-prosa), 0.0208 * var(--caja-alto)) / 1.38 var(--letra-prosa);
+    .etapas > li {
+      min-block-size: calc(var(--caja-alto) / 3 - 1px);
+    }
+
+    .etapas > li + li {
+      margin-block-start: 0;
     }
   }
 
@@ -1460,35 +1510,36 @@
       margin-block-start: 3mm;
     }
 
-    .paginas > .parada,
-    .paginas > [data-descenso] + .parada {
-      display: grid;
-      grid-template-columns: 58mm minmax(0, 1fr);
-      gap: 7mm;
-      align-items: center;
-      block-size: auto;
-      margin: 0 0 6mm;
-      break-inside: avoid;
+    .paginas > .viaje,
+    .paginas > .etapas {
+      display: block;
+      min-block-size: 0;
       break-after: auto;
     }
 
-    .parada > .parada__imagen {
+    .viaje > .viaje__imagen,
+    .etapas__imagen {
       display: none;
     }
 
-    .parada__papel {
+    .viaje__papel {
       display: block;
-      inline-size: 100%;
+      inline-size: 90mm;
       block-size: auto;
-      margin: 0;
+      margin: 0 auto 5mm;
     }
 
-    .parada > figcaption {
-      font-size: 9.5pt;
-    }
-
-    .paginas > .parada[data-acaba] + h3 {
+    .paginas > .etapas {
       margin-block-start: var(--renglon);
+    }
+
+    .etapas a {
+      display: block;
+      margin-block-end: 3mm;
+    }
+
+    .etapas a > span {
+      display: block;
     }
 
     .perfil__corte {

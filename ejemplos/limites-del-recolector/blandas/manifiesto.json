@@ -1,0 +1,36 @@
+{
+  "id": "limites-del-recolector/blandas",
+  "titulo": "Lo que aguanta una referencia blanda",
+  "archivos": [
+    "Reloj.java",
+    "Blandas.java"
+  ],
+  "pasos": [
+    {
+      "id": "reloj",
+      "titulo": "Con 150, 100 y 10 MiB ocupados de 256",
+      "orden": "javac Reloj.java && for ocupa in 150 100 10; do java -XX:+UseSerialGC -Xms256m -Xmx256m -XX:SoftRefLRUPolicyMSPerMB=20 Reloj $ocupa; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la usada sigue"
+        }
+      }
+    },
+    {
+      "id": "cache",
+      "titulo": "Una caché con tope y otra con blandas, en 64 MiB",
+      "orden": "javac Blandas.java && java Blandas && for g in UseParallelGC UseG1GC; do echo $g; for c in 3000 blandas; do java -XX:+$g -Xmx64m Blandas $c; done; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "blandas"
+        }
+      },
+      "limites": {
+        "segundos": 400
+      }
+    }
+  ],
+  "determinista": false
+}

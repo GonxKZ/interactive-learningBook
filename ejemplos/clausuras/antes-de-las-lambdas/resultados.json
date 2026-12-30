@@ -1,0 +1,30 @@
+{
+  "id": "clausuras/antes-de-las-lambdas",
+  "huella": "98d9c1c42bd988bb6cf291e7f0a4be58c8751579f0c608deb1e803972ce3268f",
+  "huellas": {
+    "manifiesto": "6950f2867e7fc363eabf34e5dafd1bb18c405ee5aae79cf215bee7edcd45762f",
+    "archivos": [
+      {
+        "nombre": "Antes.java",
+        "huella": "74c0ff27a7a62173b472f37df1b1c24b3f12b0235081e91d23956ca86a5ece56"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T12:40:45.096Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "javap",
+      "orden": "javac Antes.java && ls *.class && javap -p -c 'Antes$1'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Antes$1.class\nAntes.class\nCompiled from \"Antes.java\"\nclass Antes$1 implements java.util.function.IntSupplier {\n  final int val$n;\n\n  Antes$1();\n    Code:\n       0: aload_0\n       1: iload_1\n       2: putfield      #1                  // Field val$n:I\n       5: aload_0\n       6: invokespecial #7                  // Method java/lang/Object.\"<init>\":()V\n       9: return\n\n  public int getAsInt();\n    Code:\n       0: aload_0\n       1: getfield      #1                  // Field val$n:I\n       4: iconst_1\n       5: iadd\n       6: ireturn\n}\n",
+      "errores": ""
+    }
+  ]
+}

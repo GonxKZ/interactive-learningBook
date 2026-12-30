@@ -188,14 +188,6 @@ export class DiseccionViva extends HTMLElement {
     parada?.setAttribute('aria-current', 'step');
 
     this.#colocar(this.closest('[data-libro]') === null);
-    // Al llegar con el tabulador a un enlace que está a la vuelta, se pasa a donde está.
-    texto.addEventListener(
-      'focusin',
-      ({ target }) => {
-        if (target instanceof HTMLElement) vuelta.irA(target);
-      },
-      { signal: fin.signal },
-    );
     let cuadro = 0;
     const seguir = ({ target }: Event): void => {
       // Pasar a la columna siguiente no lo cambia de sitio.
@@ -242,13 +234,13 @@ export class DiseccionViva extends HTMLElement {
     const abierto = this.#abierto;
     if (abierto === null) return;
     this.#abierto = null;
-    const { nota, texto, pieza, parada, fin } = abierto;
+    const { nota, texto, vuelta, pieza, parada, fin } = abierto;
     const teniaFoco = nota.contains(document.activeElement);
     fin.abort();
     if (nota.matches(':popover-open')) nota.hidePopover();
     nota.popover = null;
     nota.removeAttribute('style');
-    texto.scrollLeft = 0;
+    vuelta.olvidar();
     texto.classList.remove('a-la-vuelta');
     this.#alcanzable(nota, false);
     for (const marca of ['data-elegida', 'data-unida', 'data-mirada']) this.#marcar(marca, []);
@@ -258,17 +250,12 @@ export class DiseccionViva extends HTMLElement {
     if (teniaFoco) (parada ?? trozo)?.focus({ preventScroll: true });
   }
 
-  /** La palabra «sigue» de una nota, que se escribe la primera vez que se abre. */
+  /** La última línea de una nota que no cabe. Se escribe la primera vez que se abre. */
   #vueltaDe(nota: HTMLElement, texto: HTMLElement): Vuelta {
     texto.classList.add('a-la-vuelta');
     const hecha = this.#vueltas.get(nota);
     if (hecha !== undefined) return hecha;
-    const boton = document.createElement('button');
-    boton.type = 'button';
-    boton.className = 'vuelta';
-    boton.hidden = true;
-    nota.append(boton);
-    const vuelta = ponerVuelta(nota, boton, () => texto);
+    const vuelta = ponerVuelta(nota, nota, () => texto);
     this.#vueltas.set(nota, vuelta);
     return vuelta;
   }
@@ -354,13 +341,12 @@ export class DiseccionViva extends HTMLElement {
     const ventana = { ancho: document.documentElement.clientWidth, alto: innerHeight };
     const bloque = { izquierda: left, derecha: right, arriba: top, abajo: bottom };
     const pieza = this.#sinTapar(this.#abierto, hoja, reservaArriba + MARGEN) ?? bloque;
-    const anchoAntes = texto.clientWidth;
-    const leido = texto.scrollLeft;
     /** Dónde caería con ese número de columnas y si así cabe todo. */
     const probar = (columnas: 1 | 2, ancho: number) => {
       nota.dataset['columnas'] = String(columnas);
       nota.toggleAttribute('data-sigue', false);
       nota.style.width = `${ancho}px`;
+      nota.style.setProperty('--ancho-de-nota', `${ancho}px`);
       nota.style.setProperty('--alto', 'none');
       // Se está desplegando, y lo que ocupa girada en la ventana no es lo que mide. Va redondeado, y de ahí el píxel: es
       // para el texto, que si le falta medio sigue a la vuelta sin necesidad.
@@ -390,7 +376,6 @@ export class DiseccionViva extends HTMLElement {
     nota.style.left = `${sitio.x}px`;
     nota.style.top = `${sitio.y}px`;
     nota.style.setProperty('--alto', `${sitio.altoMaximo - borde}px`);
-    texto.scrollLeft = texto.clientWidth === anchoAntes ? leido : 0;
     vuelta.medir();
   }
 

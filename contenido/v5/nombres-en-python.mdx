@@ -634,13 +634,25 @@ Y en Python:
 
 <Salida ejemplo="nombres-en-python/tres-modelos" paso="python" />
 
+Las tres veces se ha escrito lo mismo, y en C `p.x` sigue a 0 mientras que en Java y en Python vale 9. ¿Qué habría que cambiar en el programa de C para que `p` también viera el 9? ¿Y en el de Python, para que no lo viera? Las dos cosas se pueden probar en la lámina, en la `q` de cada uno.
+
 <Lamina id="lam-tres-modelos-de-variable" />
 
-En C, `q = p` copia los ocho bytes de la partícula. Hay dos, y la primera no se entera de lo que le pasa a la segunda. `m = n` copia otros cuatro.
+En C hay que declarar `q` como un puntero y guardar en él dónde está `p`:
 
-En Java, `p` y `q` guardan una referencia cada una, y el igual copia la referencia. Hay una sola partícula. `n` y `m` son de tipo `int`, no guardan referencias, y el igual copia el número. Con objetos y con números, el igual copia lo que hay en la variable, y lo que cambia es qué hay en ella.
+<Codigo ejemplo="nombres-en-python/tres-modelos" archivo="con-puntero.c" region="particula" resalta="2, 3" />
 
-En Python, `p`, `q`, `n` y `m` son cuatro nombres. `q = p` y `m = n` hacen lo mismo, ligar un segundo nombre. `m = 6` liga `m` a otro objeto y deja a `n` con el 5, y `q.x = 9` cambia el único objeto que hay.
+<Salida ejemplo="nombres-en-python/tres-modelos" paso="con-puntero" />
+
+En Python hay que pedir la copia, con un `import copy` al principio del programa:
+
+<Codigo ejemplo="nombres-en-python/tres-modelos" archivo="con-copia.py" region="particula" resalta="2" />
+
+<Salida ejemplo="nombres-en-python/tres-modelos" paso="con-copia" />
+
+Cada programa da ahora lo que daba el otro. En los dos lenguajes se puede copiar una partícula y también compartirla, y lo que cambia es cuál de las dos cosas hace el igual cuando no se le pide nada más.
+
+En Java depende del tipo de la variable. `p` y `q` guardan una referencia, así que con ellas sale lo mismo que en Python, y `n` y `m`, que son de tipo `int`, guardan el número como en C. El igual copia las dos veces lo que hay en la variable.
 
 <Comparativa titulo="Las mismas preguntas en los tres">
 

@@ -13,7 +13,7 @@ import { alReves, cuaternion, girar, mezcla, por, resta, suma } from '../montaje
 import type { Cuaternion } from '../montaje/algebra.ts';
 import { anchoDeLetra, proyectar } from '../montaje/camara.ts';
 import { apartado, turnosDe } from '../montaje/despiece.ts';
-import type { Solido, V3 } from '../montaje/montaje.ts';
+import type { Copias, Solido, V3 } from '../montaje/montaje.ts';
 
 export type Rectangulo = readonly [x0: number, y0: number, x1: number, y1: number];
 
@@ -108,9 +108,7 @@ function huecoDe(solido: Solido): readonly V3[] {
 }
 
 /** Lo que ocupan juntas todas las copias de un sólido: las filas y las columnas llegan hasta las cuatro esquinas. */
-function conCopias(suyo: readonly V3[], solido: Solido): readonly V3[] {
-  const { copias } = solido;
-  if (copias === undefined) return suyo;
+function conCopias(suyo: readonly V3[], solido: Solido, copias: Copias): readonly V3[] {
   const hastaLaUltima = (k: 0 | 1 | 2): readonly number[] => [
     ...new Set([0, (copias.cuantas[k] - 1) * copias.paso[k]]),
   ];
@@ -142,12 +140,18 @@ function ponerlos(solidos: readonly Solido[], despiece: number): readonly Puesto
     const { aparte, giro } = solido;
     const cuanto =
       aparte === undefined ? 0 : apartado(despiece, turnos.indexOf(solido.turno ?? 0), turnos.length);
-    const hueco = conCopias(suyo, solido);
+    const suGiro = giro === undefined ? null : cuaternion(giro);
+    // Las copias giran cada una en su sitio y la fila no, así que lo que ocupan ya no está girado.
+    const { copias } = solido;
+    const hueco =
+      copias === undefined
+        ? suyo
+        : conCopias(suGiro === null ? suyo : suyo.map((p) => girar(p, suGiro)), solido, copias);
     return [
       {
         solido,
         en: suma(solido.en, por(aparte ?? [0, 0, 0], cuanto)),
-        giro: giro === undefined ? null : cuaternion(giro),
+        giro: copias === undefined ? suGiro : null,
         hueco,
         desde: extremo(hueco, Math.min),
         hasta: extremo(hueco, Math.max),

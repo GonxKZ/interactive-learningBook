@@ -1,102 +1,39 @@
 /**
- * Los caminos de un byte, en sólidos: una placa con dos procesadores, su memoria y dos tarjetas.
- *
- * Las tarjetas y los módulos van tumbados para ver lo que llevan, y lo que hay dentro de cada chip está ampliado.
- * La lámina lo dice. La línea que viaja es siempre el mismo sólido, `linea`, y va de una pieza a otra.
- *
- * Una unidad es, más o menos, un centímetro. La placa tiene su cara de arriba en y = 0.
+ * Lo que cambia en la placa de los caminos: las líneas que viajan, lo que hay en la memoria, quién está trabajando y lo
+ * que dice el letrero de cada pieza. Lo que está siempre igual va en `placa.ts`, y cada estado, en `casos.ts`.
  */
+import { mezclaV } from '#dominio/montaje/algebra.ts';
 import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import { cartela, celdas, letra, medidaDe, tarjeta } from '#dominio/montaje/formas.ts';
+import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import { PASOS, REPOSO } from './casos.ts';
+import type { Clase, ConLetrero, EstadoDeCaminos, Linea, Rastro, Sitio, Tema } from './casos.ts';
+import {
+  ALZA,
+  ANILLO,
+  bloque,
+  BUFER,
+  CONTROLADOR,
+  DADO,
+  DE_PAPEL,
+  ENLACE,
+  ENLACE_DE_RED_Z,
+  FIJO,
+  GPU,
+  IOMMU,
+  L3,
+  MEMORIA_Z,
+  NUCLEO,
+  OTRO,
+  PAGINA,
+  pistas,
+  RED,
+  SUELO,
+  TAPA,
+} from './placa.ts';
 
-type Sitio =
-  | 'bufer'
-  | 'controlador-de-memoria'
-  | 'red-del-chip'
-  | 'cache-compartida'
-  | 'caches-propias'
-  | 'nucleo'
-  | 'bufer-de-escritura'
-  | 'iommu'
-  | 'delante-de-la-iommu'
-  | 'enlace'
-  | 'dma-de-red'
-  | 'memoria-de-gpu'
-  | 'calculo-de-gpu'
-  | 'conexion-entre-zocalos'
-  | 'otro-procesador'
-  | 'memoria-lejana'
-  | 'pagina-ajena';
-
-export interface EstadoDeCaminos {
-  /** Dónde está la línea de 64 bytes que se sigue. */
-  readonly linea: Sitio | null;
-  /** Si el búfer de la memoria tiene ya los datos. */
-  readonly lleno: boolean;
-  /** A dónde lleva la ficha que usa la tarjeta de red. */
-  readonly ficha: 'libre' | 'al-bufer' | 'terminada' | 'a-otra-pagina';
-  /** Si el procesador acaba de escribir en los registros de la tarjeta. */
-  readonly timbre: boolean;
-  /** Si el aviso ha llegado al núcleo. */
-  readonly aviso: boolean;
-  /** Si la gráfica tiene su copia. */
-  readonly copiado: boolean;
-}
-
-export const REPOSO: EstadoDeCaminos = {
-  linea: null,
-  lleno: true,
-  ficha: 'libre',
-  timbre: false,
-  aviso: false,
-  copiado: false,
-};
-const RECIBIR: EstadoDeCaminos = { ...REPOSO, lleno: false, ficha: 'al-bufer' };
-const EQUIVOCADA: EstadoDeCaminos = { ...REPOSO, lleno: false, ficha: 'a-otra-pagina' };
-
-/** Cómo está todo en cada paso de cada recorrido de la lámina. */
-export const PASOS = {
-  'copiar-con-el-nucleo': [
-    { ...REPOSO, linea: 'bufer' },
-    { ...REPOSO, linea: 'controlador-de-memoria' },
-    { ...REPOSO, linea: 'caches-propias' },
-    { ...REPOSO, linea: 'cache-compartida' },
-    { ...REPOSO, linea: 'bufer-de-escritura' },
-  ],
-  'recibir-un-paquete': [
-    { ...RECIBIR, ficha: 'libre' },
-    RECIBIR,
-    { ...RECIBIR, timbre: true },
-    { ...RECIBIR, linea: 'dma-de-red' },
-    { ...RECIBIR, linea: 'iommu' },
-    { ...RECIBIR, linea: 'bufer', lleno: true },
-    { ...RECIBIR, lleno: true, ficha: 'terminada', aviso: true },
-    { ...RECIBIR, linea: 'nucleo', lleno: true, ficha: 'terminada' },
-  ],
-  'llevar-a-la-gpu': [
-    { ...REPOSO, linea: 'bufer' },
-    { ...REPOSO, linea: 'nucleo' },
-    { ...REPOSO, linea: 'bufer' },
-    { ...REPOSO, linea: 'enlace' },
-    { ...REPOSO, linea: 'memoria-de-gpu', copiado: true },
-    { ...REPOSO, linea: 'calculo-de-gpu', copiado: true },
-  ],
-  'leer-lejos': [
-    { ...REPOSO, linea: 'nucleo' },
-    { ...REPOSO, linea: 'red-del-chip' },
-    { ...REPOSO, linea: 'conexion-entre-zocalos' },
-    { ...REPOSO, linea: 'otro-procesador' },
-    { ...REPOSO, linea: 'memoria-lejana' },
-    { ...REPOSO, linea: 'nucleo' },
-  ],
-  'direccion-equivocada': [
-    EQUIVOCADA,
-    { ...EQUIVOCADA, linea: 'dma-de-red' },
-    { ...EQUIVOCADA, linea: 'delante-de-la-iommu' },
-    { ...EQUIVOCADA, linea: 'pagina-ajena' },
-  ],
-} as const satisfies Readonly<Record<string, readonly EstadoDeCaminos[]>>;
+export { REPOSO };
 
 /** Cada paso de los recorridos de la lámina, contado desde 0. */
 export const estadoDelPaso = ((recorrido, paso) =>
@@ -105,368 +42,271 @@ export const estadoDelPaso = ((recorrido, paso) =>
     paso,
   )) satisfies EstadoDelPaso<EstadoDeCaminos>;
 
-type Extra = Partial<
-  Pick<Solido, 'tono' | 'luz' | 'aparte' | 'turno' | 'impresos' | 'canto' | 'copias' | 'giro'>
->;
+/* ---- Dentro del procesador ---- */
 
-const caja = (
-  id: string,
-  pieza: string | null,
-  en: V3,
-  mide: V3,
-  material: Material,
-  mas: Extra = {},
-): Solido => ({ id, ...(pieza === null ? {} : { pieza }), forma: 'caja', en, mide, material, ...mas });
+const HUECOS = 8;
+const PASO_DE_HUECO = 1.2;
+/** El hueco de escritura del que se habla. Los demás están vacíos. */
+const EL_HUECO = 3;
+const HUECOS_Z = NUCLEO.z - 2.45;
+const LINEA = 64;
 
-const letra = (
-  texto: string,
-  z: number,
-  cuerpo: number,
-  tinta: 'tinta' | 'claro' = 'claro',
-  x = 0,
-): Extra => ({ impresos: [{ texto, en: [x, z], cuerpo, tinta }] });
-
-/* ---- El procesador ---- */
-
-const CHIP = 0.8;
-/** Cara de arriba del silicio: encima va todo lo que hay dentro del procesador. */
-const DADO = 1.5;
-const NUCLEOS_X = [-14, -9, -4, 1] as const;
-const NUCLEO = { x: NUCLEOS_X[3], z: -9.6 } as const;
-const L3 = { x: -6.5, z: -2.6 } as const;
-const IOMMU = { x: 5.6, z: -1 } as const;
-
-/** Lo de dentro del procesador se levanta por capas: primero los núcleos, y al final el silicio. */
-const ALZA = {
-  nucleos: { aparte: [0, 9, 0], turno: 0 },
-  l3: { aparte: [0, 6.5, 0], turno: 0.15 },
-  red: { aparte: [0, 4, 0], turno: 0.3 },
-  borde: { aparte: [0, 6.5, 0], turno: 0.15 },
-  dado: { aparte: [0, 2, 0], turno: 0.45 },
-} as const satisfies Readonly<Record<string, Extra>>;
-
-const PROCESADOR: readonly Solido[] = [
-  caja('procesador', 'procesador', [-4, 0, -3], [30, CHIP, 24], 'laca', {
-    tono: 0.25,
-    ...letra('procesador', 10.9, 1.5),
-  }),
-  caja('procesador/silicio', 'procesador', [-4, CHIP, -3], [26, DADO - CHIP, 20], 'silicio', {
-    tono: -0.45,
-    ...ALZA.dado,
-  }),
-  ...NUCLEOS_X.slice(0, 3).flatMap((x, i): Solido[] => [
-    caja(`otro-nucleo-${String(i)}`, 'procesador', [x, DADO, NUCLEO.z], [4.4, 0.5, 5.6], 'silicio', {
-      tono: 0.05,
-      ...ALZA.nucleos,
-    }),
-    caja(
-      `otro-nucleo-${String(i)}/caches`,
-      'procesador',
-      [x, DADO + 0.5, NUCLEO.z + 1.7],
-      [3.6, 0.3, 1.7],
-      'silicio',
-      {
-        tono: 0.35,
-        ...ALZA.nucleos,
-      },
-    ),
-  ]),
-  caja('nucleo', 'nucleo', [NUCLEO.x, DADO, NUCLEO.z], [4.4, 0.5, 5.6], 'silicio', {
-    tono: 0.3,
-    ...ALZA.nucleos,
-  }),
-  caja('nucleo/unidades', 'nucleo', [NUCLEO.x, DADO + 0.5, NUCLEO.z - 0.35], [3.6, 0.5, 1.6], 'silicio', {
-    tono: 0.1,
-    ...ALZA.nucleos,
-  }),
-  caja(
-    'caches-propias/l2',
-    'caches-propias',
-    [NUCLEO.x + 0.7, DADO + 0.5, NUCLEO.z + 1.7],
-    [2.2, 0.7, 1.7],
-    'silicio',
-    {
-      tono: 0.55,
-      ...letra('L2', 0, 0.9, 'tinta'),
-      aparte: [0, 11.5, 0],
-      turno: 0,
-    },
-  ),
-  caja(
-    'caches-propias/l1',
-    'caches-propias',
-    [NUCLEO.x - 1.2, DADO + 0.5, NUCLEO.z + 1.7],
-    [1.2, 0.7, 1.7],
-    'silicio',
-    {
-      tono: 0.7,
-      ...letra('L1', 0, 0.75, 'tinta'),
-      aparte: [0, 11.5, 0],
-      turno: 0,
-    },
-  ),
-  caja(
-    'bufer-de-escritura',
-    'bufer-de-escritura',
-    [NUCLEO.x - 1.54, DADO + 0.5, NUCLEO.z - 2],
-    [0.32, 0.6, 1.1],
-    'silicio',
-    {
-      tono: 0.6,
-      copias: { cuantas: [8, 1, 1], paso: [0.44, 1, 1] },
-      aparte: [0, 11.5, 0],
-      turno: 0,
-    },
-  ),
-  caja('cache-compartida', 'cache-compartida', [L3.x - 6.75, DADO, L3.z], [4.2, 0.8, 4], 'silicio', {
-    tono: 0.45,
-    copias: { cuantas: [4, 1, 1], paso: [4.5, 1, 1] },
-    ...ALZA.l3,
-  }),
-  // El anillo pasa por debajo de los núcleos y por encima de la L3, y une los dos lados.
-  ...(
-    [
-      ['arriba', [L3.x, DADO, -5.7], [20.6, 0.35, 0.8]],
-      ['abajo', [L3.x, DADO, 0.5], [20.6, 0.35, 0.8]],
-      ['izquierda', [L3.x - 9.9, DADO, -2.6], [0.8, 0.35, 5.4]],
-      ['derecha', [L3.x + 9.9, DADO, -2.6], [0.8, 0.35, 5.4]],
-    ] as const
-  ).map(([lado, en, mide]) => caja(`red-del-chip/${lado}`, 'red-del-chip', en, mide, 'cobre', ALZA.red)),
-  caja('controlador-de-memoria', 'controlador-de-memoria', [-8, DADO, 3.6], [15, 0.7, 3.4], 'silicio', {
-    tono: 0.25,
-    ...letra('controlador de memoria', 0, 1.1, 'tinta'),
-    ...ALZA.borde,
-  }),
-  // Un arco: lo que viene de los dispositivos tiene que pasar por debajo.
-  ...[-1, 1].map((lado) =>
-    caja(
-      `iommu/poste-${lado < 0 ? 'detras' : 'delante'}`,
-      'iommu',
-      [IOMMU.x, DADO, IOMMU.z + lado * 3.4],
-      [1, 2.2, 1],
-      'silicio',
-      {
-        tono: 0.6,
-        ...ALZA.borde,
-      },
-    ),
-  ),
-  caja('iommu/dintel', 'iommu', [IOMMU.x, DADO + 2.2, IOMMU.z], [1, 0.7, 7.8], 'silicio', {
-    tono: 0.6,
-    ...ALZA.borde,
-  }),
-  caja('salida-pcie', 'salida-pcie', [7.7, DADO, -1], [1.8, 0.7, 14], 'silicio', {
-    tono: 0.1,
-    ...ALZA.borde,
-  }),
-];
-
-/* ---- La memoria y lo que hay escrito en ella ---- */
-
-const MEMORIA_Z = 17;
-const TAPA = 1.1;
-
-function modulo(
-  id: string,
-  pieza: string,
-  [x, z]: readonly [number, number],
-  chips: number,
-): readonly Solido[] {
-  const ancho = chips * 4.2 + 1;
-  const primero = x - ((chips - 1) * 4.2) / 2;
+/** Los ocho huecos y, mientras se usa uno, sus 64 bytes en fila detrás del chip, de ocho en ocho. */
+function huecos(bytes: number): readonly Solido[] {
+  const lleno = Math.round((bytes / LINEA) * 255);
   return [
-    caja(id, pieza, [x, 0, z], [ancho, 0.3, 8], 'laca', { tono: 0.35, canto: 0.05 }),
-    caja(`${id}/contactos`, pieza, [x - ancho / 2 + 0.8, 0.3, z - 3.4], [0.5, 0.05, 1], 'oro', {
-      canto: 0.01,
-      copias: { cuantas: [Math.floor((ancho - 1) / 0.8), 1, 1], paso: [0.8, 1, 1] },
-    }),
-    caja(`${id}/chips`, pieza, [primero, 0.3, z + 0.6], [3.4, 0.7, 5], 'resina', {
-      copias: { cuantas: [chips, 1, 1], paso: [4.2, 1, 1] },
-    }),
+    {
+      id: 'bufer-de-escritura',
+      pieza: 'bufer-de-escritura',
+      forma: 'vaso',
+      en: [NUCLEO.x - ((HUECOS - 1) / 2) * PASO_DE_HUECO, SUELO, HUECOS_Z],
+      mide: [1, 1.1, 1.7],
+      pared: 0.12,
+      material: 'silicio',
+      tono: 0.6,
+      copias: {
+        cuantas: [HUECOS, 1, 1],
+        paso: [PASO_DE_HUECO, 1, 1],
+        luces: Uint8Array.from({ length: HUECOS }, (_, i) => (i === EL_HUECO ? lleno : 0)),
+        edicion: lleno,
+      },
+      ...ALZA.dentro,
+    },
+    ...(bytes === 0
+      ? []
+      : celdas('bufer-de-escritura/bytes', 'bufer-de-escritura', {
+          celdas: Array.from({ length: 8 }, (_, i) =>
+            i * 8 < bytes ? { material: 'dato', luz: 0.9 } : { material: 'papel' },
+          ),
+          centro: [8, 0, -16.4],
+          mide: [1.2, 0.5, 1.4],
+        })),
   ];
 }
 
-const LINEAS = 8;
-const BUFER = { x: -13, z: MEMORIA_Z + 0.6 } as const;
-const ANILLO = { x: 5.4, z: MEMORIA_Z + 0.6, radio: 2.5 } as const;
-const PAGINA_AJENA: V3 = [-3.2, TAPA + 1.8, MEMORIA_Z + 0.6];
-const DE_PAPEL = { aparte: [0, 5, 0], turno: 0.5 } as const satisfies Extra;
+const unidades = (trabaja: boolean): Solido =>
+  bloque('nucleo/unidades', 'nucleo', [NUCLEO.x, SUELO, NUCLEO.z - 0.35], [9, 0.5, 1.5], 'silicio', {
+    tono: 0.1,
+    luz: trabaja ? 0.4 : 0,
+    ...ALZA.nucleos,
+  });
 
-const MEMORIA: readonly Solido[] = [
-  ...modulo('memoria', 'memoria', [-5, MEMORIA_Z], 8),
-  caja('memoria/hilos', 'memoria', [-14.8, 0, 11.2], [0.3, 0.12, 3.6], 'cobre', {
-    canto: 0.02,
-    copias: { cuantas: [18, 1, 1], paso: [0.8, 1, 1] },
-  }),
-  caja('pagina-ajena', 'memoria', [PAGINA_AJENA[0], TAPA, PAGINA_AJENA[2]], [3.6, 0.2, 3.6], 'papel', {
-    tono: -0.3,
-    ...letra('ya no es tuyo', 0, 0.5, 'tinta'),
-    ...DE_PAPEL,
-  }),
-  caja('bufer/bandeja', 'bufer', [BUFER.x, TAPA, BUFER.z], [14.4, 0.2, 3.6], 'carton', DE_PAPEL),
-  caja('anillo/plato', 'anillo', [ANILLO.x, TAPA, ANILLO.z], [7, 0.2, 7], 'carton', DE_PAPEL),
-];
+const TABLA = { x: 15.5, z: 1.2 } as const;
+/** Lo que se lee en la tabla: a qué página de la memoria va cada página de las que nombran los dispositivos. */
+const FILAS: Readonly<Record<EstadoDeCaminos['tabla'], readonly string[]>> = {
+  entera: ['7→49', '8→12'],
+  'sin-la-7': ['8→12'],
+  guardada: [],
+  'nadie-la-mira': [],
+};
 
-const LLENAS = new Uint8Array(LINEAS).fill(230);
-const VACIAS = new Uint8Array(LINEAS);
+/** El arco por el que pasa lo que viene de los dispositivos, y su tabla. Si nadie la mira, el arco está levantado. */
+function iommu(tabla: EstadoDeCaminos['tabla']): readonly Solido[] {
+  const renglones = FILAS[tabla];
+  const dintel = DADO + (tabla === 'nadie-la-mira' ? 5 : 2.4);
+  return [
+    bloque('iommu/dintel', 'iommu', [IOMMU.x, dintel, IOMMU.z], [1, 0.7, 7.8], 'silicio', {
+      tono: 0.6,
+      ...ALZA.borde,
+    }),
+    ...(renglones.length === 0
+      ? []
+      : [
+          {
+            id: 'iommu/hilo',
+            pieza: 'iommu',
+            forma: 'hilo',
+            en: [IOMMU.x + 0.5, dintel + 0.4, IOMMU.z + 1.4],
+            hasta: [TABLA.x - 4, 0.6, TABLA.z],
+            radio: 0.09,
+            arco: 1.6,
+            material: 'cobre',
+            ...ALZA.borde,
+          } as const,
+          ...cartela('iommu/tabla', 'iommu', [TABLA.x, 0, TABLA.z], { renglones, cuerpo: 2.2 }),
+        ]),
+  ];
+}
 
-const bufer = (lleno: boolean): Solido =>
-  caja('bufer/lineas', 'bufer', [BUFER.x - 6.125, TAPA + 0.2, BUFER.z], [1.5, 0.5, 2.8], 'papel', {
-    copias: {
-      cuantas: [LINEAS, 1, 1],
-      paso: [1.75, 1, 1],
-      luces: lleno ? LLENAS : VACIAS,
-      edicion: lleno ? 1 : 0,
-    },
+/* ---- Lo que hay en la memoria ---- */
+
+/** Cómo se ve una línea del búfer, según lo que tenga. */
+const COMO_ESTA = {
+  '-': { alto: 0.12, luz: 0, tono: 0.2 },
+  v: { alto: 0.45, luz: 0, tono: -0.5 },
+  n: { alto: 0.85, luz: 0.9, tono: 0 },
+} as const;
+
+const esConocida = <T extends object>(tabla: T, letraDe: string): letraDe is Extract<keyof T, string> =>
+  Object.hasOwn(tabla, letraDe);
+
+const bufer = (lineas: string): readonly Solido[] =>
+  Array.from(lineas).map((cual, i): Solido => {
+    if (!esConocida(COMO_ESTA, cual)) throw new RangeError(`No hay líneas de la clase «${cual}»`);
+    const { alto, luz, tono } = COMO_ESTA[cual];
+    return bloque(
+      `bufer/linea-${String(i)}`,
+      'bufer',
+      [BUFER.x + (i - 3.5) * 1.75, TAPA + 0.2, BUFER.z],
+      [1.5, alto, 2.8],
+      cual === 'n' ? 'dato' : 'papel',
+      { luz, tono, ...DE_PAPEL },
+    );
+  });
+
+const pagina = ({ pagina: pone, pisada }: EstadoDeCaminos): Solido =>
+  bloque('pagina', 'memoria', [PAGINA.x, TAPA, PAGINA.z], [7.2, 0.2, 4.2], pisada ? 'dato' : 'papel', {
+    tono: pisada ? 0 : -0.15,
+    luz: pisada ? 0.7 : 0,
+    impresos: [letra(pone, 1, [0, 1.35], { letra: 'interfaz' })],
     ...DE_PAPEL,
   });
 
-/** Las fichas, en círculo. La primera es la que está usando la tarjeta. */
-function anillo(ficha: EstadoDeCaminos['ficha']): readonly Solido[] {
-  const enUso = ficha !== 'libre';
-  const destino: V3 =
-    ficha === 'a-otra-pagina'
-      ? [PAGINA_AJENA[0], TAPA + 0.3, PAGINA_AJENA[2] - 1]
-      : [BUFER.x + 6.125, TAPA + 0.7, BUFER.z - 0.8];
+const FICHA = {
+  '-': { alto: 0.12, luz: 0, tono: -0.5 },
+  l: { alto: 0.8, luz: 0, tono: 0.5 },
+  u: { alto: 0.4, luz: 0.9, tono: 0 },
+} as const;
+
+/** Las fichas, en círculo. La primera es de la que se habla cuando hay un hilo. */
+function anillo({ fichas, ficha }: EstadoDeCaminos): readonly Solido[] {
+  const hasta: V3 =
+    ficha === 'pagina'
+      ? [PAGINA.x + 3.4, TAPA + 0.3, PAGINA.z + 0.2]
+      : [BUFER.x + 6.125, TAPA + 0.4, BUFER.z - 0.8];
   return [
-    ...Array.from({ length: LINEAS }, (_, i): Solido => {
-      const grados = 180 + (i * 360) / LINEAS;
+    ...Array.from(fichas).map((cual, i): Solido => {
+      if (!esConocida(FICHA, cual)) throw new RangeError(`No hay fichas de la clase «${cual}»`);
+      const { alto, luz, tono } = FICHA[cual];
+      const grados = 180 + (i * 360) / fichas.length;
       const angulo = (grados * Math.PI) / 180;
-      return caja(
+      return bloque(
         `anillo/ficha-${String(i)}`,
         'anillo',
         [ANILLO.x + Math.cos(angulo) * ANILLO.radio, TAPA + 0.2, ANILLO.z + Math.sin(angulo) * ANILLO.radio],
-        [1.5, i === 0 && enUso ? 0.8 : 0.3, 1.1],
-        'papel',
-        {
-          giro: [0, -grados, 0],
-          tono: i === 0 && enUso ? 0.6 : 0,
-          ...(i === 0 ? { luz: ficha === 'terminada' ? 1 : 0 } : {}),
-          ...DE_PAPEL,
-        },
+        [1.5, alto, 1.2],
+        cual === 'u' ? 'dato' : 'papel',
+        { giro: [0, -grados, 0], tono, luz, ...DE_PAPEL },
       );
     }),
-    ...(enUso
-      ? [
+    ...(ficha === null
+      ? []
+      : [
           {
             id: 'anillo/hilo',
             pieza: 'anillo',
             forma: 'hilo',
-            en: [ANILLO.x - ANILLO.radio, TAPA + 1, ANILLO.z],
-            hasta: destino,
-            radio: 0.1,
-            arco: 2.4,
-            material: 'papel',
-            tono: 0.4,
+            en: [ANILLO.x - ANILLO.radio, TAPA + 0.9, ANILLO.z],
+            hasta,
+            radio: 0.12,
+            arco: ficha === 'pagina' ? 1.1 : 2.6,
+            material: 'cobre',
             ...DE_PAPEL,
           } as const,
-        ]
-      : []),
+        ]),
   ];
 }
 
 /* ---- Los enlaces y las tarjetas ---- */
 
-const enlace = (id: string, z: number, carriles: number, hasta: number): readonly Solido[] => {
-  const largo = hasta - 11;
-  const paso = 0.9;
-  return [
-    caja(`enlace/${id}`, 'enlace', [11 + largo / 2, 0, z], [largo, 0.12, carriles * paso + 0.5], 'laca', {
-      tono: 0.45,
+const CARRILES = 8;
+
+/**
+ * Los carriles de un enlace. De cada uno, un par de cables va y el otro vuelve. El de delante es el que se explica, y va
+ * aparte de los demás.
+ */
+function carriles(id: string, z: number, cuantos: number, llevan: number, suya: string): readonly Solido[] {
+  const largo = ENLACE.hasta - ENLACE.desde;
+  const delante = z + ((cuantos - 1) * ENLACE.paso) / 2;
+  return (['ida', 'vuelta'] as const).flatMap((sentido, i) => {
+    const x = (ENLACE.desde + ENLACE.hasta) / 2;
+    const corre = (i - 0.5) * 0.36;
+    const comun = {
+      tono: i === 0 ? 0.2 : -0.2,
       canto: 0.02,
-      aparte: [0, 1.6, 0],
-      turno: 0.7,
-    }),
-    // De cada carril, un par va y el otro vuelve.
-    ...(['ida', 'vuelta'] as const).map((sentido, i) =>
-      caja(
-        `carril/${id}/${sentido}`,
-        'carril',
-        [11 + largo / 2, 0.12, z - ((carriles - 1) * paso) / 2 + (i - 0.5) * 0.36],
-        [largo, 0.12, 0.2],
-        'cobre',
-        {
-          tono: i === 0 ? 0.2 : -0.2,
-          canto: 0.02,
-          copias: { cuantas: [1, 1, carriles], paso: [1, 1, paso] },
-          aparte: [0, 3.4, 0],
-          turno: 0.6,
-        },
-      ),
-    ),
-  ];
-};
+      aparte: [0, 2.4, 0],
+      turno: 0.6,
+    } as const;
+    const cable: V3 = [largo, 0.12, 0.2];
+    const cuantosDetras = cuantos - 1;
+    const encendidos = i === 0 ? llevan : 0;
+    return [
+      bloque(`${suya}/${id}/${sentido}`, suya, [x, 0.12, delante + corre], cable, 'cobre', {
+        ...comun,
+        luz: encendidos > 0 ? 1 : 0,
+      }),
+      ...(cuantosDetras === 0
+        ? []
+        : [
+            bloque(
+              `enlace/${id}/${sentido}`,
+              'enlace',
+              [x, 0.12, delante - cuantosDetras * ENLACE.paso + corre],
+              cable,
+              'cobre',
+              {
+                ...comun,
+                copias: {
+                  cuantas: [1, 1, cuantosDetras],
+                  paso: [1, 1, ENLACE.paso],
+                  luces: Uint8Array.from({ length: cuantosDetras }, (_, k) =>
+                    k >= cuantos - encendidos ? 255 : 0,
+                  ),
+                  edicion: encendidos,
+                },
+              },
+            ),
+          ]),
+    ];
+  });
+}
 
-const RED = { x: 30, z: 11 } as const;
-const GPU = { x: 36, z: -7.5 } as const;
-
-/** Ocho carriles hasta la gráfica y uno hasta la red, como en el ordenador del libro. */
-const ENLACES: readonly Solido[] = [...enlace('gpu', GPU.z, 8, 20), ...enlace('red', 6.8, 1, 20)];
-
-const TARJETA_DE_RED: readonly Solido[] = [
-  caja('tarjeta-de-red', 'tarjeta-de-red', [RED.x, 0, RED.z], [20, 0.3, 11], 'laca', {
-    tono: 0.15,
-    ...letra('red', 4.4, 1.5, 'claro', 6),
-  }),
-  caja('tarjeta-de-red/chip', 'tarjeta-de-red', [RED.x + 1.6, 0.3, RED.z - 0.6], [5, 0.8, 5], 'resina', {
-    aparte: [0, 4, 0],
-    turno: 0.4,
-  }),
-  caja('tarjeta-de-red/boca', 'tarjeta-de-red', [RED.x + 8, 0.3, RED.z - 0.6], [4, 2.6, 4], 'aluminio'),
-  caja('dma-de-red', 'dma-de-red', [RED.x - 5.6, 0.3, RED.z - 2.4], [4.4, 0.9, 3.6], 'silicio', {
+const dmaDeRed = (trabaja: boolean): Solido =>
+  bloque('dma-de-red', 'dma-de-red', [RED.x - 5.8, 0.3, RED.z - 2.4], [7, 0.9, 5], 'silicio', {
     tono: 0.2,
-    ...letra('DMA', 0, 1.2, 'tinta'),
-    aparte: [0, 5, 0],
+    luz: trabaja ? 0.45 : 0,
+    impresos: [{ texto: 'DMA', en: [-1.3, 1.4], cuerpo: 1.7, tinta: 'tinta' }],
+    aparte: [0, 3.5, 0],
     turno: 0.2,
-  }),
-];
+  });
 
 const registros = (timbre: boolean): Solido =>
-  caja('registros-de-red', 'registros-de-red', [RED.x - 7.1, 0.3, RED.z + 2.6], [0.8, 0.8, 1.8], 'silicio', {
+  bloque('registros-de-red', 'registros-de-red', [RED.x - 7.6, 0.3, RED.z + 3], [1.1, 0.8, 2], 'silicio', {
     tono: 0.45,
-    luz: timbre ? 1 : 0,
-    copias: { cuantas: [4, 1, 1], paso: [1, 1, 1] },
+    copias: {
+      cuantas: [4, 1, 1],
+      paso: [1.4, 1, 1],
+      luces: Uint8Array.from([0, 0, 0, timbre ? 255 : 0]),
+      edicion: timbre ? 1 : 0,
+    },
     aparte: [0, 4, 0],
     turno: 0.3,
   });
 
-const aviso = (enElNucleo: boolean): Solido =>
-  caja(
+const aviso = (enElNucleo: boolean): Solido => ({
+  ...tarjeta(
     'aviso',
     'aviso',
-    enElNucleo ? [NUCLEO.x, DADO + 3, NUCLEO.z + 1] : [RED.x + 0.8, 0.3, RED.z + 3.6],
-    [2.6, 0.2, 1.6],
-    'papel',
-    {
-      giro: [enElNucleo ? 90 : 0, 0, 0],
-      luz: enElNucleo ? 1 : 0,
-      tono: 0.5,
-      ...letra('ya está', 0, 0.6, 'tinta'),
-      ...(enElNucleo ? { aparte: [0, 9, 0], turno: 0 } : { aparte: [0, 5, 0], turno: 0.3 }),
-    },
-  );
+    enElNucleo ? [NUCLEO.x, SUELO + 2.4, NUCLEO.z + 0.9] : [RED.x + 0.1, 0.3, RED.z + 3.6],
+    { renglones: ['ya está'], cuerpo: enElNucleo ? 1.1 : 1, grosor: 0.2, letra: 'interfaz' },
+    enElNucleo ? { ...ALZA.nucleos } : { aparte: [0, 5, 0], turno: 0.3 },
+  ),
+  giro: [enElNucleo ? 70 : 0, 0, 0],
+  material: enElNucleo ? 'dato' : 'papel',
+  luz: enElNucleo ? 1 : 0,
+});
 
-const TARJETA_GRAFICA: readonly Solido[] = [
-  caja('gpu', 'gpu', [GPU.x, 0, GPU.z], [32, 0.3, 17], 'laca', {
-    tono: -0.1,
-    ...letra('tarjeta gráfica', 7.2, 1.5, 'claro', -9.5),
-  }),
-  caja('gpu/soporte', 'gpu', [GPU.x + 15.4, 0.3, GPU.z], [0.5, 2.6, 15], 'aluminio'),
-  caja('dma-de-gpu', 'dma-de-gpu', [GPU.x - 12.4, 0.3, GPU.z], [4.4, 0.9, 5.4], 'silicio', {
+const motorDeCopia = (trabaja: boolean): Solido =>
+  bloque('dma-de-gpu', 'dma-de-gpu', [GPU.x - 12.2, 0.3, GPU.z], [6, 0.9, 7], 'silicio', {
     tono: 0.2,
-    ...letra('copia', 0, 1.2, 'tinta'),
+    luz: trabaja ? 0.45 : 0,
+    impresos: [{ texto: 'copia', en: [0, 2.3], cuerpo: 1.6, tinta: 'tinta' }],
     aparte: [0, 5, 0],
     turno: 0.2,
-  }),
-  caja('calculo-de-gpu', 'calculo-de-gpu', [GPU.x + 1.5, 0.3, GPU.z], [9, 0.6, 7], 'silicio', {
-    tono: -0.4,
-    aparte: [0, 5, 0],
-    turno: 0.3,
-  }),
-];
+  });
 
-const unidades = (trabajan: boolean): Solido =>
-  caja(
+const unidadesDeLaGpu = (trabajan: boolean): Solido =>
+  bloque(
     'calculo-de-gpu/unidades',
     'calculo-de-gpu',
     [GPU.x - 2.24, 0.9, GPU.z - 2.73],
@@ -482,16 +322,16 @@ const unidades = (trabajan: boolean): Solido =>
     },
   );
 
-const memoriaDeGpu = (copiado: boolean): readonly Solido[] =>
-  [-1, 1].map((lado) =>
-    caja(
-      `memoria-de-gpu/${lado < 0 ? 'detras' : 'delante'}`,
+const memoriaDeGpu = (conDatos: boolean): readonly Solido[] =>
+  (['detras', 'delante'] as const).map((lado, i) =>
+    bloque(
+      `memoria-de-gpu/${lado}`,
       'memoria-de-gpu',
-      [GPU.x - 2.7, 0.3, GPU.z + lado * 5.2],
+      [GPU.x - 2.7, 0.3, GPU.z + (i * 2 - 1) * 5.2],
       [3.4, 0.7, 2.4],
       'resina',
       {
-        luz: copiado && lado > 0 ? 0.8 : 0,
+        luz: conDatos && i === 1 ? 0.8 : 0,
         copias: { cuantas: [3, 1, 1], paso: [4.2, 1, 1] },
         aparte: [0, 3, 0],
         turno: 0.4,
@@ -499,132 +339,281 @@ const memoriaDeGpu = (copiado: boolean): readonly Solido[] =>
     ),
   );
 
-/* ---- El otro zócalo ---- */
+/* ---- Lo que viaja y lo que se lee ---- */
 
-const OTRO = { x: -39, z: -3 } as const;
+interface Parada {
+  /** Por dónde pasa el rastro. */
+  readonly en: V3;
+  readonly pieza: string;
+  /** Dónde se deja el letrero, si justo ahí taparía algo o lo taparían. */
+  readonly letrero?: V3;
+  /** Hasta dónde llega el letrero por la derecha. Si es más largo, se corre a la izquierda. */
+  readonly tope?: number;
+}
 
-const OTRO_ZOCALO: readonly Solido[] = [
-  caja('conexion-entre-zocalos/base', 'conexion-entre-zocalos', [-25.5, 0, -3], [13, 0.12, 6.4], 'laca', {
-    tono: 0.45,
-    canto: 0.02,
-    aparte: [0, 1.6, 0],
-    turno: 0.7,
-  }),
-  caja('conexion-entre-zocalos', 'conexion-entre-zocalos', [-25.5, 0.12, -5.5], [13, 0.14, 0.4], 'cobre', {
-    canto: 0.02,
-    copias: { cuantas: [1, 1, 7], paso: [1, 1, 0.83] },
-    aparte: [0, 3.4, 0],
-    turno: 0.6,
-  }),
-  caja('otro-procesador', 'otro-procesador', [OTRO.x, 0, OTRO.z], [14, CHIP, 16], 'laca', {
-    tono: 0.25,
-    ...letra('otro procesador', 6.9, 1.2),
-  }),
-  caja(
-    'otro-procesador/silicio',
-    'otro-procesador',
-    [OTRO.x, CHIP, OTRO.z - 0.4],
-    [11, DADO - CHIP, 11.6],
-    'silicio',
-    {
-      tono: -0.45,
-      aparte: [0, 2, 0],
-      turno: 0.45,
-    },
-  ),
-  caja(
-    'otro-procesador/nucleos',
-    'otro-procesador',
-    [OTRO.x - 3.9, DADO, OTRO.z - 3.9],
-    [2.2, 0.5, 3.2],
-    'silicio',
-    {
-      tono: 0.05,
-      copias: { cuantas: [4, 1, 1], paso: [2.6, 1, 1] },
-      aparte: [0, 6, 0],
-      turno: 0,
-    },
-  ),
-  caja('otro-procesador/l3', 'otro-procesador', [OTRO.x, DADO, OTRO.z], [10, 0.8, 2.8], 'silicio', {
-    tono: 0.45,
-    aparte: [0, 5, 0],
-    turno: 0.15,
-  }),
-  caja(
-    'otro-procesador/controlador',
-    'otro-procesador',
-    [OTRO.x, DADO, OTRO.z + 3.2],
-    [10, 0.7, 2.2],
-    'silicio',
-    {
-      tono: 0.25,
-      aparte: [0, 5, 0],
-      turno: 0.15,
-    },
-  ),
-  caja('memoria-lejana/hilos', 'memoria-lejana', [OTRO.x - 5.2, 0, 9], [0.3, 0.12, 7.6], 'cobre', {
-    canto: 0.02,
-    copias: { cuantas: [14, 1, 1], paso: [0.8, 1, 1] },
-  }),
-  ...modulo('memoria-lejana', 'memoria-lejana', [OTRO.x, MEMORIA_Z], 3),
-];
-
-/* ---- Lo que viaja ---- */
-
-/** Encima de cada pieza, donde se deja la línea al pasar por ella. */
-const SITIOS: Readonly<Record<Sitio, V3>> = {
-  bufer: [BUFER.x + 2.6, TAPA + 1.4, BUFER.z],
-  'controlador-de-memoria': [-8, DADO + 1.4, 3.6],
-  'red-del-chip': [L3.x - 9.9, DADO + 1, -3],
-  'cache-compartida': [L3.x + 2.25, DADO + 1.4, L3.z],
-  'caches-propias': [NUCLEO.x, DADO + 1.8, NUCLEO.z + 1.7],
-  nucleo: [NUCLEO.x, DADO + 1.6, NUCLEO.z - 0.4],
-  'bufer-de-escritura': [NUCLEO.x, DADO + 1.7, NUCLEO.z - 2],
-  iommu: [IOMMU.x, DADO + 0.7, IOMMU.z],
-  'delante-de-la-iommu': [IOMMU.x + 1.9, DADO + 1.1, IOMMU.z],
-  enlace: [15.4, 0.9, GPU.z],
-  'dma-de-red': [RED.x - 5.6, 1.7, RED.z - 2.4],
-  'memoria-de-gpu': [GPU.x - 2.7, 1.5, GPU.z + 5.2],
-  'calculo-de-gpu': [GPU.x + 1.5, 1.7, GPU.z],
-  'conexion-entre-zocalos': [-25.5, 0.9, -3],
-  'otro-procesador': [OTRO.x, DADO + 1.3, OTRO.z],
-  'memoria-lejana': [OTRO.x, TAPA + 0.6, MEMORIA_Z + 0.6],
-  'pagina-ajena': [PAGINA_AJENA[0], TAPA + 0.6, PAGINA_AJENA[2]],
+/** Cada sitio, encima de su pieza. */
+const SITIOS: Readonly<Record<Sitio, Parada>> = {
+  nucleo: { en: [NUCLEO.x + 1.6, SUELO + 0.8, NUCLEO.z - 0.35], pieza: 'nucleo' },
+  hueco: {
+    en: [NUCLEO.x + (EL_HUECO - (HUECOS - 1) / 2) * PASO_DE_HUECO, SUELO + 1.3, HUECOS_Z],
+    pieza: 'bufer-de-escritura',
+  },
+  caches: {
+    en: [NUCLEO.x - 3.2, SUELO + 0.9, NUCLEO.z + 2.05],
+    pieza: 'caches-propias',
+    tope: NUCLEO.x - 0.3,
+  },
+  'caches-al-lado': { en: [NUCLEO.x + 4.1, SUELO + 0.9, NUCLEO.z + 2.05], pieza: 'caches-propias' },
+  'otro-nucleo': { en: [-6.8, SUELO + 0.7, -9.9], pieza: 'procesador' },
+  arriba: { en: [L3.x + 4.6, DADO + 0.7, L3.z - 3.1], pieza: 'red-del-chip' },
+  abajo: { en: [CONTROLADOR.x + 5, DADO + 1, L3.z + 3], pieza: 'red-del-chip' },
+  izquierda: { en: [L3.x - 9.9, DADO + 0.7, L3.z], pieza: 'red-del-chip' },
+  derecha: { en: [L3.x + 9.9, DADO + 0.7, L3.z], pieza: 'red-del-chip' },
+  esquina: { en: [L3.x + 9.9, DADO + 0.7, L3.z - 3.1], pieza: 'red-del-chip' },
+  compartida: { en: [L3.x + 2.25, DADO + 1.1, L3.z], pieza: 'cache-compartida' },
+  controlador: {
+    en: [CONTROLADOR.x + 5, DADO + 1, CONTROLADOR.z - 0.4],
+    pieza: 'controlador-de-memoria',
+  },
+  'por-fuera': { en: [IOMMU.x + 2.1, DADO + 1.1, IOMMU.z + 5.6], pieza: 'salida-pcie' },
+  'por-detras': { en: [IOMMU.x + 2.1, DADO + 1.1, IOMMU.z - 5.8], pieza: 'salida-pcie' },
+  iommu: {
+    en: [IOMMU.x, DADO + 1, IOMMU.z - 1.6],
+    pieza: 'iommu',
+    letrero: [IOMMU.x - 4.3, DADO + 1.6, IOMMU.z - 1.2],
+    tope: IOMMU.x - 0.9,
+  },
+  'delante-de-la-iommu': {
+    en: [IOMMU.x + 3, DADO + 1, IOMMU.z - 1.8],
+    pieza: 'iommu',
+    letrero: [IOMMU.x + 7, DADO + 1.6, IOMMU.z - 2.9],
+  },
+  salida: {
+    en: [IOMMU.x + 2.4, DADO + 1.1, IOMMU.z + 3.6],
+    pieza: 'salida-pcie',
+    letrero: [IOMMU.x + 6.2, DADO + 1.3, IOMMU.z + 1],
+  },
+  bufer: { en: [BUFER.x + 2.625, TAPA + 1.2, BUFER.z - 1.2], pieza: 'bufer', tope: BUFER.x + 4 },
+  pagina: { en: [PAGINA.x, TAPA + 0.5, PAGINA.z - 0.9], pieza: 'memoria' },
+  'enlace-de-red': { en: [13.5, 0.6, ENLACE_DE_RED_Z], pieza: 'enlace' },
+  enlace: { en: [15.5, 0.6, GPU.z], pieza: 'enlace' },
+  'orilla-de-red': { en: [RED.x - 9.6, 0.6, RED.z + 1.8], pieza: 'tarjeta-de-red' },
+  registros: { en: [RED.x - 3.4, 1.4, RED.z + 3], pieza: 'registros-de-red' },
+  'dma-de-red': { en: [RED.x - 5.8, 1.5, RED.z - 3.4], pieza: 'dma-de-red' },
+  'tarjeta-de-red': { en: [RED.x + 1.6, 1.5, RED.z - 0.6], pieza: 'tarjeta-de-red' },
+  fuera: { en: [RED.x + 15, 0.3, RED.z + 1.6], pieza: 'tarjeta-de-red' },
+  'dma-de-gpu': { en: [GPU.x - 12.2, 1.5, GPU.z - 0.8], pieza: 'dma-de-gpu' },
+  'memoria-de-gpu': { en: [GPU.x - 2.7, 1.3, GPU.z + 5.2], pieza: 'memoria-de-gpu' },
+  'calculo-de-gpu': { en: [GPU.x + 1.5, 1.6, GPU.z], pieza: 'calculo-de-gpu' },
+  conexion: { en: [-25.5, 0.6, -3], pieza: 'conexion-entre-zocalos' },
+  'otro-procesador': { en: [OTRO.x, DADO + 1.1, OTRO.z], pieza: 'otro-procesador' },
+  'memoria-lejana': { en: [OTRO.x, TAPA + 0.5, MEMORIA_Z + 0.6], pieza: 'memoria-lejana' },
 };
 
-/** De qué pieza es la línea mientras está ahí. */
-const DUENA: Partial<Readonly<Record<Sitio, string>>> = {
-  'delante-de-la-iommu': 'iommu',
-  'pagina-ajena': 'memoria',
-};
+/** Los bytes van encendidos, los que ya no valen van a oscuras, y lo que solo se pide, en blanco. */
+const COMO_VA = {
+  dato: { material: 'dato', luz: 1 },
+  vieja: { material: 'papel', tono: -0.5 },
+  peticion: { material: 'papel' },
+} as const satisfies Readonly<Record<Clase, Pick<Solido, 'material' | 'luz' | 'tono'>>>;
 
-const linea = (sitio: Sitio): Solido =>
-  caja('linea', DUENA[sitio] ?? sitio, SITIOS[sitio], [2.2, 0.6, 1.2], 'dato', {
-    luz: 1,
-    ...letra('64 B', 0, 0.75, 'tinta'),
+type Mas = Pick<Solido, 'material' | 'luz' | 'tono'>;
+
+/** Lo que se echan hacia atrás los carteles que vuelan, en grados. */
+const ECHADO = 30;
+/** El radio del rastro de unos bytes. El de lo que solo se pide es menor. */
+const GRUESO = 0.18;
+
+interface Cartel {
+  readonly en: V3;
+  readonly pone: string;
+  readonly cuerpo: number;
+}
+
+/** Un cartel que vuela por encima, echado hacia quien lee. */
+const volando = (id: string, pieza: string, { en: [x, y, z], pone, cuerpo }: Cartel, como: Mas): Solido =>
+  tarjeta(
+    id,
+    pieza,
+    [x, y + 0.7, z],
+    { renglones: [pone], cuerpo, grosor: 0.4, material: como.material },
+    { ...como, giro: [ECHADO, 0, 0] },
+  );
+
+/** El cartel de una línea. Los que van sobre los núcleos quedan más lejos, y su letra es algo mayor. */
+function cartelDe({ en: sitio, pone }: Pick<Linea, 'en' | 'pone'>): Cartel {
+  const { en, letrero = en, tope = Infinity } = SITIOS[sitio];
+  const [x, y, z] = letrero;
+  const cuerpo = z < 0 ? 1.5 : 1.3;
+  const [ancho] = medidaDe({ renglones: [pone], cuerpo });
+  return { en: [Math.min(x, tope - ancho / 2), y, z], pone, cuerpo };
+}
+
+const viajera = (linea: Linea): Solido =>
+  volando(`linea/${linea.id}`, linea.pieza ?? SITIOS[linea.en].pieza, cartelDe(linea), COMO_VA[linea.clase]);
+
+/**
+ * De un sitio hacia otro, lo que falta para salir de debajo del cartel que tenga encima el primero, de 0 a 1. El rastro
+ * empieza y acaba en el borde de los carteles, y así no cruza ninguna letra.
+ */
+function bajoElCartel(desde: V3, hacia: V3, cartel: Linea | undefined): number {
+  if (cartel === undefined || SITIOS[cartel.en].letrero !== undefined) return 0;
+  const { en, pone, cuerpo } = cartelDe(cartel);
+  const [ancho, fondo] = medidaDe({ renglones: [pone], cuerpo });
+  const alBorde = (eje: 0 | 2, medio: number): number => {
+    const va = hacia[eje] - desde[eje];
+    return va === 0 ? Infinity : (en[eje] - desde[eje] + Math.sign(va) * (medio + GRUESO)) / va;
+  };
+  const deFrente = (fondo / 2) * Math.cos((ECHADO * Math.PI) / 180);
+  return Math.min(1, alBorde(0, ancho / 2), alBorde(2, deFrente));
+}
+
+/** El camino que se acaba de hacer, de un sitio al siguiente. */
+function rastro({ id, por, clase, pieza }: Rastro, lineas: readonly Linea[]): readonly Solido[] {
+  const ultimo = por.at(-1);
+  const suya = pieza ?? (ultimo === undefined ? '' : SITIOS[ultimo].pieza);
+  const encimaDe = (sitio: Sitio): Linea | undefined => lineas.find((una) => una.en === sitio);
+  return por.slice(1).flatMap((sitio, i): readonly Solido[] => {
+    const antes = por[i] ?? sitio;
+    const [a, b] = [SITIOS[antes].en, SITIOS[sitio].en];
+    const [quita, sobra] = [bajoElCartel(a, b, encimaDe(antes)), bajoElCartel(b, a, encimaDe(sitio))];
+    if (quita + sobra >= 1) return [];
+    const [en, hasta] = [mezclaV(a, b, quita), mezclaV(b, a, sobra)];
+    const largo = Math.hypot(hasta[0] - en[0], hasta[2] - en[2]);
+    return [
+      {
+        id: `rastro/${id}/${String(i)}`,
+        pieza: suya,
+        forma: 'hilo',
+        en,
+        hasta,
+        radio: clase === 'dato' ? GRUESO : 0.13,
+        arco: Math.min(1.5, largo * 0.12),
+        ...COMO_VA[clase],
+        ...(clase === 'dato' && { luz: 0.6 }),
+      },
+    ];
   });
+}
 
-const PLACA = caja('placa', null, [3, -0.7, 2.4], [106, 0.7, 41], 'laca', { tono: -0.35, canto: 0.15 });
+/** El hilo del que se habla, encima del núcleo en el que corre. */
+const hiloEn = (donde: EstadoDeCaminos['hilo']): readonly Solido[] =>
+  donde === null
+    ? []
+    : [
+        volando(
+          'hilo',
+          donde === 'aqui' ? 'nucleo' : 'otro-procesador',
+          {
+            en:
+              donde === 'aqui'
+                ? [NUCLEO.x - 2.6, SUELO + 0.6, NUCLEO.z - 0.35]
+                : [OTRO.x, SUELO, OTRO.z - 3.4],
+            pone: 'hilo',
+            cuerpo: 1.65,
+          },
+          { material: 'oro', tono: 0.4 },
+        ),
+      ];
+
+interface Letrero extends Pick<Parada, 'en' | 'tope'> {
+  readonly cuerpo?: number;
+}
+
+/** Dónde se apoya el letrero de cada pieza: detrás de ella o delante, sobre la placa, para que no tape nada. */
+const LETREROS: Readonly<Record<ConLetrero, Letrero>> = {
+  nucleo: { en: [-6.2, 0, -16.7], cuerpo: 1.7, tope: -4.9 },
+  'bufer-de-escritura': { en: [8, 0, -19.2], cuerpo: 1.75 },
+  'controlador-de-memoria': { en: [-24, 0, 4], cuerpo: 1.8, tope: -19.7 },
+  memoria: { en: [PAGINA.x, 0, 20.4], cuerpo: 1.8 },
+  'otro-procesador': { en: [OTRO.x, 0, -13.8] },
+  'memoria-lejana': { en: [OTRO.x, 0, 21] },
+  enlace: { en: [13.6, 0, -16.7] },
+  carril: { en: [13.6, 0, -16.7] },
+  'registros-de-red': { en: [RED.x - 5.5, 0, 18.8], cuerpo: 1.7 },
+  'tarjeta-de-red': { en: [RED.x + 6, 0, 18.8] },
+  anillo: { en: [7, 0, 20.4] },
+  bufer: { en: [BUFER.x, 0, 20.4] },
+  gpu: { en: [GPU.x - 10.5, 0, 3.4], cuerpo: 1.8 },
+};
+
+const letreros = (dice: EstadoDeCaminos['dice']): readonly Solido[] =>
+  Object.entries(LETREROS).flatMap(
+    ([
+      pieza,
+      {
+        en: [x, y, z],
+        cuerpo = 1.6,
+        tope = Infinity,
+      },
+    ]) => {
+      const pone = esConocida(LETREROS, pieza) ? (dice[pieza] ?? '') : '';
+      if (pone === '') return [];
+      const que = { renglones: [pone], cuerpo };
+      const [ancho] = medidaDe(que);
+      return cartela(`${pieza}/letrero`, pieza, [Math.min(x, tope - ancho / 2), y, z], que);
+    },
+  );
+
+/** Los nombres que se leen según de qué se hable. Los de las piezas que no toman parte se callan. */
+const NOMBRES: Readonly<Record<Exclude<Tema, 'todo'>, readonly string[]>> = {
+  nucleo: ['caches-propias/l1', 'caches-propias/l2'],
+  copia: ['controlador-de-memoria', 'caches-propias/l1', 'caches-propias/l2'],
+  lejos: ['procesador', 'otro-procesador'],
+  alli: ['otro-procesador'],
+  red: ['dma-de-red', 'tarjeta-de-red'],
+  motor: ['dma-de-red'],
+  grafica: ['gpu', 'dma-de-gpu'],
+};
+const CON_NOMBRE = new Set(Object.values(NOMBRES).flat());
+
+/** Por dónde pasa lo que taparía a medias el nombre de una caché. */
+const LO_TAPAN: Readonly<Record<string, readonly Sitio[]>> = {
+  'caches-propias/l1': ['caches', 'arriba'],
+  'caches-propias/l2': ['caches-al-lado'],
+};
+
+/** El aviso está en blanco hasta que la tarjeta lo manda. Y un nombre a medias no se lee: o se ve entero, o se calla. */
+function seCalla(id: string, { tema, aviso: donde, lineas, rastros }: EstadoDeCaminos): boolean {
+  if (tema === 'todo') return id === 'procesador';
+  if (id === 'aviso') return donde === 'tarjeta';
+  if (!CON_NOMBRE.has(id)) return false;
+  if (!NOMBRES[tema].includes(id)) return true;
+  const ocupados = [...lineas.map(({ en }) => en), ...rastros.flatMap(({ por }) => por)];
+  return (LO_TAPAN[id] ?? []).some((sitio) => ocupados.includes(sitio));
+}
 
 export function montaje(estado: EstadoDeCaminos): Montaje {
+  const { lineas, rastros, trabajan, dice } = estado;
+  const enLaGpu = lineas.some(({ en }) => en === 'memoria-de-gpu' || en === 'calculo-de-gpu');
+  const porLaRed = rastros.some(({ por }) => por.includes('enlace-de-red') && por.includes('dma-de-red'));
+  const solidos = [
+    ...FIJO,
+    ...huecos(estado.hueco),
+    unidades(trabajan.includes('nucleo')),
+    ...iommu(estado.tabla),
+    ...bufer(estado.bufer),
+    pagina(estado),
+    ...anillo(estado),
+    pistas('gpu', GPU.z, CARRILES),
+    ...carriles('gpu', GPU.z, CARRILES, estado.carriles, 'carril'),
+    ...carriles('red', ENLACE_DE_RED_Z, 1, porLaRed ? 1 : 0, 'enlace'),
+    dmaDeRed(trabajan.includes('dma-de-red')),
+    registros(
+      rastros.some(({ por }) => por.at(-1) === 'registros') || dice['registros-de-red'] !== undefined,
+    ),
+    aviso(estado.aviso === 'nucleo'),
+    motorDeCopia(trabajan.includes('dma-de-gpu')),
+    unidadesDeLaGpu(trabajan.includes('calculo-de-gpu')),
+    ...memoriaDeGpu(enLaGpu),
+    ...hiloEn(estado.hilo),
+    ...rastros.flatMap((uno) => rastro(uno, lineas)),
+    ...lineas.map(viajera),
+    ...letreros(dice),
+  ];
   return {
     metros: 0.01,
     pose: { mira: [3, 0, 2], distancia: 134, grados: -10, altura: 46 },
-    solidos: [
-      PLACA,
-      ...OTRO_ZOCALO,
-      ...PROCESADOR,
-      ...MEMORIA,
-      ...ENLACES,
-      ...TARJETA_DE_RED,
-      ...TARJETA_GRAFICA,
-      bufer(estado.lleno),
-      ...anillo(estado.ficha),
-      registros(estado.timbre),
-      aviso(estado.aviso),
-      unidades(estado.linea === 'calculo-de-gpu'),
-      ...memoriaDeGpu(estado.copiado),
-      ...(estado.linea === null ? [] : [linea(estado.linea)]),
-    ],
+    solidos: solidos.map((solido) => (seCalla(solido.id, estado) ? { ...solido, impresos: [] } : solido)),
   };
 }

@@ -3,6 +3,26 @@
   "titulo": "El bucle y la tubería de Java, en bytecodes",
   "archivo": "Energia.java",
   "capas": [
-    { "id": "bytecode", "genera": "bytecode-jvm" }
+    {
+      "id": "bytecode",
+      "genera": "bytecode-jvm"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "bytecode",
+      "contiene": "goto          10",
+      "texto": "El salto hacia atrás. En `bucle`, la repetición está escrita aquí."
+    },
+    {
+      "capa": "bytecode",
+      "contiene": "InvokeDynamic #0:test",
+      "texto": "De aquí sale el objeto que pregunta si `v > 0`. Su código está más abajo, en `lambda$tuberia$0`."
+    },
+    {
+      "capa": "bytecode",
+      "contiene": "IntStream.sum:()I",
+      "texto": "Hasta aquí no se ha mirado ninguna velocidad. `sum` es quien empieza a pedirlas, y el bucle está dentro de la biblioteca."
+    }
   ]
 }

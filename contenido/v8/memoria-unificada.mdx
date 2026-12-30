@@ -89,7 +89,11 @@ La apuesta es que el programa tiene <T id="localidad">localidad</T>, y sale bien
 
 Tocar una página cuesta menos de un milisegundo. Es lo que hace un bucle que mira en cada vuelta si el error ya es pequeño, y como es una página sola se puede dejar así. Con 256 páginas, que juntas son un solo mebibyte, el kernel ya tarda varias veces más. Y tocar 4096 cuesta lo mismo que tocar las 65 536. Como cada fallo se lleva por lo menos 64 KiB, con una de cada dieciséis se mueven todas.
 
+<Instrumento id="ins-coste-de-no-copiar" escena="cambia-una" />
+
 El caso peor es el de un bucle en el que la CPU y la GPU se turnan. El kernel calcula, la CPU repasa el vector entero, y vuelta a empezar. En cada vuelta suben todas las páginas y vuelven a bajar todas, y el que lea el programa no lo sabrá, porque no hay ni una línea que lo diga.
+
+<Instrumento id="ins-coste-de-no-copiar" escena="cambia-todo" />
 
 ## Avisar antes
 
@@ -115,7 +119,7 @@ Un prefetch que sobra o que falta no cambia ningún resultado. Si te olvidas de 
 
 Aquí puedes elegir cuántos datos hay y quién los toca, y ver en qué se va el tiempo de cada manera:
 
-<Instrumento id="ins-coste-de-no-copiar" />
+<Instrumento id="ins-coste-de-no-copiar" escena="libre" />
 
 ### Consejos para cuando los usan los dos
 

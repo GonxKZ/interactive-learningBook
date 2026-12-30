@@ -4,7 +4,9 @@
   "determinista": true,
   "archivos": [
     "descartada.cpp",
-    "fuera.cpp"
+    "fuera.cpp",
+    "mal-escrita.cpp",
+    "preprocesador.cpp"
   ],
   "pasos": [
     {
@@ -97,6 +99,42 @@
       "espera": {
         "clase": "no-compila",
         "diagnostico": "is not a structure or union"
+      }
+    },
+    {
+      "id": "mal-escrita",
+      "titulo": "Una rama mal escrita, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c mal-escrita.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "expected primary-expression"
+      }
+    },
+    {
+      "id": "mal-escrita-clang",
+      "titulo": "Una rama mal escrita, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c mal-escrita.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "expected expression"
+      }
+    },
+    {
+      "id": "preprocesador",
+      "titulo": "Preguntarlo con un #if, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c preprocesador.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "missing binary operator"
+      }
+    },
+    {
+      "id": "preprocesador-clang",
+      "titulo": "Preguntarlo con un #if, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c preprocesador.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "'sizeof' is not defined"
       }
     }
   ]

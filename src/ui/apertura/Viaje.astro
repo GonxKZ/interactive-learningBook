@@ -1,0 +1,50 @@
+---
+/**
+ * A la vuelta de la hoja: la frase ya está en la pantalla, y la pregunta es de dónde ha salido su primera letra. En la
+ * página de al lado están las seis paradas del camino, cada una con su pregunta. Se contestan en `/descenso/`.
+ */
+import { ETAPAS } from './fotogramas.ts';
+import { encuadres, imagenDe } from './imagenes.ts';
+
+const VIAJE = `${import.meta.env.BASE_URL}descenso/`;
+const tinta = imagenDe('hola', 'tinta');
+---
+
+<section class="viaje" aria-labelledby="descenso">
+  <div
+    class="viaje__imagen"
+    role="img"
+    aria-label="Un ordenador en una mesa. En la pantalla, debajo del programa y de la orden que lo ha compilado, pone «Hola, mundo». La tecla Intro sigue hundida."
+    style={encuadres('hola')}
+  ></div>
+  {/* La del papel. Al imprimir, el navegador espera a las imágenes perezosas y no a los fondos. */}
+  <img class="viaje__papel" src={tinta.src} width={tinta.width} height={tinta.height} alt="" loading="lazy" />
+  <h2 id="descenso" class="viaje__titulo">
+    De la tecla al condensador, y vuelta
+  </h2>
+  <p class="viaje__pregunta">La pantalla dice «Hola, mundo». ¿De dónde sale la H?</p>
+  <p>
+    La tecla llega al procesador, el procesador le pide 64 bytes a la memoria, y la memoria abre para dárselos
+    una fila de 65&#8239;536 bits. En esa fila hay ocho condensadores que guardan un 0, un 1, dos ceros, otro
+    1 y tres ceros más. Eso es una H.
+  </p>
+  <p>
+    Lo que viene ahora es ese camino despacio, de ida y de vuelta: qué hay en cada sitio, cuánto tarda y qué
+    pasa cuando falla. Los dibujos se tocan, así que puedes abrir la fila, dejar que un condensador se vacíe o
+    soltarle una pata a un chip, y ver qué letra sale.
+  </p>
+  <p class="viaje__empezar">
+    <a href={VIAJE}>Empezar por la tecla</a>
+  </p>
+</section>
+<ol class="etapas" aria-label="Las seis paradas">
+  {ETAPAS.map(({ id, titulo, ancla, pregunta }) => (
+    <li>
+      <a href={`${VIAJE}#${ancla}`} data-etapa={id}>
+        <span class="etapas__titulo">{titulo}</span>
+        <span class="etapas__pregunta">{pregunta}</span>
+        <span class="etapas__imagen" style={encuadres(id)} aria-hidden="true" />
+      </a>
+    </li>
+  ))}
+</ol>

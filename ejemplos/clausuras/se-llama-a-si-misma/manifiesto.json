@@ -1,0 +1,21 @@
+{
+  "id": "clausuras/se-llama-a-si-misma",
+  "titulo": "Una función que está en su propia celda",
+  "archivos": [
+    "baja.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Soltarla no basta",
+      "orden": "python3 baja.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "después del recolector: False"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

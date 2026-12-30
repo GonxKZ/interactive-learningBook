@@ -1,0 +1,136 @@
+{
+  "id": "construir-y-destruir/vidas-raras",
+  "huella": "fbd42743ae39d5beea9254d342cb2648369a050752b0682421f57deea6b74608",
+  "huellas": {
+    "manifiesto": "b8eec3d591c02175c5f38a3d00e8644edac25763632f8b7f436efd9f81a2a5c7",
+    "archivos": [
+      {
+        "nombre": "espia.hpp",
+        "huella": "48daefe627fc6bcb206a832faac274acc4849030f72b4e1d04d0ff6e63554807"
+      },
+      {
+        "nombre": "encima.cpp",
+        "huella": "186a07e23e8715ef2795816c0da9b7f1e09018ca9c4375ac9c4311b34b907d52"
+      },
+      {
+        "nombre": "dos-destructores.cpp",
+        "huella": "94e648078ec643961ff49ccd58457a2f992444cc48b23092caa1087f51ee025d"
+      },
+      {
+        "nombre": "sin-destruir.cpp",
+        "huella": "2bc119395ef9df98a4e2b479ed6adeebc139434c18a4e156640d5134325ac5b1"
+      },
+      {
+        "nombre": "tarde.cpp",
+        "huella": "828143133e0a0745c10ad0553119a1db55f334275980261d53d3075b6692646d"
+      },
+      {
+        "nombre": "dos-delete.cpp",
+        "huella": "3d8fb512756235aafa08b82fd9707d65fd4720a0db782b5a28e0eeb5244381dd"
+      },
+      {
+        "nombre": "nulo.cpp",
+        "huella": "44653b7256ba4edb7469889247fa9d199b6d32de928485f3accaee4d1b049666"
+      },
+      {
+        "nombre": "fuga.cpp",
+        "huella": "ab55dfde9838c624db3211e37f371b11ca9228657a1fbd8b7ada93dc2a92d3bf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T07:30:22.396Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "balanced",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 5263,
+    "turbo": true,
+    "carga": 81.37
+  },
+  "pasos": [
+    {
+      "id": "encima",
+      "orden": "g++ -std=c++23 -Wall -Wextra encima.cpp -o encima && ./encima",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  pide 8 bytes\n  construye\nnew (p)\n  construye\nx vale 3\ndelete\n  destruye\n  libera 8 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-destructores",
+      "orden": "g++ -std=c++23 -Wall -Wextra dos-destructores.cpp -o dos-destructores && ./dos-destructores",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  pide 8 bytes\n  construye\np->~Particula()\n  destruye\ndelete\n  destruye\n  libera 8 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-destruir",
+      "orden": "g++ -std=c++23 -Wall -Wextra sin-destruir.cpp -o sin-destruir && ./sin-destruir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  pide 32 bytes\n  pide 17 bytes\noperator delete\n  libera\n",
+      "errores": ""
+    },
+    {
+      "id": "con-delete",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCON_DELETE sin-destruir.cpp -o con-delete && ./con-delete",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  pide 32 bytes\n  pide 17 bytes\ndelete\n  libera 17 bytes\n  libera 32 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "letras-perdidas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address sin-destruir.cpp -o sin-destruir && ./sin-destruir",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "\n=================================================================\n==‹pid›==ERROR: LeakSanitizer: detected memory leaks\n\nDirect leak of 17 byte(s) in 1 object(s) allocated from:\n    #0 ‹A› in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:67\n    #1 ‹B› in operator new(unsigned long) espia.hpp:7\n    #2 ‹B+0x1615› in std::__new_allocator<char>::allocate(unsigned long, void const*) /usr/include/c++/15/bits/new_allocator.h:151\n    #3 ‹B+0xfac› in std::allocator<char>::allocate(unsigned long) /usr/include/c++/15/bits/allocator.h:203\n    #4 ‹B+0xfac› in std::allocator_traits<std::allocator<char> >::allocate(std::allocator<char>&, unsigned long) /usr/include/c++/15/bits/alloc_traits.h:614\n    #5 ‹B+0xfac› in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_S_allocate(std::allocator<char>&, unsigned long) /usr/include/c++/15/bits/basic_string.h:142\n    #6 ‹B+0xbeb› in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_create(unsigned long&, unsigned long) /usr/include/c++/15/bits/basic_string.tcc:164\n    #7 ‹B+0x85b› in void std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_construct<char const*>(char const*, char const*, std::forward_iterator_tag) /usr/include/c++/15/bits/basic_string.tcc:235\n    #8 ‹B+0x5bc› in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::basic_string<std::allocator<char> >(char const*, std::allocator<char> const&) /usr/include/c++/15/bits/basic_string.h:714\n    #9 ‹B+0x185› in main sin-destruir.cpp:9\n    #10 ‹C› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #11 ‹C+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #12 ‹B-0xfc› in _start (sin-destruir+0x23a4) (BuildId: a3dfcc53816b36b43e06c7b585c821fc7f060801)\n\nSUMMARY: AddressSanitizer: 17 byte(s) leaked in 1 allocation(s).\n"
+    },
+    {
+      "id": "tarde",
+      "orden": "g++ -std=c++23 -w tarde.cpp -o tarde && ./tarde",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  pide 8 bytes\n  construye\n  destruye\n  libera 8 bytes\n  pide 8 bytes\n  construye\nq es la misma dirección que p\np->x() da 7\n  destruye\n  libera 8 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso-de-tarde",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -c tarde.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "In file included from tarde.cpp:1:\nIn member function ‘int Particula::x() const’,\n    inlined from ‘int main()’ at tarde.cpp:8:16:\nespia.hpp:25:28: warning: pointer used after ‘void operator delete(void*, std::size_t)’ [-Wuse-after-free]\n   25 |     int x() const { return x_; }\n      |                            ^~\ntarde.cpp: In function ‘int main()’:\ntarde.cpp:5:12: note: call to ‘void operator delete(void*, std::size_t)’ here\n    5 |     delete p;\n      |            ^\n"
+    },
+    {
+      "id": "dos-delete",
+      "orden": "g++ -std=c++23 -w dos-delete.cpp -o dos-delete && stdbuf -oL ./dos-delete",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "  pide 8 bytes\n  construye\n  destruye\n  libera 8 bytes\ndelete, otra vez\n  destruye\n  libera 8 bytes\n",
+      "errores": "free(): double free detected in tcache 2\n"
+    },
+    {
+      "id": "nulo",
+      "orden": "g++ -std=c++23 -Wall -Wextra nulo.cpp -o nulo && ./nulo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "delete\ny no ha pasado nada\n",
+      "errores": ""
+    },
+    {
+      "id": "fuga",
+      "orden": "g++ -std=c++23 -Wall -Wextra fuga.cpp -o fuga && ./fuga",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ocupadas 1000000 partículas de 8 bytes\n32000000 bytes, 32 por partícula\nsuma 499999500000\n",
+      "errores": ""
+    }
+  ]
+}

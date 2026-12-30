@@ -328,7 +328,6 @@ const SIN_CONTAR = [
   'lam-vector-y-lista-en-memoria',
   'lam-viaje-de-un-fallo-de-pagina',
   'lam-vida-de-un-bloque',
-  'lam-vida-de-un-objeto',
   'lam-vida-de-una-pagina-gestionada',
 ];
 

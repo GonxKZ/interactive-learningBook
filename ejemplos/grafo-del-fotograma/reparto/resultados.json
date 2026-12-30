@@ -1,0 +1,45 @@
+{
+  "id": "grafo-del-fotograma/reparto",
+  "huella": "838dc8affd6be6ea88322f33b5903be3718e681df7ee8b701f60f6ca55eebe4d",
+  "huellas": {
+    "manifiesto": "1fc93eb207e9f65858bdd40dd007367d34c7c0396bb7c3132cbef84232c21bc6",
+    "archivos": [
+      {
+        "nombre": "reparto.cpp",
+        "huella": "765a3c1e74e70f63cf47e79ed3a5a035b93cb5d4cd951d03829b07a1e1723c7a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-30T15:27:12.232Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "pequenos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror reparto.cpp -o reparto && ./reparto pequenos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por llegada hacen falta 4 MB, y a la vez nunca hay más de 3\nMB   3  . . C C\n     2  . . C C\n     1  . B B .\n     0  A A . .\npase    1 2 3 4\n\npor tamaño hacen falta 4 MB, y a la vez nunca hay más de 3\nMB   3  . . C C .\n     2  . B B . .\n     1  A A . D D\n     0  A A . D D\npase    1 2 3 4 5\n",
+      "errores": ""
+    },
+    {
+      "id": "tabla",
+      "orden": "./reparto tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "texturas    fotogramas  por llegada  por tamaño  ni a fondo\n       2            18            0           0           0\n       3           162           18           0           0\n       4          1944          402          16           0\n       5        29 160         8364         704           0\n       6       524 880      186 640      23 166           0\n       7    11 022 480    4 567 774     727 956          24\ntodas del mismo tamaño: 0 de 409 112\n",
+      "errores": ""
+    },
+    {
+      "id": "a-fondo",
+      "orden": "./reparto a-fondo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a fondo hacen falta 5 MB, y a la vez nunca hay más de 4\nMB   4  . . . . . F F .\n     3  . B B B . F F .\n     2  . B B B E E . .\n     1  A A . D D D G G\n     0  A A C C C . G G\npase    1 2 3 4 5 6 7 8\n",
+      "errores": ""
+    }
+  ]
+}

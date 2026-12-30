@@ -1,0 +1,52 @@
+{
+  "id": "grafo-del-fotograma/reparto",
+  "titulo": "Los fotogramas en los que no se llega al mínimo",
+  "archivos": [
+    "reparto.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "pequenos",
+      "titulo": "Los dos más pequeños en que falla cada orden",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror reparto.cpp -o reparto && ./reparto pequenos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4 MB"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "tabla",
+      "titulo": "Todos los fotogramas de hasta siete texturas",
+      "orden": "./reparto tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "11 022 480"
+        }
+      },
+      "limites": {
+        "segundos": 900
+      }
+    },
+    {
+      "id": "a-fondo",
+      "titulo": "Uno en el que no hay reparto que llegue",
+      "orden": "./reparto a-fondo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5 MB"
+        }
+      },
+      "limites": {
+        "segundos": 900
+      }
+    }
+  ],
+  "determinista": true
+}

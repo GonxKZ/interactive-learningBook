@@ -441,7 +441,8 @@ function palabra({ memoria: palabras, grande, cuentas = [] }: Estado, luz: Luz):
           'carton',
           { impresos: [letra(nombre, 1.3, [0, 0], { letra: 'interfaz' })] },
         ),
-        // Un vaso por bit, el de más valor a la izquierda. No se encienden, para que se vea cuáles están llenos.
+        // Un vaso por bit, el de más valor a la izquierda. Son oscuros porque la luz de las cifras los tiñe, y si fueran
+        // claros no se vería cuáles están llenos.
         ...Array.from({ length: bits }, (_, i): Solido => {
           const uno = Math.floor(vale[id] / 2 ** (bits - 1 - i)) % 2 === 1;
           return {
@@ -452,7 +453,7 @@ function palabra({ memoria: palabras, grande, cuentas = [] }: Estado, luz: Luz):
             mide: [1, 0.6, 1],
             pared: 0.12,
             lleno: uno ? 1 : 0,
-            material: 'papel',
+            material: 'plastico',
             ...SUBE,
           };
         }),
@@ -526,7 +527,7 @@ function celdas({ memoria: palabras, cuentas = [] }: Estado, luz: Luz): readonly
         mide: [0.62, 0.4, 0.62],
         pared: 0.09,
         lleno: marca ? 1 : 0,
-        material: 'papel',
+        material: 'plastico',
         luz: marca ? 1 : 0,
         ...SUBE,
       },

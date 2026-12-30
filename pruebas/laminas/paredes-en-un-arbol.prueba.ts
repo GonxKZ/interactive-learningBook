@@ -22,6 +22,7 @@ import {
   regionDe,
   REHECHO,
   repartir,
+  QUIENES,
   REPOSO,
   SIN_PARTIR,
   sitiosDe,
@@ -37,8 +38,20 @@ import type {
   Quien,
   Suceso,
 } from '#contenido/laminas/lam-arbol-bsp-de-un-mapa/casos.ts';
+import lamina from '#contenido/laminas/lam-arbol-bsp-de-un-mapa/lamina.ts';
+import * as dibujo from '#contenido/laminas/lam-arbol-bsp-de-un-mapa/montaje.ts';
 import { montaje } from '#contenido/laminas/lam-arbol-bsp-de-un-mapa/montaje.ts';
-import type { Solido } from '#dominio/montaje/montaje.ts';
+import { camaraDeEstampa } from '#dominio/grabado/geometria.ts';
+import { conPasoAdelante } from '#dominio/libro/encuadre.ts';
+import { PAPELES } from '#dominio/libro/estampas.ts';
+import { altoDeLetra, letrerosDe, SE_QUITA } from '#dominio/libro/legible.ts';
+import { miradaDe } from '#dominio/libro/llamadas.ts';
+import type { Mirada as DesdeAqui } from '#dominio/libro/llamadas.ts';
+import { planoDe } from '#dominio/libro/plano.ts';
+import { aSuTamano } from '#dominio/libro/recorrido.ts';
+import { leerMontaje } from '#dominio/montaje/contrato.ts';
+import type { Solido, V3 } from '#dominio/montaje/montaje.ts';
+import { ANCHOS } from './anchos.ts';
 
 const TROZOS = REPOSO.paredes;
 const suPared = (quien: Quien, paredes: readonly Pared[] = TROZOS): Pared => {
@@ -385,11 +398,13 @@ describe('los letreros del mapa', () => {
   }
   const enPlanta = (solido: Solido): Planta => {
     if (!('mide' in solido)) throw new Error(`${solido.id} no tiene medidas`);
-    const { id, en, mide } = solido;
+    const { id, en, mide, giro = [0, 0, 0] } = solido;
+    // El del ojo está en cuesta, y en la mesa pisa menos de lo que mide.
+    const fondo = mide[2] * Math.cos((giro[0] * Math.PI) / 180);
     return {
       id,
       x: [en[0] - mide[0] / 2, en[0] + mide[0] / 2],
-      z: [en[2] - mide[2] / 2, en[2] + mide[2] / 2],
+      z: [en[2] - fondo / 2, en[2] + fondo / 2],
     };
   };
   const sePisan = (uno: Planta, otro: Planta): boolean =>
@@ -417,5 +432,86 @@ describe('los letreros del mapa', () => {
           .map(({ id }) => id),
       ]).toEqual([uno.id, []]);
     }
+  });
+});
+
+it('al separar las piezas, el título de lo que sale sube con las fichas y ninguna lo tapa', () => {
+  const suben = montaje(REPOSO)
+    .solidos.filter(({ id }) => id === 'titulo-de-salida' || id.startsWith('sale-'))
+    .map(({ aparte }) => aparte?.[1] ?? 0);
+  expect(suben).toHaveLength(1 + QUIENES.length);
+  expect(new Set(suben).size).toBe(1);
+  expect(suben[0]).toBeGreaterThan(0);
+});
+
+describe('las letras, desde donde se mira cada paso', () => {
+  interface Vista {
+    readonly paso: string;
+    readonly solidos: readonly Solido[];
+    readonly mirada: DesdeAqui;
+    readonly dentro: (p: V3) => boolean;
+  }
+  const { casos } = planoDe(lamina, leerMontaje(dibujo));
+  const vistas = (ventana: '390' | '1366'): readonly Vista[] => {
+    const pantalla = ANCHOS[ventana];
+    if (pantalla === undefined) throw new Error(`no hay medidas de ${ventana}`);
+    const { tamano, ancho, alto } = pantalla;
+    return Object.entries(CASOS).flatMap(([caso, pasos]) =>
+      aSuTamano(casos[caso] ?? [], tamano, alto / PAPELES[tamano].alto).flatMap(({ pose }, i) => {
+        const estado = pasos[i];
+        if (pose === undefined || estado === undefined) return [];
+        const mirada = miradaDe(camaraDeEstampa(conPasoAdelante(pose), ancho, alto));
+        const dentro = (p: V3): boolean => {
+          const { x, y } = mirada.proyector(p);
+          return x > 4 && y > 4 && x < ancho - 4 && y < alto - 4;
+        };
+        return [{ paso: `${caso} ${String(i + 1)}`, solidos: montaje(estado).solidos, mirada, dentro }];
+      }),
+    );
+  };
+  const POR_PAREDES = /^(?:letra-|ojo-donde$|nodo-|monton-|letrero-|sale-|cuenta$)/u;
+
+  it.each(['390', '1366'] as const)('con %s píxeles de ventana se leen todas o ninguna', (ventana) => {
+    const chicas = vistas(ventana).flatMap(({ paso, solidos, mirada, dentro }) => {
+      const suyas = solidos
+        .filter(({ id }) => POR_PAREDES.test(id))
+        .flatMap((solido) => letrerosDe([solido]).map((uno) => ({ id: solido.id, uno })))
+        .filter(({ uno }) => dentro(uno.centro));
+      const sinLeer = suyas.filter(({ uno }) => altoDeLetra(uno, mirada) < SE_QUITA);
+      return sinLeer.length === suyas.length
+        ? []
+        : sinLeer.map(({ id, uno }) => `${paso}: ${id} ${altoDeLetra(uno, mirada).toFixed(1)}`);
+    });
+    expect(chicas).toEqual([]);
+  });
+
+  it.each(['390', '1366'] as const)('con %s píxeles de ventana el ojo no tapa su letrero', (ventana) => {
+    const tapados = vistas(ventana).flatMap(({ paso, solidos, mirada }) => {
+      const ojo = solidos.find(({ id }) => id === 'ojo');
+      const [letrero] = letrerosDe(solidos.filter(({ id }) => id === 'ojo-donde'));
+      if (ojo === undefined || !('mide' in ojo) || letrero === undefined) throw new Error('falta el ojo');
+      const radio = ojo.mide[1] / 2;
+      const medio: V3 = [ojo.en[0], ojo.en[1] + radio, ojo.en[2]];
+      // Tapa un punto si la bola está en medio de la recta que va de él a quien mira.
+      const tapa = (p: V3): boolean => {
+        const va: V3 = [mirada.ojo[0] - p[0], mirada.ojo[1] - p[1], mirada.ojo[2] - p[2]];
+        const al: V3 = [medio[0] - p[0], medio[1] - p[1], medio[2] - p[2]];
+        const largo = va[0] ** 2 + va[1] ** 2 + va[2] ** 2;
+        const t = Math.max(0, (va[0] * al[0] + va[1] * al[1] + va[2] * al[2]) / largo);
+        return Math.hypot(al[0] - t * va[0], al[1] - t * va[1], al[2] - t * va[2]) < radio;
+      };
+      const puntos = [-1, -0.5, 0, 0.5, 1].flatMap((i) =>
+        [-1, 0, 1].map((j): V3 => {
+          const { centro, derecha, abajo } = letrero;
+          return [
+            centro[0] + i * derecha[0] + j * abajo[0],
+            centro[1] + i * derecha[1] + j * abajo[1],
+            centro[2] + i * derecha[2] + j * abajo[2],
+          ];
+        }),
+      );
+      return puntos.some(tapa) ? [paso] : [];
+    });
+    expect(tapados).toEqual([]);
   });
 });

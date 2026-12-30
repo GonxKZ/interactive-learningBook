@@ -1,0 +1,210 @@
+/*
+ * Los tubos van en un dibujo que se mide en casillas, y encima, en su sitio, las placas de los nudos y lo que lleva cada
+ * tubo, que es lo que se toca.
+ */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .red {
+    --letra: 0.6875rem;
+    --hueco: 6px;
+    --renglon: max(24px, 1.5rem);
+    --anchura: 8;
+
+    display: grid;
+    gap: var(--hueco);
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .red,
+  .red * {
+    box-sizing: border-box;
+  }
+
+  .red :where(b, small, p) {
+    margin: 0;
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  .red__plano {
+    --casa: max(
+      26px,
+      min(
+        100cqi / var(--anchura),
+        (var(--alto-de-dibujo, 26rem) - 2 * var(--renglon) - var(--hueco)) / var(--alto)
+      )
+    );
+
+    position: relative;
+    inline-size: calc(var(--anchura) * var(--casa));
+    block-size: calc(var(--alto) * var(--casa));
+    font-size: var(--letra);
+    line-height: 1.15;
+  }
+
+  /* — Los tubos ———————————————————————————————————————————————————————————————— */
+
+  .red__tubos {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: none;
+    print-color-adjust: exact;
+  }
+
+  .red__borde {
+    stroke: var(--tinta-secundaria);
+  }
+
+  .red__hueco {
+    stroke: var(--papel-elevado);
+  }
+
+  .red__agua {
+    stroke: color-mix(in oklab, var(--acento) 42%, var(--papel-elevado));
+  }
+
+  .red__guia {
+    stroke: none;
+  }
+
+  .red__sentido {
+    fill: var(--tinta-secundaria);
+    stroke: var(--papel-elevado);
+    stroke-width: 0.05;
+  }
+
+  .red__camino {
+    stroke: var(--acento);
+    stroke-width: 0.09;
+  }
+
+  .red__punta {
+    fill: var(--acento);
+    stroke: var(--papel-elevado);
+    stroke-width: 0.05;
+  }
+
+  .red__corte {
+    stroke: var(--tinta);
+    stroke-dasharray: 0.24 0.16;
+    stroke-width: 0.1;
+  }
+
+  /* — Las placas ———————————————————————————————————————————————————————————————— */
+
+  .red__nudo,
+  .red__lleva {
+    position: absolute;
+    display: grid;
+    inset-block-start: calc(var(--y) * var(--casa));
+    inset-inline-start: calc(var(--x) * var(--casa));
+    place-content: center;
+    justify-items: center;
+    border: 1px solid var(--tinta-secundaria);
+    background: var(--papel-elevado);
+    white-space: nowrap;
+    print-color-adjust: exact;
+    translate: -50% -50%;
+  }
+
+  .red__nudo {
+    min-inline-size: 3.375rem;
+    min-block-size: 2.125rem;
+    padding: 1px 4px;
+    border-color: var(--tinta);
+    border-radius: 5px;
+  }
+
+  .red__nudo > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .red__nudo > small {
+    color: var(--tinta-secundaria);
+  }
+
+  .red__icono {
+    inline-size: 27px;
+    block-size: 13px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linejoin: round;
+    stroke-width: 1.25;
+  }
+
+  /* De este lado del corte, los nudos a los que todavía se llega. */
+  .red__nudo[data-lado='origen'] {
+    background: var(--tinta);
+    color: var(--papel-elevado);
+  }
+
+  .red__nudo[data-lado='origen'] > small {
+    color: inherit;
+  }
+
+  .red__lleva {
+    min-inline-size: 2.125rem;
+    min-block-size: 24px;
+    padding-inline: 3px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .red__lleva[data-tocado] {
+    border-color: var(--acento);
+    box-shadow: 0 0 0 1px var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .red__lleva[data-cruza] {
+    border-color: var(--tinta);
+    box-shadow: 0 0 0 1px var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — Las cuentas ——————————————————————————————————————————————————————————————— */
+
+  .red__cuentas {
+    inline-size: 100%;
+  }
+
+  .red__cuentas > p {
+    align-content: center;
+    min-block-size: var(--renglon);
+    white-space: nowrap;
+  }
+
+  .red__cuentas b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Con la letra al doble en un teléfono, la red crece menos que la letra y se desliza hacia los lados. */
+  @container vista (max-width: 12rem) {
+    .red {
+      --letra: 15px;
+      --renglon: 30px;
+
+      inline-size: calc(var(--anchura) * 40px);
+      font-size: 16px;
+    }
+
+    .red__plano {
+      --casa: 40px;
+    }
+
+    .red__nudo {
+      min-inline-size: 72px;
+      min-block-size: 44px;
+    }
+
+    .red__lleva {
+      min-inline-size: 46px;
+    }
+  }
+}

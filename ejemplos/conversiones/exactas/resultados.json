@@ -1,0 +1,41 @@
+{
+  "id": "conversiones/exactas",
+  "huella": "08006000a3b518eb89dba55e3bd823fbc8e3652c08148488f9a6b914d03dedd3",
+  "huellas": {
+    "manifiesto": "e01c9a0bcaea5b5d73b909bca1d819cd440bbcf6ffdd8c9308b56d69d143e59b",
+    "archivos": [
+      {
+        "nombre": "mirar.cpp",
+        "huella": "914296896b3327b0da90b1bdb47f2e3f23b3d8a3380ae3cf93fb06dddec17df6"
+      },
+      {
+        "nombre": "empate.cpp",
+        "huella": "db1ba8bfc2ae2eba1a1df83b50dd880ec1310580f12169fefbf69bc7434f6fe0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-28T11:38:13.827Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.9) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "mirar",
+      "orden": "g++ -std=c++23 -Wall -Wextra mirar.cpp -o mirar && ./mirar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "puede cambiarlo\nsolo puede leerlo\n",
+      "errores": ""
+    },
+    {
+      "id": "empate",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c empate.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "empate.cpp: In function ‘int main()’:\nempate.cpp:6:10: error: call of overloaded ‘mirar(int*)’ is ambiguous\n    6 |     mirar(&edad);\n      |     ~~~~~^~~~~~~\nempate.cpp:6:10: note: there are 2 candidates\nempate.cpp:1:6: note: candidate 1: ‘void mirar(const int*)’\n    1 | void mirar(const int*) {}\n      |      ^~~~~\nempate.cpp:2:6: note: candidate 2: ‘void mirar(volatile int*)’\n    2 | void mirar(volatile int*) {}\n      |      ^~~~~\n"
+    }
+  ]
+}

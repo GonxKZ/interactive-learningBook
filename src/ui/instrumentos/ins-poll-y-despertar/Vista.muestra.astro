@@ -1,0 +1,12 @@
+---
+/** Las escenas del ejecutor, cada una como sale en el capítulo. */
+import { mesaDelEjecutor } from '#dominio/instrumentos/ins-poll-y-despertar/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-ins-poll-y-despertar">
+  <h2 id="muestra-ins-poll-y-despertar">Quién avisa al ejecutor</h2>
+  {mesaDelEjecutor.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDelEjecutor.ficha.id} escena={id} />
+  ))}
+</section>

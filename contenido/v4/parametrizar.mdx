@@ -28,6 +28,8 @@ Se puede tener una sola función que ordene cualquier cosa y que el compilador s
 
 Un `const void *` es una dirección sin nada más. C convierte en él cualquier puntero sin que haya que escribirlo, y también al revés, así que quien escribe la comparación tiene que saber de memoria qué hay al otro lado. Si se equivoca, el compilador ve dos conversiones permitidas.
 
+<Instrumento id="ins-qsort-frente-a-sort" escena="una-direccion-sin-tipo" />
+
 La función del programa lee ocho bytes donde había cuatro. Mira dos notas a la vez, la que le han dado y la siguiente, y las toma por un único `double`. Cuando le toca la última, no hay siguiente, y lee lo que haya detrás del array. Eso ya es <T id="comportamiento-indefinido">comportamiento indefinido</T>, y lo es también por otros dos motivos, porque la dirección puede no servir para un `double` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.2.3, párr. 7" /> y porque allí no hay ninguno <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, párr. 7" />. UndefinedBehaviorSanitizer ve lo de la dirección, al ejecutar:
 
 <Salida ejemplo="parametrizar/notas" paso="vigilado" />
@@ -50,7 +52,15 @@ Hay otra diferencia. `qsort` ya está compilado dentro de la biblioteca y llama 
 
 <Epi c="observacion">Es el mejor tiempo de cinco, con el ordenador ocupado en otras cosas. Los milisegundos cambiarán en el tuyo, y la proporción se ha repetido con GCC y con Clang.</Epi> En <C id="datos-y-operaciones">Datos y operaciones</C> se miró por dentro lo que cuesta una comparación que viene de fuera.
 
-<Instrumento id="ins-qsort-frente-a-sort" />
+<Instrumento id="ins-qsort-frente-a-sort" escena="quien-compara-mas" />
+
+Menos comparaciones no son. Con los mismos cinco millones se pueden contar:
+
+<Salida ejemplo="parametrizar/comparaciones-del-instrumento" paso="contar" />
+
+`std::sort` compara un 29&#8239;% más y tarda menos de la mitad. Lo que se ahorra es salir a preguntar cada vez.
+
+<Instrumento id="ins-qsort-frente-a-sort" escena="tus-notas" />
 
 ## Tres salidas que ya existían
 

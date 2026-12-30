@@ -24,7 +24,6 @@ const montadas = Object.entries(montajes).map(([ruta, modulo]) => ({
  * la lámina es bueno, así que quien añada otro tiene que escribirlo también aquí, donde se ve al revisar.
  */
 const SIN_CAMBIO = [
-  'lam-celda-dram/comparar',
   'lam-mesh-dos-paginas-en-una/leer-a-leo',
   'lam-organizacion-de-la-dram/bajar',
   'lam-organizacion-de-la-dram/leer-con-el-banco-cerrado/6',
@@ -32,6 +31,8 @@ const SIN_CAMBIO = [
 ];
 /** Las piezas en las que encenderse cuenta como que ocurra algo, porque su luz es el dato. Constan por lo mismo. */
 const LA_LUZ_ES = [
+  'lam-celda-dram/accesos',
+  'lam-celda-dram/linea-de-palabra',
   'lam-organizacion-de-la-dram/amplificador',
   'lam-organizacion-de-la-dram/bufer-de-fila',
   'lam-organizacion-de-la-dram/canal/datos',

@@ -1,0 +1,39 @@
+{
+  "id": "nombres-dependientes/mismo-nombre",
+  "titulo": "Una variable que se llama como la función",
+  "determinista": true,
+  "archivos": [
+    "contar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "igual",
+      "titulo": "Con el mismo nombre, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c contar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "‘contar’ cannot be used as a function"
+      }
+    },
+    {
+      "id": "igual-clang",
+      "titulo": "Con el mismo nombre, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c contar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "called object type 'long' is not a function or function pointer"
+      }
+    },
+    {
+      "id": "otro",
+      "titulo": "Con otro nombre, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DOTRO contar.cpp -o contar && ./contar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2"
+        }
+      }
+    }
+  ]
+}

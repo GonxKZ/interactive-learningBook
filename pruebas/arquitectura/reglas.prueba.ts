@@ -15,10 +15,11 @@ async function faltas(ruta: string, texto: string): Promise<readonly string[]> {
   );
 }
 
-// La primera vez, ESLint carga los tipos del proyecto entero, y eso tarda más cuanto más crece el libro.
+// La primera vez, ESLint carga los tipos del proyecto entero, y eso tarda más cuanto más crece el libro. En GitHub son
+// unos cien segundos, y el doble si le toca una máquina con otras pruebas largas.
 beforeAll(async () => {
   await Promise.all([faltas('src/domain/azar/azar.ts', ''), faltas('src/ui/muestra.astro', '')]);
-}, 180_000);
+}, 420_000);
 
 describe('las reglas alcanzan a los `.astro`', () => {
   it('a la cabecera y a lo que hay entre las etiquetas', async () => {

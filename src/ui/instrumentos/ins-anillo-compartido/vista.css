@@ -1,0 +1,237 @@
+/* Un anillo de ocho huecos entre el programa, arriba, y el núcleo, abajo. */
+@import '../formas/formas.css';
+
+@layer componentes {
+  .anillo {
+    display: grid;
+    gap: var(--e2);
+    justify-items: center;
+    font-size: 0.75rem;
+  }
+
+  /* — Los dos lados ————————————————————————————————————————————————————————————————— */
+
+  .anillo-lado {
+    display: grid;
+    gap: 2px;
+    justify-items: center;
+  }
+
+  .anillo-lado > span {
+    font-size: var(--cuerpo-rotulo);
+    color: var(--tinta-secundaria);
+  }
+
+  .anillo-lado > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: stretch;
+    justify-content: center;
+  }
+
+  .anillo-lado b {
+    display: grid;
+    place-items: center;
+    min-inline-size: 4.75rem;
+    min-block-size: var(--dedo);
+    padding-inline: 3px;
+    font-family: var(--letra-codigo);
+    white-space: nowrap;
+  }
+
+  /* La operación, el descriptor y la cola: cada uno con el sitio de lo más largo que llega a poner. */
+  .anillo-lado[data-de='programa'] b:first-child {
+    min-inline-size: 3.75rem;
+  }
+
+  .anillo-lado[data-de='programa'] b:nth-child(2) {
+    min-inline-size: 1.5rem;
+  }
+
+  .anillo-lado[data-de='programa'] b:last-child {
+    min-inline-size: 7.375rem;
+  }
+
+  /* La cola no pasa de aquí hasta que se ve lo demás. Sin barrera, solo queda el sitio. */
+  .anillo-barrera {
+    inline-size: 6px;
+  }
+
+  .anillo-barrera[data-puesta] {
+    border-radius: 2px;
+    background: repeating-linear-gradient(-45deg, var(--tinta) 0 3px, var(--papel-elevado) 3px 6px);
+    box-shadow: 0 0 0 1px var(--tinta);
+  }
+
+  /* — La rueda ————————————————————————————————————————————————————————————————————————— */
+
+  .anillo-rueda {
+    --ancho: 3.875rem;
+    --alto: 2.625rem;
+
+    position: relative;
+    inline-size: min(100%, 21rem);
+    block-size: clamp(14.75rem, 78cqi, 18rem);
+  }
+
+  /* El carril que une los huecos. */
+  .anillo-rueda::before {
+    position: absolute;
+    inset: calc(var(--alto) / 2 - 6px) calc(var(--ancho) / 2 - 6px);
+    border: 12px solid var(--papel-hundido);
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 1px var(--linea),
+      inset 0 0 0 1px var(--linea);
+    content: '';
+  }
+
+  .anillo-hueco {
+    position: absolute;
+    inset-block-start: calc(50% + var(--y) * (50% - var(--alto) / 2));
+    inset-inline-start: calc(50% + var(--x) * (50% - var(--ancho) / 2));
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    inline-size: var(--ancho);
+    block-size: var(--alto);
+    border-radius: 6px;
+    font-family: var(--letra-codigo);
+    line-height: 1.25;
+    translate: -50% -50%;
+  }
+
+  .anillo .anillo-hueco[data-marca='vacia'] {
+    background: var(--papel-elevado);
+  }
+
+  /* Al lado del descriptor, que es corto. Arriba pisaría la operación. */
+  .anillo-hueco > small {
+    position: absolute;
+    inset-block-end: 4px;
+    inset-inline-start: 5px;
+    font-size: var(--letra-chica);
+    line-height: 1;
+  }
+
+  .anillo-hueco > b {
+    font-weight: inherit;
+  }
+
+  /* Lo que quedó de la vuelta anterior y no debería leer nadie. */
+  .anillo-hueco > [data-vieja] {
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+  }
+
+  /* Por dentro de su hueco y mirando hacia él. */
+  .anillo-punta {
+    position: absolute;
+    inset-block-start: calc(50% + var(--y) * (50% - var(--alto) - 0.625rem));
+    inset-inline-start: calc(50% + var(--x) * (50% - var(--ancho) - 0.625rem));
+    inline-size: 0.75rem;
+    block-size: 0.6875rem;
+    background: var(--tinta);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    rotate: var(--gira);
+    translate: -50% -50%;
+  }
+
+  .anillo-punta[data-de='cola'] {
+    background: var(--acento);
+  }
+
+  /* La de la cabeza, hueca. */
+  .anillo-punta[data-de='cabeza']::after {
+    position: absolute;
+    inset: 0;
+    background: var(--papel-elevado);
+    clip-path: polygon(16% 22%, 74% 50%, 16% 78%);
+    content: '';
+  }
+
+  .anillo-centro {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    display: grid;
+    translate: -50% -50%;
+    white-space: nowrap;
+  }
+
+  /* Cada cuenta, debajo de su nombre: así caben diez cifras entre las dos puntas. */
+  .anillo-centro > p {
+    display: grid;
+    justify-items: center;
+    min-block-size: max(var(--dedo), 1.9375rem);
+    line-height: 1.2;
+  }
+
+  .anillo-centro span {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  /* La misma punta que señala su hueco. */
+  .anillo-centro > :is([data-de='cola'], [data-de='cabeza']) > span::before {
+    inline-size: 0.5625rem;
+    block-size: 0.5625rem;
+    background: var(--acento);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    content: '';
+  }
+
+  /* La hueca: el contorno del triángulo, sin lo de dentro. */
+  .anillo-centro > [data-de='cabeza'] > span::before {
+    background: var(--tinta);
+    clip-path: polygon(evenodd, 0 0, 100% 50%, 0 100%, 0 0, 18% 26%, 18% 74%, 68% 50%, 18% 26%);
+  }
+
+  .anillo-centro b {
+    font-family: var(--letra-codigo);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .anillo-centro > [data-de='dentro'] {
+    grid-auto-flow: column;
+    gap: var(--e1);
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--dedo);
+    border-block-start: var(--trazo) solid var(--linea-firme);
+  }
+
+  /* Con la letra al doble no cabe en redondo: los huecos van de dos en dos, y los contadores debajo. */
+  @container vista (max-width: 12rem) {
+    .anillo-rueda {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+      block-size: auto;
+    }
+
+    .anillo-rueda::before {
+      content: none;
+    }
+
+    .anillo-hueco {
+      position: relative;
+      inset: auto;
+      inline-size: auto;
+      translate: none;
+    }
+
+    .anillo-punta {
+      display: none;
+    }
+
+    .anillo-centro {
+      position: static;
+      grid-column: 1 / -1;
+      translate: none;
+      white-space: normal;
+    }
+  }
+}

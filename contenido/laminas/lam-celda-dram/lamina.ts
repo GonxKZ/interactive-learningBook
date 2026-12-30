@@ -5,24 +5,29 @@ const salp = (lugar: string) => ({ recurso: 'kim-mutlu-2012-salp-dram', lugar })
 const rowhammer = (lugar: string) => ({ recurso: 'kim-mutlu-2014-rowhammer', lugar });
 const clase = (lugar: string) => ({ recurso: 'mutlu-eth-2022-lec22-dram', lugar });
 const cmu = (lugar: string) => ({ recurso: 'cmu-15213-2015-11-memory-hierarchy', lugar });
+const latencia = (lugar: string) => ({ recurso: 'chang-mutlu-2016-dram-latency', lugar });
+const escala = (lugar: string) => ({ recurso: 'mutlu-2013-memory-scaling', lugar });
 
 const lamina: Lamina = {
   id: 'lam-celda-dram',
-  titulo: 'Dos maneras de guardar un bit',
+  titulo: 'De seis transistores a uno',
   pregunta: '¿Qué se pierde al pasar de seis transistores por bit a uno, y quién hace el trabajo que falta?',
   metros: 1e-6,
   omite: [
     'Las dos celdas se dibujan del mismo tamaño para poder compararlas. En el silicio, la de seis transistores ocupa muchas veces más.',
     'De la columna solo se ven una celda entera y la línea de palabra de su vecina. De una línea de bit cuelgan 512.',
-    'La carga del condensador se cuenta por decenas de miles de electrones, y aquí se dibuja como un nivel.',
-    'La subida de la línea de bit al repartirse la carga se ha exagerado, porque a su tamaño no se vería.',
+    'La regla con las dos tensiones no está en el chip. La carga son decenas de miles de electrones, y cada bola que se ve salir es la octava parte.',
+    'Las obras citadas no dicen cuánta más carga cabe en la línea de bit que en el condensador, ni cuánta pierde una celda en cada momento, ni por dónde va llenándose a los 15 ns. Aquí caben cuatro veces más, se pierde un tercio cada 64 ms y a los 15 ns va por el 70 %, para que las cuentas salgan a mano.',
     'En esta lámina, lleno es un 1. En muchos chips, una parte de las celdas lo guarda al revés.',
   ],
   fuentes: [
     drepper('§2.1.1 y §2.1.2, figuras 2.4 a 2.6, pp. 5-6'),
-    salp('§2.1 y figura 4, p. 3'),
-    clase('diapositivas 121 a 124 y 152 a 156'),
-    rowhammer('§2.2, §2.4 y §3, pp. 2-3'),
+    salp('§2.1, §2.2 y figura 4, p. 3'),
+    latencia('§2.2 y §2.3, pp. 3-4, §5.1 y §5.3, pp. 9-10, y §6, pp. 10-11'),
+    escala('§IV.A y §IV.C, p. 2'),
+    clase('diapositivas 120 a 125 y 152 a 156'),
+    cmu('diapositiva 4'),
+    rowhammer('§2.4 y §3, p. 3, tabla 4, p. 7, y §6.2 a §6.4, pp. 6-9'),
   ],
   piezas: [
     {
@@ -55,7 +60,7 @@ const lamina: Lamina = {
       ingles: 'capacitor',
       categoria: 'implementacion',
       queEs: 'Dos placas conductoras con un aislante muy fino en medio. Guarda carga, o no la guarda.',
-      porQue: 'Es la manera más pequeña que se conoce de dejar un bit apuntado en el silicio y volver a él.',
+      porQue: 'Ocupa mucho menos que un anillo de transistores, y para usarlo basta con un interruptor.',
       sinElla: 'La celda sería un interruptor que no lleva a ninguna parte.',
       detalle: [
         'No empuja a nadie. Todo lo que puede hacer es soltar la carga que tenga.',
@@ -96,7 +101,7 @@ const lamina: Lamina = {
       nombre: 'Línea de palabra',
       ingles: 'wordline',
       categoria: 'implementacion',
-      queEs: 'El cable que recorre la fila y gobierna a la vez los transistores de todas sus celdas.',
+      queEs: 'El cable que recorre la fila y abre o cierra a la vez los transistores de todas sus celdas.',
       porQue: 'Con un cable por fila basta para elegir entre miles de celdas.',
       sinElla: 'El transistor no conduce nunca, y la carga se queda encerrada hasta que se escapa.',
       detalle: [
@@ -345,104 +350,327 @@ const lamina: Lamina = {
       titulo: 'Leer un 1',
       pasos: [
         {
-          pieza: 'precarga',
-          texto: 'La línea de bit se deja a media tensión y se suelta. El condensador está lleno.',
+          pieza: 'linea-de-bit',
+          texto:
+            'El condensador está lleno, a 1,50 V. La precarga deja la línea de bit a 0,75, justo la mitad, y la suelta.',
         },
         {
           pieza: 'linea-de-palabra',
-          texto: 'Sube la línea de palabra. Todos los transistores de la fila empiezan a conducir.',
+          texto: 'Sube la línea de palabra, y el transistor empieza a conducir.',
         },
         {
           pieza: 'condensador',
           texto:
-            'La carga sale hacia la línea de bit hasta que los dos quedan a la misma tensión. En este momento el dato ya no está en la celda.',
+            'La carga sale a la línea hasta que los dos quedan a la misma tensión, 0,90 V. En la celda ya no hay un 1.',
         },
         {
           pieza: 'linea-de-bit',
-          texto:
-            'La tensión del cable ha quedado un poco por encima del medio. Eso es todo lo que queda del 1.',
+          texto: 'La línea ha subido 0,15 V por encima de la mitad. Es todo lo que queda del 1.',
         },
         {
           pieza: 'amplificador',
           texto:
-            'Se enciende y cae hacia ese lado. Empuja la línea hasta la tensión de un 1, y a los 15 ns de empezar el dato se puede usar.',
+            'El amplificador cae hacia ese lado y empuja la línea. A los 15 ns de abrir la fila va por 1,35 V, y el bit ya se puede usar.',
         },
         {
           pieza: 'condensador',
           texto:
-            'Como la puerta sigue abierta, el empujón llega también al condensador, que se llena otra vez. Han pasado unos 35 ns.',
+            'Como el transistor sigue conduciendo, el empujón llega también al condensador, que se llena otra vez. Van 35 ns.',
         },
         {
-          pieza: 'transistor',
-          texto: 'Baja la línea de palabra y el transistor corta. La celda vuelve a guardar un 1 entero.',
+          pieza: 'condensador',
+          texto: 'Baja la línea de palabra y el transistor corta. Dentro hay otra vez 1,50 V.',
+        },
+        {
+          pieza: 'linea-de-bit',
+          texto: 'La precarga devuelve la línea a la mitad. A los 50 ns se puede abrir otra fila.',
+        },
+      ],
+    },
+    {
+      id: 'leer-un-cero',
+      titulo: 'Leer un 0',
+      pasos: [
+        {
+          pieza: 'linea-de-bit',
+          texto:
+            'Ahora hay un 0, y el condensador está vacío. La precarga prepara la línea igual que antes, a 0,75 V.',
+        },
+        {
+          pieza: 'condensador',
+          texto:
+            'El transistor conduce y la carga va al revés, de la línea a la celda, hasta que las dos quedan a 0,60 V.',
+        },
+        {
+          pieza: 'linea-de-bit',
+          texto: 'La línea ha bajado 0,15 V. Un 0 se nota tanto como un 1.',
+        },
+        {
+          pieza: 'amplificador',
+          texto:
+            'El amplificador cae hacia el otro lado y tira de la línea hacia abajo. A los 15 ns se puede usar el 0.',
+        },
+        {
+          pieza: 'condensador',
+          texto:
+            'El condensador se vacía detrás de la línea. También el 0 ha habido que volver a escribirlo.',
+        },
+        { pieza: 'condensador', texto: 'El transistor corta, y la celda queda como estaba, a 0 V.' },
+      ],
+    },
+    {
+      id: 'escribir',
+      titulo: 'Escribir un 0',
+      pasos: [
+        {
+          pieza: 'condensador',
+          texto:
+            'La celda tiene un 1 y se quiere guardar un 0. Se empieza abriendo la fila, y el 1 se reparte con la línea, igual que al leer.',
+        },
+        {
+          pieza: 'amplificador',
+          texto:
+            'El amplificador lee el 1 y lo repone. No se puede saltar, porque la fila tiene miles de celdas más y todas acaban de soltar su carga.',
+        },
+        {
+          pieza: 'amplificador',
+          texto: 'Llega de fuera un 0. Entra por el amplificador, y puede más que él.',
+        },
+        {
+          pieza: 'linea-de-bit',
+          texto: 'El amplificador cambia de lado y tira de la línea hasta 0,15 V.',
+        },
+        {
+          pieza: 'condensador',
+          texto: 'El condensador se vacía detrás. Hay que darle otros 15 ns antes de cerrar la fila.',
+        },
+        { pieza: 'condensador', texto: 'El transistor corta. En la celda hay un 0.' },
+      ],
+    },
+    {
+      id: 'leer-las-dos',
+      titulo: 'Leer las dos a la vez',
+      pasos: [
+        {
+          pieza: 'linea-de-bit',
+          texto:
+            'En las dos hay un 1. La línea de bit de la izquierda se deja a la mitad. Las dos de la derecha, arriba del todo.',
+        },
+        { pieza: 'condensador', texto: 'Suben a la vez las dos líneas de palabra.' },
+        {
+          pieza: 'condensador',
+          texto:
+            'El condensador se reparte y se queda a 0,90 V. El anillo sigue a 1,50 y a 0,00, y empieza a tirar de una de sus líneas hacia abajo.',
+        },
+        {
+          pieza: 'accesos',
+          texto:
+            'A la derecha ya se sabe el bit, porque una línea se ha quedado arriba y la otra ha bajado mucho. A la izquierda hay 0,15 V de diferencia.',
+        },
+        {
+          pieza: 'amplificador',
+          texto:
+            'A la izquierda, además, alguien ha tenido que decidir, empujar y volver a llenar la celda. El anillo no ha perdido nada que haya que reponer.',
+        },
+        {
+          pieza: 'accesos',
+          texto:
+            'Se cierran las dos. El 1 de la derecha es el mismo de antes. El de la izquierda es una copia recién escrita.',
         },
       ],
     },
     {
       id: 'vaciarse',
-      titulo: 'El condensador se vacía solo',
+      titulo: 'Llega el refresco',
       pasos: [
-        { pieza: 'condensador', texto: 'La celda acaba de reescribirse y está llena. Nadie va a leerla.' },
-        {
-          pieza: 'transistor',
-          texto: 'Corta el paso, pero no del todo. Milisegundo a milisegundo, la carga se va escapando.',
-        },
-        {
-          pieza: 'amplificador',
-          texto:
-            'Antes de 64 ms llega el refresco. Se abre la fila, el amplificador todavía distingue un 1 y lo escribe entero.',
-        },
+        { pieza: 'condensador', texto: 'La celda acaba de escribirse y está llena. Nadie va a leerla.' },
         {
           pieza: 'condensador',
           texto:
-            'Si el refresco no hubiera llegado, la tensión habría quedado del lado del 0, y eso es lo que se habría escrito.',
+            'El transistor corta el paso, pero no del todo. A los 64 ms esta celda ha perdido un tercio de su carga y está a 1,00 V.',
         },
+        {
+          pieza: 'linea-de-bit',
+          texto:
+            'Llega el refresco, que abre la fila como si alguien quisiera leerla. La línea sube 0,05 V, la tercera parte de lo que subiría con la celda llena.',
+        },
+        {
+          pieza: 'amplificador',
+          texto: 'Con eso le basta. Cae hacia el 1, empuja la línea, y la celda vuelve a 1,50 V.',
+        },
+        { pieza: 'condensador', texto: 'Se cierra la fila, y empiezan a contar otros 64 ms.' },
       ],
     },
     {
-      id: 'comparar',
-      titulo: 'Quién hace cada trabajo',
+      id: 'sin-refresco',
+      titulo: 'No llega el refresco',
       pasos: [
+        { pieza: 'condensador', texto: 'La celda está llena, y esta vez no va a venir nadie.' },
         {
-          pieza: 'anillo',
-          texto: 'En la SRAM, cada bit tiene su propio anillo, que lo sostiene y lo empuja al leer.',
+          pieza: 'condensador',
+          texto: 'A los 64 ms está a 1,00 V. Si se leyera ahora, todavía saldría un 1.',
         },
         {
           pieza: 'condensador',
-          texto: 'En la DRAM, cada bit tiene un depósito de carga, que no sostiene ni empuja.',
+          texto:
+            'En los 64 ms siguientes se va un tercio de lo que quedaba. Está a 0,67 V, por debajo de la mitad.',
+        },
+        {
+          pieza: 'linea-de-bit',
+          texto: 'Ahora sí la lee alguien. La línea baja 0,02 V, como si hubiera un 0.',
         },
         {
           pieza: 'amplificador',
-          texto: 'El anillo está al final de la columna, uno para todas las celdas que cuelgan de ella.',
-        },
-        {
-          pieza: 'accesos',
           texto:
-            'Con seis transistores por bit se lee sin estropear nada. Con uno hay que soltar la carga, amplificar y volver a escribir.',
+            'El amplificador lee un 0 y escribe un 0. La celda se vacía del todo, y no queda nada que diga que ahí había un 1.',
         },
       ],
     },
     {
       id: 'golpear',
-      titulo: 'Un programa golpea la fila de al lado',
+      titulo: 'Golpear la fila de al lado',
       pasos: [
+        { pieza: 'condensador', texto: 'La celda acaba de refrescarse y está a 1,50 V.' },
+        {
+          pieza: 'linea-vecina',
+          texto:
+            'Un programa lee algo de la fila de al lado, y su línea de palabra sube. A esta celda no se le nota nada.',
+        },
         {
           pieza: 'condensador',
-          texto: 'La celda está llena, y el próximo refresco llegará en unos milisegundos.',
+          texto:
+            'Lo repite 70\u202f000 veces, y cada vez la fila se abre y se cierra. La celda ha bajado a 1,10 V.',
         },
         {
           pieza: 'linea-vecina',
-          texto: 'La fila de al lado se abre y se cierra sin descanso, decenas de miles de veces.',
-        },
-        {
-          pieza: 'transistor',
           texto:
-            'Una explicación posible es que cada subida le contagie algo de tensión y lo entreabra un instante. Sale un poco más de carga de la que saldría sola.',
+            'Con 139\u202f000 aperturas está a 0,70 V. Han pasado menos de ocho milisegundos, y el refresco aún no ha vuelto.',
         },
         {
           pieza: 'amplificador',
+          texto: 'Cuando vuelve, lee un 0 y escribe un 0. El propio refresco deja el error bien grabado.',
+        },
+      ],
+    },
+    {
+      id: 'leer-sin-parar',
+      titulo: 'Leer sin parar la misma dirección',
+      pasos: [
+        { pieza: 'condensador', texto: 'La celda acaba de refrescarse y está a 1,50 V.' },
+        {
+          pieza: 'linea-vecina',
           texto:
-            'Cuando llega el refresco, la carga ya no alcanza. Lee un 0 y escribe un 0, con toda su fuerza.',
+            'Un programa lee una dirección de la fila de al lado, y su línea de palabra sube. Como va a seguir leyendo ahí, se queda arriba.',
+        },
+        {
+          pieza: 'linea-vecina',
+          texto: 'Lleva 139\u202f000 lecturas, y el cable no se ha movido desde la primera.',
+        },
+        {
+          pieza: 'condensador',
+          texto: 'Al acabar, la fila se cierra. Ha habido una sola apertura, y esta celda sigue a 1,50 V.',
+        },
+      ],
+    },
+    {
+      id: 'sin-precarga',
+      titulo: 'Abrir sin precargar',
+      pasos: [
+        {
+          pieza: 'linea-de-bit',
+          texto:
+            'La línea se ha quedado a 0 V después de leer un 0, y esta vez nadie la devuelve a la mitad.',
+        },
+        {
+          pieza: 'condensador',
+          texto:
+            'Se abre una celda que guarda un 1. Reparte su carga con una línea vacía, y las dos quedan a 0,30 V.',
+        },
+        {
+          pieza: 'linea-de-bit',
+          texto:
+            'Son 0,45 V por debajo de la mitad. Con la línea bien preparada habrían sido 0,15 por encima.',
+        },
+        {
+          pieza: 'amplificador',
+          texto: 'El amplificador no sabe nada más. Decide que es un 0 y vacía la celda.',
+        },
+        {
+          pieza: 'linea-de-bit',
+          texto:
+            'La precarga devuelve la línea a la mitad, y la siguiente lectura saldrá bien. El 1 de esta celda ya se ha perdido.',
+        },
+      ],
+    },
+    {
+      id: 'cerrar-pronto',
+      titulo: 'Cerrar antes de tiempo',
+      pasos: [
+        {
+          pieza: 'amplificador',
+          texto:
+            'A los 15 ns el bit ya se puede usar, y la celda va por 1,05 V. Le falta acabar de llenarse.',
+        },
+        {
+          pieza: 'condensador',
+          texto: 'La fila se cierra ahora, sin esperar a los 35 ns. Dentro se queda 1,05 V.',
+        },
+        {
+          pieza: 'condensador',
+          texto: 'En 64 ms pierde un tercio, lo mismo que otra cualquiera, y está a 0,70 V.',
+        },
+        { pieza: 'linea-de-bit', texto: 'El refresco llega a su hora, y la línea baja 0,01 V.' },
+        {
+          pieza: 'amplificador',
+          texto:
+            'Escribe un 0. Aquella lectura salió bien, y el error de haber cerrado pronto aparece ahora.',
+        },
+      ],
+    },
+    {
+      id: 'un-empujon',
+      titulo: 'Un empujón a cada una',
+      pasos: [
+        { pieza: 'condensador', texto: 'En las dos hay un 1, a 1,50 V, y nadie las está leyendo.' },
+        {
+          pieza: 'condensador',
+          texto: 'Un poco de ruido les quita 0,30 V a las dos. Se quedan a 1,20.',
+        },
+        {
+          pieza: 'anillo',
+          texto:
+            'El inversor de ese lado sigue viendo un 0 en su entrada, y empuja otra vez hasta 1,50 V. El anillo se ha corregido solo.',
+        },
+        {
+          pieza: 'condensador',
+          texto:
+            'Al condensador no lo corrige nadie. Con otros dos empujones iguales está a 0,60 V, y se leería un 0.',
+        },
+      ],
+    },
+    {
+      id: 'sin-corriente',
+      titulo: 'Se corta la corriente',
+      pasos: [
+        { pieza: 'condensador', texto: 'En las dos hay un 1, y la memoria está encendida.' },
+        {
+          pieza: 'anillo',
+          texto:
+            'Se va la corriente. Los inversores dejan de empujar y el 1 del anillo se pierde al momento.',
+        },
+        {
+          pieza: 'condensador',
+          texto:
+            'El condensador no la estaba usando, y sigue perdiendo carga al mismo paso que antes. Un rato después está a 1,20 V.',
+        },
+        {
+          pieza: 'condensador',
+          texto: 'Pero ya no hay quien lo refresque. Más tarde está a 0,60 V, por debajo de la mitad.',
+        },
+        {
+          pieza: 'anillo',
+          texto:
+            'Vuelve la corriente. El anillo cae hacia un lado cualquiera, y esta vez le toca el 0. En el condensador también se leería un 0.',
         },
       ],
     },

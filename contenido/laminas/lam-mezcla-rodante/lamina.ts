@@ -29,6 +29,7 @@ const piezas: readonly Pieza[] = [
     sinElla: 'Cada fila tendría que ir directamente a su hoja del disco, como en un árbol B.',
     detalle: [
       'Puede ser un AVL o un árbol 2-3. Como no va al disco, sus nodos no tienen que medir una página.',
+      'Donde más filas esperan es justo delante del cursor, porque es la parte por la que hace más tiempo que no pasa.',
     ],
     termino: 'memtable',
     cita: PARTES,
@@ -273,6 +274,7 @@ const lamina: Lamina = {
     },
   ],
   omite: [
+    'C₀ está en miniatura, y cada bolita son unas diecisiete filas. Las cuentas se han sorteado.',
     'Los nodos que hay por encima de las hojas. También se escriben en sitios nuevos, y tienen sus propios bloques a medio vaciar y a medio llenar.',
     'Las partes intermedias. Con más de dos hay una mezcla como esta entre cada una y la siguiente, y van todas a la vez.',
     'Las búsquedas que llegan mientras se mezcla, y cómo se evita que lean una hoja a medio cambiar.',

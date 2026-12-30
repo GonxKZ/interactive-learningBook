@@ -82,9 +82,11 @@ Los procesadores x86-64 tienen registros de 128 bits, donde caben dieciséis byt
 
 `sin_clave` se ahorra hasta la comparación. Los bytes de las casillas vacías y de las borradas empiezan por 1 y los demás por 0, así que con juntar los bits de arriba ya está.
 
+En el dibujo está el mismo grupo de antes, y cada clave va en una caja tapada. Busca la 7, y después la 13, que no está. ¿Cuántas cajas se destapan con cada una?
+
 <Lamina id="lam-swisstable-grupo-de-control" recorrido="acierto" />
 
-En las instrucciones que genera el compilador se reconocen los tres pasos.
+Con la 7, una. Con la 13, ninguna. Para descartar once claves han bastado dos comparaciones de dieciséis bytes, una con su H2 y otra con `80`, el byte de las vacías. Cada comparación son los tres pasos de arriba, y se reconocen en las instrucciones que genera el compilador.
 
 <RayosX id="rx-swisstable-coincidencia-h2" />
 

@@ -1,0 +1,389 @@
+@import '../formas/formas.css';
+
+/*
+ * Fichas ensartadas. El hilo pasa por el agujero de las que están en la lista de ahora; las que no, quedan apartadas a su
+ * lado, que es por donde el hilo las rodea. Las fichas y los cálculos crecen hacia arriba desde el mismo suelo.
+ */
+@layer componentes {
+  .sarta-pila,
+  .sarta-lista {
+    --fila: 1.625rem;
+
+    position: relative;
+    block-size: calc(var(--sitio) * var(--fila));
+  }
+
+  .sarta-pila,
+  .sarta-lista,
+  .sarta-vale > b {
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+  }
+
+  .formas :is(.sarta-programa, .sarta-nivel, .sarta-ficha) > code {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    font: inherit;
+  }
+
+  .formas .sarta-programa > code {
+    display: block;
+    min-block-size: 24px;
+    padding-inline-start: 2ch;
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+    line-height: 1.4;
+    text-indent: -2ch;
+    overflow-wrap: anywhere;
+  }
+
+  .sarta-cabeza {
+    display: flex;
+    gap: var(--e2);
+    align-items: center;
+    justify-content: space-between;
+    /* Encima de lo que se desliza debajo, que llega un poco más allá de su sitio. */
+    position: relative;
+    z-index: 1;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+    font-size: var(--cuerpo-rotulo);
+    white-space: nowrap;
+  }
+
+  .sarta-cabeza > span {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 24px;
+  }
+
+  /* Lo último que se ha calculado: el mismo papelito que en la pila de las llamadas. */
+  .sarta-cabeza > .sarta-vale {
+    gap: 0.375rem;
+    box-sizing: border-box;
+    padding-inline: 0.5rem;
+    border: 1.5px solid var(--acento);
+    border-radius: 999px;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+  }
+
+  .sarta-vale > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .sarta-cabeza > .sarta-vale[data-vacio] {
+    border: 1px dashed var(--linea-firme);
+    background: none;
+    color: var(--tinta-secundaria);
+  }
+
+  .sarta-cabeza > .sarta-vale[data-final] {
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .sarta-vale[data-final] > b[data-valor] {
+    color: inherit;
+  }
+
+  /* — La chapa: por qué ficha empieza un hilo ————————————————————————————————————— */
+
+  .sarta-chapa {
+    display: grid;
+    flex: none;
+    place-items: center;
+    box-sizing: border-box;
+    min-inline-size: 1.125rem;
+    block-size: 1.125rem;
+    padding-inline: 0.1875rem;
+    border: 1.5px solid currentcolor;
+    border-radius: 999px;
+    background: var(--papel-elevado);
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+    font-size: 0.6875rem;
+    font-style: normal;
+    font-weight: normal;
+    line-height: 1;
+  }
+
+  .sarta-chapa[data-vacia] {
+    border-style: dashed;
+  }
+
+  /* Detrás de una función que se guardó con su lista. */
+  [data-valor] > .sarta-chapa {
+    display: inline-grid;
+    margin-inline-start: 0.3125rem;
+    vertical-align: middle;
+  }
+
+  /* — Lo que está a medias ———————————————————————————————————————————————————————— */
+
+  .sarta-nivel {
+    position: absolute;
+    inset-block-end: calc(var(--lugar) * var(--fila));
+    inset-inline: 0;
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    block-size: calc(var(--fila) + 1px);
+    padding-inline: 0.4375rem 0.25rem;
+    border: 1px solid var(--linea-firme);
+    background: var(--papel-elevado);
+    white-space: pre;
+  }
+
+  .formas .sarta-nivel > code {
+    white-space: inherit;
+  }
+
+  .sarta-nivel[data-marca='activa'] {
+    z-index: 1;
+    background: var(--acento-suave);
+    box-shadow: inset 0 0 0 1px var(--acento);
+  }
+
+  .sarta-nivel[data-marca='mal'] {
+    z-index: 1;
+    border: var(--trazo-firme) solid var(--tinta);
+    background: repeating-linear-gradient(-45deg, var(--acento-suave) 0 4px, var(--papel-elevado) 4px 8px);
+  }
+
+  .sarta-nivel [data-como='valor'] {
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .sarta-nivel [data-como='sobra'] {
+    color: var(--tinta-secundaria);
+    text-decoration: line-through;
+  }
+
+  .sarta-nivel [data-como='hueco'] {
+    display: inline-block;
+    box-sizing: border-box;
+    inline-size: 0.9375em;
+    block-size: 0.9375em;
+    border: 1.5px dashed currentcolor;
+    border-radius: 2px;
+    vertical-align: -0.125em;
+  }
+
+  /* — Las fichas y su hilo ———————————————————————————————————————————————————————— */
+
+  .sarta-lista {
+    /* Por dónde baja el hilo, desde el borde de la izquierda. */
+    --hilo: 0.875rem;
+  }
+
+  .sarta-ficha {
+    position: absolute;
+    inset-block-end: calc(var(--lugar) * var(--fila));
+    inset-inline: 0;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    box-sizing: border-box;
+    block-size: calc(var(--fila) - 2px);
+    padding-inline: calc(var(--hilo) - 0.5625rem) 0.25rem;
+    border: 1px solid var(--linea-firme);
+    border-radius: 0.25rem 2px 2px 0.25rem;
+    background: var(--papel-elevado);
+    box-shadow: 0 1px 2px -1px oklch(from var(--sombra) l c h / 0.4);
+    white-space: nowrap;
+  }
+
+  /* El agujero por el que pasa el hilo es el de la chapa del número. */
+  .sarta-ficha > .sarta-chapa:first-child {
+    position: relative;
+    z-index: 2;
+    color: var(--tinta);
+  }
+
+  .sarta-ficha > b {
+    flex: 1;
+    font-weight: inherit;
+    text-align: end;
+  }
+
+  .sarta-ficha[data-marca='usada'] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  .sarta-ficha[data-marca='activa'] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .sarta-ficha[data-marca='activa'] > b[data-valor] {
+    color: inherit;
+  }
+
+  .sarta-ficha[data-tapada]:not([data-marca]) {
+    background: var(--papel-hundido);
+    color: var(--tinta-secundaria);
+  }
+
+  .sarta-ficha[data-suelta] {
+    inset-inline-start: calc(var(--hilo) + 0.5rem);
+    border-style: dashed;
+    background: none;
+    box-shadow: none;
+    color: var(--tinta-secundaria);
+  }
+
+  .sarta-ficha[data-suelta] > .sarta-chapa:first-child {
+    color: var(--tinta-secundaria);
+  }
+
+  .sarta-hilo,
+  .sarta-cabo {
+    position: absolute;
+    z-index: 1;
+    inset-inline-start: calc(var(--hilo) - 1px);
+    inline-size: 2px;
+    background: var(--tinta-secundaria);
+  }
+
+  .sarta-hilo {
+    inset-block-end: calc((var(--lugar) + 0.5) * var(--fila));
+    block-size: calc(var(--salta) * var(--fila));
+  }
+
+  .sarta-hilo[data-pasa] {
+    inset-inline-start: calc(var(--hilo) - 1.5px);
+    inline-size: 3px;
+    background: var(--acento);
+  }
+
+  /* El cabo del que se tira: asoma por encima de la primera ficha, con un nudo. */
+  .sarta-cabo {
+    inset-block-end: calc((var(--lugar) + 0.5) * var(--fila));
+    block-size: calc(var(--fila) * 0.5 + 0.25rem);
+  }
+
+  .sarta-cabo::before {
+    position: absolute;
+    inset-block-start: -0.1875rem;
+    inset-inline-start: -0.125rem;
+    inline-size: 0.375rem;
+    block-size: 0.375rem;
+    border-radius: 50%;
+    background: inherit;
+    content: '';
+  }
+
+  .sarta-vacia {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 0;
+    display: grid;
+    align-content: center;
+    box-sizing: border-box;
+    block-size: calc(var(--fila) - 2px);
+    padding-inline: 0.5rem;
+    border: 1px dashed var(--linea-firme);
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+    font-size: var(--cuerpo-rotulo);
+  }
+
+  /* Con sitio, lo que está a medias a un lado y la lista al otro, con el mismo suelo. */
+  @container vista (min-width: 29rem) {
+    .formas:has(> .sarta-programa) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-areas:
+        'programa programa'
+        'de-la-pila de-la-lista'
+        'pila lista';
+      gap: var(--e1) var(--e5);
+      align-items: end;
+    }
+
+    .sarta-programa {
+      grid-area: programa;
+      margin-block-end: var(--e2);
+    }
+
+    .sarta-cabeza[data-de='pila'] {
+      grid-area: de-la-pila;
+    }
+
+    .sarta-cabeza[data-de='lista'] {
+      grid-area: de-la-lista;
+    }
+
+    .formas > .formas__cede:has(> .sarta-pila) {
+      grid-area: pila;
+    }
+
+    .formas > .sarta-lista {
+      grid-area: lista;
+    }
+  }
+
+  /* Todo seguido, con los renglones más juntos: cabe entero en la página de un teléfono. */
+  @container vista (max-width: 28.99rem) {
+    .formas:has(> .sarta-programa) {
+      gap: var(--e1);
+    }
+
+    .sarta-pila {
+      --fila: 1.625rem;
+    }
+
+    .formas .sarta-programa > code {
+      line-height: 1.3;
+    }
+  }
+
+  /* Con la letra al doble en un teléfono, la línea más larga tiene que caber entera. */
+  @container vista (max-width: 12rem) {
+    .formas .sarta-programa > code {
+      font-size: 0.625rem;
+    }
+
+    .sarta-pila,
+    .sarta-lista {
+      font-size: max(11px, min(0.4375rem, 5.9cqi));
+    }
+
+    .sarta-chapa {
+      min-inline-size: 0.6875rem;
+      block-size: 0.6875rem;
+      padding-inline: 0.125rem;
+      font-size: 0.4375rem;
+    }
+
+    .sarta-nivel {
+      gap: 0.125rem;
+      padding-inline: 0.1875rem 0.125rem;
+    }
+
+    .sarta-vale > b {
+      font-size: max(11px, 0.375rem);
+    }
+
+    .sarta-cabeza {
+      gap: var(--e1);
+      font-size: 0.5rem;
+    }
+
+    .sarta-cabeza > .sarta-vale {
+      gap: 0.125rem;
+      padding-inline: 0.1875rem;
+    }
+
+    .sarta-ficha {
+      gap: 0.125rem;
+    }
+  }
+}

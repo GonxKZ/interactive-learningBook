@@ -1,0 +1,25 @@
+{
+  "id": "especializar-y-sobrecargar/cuesta",
+  "titulo": "Mil llamadas y hasta mil funciones",
+  "determinista": false,
+  "archivos": [
+    "generar.sh",
+    "medir.sh"
+  ],
+  "pasos": [
+    {
+      "id": "coste",
+      "titulo": "Lo que tarda en compilar",
+      "orden": "bash generar.sh && bash medir.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1000 mismas"
+        }
+      },
+      "limites": {
+        "segundos": 560
+      }
+    }
+  ]
+}

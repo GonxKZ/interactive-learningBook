@@ -1,0 +1,290 @@
+@import '../formas/formas.css';
+
+/*
+ * De arriba abajo: lo que se sabe, el programa con sus muros, la regla del último juicio y los errores. En una página
+ * ancha la regla va al lado del programa, y así se ve entero. Cada muro es una cuadrícula con una columna por ficha, y
+ * cada ladrillo abarca las suyas.
+ */
+@layer componentes {
+  .tipos {
+    --dedo: 24px;
+    --letra-chica: 0.6875rem;
+    --letra-de-dato: 0.8125rem;
+    --ladrillo: 1.5rem;
+    --renglon: max(var(--dedo), 1.5rem);
+
+    display: grid;
+    grid-template:
+      'conocidos' auto
+      'obra' minmax(0, 1fr)
+      'regla' 7rem
+      'errores' 1.75rem
+      / minmax(0, 1fr);
+    gap: 6px;
+    block-size: min(var(--alto-de-dibujo), 30rem);
+    font-size: var(--cuerpo-interfaz);
+    line-height: 1.3;
+    print-color-adjust: exact;
+  }
+
+  .tipos[data-en-papel] {
+    block-size: auto;
+  }
+
+  .tipos :is(p, ul, li) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tipos :is(code, b) {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-family: var(--letra-codigo);
+  }
+
+  /* — Los tipos ———————————————————————————————————————————————————————————————— */
+
+  .tipos__tipo {
+    display: inline-flex;
+    gap: 3px;
+    align-items: center;
+    font: var(--letra-de-dato) / 1 var(--letra-codigo);
+    white-space: nowrap;
+  }
+
+  /* Un cuadrado, un círculo, un triángulo, un rombo, un hexágono y, para las funciones, una flecha. */
+  .tipos__tipo > i {
+    flex: none;
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    background: currentcolor;
+  }
+
+  .tipos__tipo[data-forma='real'] > i {
+    border-radius: 50%;
+  }
+
+  .tipos__tipo[data-forma='texto'] > i {
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+
+  .tipos__tipo[data-forma='bool'] > i {
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  }
+
+  .tipos__tipo[data-forma='estructura'] > i {
+    clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  }
+
+  .tipos__tipo[data-forma='funcion'] > i {
+    clip-path: polygon(0 35%, 55% 35%, 55% 0, 100% 50%, 55% 100%, 55% 65%, 0 65%);
+  }
+
+  .tipos__tipo[data-forma='ninguna'] > i {
+    display: none;
+  }
+
+  /* — Lo que se sabe ——————————————————————————————————————————————————————————— */
+
+  .tipos__conocidos {
+    display: grid;
+    grid-area: conocidos;
+    gap: 4px;
+  }
+
+  .tipos__conocidos > p {
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-rotulo);
+  }
+
+  /* En una tira, que se desliza a lo ancho cuando no caben. */
+  .tipos__nombres {
+    display: flex;
+    gap: var(--e2);
+    align-items: start;
+    min-block-size: var(--renglon);
+  }
+
+  .tipos__conocido {
+    display: inline-flex;
+    flex: none;
+    gap: var(--e1);
+    align-items: center;
+    box-sizing: border-box;
+    min-block-size: var(--renglon);
+    padding-inline: 5px;
+    border: 1px solid var(--linea-firme);
+    background: var(--papel-elevado);
+    font-size: var(--letra-de-dato);
+  }
+
+  /* — El programa y sus muros ———————————————————————————————————————————————————— */
+
+  .tipos__obra {
+    grid-area: obra;
+  }
+
+  .tipos__hilera {
+    margin-block-end: var(--e1);
+    font-family: var(--letra-codigo);
+    font-size: var(--letra-de-dato);
+  }
+
+  .tipos__linea {
+    display: block;
+    line-height: 1.25rem;
+    white-space: pre-wrap;
+  }
+
+  .tipos__muro {
+    display: grid;
+    grid-template-rows: repeat(var(--alto), var(--ladrillo)) 1.25rem;
+    grid-auto-columns: auto;
+    justify-content: start;
+    inline-size: max-content;
+    row-gap: 2px;
+    padding-inline-start: calc(var(--sangria) * 0.5ch);
+  }
+
+  .tipos__ficha {
+    justify-self: center;
+    align-self: center;
+    white-space: pre;
+  }
+
+  .tipos__ficha[data-separada] {
+    padding-inline-start: 1ch;
+  }
+
+  .tipos__ladrillo,
+  .tipos__techo {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-inline-size: 1.75rem;
+    margin-inline: 1px;
+    padding-inline: 3px;
+    border: 1px solid transparent;
+  }
+
+  .tipos__techo {
+    justify-items: start;
+    min-block-size: var(--ladrillo);
+    margin: 0 0 2px;
+    padding-inline: var(--e2);
+    color: transparent;
+    font-size: var(--letra-de-dato);
+  }
+
+  .tipos__ladrillo:is([data-estado='falta'], [data-estado='espera']) > .tipos__tipo {
+    visibility: hidden;
+  }
+
+  .tipos__techo > .tipos__tipo {
+    white-space: normal;
+  }
+
+  .tipos :is(.tipos__ladrillo, .tipos__techo)[data-estado='espera'] {
+    border: 1px dashed var(--linea-firme);
+    color: var(--tinta-secundaria);
+  }
+
+  .tipos :is(.tipos__ladrillo, .tipos__techo)[data-estado='puesto'] {
+    border-color: var(--linea-firme);
+    background: var(--papel-elevado);
+    color: var(--tinta);
+  }
+
+  .tipos :is(.tipos__ladrillo, .tipos__techo)[data-estado='puesto'][data-ultimo] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  /* No se sostiene: está partido. */
+  .tipos :is(.tipos__ladrillo, .tipos__techo)[data-estado='cae'] {
+    border: 2px solid var(--tinta);
+    background: repeating-linear-gradient(-45deg, var(--linea) 0 2px, var(--papel-elevado) 2px 7px);
+    color: var(--tinta);
+  }
+
+  .tipos__ladrillo[data-estado='cae'] > .tipos__tipo {
+    padding: 1px 4px;
+    background: var(--papel-elevado);
+  }
+
+  /* — La regla ————————————————————————————————————————————————————————————————— */
+
+  .tipos__regla {
+    display: grid;
+    grid-area: regla;
+    min-block-size: 0;
+    padding-block-start: var(--e1);
+    border-block-start: 1px solid var(--linea);
+  }
+
+  .tipos__regla p,
+  .tipos__errores > p {
+    max-inline-size: 60ch;
+  }
+
+  .tipos__regla li {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    font-size: var(--letra-de-dato);
+  }
+
+  .tipos__regla li[data-falla] {
+    font-weight: var(--peso-fuerte, 600);
+  }
+
+  .tipos__regla li[data-falla] > b {
+    color: var(--acento);
+  }
+
+  .tipos__errores {
+    grid-area: errores;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .tipos__errores > p {
+    min-block-size: var(--dedo);
+    padding-inline-start: var(--e2);
+    border-inline-start: var(--trazo-firme) solid var(--tinta);
+  }
+
+  /* — En una página ancha, y con la letra al doble —————————————————————————————————— */
+
+  @container vista (min-width: 27rem) {
+    .tipos {
+      grid-template:
+        'conocidos conocidos' auto
+        'obra regla' minmax(0, 1fr)
+        'errores errores' 1.75rem
+        / minmax(0, 1fr) 11rem;
+      gap: var(--e2);
+    }
+
+    .tipos__regla {
+      padding-block-start: 0;
+      padding-inline-start: var(--e3);
+      border-block-start: 0;
+      border-inline-start: 1px solid var(--linea);
+    }
+  }
+
+  /* Lo que se ve entero es el muro. La cuenta se queda en una frase, y la regla se desliza. */
+  @container vista (max-width: 14rem) {
+    .tipos {
+      grid-template-rows: auto minmax(0, 1fr) 4.5rem 1.75rem;
+    }
+
+    .tipos__de-l {
+      display: none;
+    }
+  }
+}

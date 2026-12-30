@@ -44,6 +44,7 @@ import {
   mancha,
   NOMBRE,
   ORO,
+  PAGINA,
   pagina,
   paginaDe,
   paredes,
@@ -108,6 +109,11 @@ const FILAS = {
 const LEIDO = 2;
 /** Lo justo para que una cosa quede encima de una página. */
 const SOBRE_LA_PAGINA = 0.27;
+/** Los hilos llegan al borde de detrás de su página, para que se lea lo que lleva escrito. */
+const alBordeDe = (fila: Fila, cual: number): V3 => {
+  const [x, y, z] = enLaCasilla(fila, cual, 0.3);
+  return [x, y, z - PAGINA.fondo / 2];
+};
 
 const enElSuelo = (isla: Diseno, x: number, z: number): V3 => [ISLA_X[isla] + x, EN_EL_ORO, z];
 
@@ -225,7 +231,7 @@ function monolitico({ mono }: Estado): readonly Solido[] {
   const codigo = delCodigo(MONO.programa);
   const aDonde: Readonly<Record<Mono['apunta'], Tramo | null>> = {
     nada: null,
-    cuarta: [codigo, enLaCasilla(FILAS.mono, 3, 0.3)],
+    cuarta: [codigo, alBordeDe(FILAS.mono, 3)],
     disco: [codigo, enLaPared(MONO.programa)],
   };
   const [suyo, dondeEsta] = PAQUETE[paquete];
@@ -276,7 +282,7 @@ function monolitico({ mono }: Estado): readonly Solido[] {
     mancha(
       'mancha-mono',
       'mono-archivos',
-      roto ? sobre(MONO.memoria, -2.1, 0.2, 0.05) : [MONO.archivos.x, EN_EL_ORO + 0.1, MONO.archivos.z],
+      roto ? sobre(MONO.memoria, -2.1, -0.95, 0.05) : [MONO.archivos.x, EN_EL_ORO + 0.1, MONO.archivos.z],
       roto ? 3 : 1,
       roto ? ENCIMA : JUNTO,
     ),
@@ -307,7 +313,7 @@ function monolitico({ mono }: Estado): readonly Solido[] {
     hiloQueSale(
       'mono-apunta-el-otro',
       undefined,
-      mono.apuntaElOtro ? [delCodigo(MONO.otro), enLaCasilla(FILAS['el-otro-del-mono'], 3, 0.3)] : null,
+      mono.apuntaElOtro ? [delCodigo(MONO.otro), alBordeDe(FILAS['el-otro-del-mono'], 3)] : null,
       delCodigo(MONO.otro),
       0.5,
     ),
@@ -450,7 +456,7 @@ function sobres({ sobres: mandados, controlador }: Micro): readonly Solido[] {
 
 /** El mensaje que escribe el núcleo cuando un programa toca una página que no tiene. */
 function elDelFallo({ falta }: Micro): readonly Solido[] {
-  const sale = sobre(MICRO.mensajes, 2.6, 0.6);
+  const sale = sobre(MICRO.mensajes, 2.9, 1.3);
   const donde: Readonly<Record<Micro['falta'], V3>> = {
     no: dentroDe(MICRO.mensajes),
     dentro: sobre(MICRO.mensajes, 0.6, 0.25, 0.9),
@@ -473,9 +479,10 @@ function elDelFallo({ falta }: Micro): readonly Solido[] {
     hiloQueSale(
       'falta-llega',
       'micro-mensajes',
+      // Pasa por delante de «turnos», sin cruzar el nombre.
       falta === 'no' ? null : [sale, enElBorde(MICRO.paginador, -2.6)],
       sale,
-      1.2,
+      0.7,
       falta === 'dentro' ? {} : PASADO,
     ),
   ];
@@ -644,7 +651,7 @@ function micronucleo({ micro }: Estado): readonly Solido[] {
   const codigo = delCodigo(MICRO.programa);
   const aDonde: Readonly<Record<Micro['apunta'], Tramo | null>> = {
     nada: null,
-    cuarta: [codigo, enLaCasilla(FILAS.micro, 3, 0.3)],
+    cuarta: [codigo, alBordeDe(FILAS.micro, 3)],
     otro: [codigo, enLaPared(MICRO.programa)],
     // De la última línea a la primera, una y otra vez.
     vuelta: [codigo, sobre(MICRO.programa, 1.5, -2.75, 0.12)],
@@ -676,7 +683,7 @@ function micronucleo({ micro }: Estado): readonly Solido[] {
       'mancha-micro',
       'micro-archivos',
       micro.archivos === 'roto'
-        ? sobre(MICRO.archivos, 2.3, 0.3, 0.9)
+        ? sobre(MICRO.archivos, 2.3, -0.7, 0.9)
         : [MICRO.archivos.x, 0.3, MICRO.archivos.z],
       micro.archivos === 'roto' ? 2 : 1,
       micro.archivos === 'roto' ? ENCIMA : EN_SU_SITIO,
@@ -832,7 +839,7 @@ function paginasDelExo(exo: Exo): readonly Solido[] {
   const [primera, deLaSegunda, tercera, cuarta, deLaQuinta] = duenosDeLasPaginas(exo);
   const laSegunda: Readonly<Record<Exo['segunda'], readonly [Pieza, V3]>> = {
     tuya: ['exo-programa', enLaCasilla(FILAS.exo, 1)],
-    elegida: ['exo-memoria', enLaCasilla(FILAS.exo, 1, 0.9)],
+    elegida: ['exo-memoria', enLaCasilla(FILAS.exo, 1, 0.5)],
     libre: ['exo-nucleo', enElSuelo('exo', -3.9, 1.95)],
     'del-otro': [undefined, enLaCasilla(FILAS['el-otro-del-exo'], 1)],
   };
@@ -909,7 +916,7 @@ function bibliotecas({ averia }: Exo): readonly Solido[] {
     mancha(
       'mancha-exo',
       'exo-archivos',
-      averia >= 1 ? sobre(memoria, -1.4, 0.3, 0.05) : [archivos.x, 1.2, archivos.z],
+      averia >= 1 ? sobre(memoria, -1.4, -0.65, 0.05) : [archivos.x, 1.2, archivos.z],
       averia >= 1 ? 1.8 : 1,
       averia >= 1 ? ENCIMA : JUNTO,
     ),
@@ -974,7 +981,7 @@ function vigilancia(exo: Exo): readonly Solido[] {
 function hilosDelExo({ hilos, bloque, apunta, apuntaElOtro }: Exo): readonly Solido[] {
   const { archivos, memoria, comprobar, retirar, programa, otro } = EXO;
   const [dx] = enLaCuadricula(bloque);
-  const linea = sobre(programa, 3.1, 2.1, 0.12);
+  const linea = sobre(programa, 3.6, 1.65, 0.12);
   const delOtro = sobre(otro, -1.1, 2.1, 0.1);
   const devuelve: Tramo = [enElSuelo('exo', 1.15, 1.3), sobre(memoria, 1.6, -1.6)];
   const pideLa5: Tramo = [sobre(memoria, -1.45, -1.6), [ISLA_X.exo - 1.9, EN_EL_ORO + 0.25, 1.7]];
@@ -1020,14 +1027,14 @@ function hilosDelExo({ hilos, bloque, apunta, apuntaElOtro }: Exo): readonly Sol
     hiloQueSale(
       'exo-apunta',
       'exo-programa',
-      apunta ? [linea, enLaCasilla(FILAS.exo, 3, 0.3)] : null,
+      apunta ? [linea, alBordeDe(FILAS.exo, 3)] : null,
       linea,
       0.4,
     ),
     hiloQueSale(
       'exo-apunta-el-otro',
       undefined,
-      apuntaElOtro ? [delOtro, enLaCasilla(FILAS['el-otro-del-exo'], 1, 0.3)] : null,
+      apuntaElOtro ? [delOtro, alBordeDe(FILAS['el-otro-del-exo'], 1)] : null,
       delOtro,
       1.7,
     ),

@@ -1,116 +1,349 @@
 /**
- * El tipo es una ficha que hace un camino. La plantilla es la carretera, con la condición a la entrada y el cuerpo al
- * final, y el concepto es un control que se pone encima, con dos barreras. Si una no sube, la ficha se va por delante y
- * no llega al cuerpo.
+ * La plantilla es una carretera. A la entrada pone lo que pide, y encima lleva un control, el concepto, con una barrera
+ * detrás de cada línea. Pasado el control tuerce hacia delante, donde están la firma y el cuerpo. El tipo es una ficha que
+ * la recorre. Si una barrera no sube, se queda en un apartadero y no llega al cuerpo.
+ *
+ * Detrás está la llamada. El cartel del error se planta en la línea a la que culpa, que puede ser esa o una del cuerpo.
  */
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import { bandeja, caja, conCamara, flecha, letra, pasosDe, tarjeta } from '#dominio/montaje/formas.ts';
-import type { Mas, Tarjeta } from '#dominio/montaje/formas.ts';
-import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import { anchoDeLetra } from '#dominio/montaje/camara.ts';
+import {
+  caja,
+  conCamara,
+  dePie,
+  enCuesta,
+  flecha,
+  flechaConCodos,
+  letra,
+  pasosDe,
+} from '#dominio/montaje/formas.ts';
+import type { Mas } from '#dominio/montaje/formas.ts';
+import type { Impreso, Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import { comoAcaba, DEL_CAPITULO, noSeCumple, SITUACIONES } from './situaciones.ts';
+import type { Cual, Pide, Situacion, Tipo } from './situaciones.ts';
 
-type Sitio = 'llamada' | 'deduce' | 'condicion' | 'objetos' | 'suma' | 'resultado' | 'si' | 'no' | 'cuerpo';
+/** Cada línea del concepto, con su sitio en el control. `verdad` es la única que lleva uno que es `true`. */
+type Linea = 'objetos' | 'suma' | 'resultado' | 'crear' | 'verdad';
+type Sitio = 'deduce' | 'condicion' | Linea | 'si' | 'cuerpo' | 'no' | 'otra';
 
-export interface Estado {
-  readonly tipo: 'Compra' | 'int';
-  /** Por dónde ha pasado la ficha. Está en el último. */
-  readonly camino: readonly Sitio[];
-  readonly error?: boolean;
-  readonly mira?: string;
+export interface Estado extends Situacion {
+  /** Dónde está la ficha. Hasta que se sabe el tipo no hay ninguna. */
+  readonly ficha: Sitio | null;
+  /** Si ya se ve cómo acaba, con lo que escribe el programa o con el cartel del error. */
+  readonly acaba: boolean;
+  readonly mira: string | null;
 }
 
-const HASTA_LA_SUMA: readonly Sitio[] = ['llamada', 'deduce', 'condicion', 'objetos', 'suma'];
-const DEL_INT: readonly Sitio[] = [...HASTA_LA_SUMA, 'resultado', 'si', 'cuerpo'];
-const RETIRADA: readonly Sitio[] = [...HASTA_LA_SUMA, 'no'];
-export const REPOSO: Estado = { tipo: 'Compra', camino: RETIRADA, error: true };
+export const REPOSO: Estado = {
+  ...SITUACIONES['preguntar-por-compra'],
+  ficha: 'no',
+  acaba: true,
+  mira: null,
+};
 
-const conCompra = (camino: readonly Sitio[], mira: string, error = false): Estado => ({
-  tipo: 'Compra',
-  camino,
-  mira,
-  error,
-});
-const conInt = (cuantos: number, mira: string): Estado => ({
-  tipo: 'int',
-  camino: DEL_INT.slice(0, cuantos),
-  mira,
-});
+type Paso = readonly [mira: string, ficha: Sitio | null, acaba?: true];
+const pasos = (cual: Cual, ...suyos: readonly Paso[]): readonly Estado[] =>
+  suyos.map(([mira, ficha, acaba = false]) => ({ ...SITUACIONES[cual], ficha, acaba, mira }));
+
+const NO_HAY_FUNCION: readonly Paso[] = [
+  ['no', 'no'],
+  ['error', 'no', true],
+];
+const FALLA_DENTRO: readonly Paso[] = [
+  ['plantilla/cuerpo', 'cuerpo'],
+  ['error', 'cuerpo', true],
+];
+
 export const estadoDelPaso = pasosDe<Estado>({
-  'preguntar-por-compra': [
-    conCompra(HASTA_LA_SUMA.slice(0, 1), 'llamada'),
-    conCompra(HASTA_LA_SUMA.slice(0, 2), 'deduce'),
-    conCompra(HASTA_LA_SUMA.slice(0, 3), 'plantilla/condicion'),
-    conCompra(HASTA_LA_SUMA.slice(0, 4), 'concepto/objetos'),
-    conCompra(HASTA_LA_SUMA, 'concepto/suma'),
-    conCompra(RETIRADA, 'no'),
-    conCompra(RETIRADA, 'error', true),
-  ],
-  'preguntar-por-int': [
-    conInt(2, 'deduce'),
-    conInt(3, 'plantilla/condicion'),
-    conInt(5, 'concepto/suma'),
-    conInt(6, 'concepto/resultado'),
-    conInt(7, 'si'),
-    conInt(8, 'plantilla/cuerpo'),
-  ],
+  'preguntar-por-compra': pasos(
+    'preguntar-por-compra',
+    ['llamada', null],
+    ['deduce', 'deduce'],
+    ['plantilla/condicion', 'condicion'],
+    ['concepto/objetos', 'objetos'],
+    ['concepto/suma', 'suma'],
+    ...NO_HAY_FUNCION,
+  ),
+  'preguntar-por-int': pasos(
+    'preguntar-por-int',
+    ['deduce', 'deduce'],
+    ['plantilla/condicion', 'condicion'],
+    ['concepto/suma', 'suma'],
+    ['concepto/resultado', 'resultado'],
+    ['si', 'si'],
+    ['plantilla/cuerpo', 'cuerpo'],
+    ['plantilla/cuerpo', 'cuerpo', true],
+  ),
+  'dos-nombres': pasos(
+    'dos-nombres',
+    ['llamada', null],
+    ['concepto/suma', 'suma'],
+    ['concepto/resultado', 'resultado'],
+    ['plantilla/cuerpo', 'cuerpo', true],
+  ),
+  'dos-punteros': pasos('dos-punteros', ['llamada', null], ['concepto/suma', 'suma'], ...NO_HAY_FUNCION),
+  'un-short': pasos(
+    'un-short',
+    ['llamada', null],
+    ['concepto/suma', 'suma'],
+    ['concepto/resultado', 'resultado'],
+    ...NO_HAY_FUNCION,
+  ),
+  'con-convertible': pasos(
+    'con-convertible',
+    ['concepto/resultado', 'suma'],
+    ['concepto/resultado', 'resultado'],
+    ['si', 'si'],
+    ['plantilla/cuerpo', 'cuerpo', true],
+  ),
+  'sin-concepto': pasos('sin-concepto', ['plantilla/condicion', 'condicion'], ...FALLA_DENTRO),
+  'no-pide-nada': pasos('no-pide-nada', ['concepto', 'verdad'], ['si', 'si'], ...FALLA_DENTRO),
+  'hay-otra': pasos(
+    'hay-otra',
+    ['concepto/suma', 'suma'],
+    ['no', 'no'],
+    ['no', 'otra'],
+    ['no', 'otra', true],
+  ),
+  'no-se-puede-crear': pasos(
+    'no-se-puede-crear',
+    ['llamada', null],
+    ['concepto/suma', 'suma'],
+    ['concepto/resultado', 'resultado'],
+    ['si', 'si'],
+    ...FALLA_DENTRO,
+  ),
+  'pedir-que-se-cree': pasos(
+    'pedir-que-se-cree',
+    ['concepto', 'resultado'],
+    ['concepto', 'crear'],
+    ...NO_HAY_FUNCION,
+  ),
+  'hay-que-cambiarlos': pasos(
+    'hay-que-cambiarlos',
+    ['llamada', null],
+    ['concepto/objetos', 'objetos'],
+    ['concepto/suma', 'suma'],
+    ['si', 'si'],
+    ...FALLA_DENTRO,
+  ),
+  'objetos-fijos': pasos(
+    'objetos-fijos',
+    ['concepto/objetos', 'objetos'],
+    ['concepto/suma', 'suma'],
+    ...NO_HAY_FUNCION,
+  ),
 }) satisfies EstadoDelPaso<Estado>;
 
 const SUELO = 0.4;
-const CUERPO = 1.2;
-/** Lo de detrás está más lejos, y lleva la letra más grande. */
-const CUERPO_DE_DETRAS = 1.6;
-const GROSOR = 0.5;
-/** Lo que mide de hondo un cartel, con dos renglones o con uno. */
-const [DE_DOS, DE_UNO] = [3.8, 2.6];
-/** Del centro de un cartel de dos renglones al de la ficha que se para delante. */
-const DELANTE = 3.4;
-/** La carretera, y el control encima. */
-const PISO: Readonly<Record<'carretera' | 'control', number>> = { carretera: SUELO, control: 2 * SUELO };
+const GROSOR = 0.4;
+/** La altura de la carretera, y la del control que lleva encima. */
+const PISO = { carretera: SUELO, control: 2 * SUELO } as const;
+/** De atrás adelante: la llamada, el primer tramo con el control encima, el apartadero y el cuerpo. */
+const DETRAS = -7.6;
+const TRAMO = { detras: -4.4, delante: 4.4 } as const;
+const CONTROL = { detras: -4.1, delante: 4.1 } as const;
+const Z = { rotulo: -3.2, tarjeta: -0.6, ficha: 2.75 } as const;
+const APARTADERO = 6.15;
+const CUERPO = { ancho: 19, detras: 7.7, delante: 14.2, firma: 8.6, lineas: 12 } as const;
+const LINEAS_DEL_CUERPO = [
+  { linea: 'crear', z: 10.6 },
+  { linea: 'suma', z: 12.7 },
+] as const;
+/** El hueco de la otra función, delante del apartadero y a la izquierda del cuerpo. */
+const OTRA = { ancho: 19.6, z: 11.1 } as const;
+const DE_DOS_RENGLONES = 3.3;
+const CURVA = 6.6;
+const FICHA: V3 = [5.6, 0.9, 1.9];
 
-interface EnSuSitio {
-  readonly x: number;
-  readonly z: number;
-  readonly y: number;
-  readonly hondo: number;
+interface Renglon {
+  readonly dice: string;
+  readonly letra: NonNullable<Impreso['letra']>;
 }
-const DETRAS = -11.2;
-const EN_MEDIO = -0.6;
-const DEBAJO = 8.2;
-const EN: Readonly<Record<Sitio, EnSuSitio>> = {
-  llamada: { x: -14.9, y: SUELO, z: DETRAS, hondo: DE_DOS },
-  deduce: { x: 0.4, y: SUELO, z: DETRAS, hondo: DE_DOS },
-  condicion: { x: -18.4, y: PISO.carretera, z: EN_MEDIO, hondo: DE_DOS },
-  objetos: { x: -9.2, y: PISO.control, z: EN_MEDIO, hondo: DE_DOS },
-  suma: { x: -0.4, y: PISO.control, z: EN_MEDIO, hondo: DE_DOS },
-  resultado: { x: 9.6, y: PISO.control, z: EN_MEDIO, hondo: DE_DOS },
-  si: { x: 19.2, y: SUELO, z: DETRAS, hondo: DE_DOS },
-  no: { x: -0.4, y: SUELO, z: DEBAJO, hondo: DE_UNO },
-  cuerpo: { x: 20.7, y: PISO.carretera, z: EN_MEDIO, hondo: DE_DOS },
-};
-/** Dónde se para la ficha: delante del cartel, para no tapar lo que pone. */
-const pararse = (sitio: Sitio): V3 => {
-  const { x, y, z, hondo } = EN[sitio];
-  return [x, y, z + DELANTE - (DE_DOS - hondo) / 2];
-};
-const lugar = (sitio: Sitio): V3 => [EN[sitio].x, EN[sitio].y, EN[sitio].z];
+const codigo = (dice: string): Renglon => ({ dice, letra: 'codigo' });
+const palabras = (dice: string): Renglon => ({ dice, letra: 'interfaz' });
+const NO_SE_PUEDE = palabras('no se puede');
+const TODAVIA_NADA = palabras('');
+/** Lo que mide un renglón con la letra de uno. La de las palabras es más estrecha que la del código. */
+const loQueMide = ({ dice, letra: cual }: Renglon): number =>
+  anchoDeLetra(dice, 1) * (cual === 'interfaz' ? 0.87 : 1);
 
-/** El control se levanta entero, con lo que lleva encima, y debajo se ve la firma de la plantilla. */
-const DEL_CONTROL: Mas = { aparte: [0, 3.2, 0], turno: 0.5 };
+/** El aire que se le deja a la letra a los lados, y lo menos que mide para que se lea también en el papel. */
+const AIRE = 0.6;
+const SE_LEE = 1.32;
+const anchoPara = (renglones: readonly Renglon[], menor: number, cuerpo = SE_LEE): number =>
+  Math.max(menor, ...renglones.map((uno) => loQueMide(uno) * cuerpo + AIRE));
+/** Los valores del vector están al fondo, y su letra es algo mayor para que se vea igual. */
+const LA_DE_LOS_VALORES = 1.5;
+
+interface Cartulina {
+  readonly mide: readonly [ancho: number, fondo: number];
+  /** De atrás adelante, cada uno con la letra tan grande como quepa, y como mucho como `tope`. */
+  readonly renglones: readonly Renglon[];
+  readonly tope?: number;
+  readonly grosor?: number;
+  readonly material?: Material;
+}
+const cartulina = (
+  id: string,
+  pieza: string,
+  en: V3,
+  { mide: [ancho, fondo], renglones, tope = SE_LEE, grosor = GROSOR, material = 'papel' }: Cartulina,
+  mas: Mas = {},
+): Solido =>
+  caja(id, pieza, en, [ancho, grosor, fondo], material, {
+    impresos: renglones.flatMap((uno, i) =>
+      uno.dice === ''
+        ? []
+        : [
+            letra(
+              uno.dice,
+              Math.min(tope, (ancho - AIRE) / loQueMide(uno)),
+              [0, (i - (renglones.length - 1) / 2) * 1.3 * tope],
+              { letra: uno.letra },
+            ),
+          ],
+    ),
+    ...mas,
+  });
+
+const lineasDe = (pide: Pide): readonly Linea[] => {
+  if (typeof pide === 'string') return pide === 'true' ? ['verdad'] : [];
+  return ['objetos', 'suma', 'resultado', ...(pide.crear ? (['crear'] as const) : [])];
+};
+/** El camino entero de la ficha. En cada situación se recorre hasta donde se pueda. */
+const caminoDe = (pide: Pide): readonly Sitio[] => ['deduce', 'condicion', ...lineasDe(pide), 'si', 'cuerpo'];
+/** Si una línea llega a mirarse. Después de la que no se cumple no se mira ninguna. */
+function seMira(linea: Linea, tipo: Tipo, pide: Pide): boolean {
+  const seParaEn = noSeCumple(tipo, pide);
+  const todas = lineasDe(pide);
+  return seParaEn === null || todas.indexOf(linea) <= todas.indexOf(seParaEn);
+}
+
+/** Lo que pone en cada línea del concepto, antes de llegar a ella y después. */
+function loQuePone(linea: Linea, tipo: Tipo, pide: Pide, mirada: boolean): readonly Renglon[] {
+  const { nombre, suma } = tipo;
+  const { objetos, resultado } = typeof pide === 'string' ? DEL_CAPITULO : pide;
+  const seCumple = noSeCumple(tipo, pide) !== linea;
+  switch (linea) {
+    case 'objetos':
+      return ['a', 'b'].map((uno) => codigo(`${mirada ? objetos.replace('T', nombre) : objetos} ${uno}`));
+    case 'suma':
+      return [
+        codigo('a + b'),
+        mirada ? (seCumple ? codigo(`sale ${suma ?? ''}`) : NO_SE_PUEDE) : TODAVIA_NADA,
+      ];
+    case 'resultado':
+      return [codigo(resultado), codigo(mirada ? `<${suma ?? ''}, ${nombre}>` : '<T>')];
+    case 'crear':
+      return [
+        codigo(mirada ? `${nombre}{}` : 'T{}'),
+        mirada ? (seCumple ? palabras('se puede') : NO_SE_PUEDE) : TODAVIA_NADA,
+      ];
+    case 'verdad':
+      return [codigo('true')];
+  }
+}
+
+interface Puesto {
+  readonly x: number;
+  readonly ancho: number;
+}
+interface EnSuSitio extends Puesto {
+  readonly linea: Linea;
+  /** Dónde acaba, contando la barrera si la lleva. */
+  readonly acaba: number;
+}
+const LLEVA_BARRERA = new Set<Linea>(['suma', 'resultado', 'crear']);
+
+/** Las líneas, una detrás de otra, cada una tan ancha como lo que vaya a llevar escrito. */
+function repartir(tipo: Tipo, pide: Pide, empieza: number): readonly EnSuSitio[] {
+  return lineasDe(pide).reduce<readonly EnSuSitio[]>((antes, linea) => {
+    const desde = antes.at(-1)?.acaba ?? empieza;
+    const escrito = [false, seMira(linea, tipo, pide)].flatMap((mirada) =>
+      loQuePone(linea, tipo, pide, mirada),
+    );
+    const ancho = anchoPara(escrito, 6.6);
+    return [
+      ...antes,
+      { linea, ancho, x: desde + ancho / 2, acaba: desde + ancho + (LLEVA_BARRERA.has(linea) ? 1.6 : 0.4) },
+    ];
+  }, []);
+}
+
+/** Dónde cae cada cosa de izquierda a derecha, contando desde donde empieza la carretera. */
+interface Planta {
+  readonly llamada: Puesto;
+  readonly valores: readonly Puesto[];
+  readonly deduce: Puesto;
+  readonly condicion: Puesto;
+  readonly control: Puesto;
+  readonly lineas: readonly EnSuSitio[];
+  /** Dónde tuerce, y dónde acaba por la derecha. */
+  readonly curva: number;
+  readonly derecha: number;
+  /** La otra función, cuando la hay. */
+  readonly otra: number;
+}
+const loQuePide = (tipo: Tipo, pide: Pide, mirada: boolean): readonly Renglon[] => {
+  if (pide === 'typename')
+    return [codigo('<typename T>'), mirada ? palabras('cualquier tipo') : TODAVIA_NADA];
+  return [codigo('<Sumable T>'), mirada ? codigo(`Sumable<${tipo.nombre}>`) : TODAVIA_NADA];
+};
+function plantaDe(tipo: Tipo, pide: Pide): Planta {
+  const entrada = anchoPara(loQuePide(tipo, pide, true), 9);
+  const control = 0.4 + entrada + 0.5;
+  // Sin concepto, y con uno que es `true`, la carretera mide lo mismo que con el del capítulo.
+  const lineas = repartir(tipo, typeof pide === 'string' ? DEL_CAPITULO : pide, control + 0.5);
+  const curva = (lineas.at(-1)?.acaba ?? control) + 0.1;
+  const cadaValor = anchoPara(tipo.dentro.map(codigo), 2.6, LA_DE_LOS_VALORES);
+  const LLAMADA = 13.6;
+  const valores = tipo.dentro.map((_, i): Puesto => ({
+    ancho: cadaValor,
+    x: LLAMADA + 0.55 + cadaValor / 2 + i * (cadaValor + 0.25),
+  }));
+  const deduce = LLAMADA + 0.55 + valores.length * (cadaValor + 0.25) + 1.5;
+  return {
+    llamada: { x: 0.3 + LLAMADA / 2, ancho: LLAMADA },
+    valores,
+    deduce: { x: deduce + 5.5, ancho: 11 },
+    condicion: { x: 0.4 + entrada / 2, ancho: entrada },
+    control: { x: (control + curva) / 2, ancho: curva - control },
+    lineas:
+      pide === 'true'
+        ? [{ linea: 'verdad', x: (control + curva) / 2, ancho: curva - control - 1, acaba: curva - 0.1 }]
+        : pide === 'typename'
+          ? []
+          : lineas,
+    curva,
+    derecha: curva + CURVA,
+    otra: curva + CURVA - CUERPO.ancho - 0.5 - OTRA.ancho / 2,
+  };
+}
+
+/** Al separar las piezas, el control se levanta entero con lo que lleva encima, y debajo queda la carretera. */
+const DEL_CONTROL: Mas = { aparte: [0, 3, 0], turno: 0.5 };
+const DE_DETRAS: Mas = { aparte: [0, 0, -2.4], turno: 0.2 };
+const DEL_APARTADERO: Mas = { aparte: [0, 0.6, 1], turno: 0.3 };
+const DEL_CUERPO: Mas = { aparte: [0, 0.8, 2.6], turno: 0.2 };
+const DE_LA_CURVA: Mas = { aparte: [1.6, 0.8, 0], turno: 0.3 };
+const DE_LA_ENTRADA: Mas = { aparte: [-1, 1.2, 0], turno: 0.35 };
 
 /** Un brazo a rayas sobre su poste. Bajado cruza el camino, y levantado lo deja libre. */
-function barrera(id: string, pieza: string, x: number, abierta: boolean, luz: number): readonly Solido[] {
-  const eje: V3 = [x, PISO.control + 1.6, EN_MEDIO + DELANTE + 1.9];
-  const grados = abierta ? 74 : 0;
-  const [sube, entra] = [Math.sin((grados * Math.PI) / 180), Math.cos((grados * Math.PI) / 180)];
-  const TROZO = 0.95;
+function barrera(linea: Linea, pieza: string, x: number, abierta: boolean, luz: number): readonly Solido[] {
+  const [alto, z] = [PISO.control + 1.5, CONTROL.delante - 0.5];
+  const grados = abierta ? 76 : 0;
+  const giro = (grados * Math.PI) / 180;
+  const TROZO = 0.9;
   return [
-    caja(`${id}-poste`, pieza, [x, PISO.control, eje[2]], [0.9, 2.3, 0.9], 'resina', DEL_CONTROL),
-    ...[0, 1, 2, 3].map((i): Solido => {
-      const lejos = 0.75 + i * TROZO;
+    caja(`barrera-${linea}/poste`, pieza, [x, PISO.control, z], [0.8, 2.2, 0.8], 'resina', DEL_CONTROL),
+    ...[0, 1, 2].map((i): Solido => {
+      const lejos = 0.65 + i * TROZO;
       return caja(
-        `${id}-brazo-${String(i)}`,
+        `barrera-${linea}/brazo-${String(i)}`,
         pieza,
-        [x, eje[1] + sube * lejos, eje[2] - entra * lejos],
-        [0.5, 0.45, TROZO],
+        [x, alto + Math.sin(giro) * lejos, z - Math.cos(giro) * lejos],
+        [0.45, 0.4, TROZO],
         i % 2 === 0 ? 'cobre' : 'papel',
         { ...DEL_CONTROL, giro: [grados, 0, 0], luz },
       );
@@ -118,212 +351,374 @@ function barrera(id: string, pieza: string, x: number, abierta: boolean, luz: nu
   ];
 }
 
-function solidos({ tipo, camino, error = false, mira }: Estado): readonly Solido[] {
-  const luz = (pieza: string): number => (mira === pieza ? 1 : 0);
-  const pasa = (sitio: Sitio): boolean => camino.includes(sitio);
-  const cartel = (sitio: Sitio, pieza: string, que: Tarjeta, mas: Mas = {}): Solido =>
-    tarjeta(
-      sitio,
-      pieza,
-      lugar(sitio),
-      { cuerpo: CUERPO, ancho: 8.4, fondo: EN[sitio].hondo, grosor: GROSOR, ...que },
-      { luz: luz(pieza), ...mas },
-    );
-  /** El cartón de un sitio, con el hueco en el que se para la ficha. */
-  const apoyo = (sitio: Sitio, pieza: string, ancho: number): Solido => {
-    const { x, z, hondo } = EN[sitio];
-    const [de, a] = [z - hondo / 2, pararse(sitio)[2] + 1.1];
-    const hueco = caja('hueco', null, [x, SUELO, (de + a) / 2], [ancho, 1, a - de], 'papel');
-    return bandeja(`suelo-${sitio}`, pieza, [hueco], { margen: 0.5, grosor: SUELO });
-  };
-  const sabido = pasa('deduce') ? tipo : 'T';
-  const sePuede = tipo === 'int';
-  const [fx, fy, fz] = pararse(camino.at(-1) ?? 'llamada');
-  const enElControl = ['objetos', 'suma', 'resultado'].includes(camino.at(-1) ?? '');
-  const alto = SUELO + GROSOR;
-  const encima = PISO.control + GROSOR;
-  const hilo = (
-    id: string,
-    pieza: string,
-    [de, a]: readonly [V3, V3],
-    tendida: boolean,
-    { arco = 0.9, ...mas }: Mas & { readonly arco?: number } = {},
-  ): readonly Solido[] => flecha(id, pieza, de, a, { tendida, arco }, mas);
+const PIEZA_DE: Readonly<Record<Linea, string>> = {
+  objetos: 'concepto/objetos',
+  suma: 'concepto/suma',
+  resultado: 'concepto/resultado',
+  crear: 'concepto',
+  verdad: 'concepto',
+};
+
+/** Lo que necesitan saber las partes del dibujo para dibujarse. */
+interface Escena extends Estado {
+  readonly planta: Planta;
+  readonly luz: (pieza: string) => number;
+  /** Si la ficha ya ha llegado a ese sitio, o ha pasado por él. */
+  readonly pasa: (sitio: Sitio) => boolean;
+  /** Delante de qué línea se aparta la ficha. */
+  readonly seAparta: number;
+}
+
+/** La llamada, lo que lleva dentro el vector y el tipo que se averigua. */
+function elPrincipio({ tipo, ficha, luz, pasa, planta }: Escena): readonly Solido[] {
+  const { nombre, vector, dentro } = tipo;
+  const { llamada, valores, deduce, condicion } = planta;
+  const encima = SUELO + GROSOR;
+  const ultimo = valores.at(-1) ?? llamada;
+  const acaba = ultimo.x + ultimo.ancho / 2;
   return [
-    apoyo('llamada', 'llamada', 16),
-    cartel('llamada', 'llamada', {
-      renglones: tipo === 'Compra' ? ['total(compras)'] : ['total(std::vector', '{5, 20, 12})'],
-      cuerpo: tipo === 'Compra' ? CUERPO_DE_DETRAS : CUERPO,
-      ancho: 16,
-    }),
-    apoyo('deduce', 'deduce', 12),
-    cartel('deduce', 'deduce', {
-      renglones: [`T = ${pasa('deduce') ? tipo : '?'}`],
-      cuerpo: CUERPO_DE_DETRAS,
-      ancho: 12,
-    }),
-    caja('carretera', 'plantilla', [0.9, 0, -0.3], [48.4, SUELO, 10.6], 'carton', {
-      impresos: [letra('T total(std::vector<T> const& v)', CUERPO, [-0.7, 4])],
-    }),
-    cartel('condicion', 'plantilla/condicion', {
-      renglones: ['Sumable', pasa('condicion') ? `<${tipo}>` : '<T>'],
-    }),
-    cartel('cuerpo', 'plantilla/cuerpo', { renglones: ['suma =', 'suma + uno'], ancho: 8.9 }),
-    caja('control', 'concepto', [0.2, SUELO, -0.3], [27.4, SUELO, 9.9], 'aluminio', DEL_CONTROL),
-    tarjeta(
-      'nombre-del-concepto',
-      'concepto',
-      [0.2, PISO.control, -4],
-      {
-        renglones: ['concept Sumable'],
-        cuerpo: CUERPO,
-        ancho: 26.6,
-        fondo: 1.9,
-        grosor: GROSOR,
-        material: 'resina',
-      },
-      DEL_CONTROL,
+    caja(
+      'llamada/suelo',
+      'llamada',
+      [(acaba + 0.3) / 2, 0, DETRAS],
+      [acaba + 0.3, SUELO, 2.8],
+      'carton',
+      DE_DETRAS,
     ),
-    cartel('objetos', 'concepto/objetos', { renglones: [`${sabido} a`, `${sabido} b`] }, DEL_CONTROL),
-    cartel(
-      'suma',
-      'concepto/suma',
-      { renglones: ['a + b', pasa('suma') ? (sePuede ? 'es int' : 'no existe') : '…'] },
-      DEL_CONTROL,
+    cartulina(
+      'llamada/linea',
+      'llamada',
+      [llamada.x, SUELO, DETRAS],
+      { mide: [llamada.ancho, 2.2], renglones: [codigo(`total(${vector})`)], tope: 1.5 },
+      { luz: luz('llamada'), ...DE_DETRAS },
     ),
-    cartel(
-      'resultado',
-      'concepto/resultado',
-      { renglones: ['same_as', pasa('resultado') ? `<${tipo}>` : '<T>'] },
-      DEL_CONTROL,
-    ),
-    ...barrera('barrera-suma', 'concepto/suma', 4.7, sePuede && pasa('suma'), luz('concepto/suma')),
-    ...barrera(
-      'barrera-resultado',
-      'concepto/resultado',
-      13.2,
-      sePuede && pasa('resultado'),
-      luz('concepto/resultado'),
-    ),
-    apoyo('si', 'si', 11),
-    cartel('si', 'si', {
-      renglones: ['se cumple'],
-      cuerpo: CUERPO_DE_DETRAS,
-      ancho: 11,
-      letra: 'interfaz',
-    }),
-    apoyo('no', 'no', 8.4),
-    cartel('no', 'no', { renglones: ['se retira'], letra: 'interfaz' }),
-    ...[
-      tarjeta(
-        'error',
-        'error',
-        [14.6, SUELO, DEBAJO + 1.2],
-        {
-          renglones: error ? ['no matching function', `for call to 'total'`] : ['…'],
-          cuerpo: CUERPO,
-          ancho: 18,
-          fondo: DE_DOS,
-          grosor: error ? 1 : 0.2,
-          material: 'resina',
-        },
-        { luz: luz('error') },
+    ...valores.map(({ x, ancho }, i) =>
+      cartulina(
+        `llamada/valor-${String(i)}`,
+        'llamada',
+        [x, SUELO, DETRAS],
+        { mide: [ancho, 2], renglones: [codigo(dentro[i] ?? '')], tope: LA_DE_LOS_VALORES, grosor: 0.7 },
+        { tono: -0.12, luz: luz('llamada'), ...DE_DETRAS },
       ),
-    ].flatMap((uno) => [bandeja('suelo-error', 'error', [uno], { grosor: SUELO }), uno]),
-    caja('ficha', 'deduce', [fx, fy, fz], [6.2, 1.2, 2.2], 'cobre', {
-      ...(enElControl ? DEL_CONTROL : {}),
-      luz: mira === undefined ? 0.4 : 1,
-      impresos: [letra(tipo, CUERPO)],
-    }),
-    ...hilo(
+    ),
+    caja(
+      'deduce/suelo',
+      'deduce',
+      [deduce.x, 0, DETRAS],
+      [deduce.ancho + 0.6, SUELO, 2.8],
+      'carton',
+      DE_DETRAS,
+    ),
+    cartulina(
+      'deduce/tarjeta',
+      'deduce',
+      [deduce.x, SUELO, DETRAS],
+      {
+        mide: [deduce.ancho, 2.2],
+        renglones: [codigo(pasa('deduce') ? `T = ${nombre}` : 'T = ?')],
+        tope: 1.5,
+      },
+      {
+        luz: luz('deduce'),
+        // Mientras la ficha está encima, el nombre lo lleva ella.
+        ...(ficha === 'deduce' && { impresos: [letra('T =', 1.5, [-3.6, 0])] }),
+        ...DE_DETRAS,
+      },
+    ),
+    ...flecha(
       'va-deduce',
       'llamada',
-      [
-        [-7.1, alto, DETRAS],
-        [-5.4, alto, DETRAS],
-      ],
-      pasa('deduce'),
+      [acaba - 0.4, encima + 0.3, DETRAS],
+      [deduce.x - deduce.ancho / 2 + 0.3, encima, DETRAS],
+      { tendida: pasa('deduce') },
+      { luz: luz('deduce'), ...DE_DETRAS },
     ),
-    ...hilo(
+    ...flechaConCodos(
       'va-condicion',
-      'deduce',
+      // De ninguna pieza: recogida espera junto a la condición, y el tipo parecería estar en los dos sitios.
+      null,
       [
-        [-5.2, SUELO, DETRAS + 3],
-        [-19.4, alto, EN_MEDIO - 1.7],
+        [deduce.x, 0.6, DETRAS + 1.5],
+        [deduce.x, 0.6, -5.3],
+        [condicion.x, 0.6, -5.3],
+        [condicion.x, SUELO + GROSOR + 0.1, Z.tarjeta - DE_DOS_RENGLONES / 2 + 0.2],
       ],
-      pasa('condicion'),
-    ),
-    ...hilo(
-      'va-concepto',
-      'plantilla/condicion',
-      [
-        [-14.4, alto, EN_MEDIO],
-        [-13.1, encima, EN_MEDIO],
-      ],
-      pasa('objetos'),
-      DEL_CONTROL,
-    ),
-    ...hilo(
-      'va-suma',
-      'concepto/objetos',
-      [
-        [-5.2, encima, EN_MEDIO],
-        [-4.4, encima, EN_MEDIO],
-      ],
-      pasa('suma'),
-      DEL_CONTROL,
-    ),
-    ...hilo(
-      'va-resultado',
-      'concepto/suma',
-      [
-        [3.6, encima, EN_MEDIO],
-        [5.6, encima, EN_MEDIO],
-      ],
-      pasa('resultado'),
-      DEL_CONTROL,
-    ),
-    ...hilo(
-      'va-si',
-      'concepto/resultado',
-      [
-        [13.6, encima, EN_MEDIO - 1.4],
-        [16.4, SUELO, DETRAS + 4.6],
-      ],
-      pasa('si'),
-      DEL_CONTROL,
-    ),
-    ...hilo(
-      'va-cuerpo',
-      'si',
-      [
-        [21, SUELO, DETRAS + 4.4],
-        [21, alto, EN_MEDIO - 1.7],
-      ],
-      pasa('cuerpo'),
-    ),
-    ...hilo(
-      'va-no',
-      'concepto/suma',
-      [
-        [2.2, SUELO, EN_MEDIO + 5.4],
-        [2.2, alto, DEBAJO - 1.1],
-      ],
-      pasa('no'),
-    ),
-    ...hilo(
-      'va-error',
-      'no',
-      [
-        [3.7, alto, DEBAJO],
-        [6, SUELO + 1, DEBAJO + 0.4],
-      ],
-      error,
+      { tendida: pasa('condicion') },
+      { luz: luz('plantilla/condicion'), aparte: [0, 0, -1.2], turno: 0.2 },
     ),
   ];
 }
 
+/** La carretera, que tuerce pasado el control, con lo que pide a la entrada y la firma en el segundo tramo. */
+function laCarretera({ tipo, pide, luz, pasa, planta }: Escena): readonly Solido[] {
+  const { curva, derecha, condicion } = planta;
+  const suelo = (cual: string, [de, a]: readonly [number, number], [z0, z1]: readonly [number, number]) =>
+    caja(
+      `carretera/${cual}`,
+      'plantilla',
+      [(de + a) / 2, 0, (z0 + z1) / 2],
+      [a - de, SUELO, z1 - z0],
+      'carton',
+      {
+        luz: luz('plantilla') * 0.7,
+      },
+    );
+  return [
+    suelo('primero', [0, derecha], [TRAMO.detras, TRAMO.delante]),
+    suelo('curva', [curva, derecha], [TRAMO.delante, CUERPO.detras]),
+    suelo('segundo', [derecha - CUERPO.ancho, derecha], [CUERPO.detras, CUERPO.delante]),
+    cartulina(
+      'firma',
+      'plantilla',
+      [derecha - CUERPO.ancho / 2, SUELO, CUERPO.firma],
+      {
+        mide: [CUERPO.ancho - 0.6, 1.4],
+        renglones: [codigo('T total(vector<T> const& v)')],
+        tope: 1.1,
+        grosor: 0.12,
+        material: 'carton',
+      },
+      { luz: luz('plantilla') * 0.7, tono: 0.12, ...DEL_CUERPO },
+    ),
+    cartulina(
+      'condicion',
+      'plantilla/condicion',
+      [condicion.x, PISO.carretera, Z.tarjeta],
+      {
+        mide: [condicion.ancho, DE_DOS_RENGLONES],
+        renglones: loQuePide(tipo, pide, pasa('condicion')),
+      },
+      { luz: luz('plantilla/condicion'), ...DE_LA_ENTRADA },
+    ),
+  ];
+}
+
+function elControl({ pide, tipo, luz, pasa, planta }: Escena): readonly Solido[] {
+  if (pide === 'typename') return [];
+  const { control, lineas } = planta;
+  return [
+    caja(
+      'control',
+      'concepto',
+      [control.x, PISO.carretera, (CONTROL.detras + CONTROL.delante) / 2],
+      [control.ancho, SUELO, CONTROL.delante - CONTROL.detras],
+      'aluminio',
+      { ...DEL_CONTROL, luz: luz('concepto') * 0.6 },
+    ),
+    cartulina(
+      'control/rotulo',
+      'concepto',
+      [control.x, PISO.control, Z.rotulo],
+      {
+        mide: [control.ancho - 0.6, 1.6],
+        renglones: [codigo('concept Sumable')],
+        tope: 1.45,
+        material: 'resina',
+      },
+      DEL_CONTROL,
+    ),
+    ...lineas.flatMap(({ linea, x, ancho, acaba }): readonly Solido[] => {
+      const pieza = PIEZA_DE[linea];
+      const subida = pasa(linea) && noSeCumple(tipo, pide) !== linea;
+      return [
+        cartulina(
+          `control/${linea}`,
+          pieza,
+          [x, PISO.control, Z.tarjeta],
+          { mide: [ancho, DE_DOS_RENGLONES], renglones: loQuePone(linea, tipo, pide, pasa(linea)) },
+          { ...DEL_CONTROL, luz: luz(pieza) },
+        ),
+        ...(LLEVA_BARRERA.has(linea) ? barrera(linea, pieza, acaba - 0.6, subida, luz(pieza)) : []),
+      ];
+    }),
+  ];
+}
+
+/** El cuerpo, línea por línea, y lo que sale de él. La línea que falla se levanta. */
+function elCuerpo(escena: Escena): readonly Solido[] {
+  const { tipo, luz, pasa, acaba, ficha, planta } = escena;
+  const T = pasa('cuerpo') ? tipo.nombre : 'T';
+  const final = comoAcaba(escena);
+  const falla = 'falla' in final ? final.falla : null;
+  const dice = { crear: `${T} suma{};`, suma: 'suma = suma + uno;' } as const;
+  return [
+    ...LINEAS_DEL_CUERPO.map(({ linea, z }) => {
+      const culpa = pasa('cuerpo') && falla === linea;
+      return cartulina(
+        `cuerpo/${linea}`,
+        'plantilla/cuerpo',
+        [planta.derecha - CUERPO.ancho + 0.3 + CUERPO.lineas / 2, PISO.carretera + (culpa ? 0.25 : 0), z],
+        { mide: [CUERPO.lineas, 1.9], renglones: [codigo(dice[linea])] },
+        { luz: luz('plantilla/cuerpo'), ...(culpa && { giro: [8, 0, 0] satisfies V3 }), ...DEL_CUERPO },
+      );
+    }),
+    ...(acaba && ficha === 'cuerpo' && 'escribe' in final
+      ? [
+          cartulina(
+            'cuerpo/total',
+            'plantilla/cuerpo',
+            [planta.derecha - 3.35, PISO.carretera, 13],
+            {
+              mide: [6.1, 1.9],
+              renglones: [codigo(final.escribe)],
+              tope: 1.3,
+              grosor: 0.9,
+              material: 'dato',
+            },
+            { luz: 0, ...DEL_CUERPO },
+          ),
+        ]
+      : []),
+  ];
+}
+
+/** Lo que hay detrás de las barreras: el cartel de la que sigue, en la curva, y el apartadero de la que se retira. */
+function lasSalidas(escena: Escena): readonly Solido[] {
+  const { luz, acaba, seAparta: x, otra, ficha, planta } = escena;
+  const final = comoAcaba(escena);
+  return [
+    enCuesta(
+      cartulina(
+        'si',
+        'si',
+        [planta.curva + CURVA / 2, SUELO, Z.rotulo],
+        { mide: [6, 2], renglones: [palabras('se cumple')], tope: 1.25, grosor: 0.25 },
+        { luz: luz('si'), ...DE_LA_CURVA },
+      ),
+      30,
+    ),
+    caja('no/suelo', 'no', [x - 3.75, 0, APARTADERO], [13.7, SUELO, 2.7], 'carton', {
+      ...DEL_APARTADERO,
+      tono: -0.2,
+      luz: luz('no') * 0.5,
+    }),
+    cartulina(
+      'no/tarjeta',
+      'no',
+      [x - 6.7, SUELO, APARTADERO],
+      { mide: [7.3, 2.1], renglones: [palabras('se retira')], tope: 1.35 },
+      { luz: ficha === 'otra' ? 0 : luz('no'), ...DEL_APARTADERO },
+    ),
+    ...(otra
+      ? [
+          caja('no/otra', 'no', [planta.otra, 0, OTRA.z], [OTRA.ancho, SUELO, 6.2], 'carton', DEL_CUERPO),
+          cartulina(
+            'no/otra/tarjeta',
+            'no',
+            [planta.otra - 4.8, SUELO, OTRA.z - 1.2],
+            { mide: [9.4, DE_DOS_RENGLONES], renglones: [codigo('<typename T>'), codigo('void total(v)')] },
+            { luz: luz('no'), ...DEL_CUERPO },
+          ),
+          ...(acaba && ficha === 'otra' && 'escribe' in final
+            ? [
+                cartulina(
+                  'no/otra/escribe',
+                  'no',
+                  [planta.otra + 4.9, SUELO, OTRA.z - 1.2],
+                  {
+                    mide: [8.8, DE_DOS_RENGLONES],
+                    renglones: [codigo('2 cosas que'), codigo('no se suman')],
+                    material: 'dato',
+                  },
+                  { luz: 0, ...DEL_CUERPO },
+                ),
+              ]
+            : []),
+        ]
+      : []),
+  ];
+}
+
+/** El cartel, detrás de la línea a la que culpa. */
+function elCartel(escena: Escena): readonly Solido[] {
+  const { acaba, luz, planta } = escena;
+  const final = comoAcaba(escena);
+  if (!acaba || !('falla' in final)) return [];
+  const enLaLlamada = final.falla === 'la llamada';
+  const ancho = 14.6;
+  return [
+    dePie(
+      'error',
+      'error',
+      enLaLlamada
+        ? [ancho / 2 + 0.3, 0, DETRAS - 1.75]
+        : [planta.derecha - CUERPO.ancho + 7, 0, CUERPO.detras - 0.1],
+      [ancho, 1.45 * final.dice.length + 0.6, 0.35],
+      'resina',
+      {
+        renglones: final.dice,
+        cuerpo: Math.min(1.1, ...final.dice.map((uno) => (ancho - 0.8) / anchoDeLetra(uno, 1))),
+        echada: 28,
+        luz: luz('error'),
+        aparte: [0, 0, enLaLlamada ? -3.2 : 1],
+        turno: 0.1,
+      },
+    ),
+  ];
+}
+
+/** Dónde se para la ficha en cada sitio, y con quién se va al separar las piezas. */
+function dondeEsta(sitio: Sitio, { planta, seAparta }: Escena): readonly [en: V3, seVaCon: Mas] {
+  switch (sitio) {
+    case 'deduce':
+      return [[planta.deduce.x + 2, SUELO + GROSOR, DETRAS], DE_DETRAS];
+    case 'condicion':
+      return [[planta.condicion.x, PISO.carretera, Z.ficha], DE_LA_ENTRADA];
+    case 'si':
+      return [[planta.curva + CURVA / 2, PISO.carretera, 0.6], DE_LA_CURVA];
+    case 'cuerpo':
+      return [[planta.derecha - 3.35, PISO.carretera, 10.9], DEL_CUERPO];
+    case 'no':
+      return [[seAparta, SUELO, APARTADERO], DEL_APARTADERO];
+    case 'otra':
+      return [[planta.otra - 4.8, SUELO, OTRA.z + 1.8], DEL_CUERPO];
+    default:
+      return [
+        [planta.lineas.find(({ linea }) => linea === sitio)?.x ?? 0, PISO.control, Z.ficha],
+        DEL_CONTROL,
+      ];
+  }
+}
+
+function laFicha(escena: Escena): readonly Solido[] {
+  const { ficha, tipo, luz } = escena;
+  if (ficha === null) return [];
+  const [en, seVaCon] = dondeEsta(ficha, escena);
+  return [
+    caja('ficha', 'deduce', en, FICHA, 'oro', {
+      luz: luz('deduce'),
+      impresos: [letra(tipo.nombre, 1.2)],
+      ...seVaCon,
+    }),
+  ];
+}
+
+function solidos(estado: Estado): readonly Solido[] {
+  const { tipo, pide, ficha, mira } = estado;
+  const planta = plantaDe(tipo, pide);
+  const seParaEn = noSeCumple(tipo, pide);
+  const camino = caminoDe(pide);
+  const hasta = ficha === 'no' || ficha === 'otra' ? seParaEn : ficha;
+  const escena: Escena = {
+    ...estado,
+    planta,
+    luz: (pieza) => (mira === pieza ? 1 : 0),
+    pasa: (sitio) =>
+      hasta !== null && camino.includes(sitio) && camino.indexOf(sitio) <= camino.indexOf(hasta),
+    seAparta: planta.lineas.find(({ linea }) => linea === (seParaEn ?? 'suma'))?.x ?? planta.control.x,
+  };
+  return [
+    ...elPrincipio(escena),
+    ...laCarretera(escena),
+    ...elControl(escena),
+    ...elCuerpo(escena),
+    ...lasSalidas(escena),
+    ...elCartel(escena),
+    ...laFicha(escena),
+  ];
+}
+
 /** La misma en todos los pasos: si se calculara en cada uno, la lámina daría saltos. */
-const { metros, pose } = conCamara(solidos(REPOSO), { grados: -10, altura: 52 });
+const { metros, pose } = conCamara(solidos(REPOSO), { grados: -10, altura: 57 });
 
 export const montaje = (estado: Estado): Montaje => ({ metros, pose, solidos: solidos(estado) });

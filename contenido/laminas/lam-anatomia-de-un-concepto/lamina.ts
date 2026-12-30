@@ -1,18 +1,20 @@
 import type { Lamina } from '#dominio/anatomia/lamina.ts';
 
 const CPP23 = '07-spec-2023-wg21-cpp23-n4950';
+const BUENOS = '08-paper-2017-stroustrup-p0557r1-good-concepts';
 
 const lamina: Lamina = {
   id: 'lam-anatomia-de-un-concepto',
   titulo: 'Un concepto a la entrada de una plantilla',
   pregunta: '¿En qué momento se sabe que `Compra` no sirve?',
   omite: [
-    'Las demás funciones que se llamen igual, si las hay, y cómo se elige entre ellas.',
-    'Lo que el cuerpo use y el concepto no pida, que nadie comprueba hasta que se rellena.',
+    'Cómo se elige entre dos funciones que se llaman igual, si las dos pueden.',
+    'Los conceptos que trae la biblioteca, y los que se hacen juntando otros.',
   ],
   fuentes: [
     { recurso: CPP23, lugar: '§13.5' },
     { recurso: CPP23, lugar: '§7.5.7' },
+    { recurso: BUENOS, lugar: '§5 y §8.2' },
   ],
   piezas: [
     {
@@ -20,8 +22,8 @@ const lamina: Lamina = {
       padre: null,
       nombre: 'La llamada',
       categoria: 'ilustracion',
-      queEs: '`total(compras)`, con un vector de `Compra`.',
-      porQue: 'Es la línea que ha escrito quien usa la plantilla, y donde sale el error.',
+      queEs: '`total(compras)`, con un vector en el que hay dos compras.',
+      porQue: 'Es la línea que ha escrito quien usa la plantilla, y la única que puede corregir.',
     },
     {
       id: 'deduce',
@@ -39,7 +41,7 @@ const lamina: Lamina = {
       nombre: 'La plantilla',
       categoria: 'ilustracion',
       queEs: '`template <Sumable T> T total(std::vector<T> const& v)`.',
-      porQue: 'Pide su condición en la primera línea.',
+      porQue: 'Dice en la primera línea con qué tipos se la puede llamar.',
       cita: { recurso: CPP23, lugar: '§13.2' },
     },
     {
@@ -48,7 +50,7 @@ const lamina: Lamina = {
       nombre: 'La condición',
       categoria: 'norma',
       queEs: '`Sumable T`, que quiere decir `Sumable<T>`.',
-      porQue: 'Se mira antes que el resto de la función.',
+      porQue: 'Se mira antes que el resto de la función, y de ella depende dónde sale el error.',
       termino: 'restriccion',
       cita: { recurso: CPP23, lugar: '§13.10.3.1, párr. 5' },
     },
@@ -57,8 +59,8 @@ const lamina: Lamina = {
       padre: 'plantilla',
       nombre: 'El cuerpo',
       categoria: 'ilustracion',
-      queEs: '`suma = suma + uno`.',
-      porQue: 'Es donde se notaría el fallo si no hubiera condición.',
+      queEs: '`T suma{}` y `suma = suma + uno`.',
+      porQue: 'Le pide dos cosas al tipo, y el concepto solo ha preguntado por una.',
     },
     {
       id: 'concepto',
@@ -66,7 +68,7 @@ const lamina: Lamina = {
       nombre: 'El concepto',
       categoria: 'norma',
       queEs: '`Sumable`, una pregunta con nombre.',
-      porQue: 'La misma pregunta sirve para otras plantillas.',
+      porQue: 'La misma pregunta sirve para otras plantillas, y su nombre sale en los errores.',
       sinElla: 'La condición habría que escribirla entera en cada plantilla.',
       termino: 'concepto',
       cita: { recurso: CPP23, lugar: '§13.7.9, párr. 1' },
@@ -77,7 +79,7 @@ const lamina: Lamina = {
       nombre: 'Los objetos imaginarios',
       categoria: 'norma',
       queEs: '`T a, T b`.',
-      porQue: 'Permiten escribir la suma sin tener que construir nada.',
+      porQue: 'Permiten escribir la suma sin tener que crear nada.',
       cita: { recurso: CPP23, lugar: '§7.5.7.1, párr. 4' },
     },
     {
@@ -86,7 +88,7 @@ const lamina: Lamina = {
       nombre: 'La suma',
       categoria: 'norma',
       queEs: '`a + b` se tiene que poder escribir.',
-      porQue: '`Compra` no tiene un `+`, y aquí se acaba la pregunta.',
+      porQue: 'Para `Compra` no hay ningún `+`, y aquí se acaba la pregunta.',
       termino: 'requisito-compuesto',
       cita: { recurso: CPP23, lugar: '§7.5.7.4, párr. 1' },
     },
@@ -96,7 +98,7 @@ const lamina: Lamina = {
       nombre: 'El resultado',
       categoria: 'norma',
       queEs: '`std::same_as<T>`.',
-      porQue: 'Pide que la suma sea del mismo tipo. Con `short` falla aquí.',
+      porQue: 'Pide que la suma sea del mismo tipo, y la de dos `short` no lo es.',
       cita: { recurso: CPP23, lugar: '§7.5.7.4, párr. 1' },
     },
     {
@@ -104,8 +106,8 @@ const lamina: Lamina = {
       padre: null,
       nombre: 'Se cumple',
       categoria: 'norma',
-      queEs: 'La función se presenta, y se rellena su cuerpo.',
-      porQue: 'Ya se sabe que el `+` existe.',
+      queEs: 'El concepto vale `true`, y el tipo sigue hasta el cuerpo.',
+      porQue: 'Ya se sabe que la suma existe. De lo demás no se ha preguntado nada.',
       cita: { recurso: CPP23, lugar: '§13.5.2.1, párr. 2' },
     },
     {
@@ -122,7 +124,7 @@ const lamina: Lamina = {
       padre: null,
       nombre: 'El mensaje',
       categoria: 'observacion',
-      queEs: '«no matching function for call», en la línea de la llamada, y debajo los porqués.',
+      queEs: "`no matching function for call to 'total'`, en la línea de la llamada.",
       porQue: 'No quedaba ninguna otra función con ese nombre.',
     },
   ],
@@ -159,34 +161,237 @@ const lamina: Lamina = {
       hacia: 'no',
       explicacion: 'Si no se puede escribir, no se cumple.',
     },
+    {
+      tipo: 'controla',
+      desde: 'concepto/resultado',
+      hacia: 'no',
+      explicacion: 'Si el tipo no es el que se pide, tampoco.',
+    },
     { tipo: 'precede', desde: 'si', hacia: 'plantilla/cuerpo', explicacion: 'El cuerpo se rellena después.' },
     { tipo: 'compite', desde: 'si', hacia: 'no', explicacion: 'Solo sale una de las dos.' },
     { tipo: 'precede', desde: 'no', hacia: 'error', explicacion: 'Si no queda ninguna función, se dice.' },
+    {
+      tipo: 'precede',
+      desde: 'plantilla/cuerpo',
+      hacia: 'error',
+      explicacion: 'Si usa algo que el concepto no pide, sale aquí.',
+    },
   ],
   recorridos: [
     {
       id: 'preguntar-por-compra',
       titulo: 'Con un vector de `Compra`',
       pasos: [
-        { pieza: 'llamada', texto: 'Se llama con un vector de compras.' },
-        { pieza: 'deduce', texto: '`T` es `Compra`.' },
+        {
+          pieza: 'llamada',
+          texto: 'Se quiere sumar un vector en el que hay una compra de 5 euros y otra de 20.',
+        },
+        { pieza: 'deduce', texto: 'De lo que lleva dentro el vector sale que `T` es `Compra`.' },
         { pieza: 'plantilla/condicion', texto: 'Antes de nada se pregunta `Sumable<Compra>`.' },
-        { pieza: 'concepto/objetos', texto: 'Se supone que hay dos compras.' },
-        { pieza: 'concepto/suma', texto: '`a + b` no se puede escribir.' },
-        { pieza: 'no', texto: 'La plantilla se retira sin mirar el cuerpo.' },
-        { pieza: 'error', texto: 'No queda ninguna otra, y el error se da en la llamada.' },
+        { pieza: 'concepto/objetos', texto: 'Se supone que hay dos compras, `a` y `b`, sin crear ninguna.' },
+        {
+          pieza: 'concepto/suma',
+          texto: 'A las compras nadie les ha puesto un `+`. La barrera no sube, y no se pregunta nada más.',
+        },
+        { pieza: 'no', texto: 'La plantilla se retira, y del cuerpo no se ha mirado nada.' },
+        {
+          pieza: 'error',
+          texto: 'Como no queda ninguna otra `total`, el error se da en la línea de la llamada.',
+        },
       ],
     },
     {
       id: 'preguntar-por-int',
       titulo: 'Con un vector de `int`',
       pasos: [
-        { pieza: 'deduce', texto: '`T` es `int`.' },
+        { pieza: 'deduce', texto: 'Ahora el vector lleva un 5, un 20 y un 12, y `T` es `int`.' },
         { pieza: 'plantilla/condicion', texto: 'Se pregunta `Sumable<int>`.' },
-        { pieza: 'concepto/suma', texto: 'Dos `int` se pueden sumar.' },
-        { pieza: 'concepto/resultado', texto: 'Y lo que sale es un `int`.' },
-        { pieza: 'si', texto: 'Se cumple.' },
-        { pieza: 'plantilla/cuerpo', texto: 'Se rellena el cuerpo, que ya no puede fallar por el `+`.' },
+        { pieza: 'concepto/suma', texto: 'Dos `int` se pueden sumar, y sube la primera barrera.' },
+        {
+          pieza: 'concepto/resultado',
+          texto: 'Lo que sale es otro `int`, como se pedía, y sube la segunda.',
+        },
+        { pieza: 'si', texto: 'Se cumple, y la ficha sigue por la carretera.' },
+        {
+          pieza: 'plantilla/cuerpo',
+          texto: 'Las dos líneas del cuerpo se compilan con un `int` donde ponía `T`.',
+        },
+        {
+          pieza: 'plantilla/cuerpo',
+          texto: 'Al ejecutarla, la suma empieza en 0, pasa por 5 y por 25, y acaba en 37.',
+        },
+      ],
+    },
+    {
+      id: 'dos-nombres',
+      titulo: 'Con dos nombres, los pega',
+      pasos: [
+        { pieza: 'llamada', texto: 'El vector lleva dos textos, «Ana» y «Luis».' },
+        {
+          pieza: 'concepto/suma',
+          texto: 'La biblioteca tiene un `+` para los textos, que los pone uno detrás de otro.',
+        },
+        { pieza: 'concepto/resultado', texto: 'Sale otro texto, y la segunda barrera también sube.' },
+        {
+          pieza: 'plantilla/cuerpo',
+          texto: '`total` escribe `AnaLuis`, porque de lo que hace el `+` no se ha preguntado nada.',
+        },
+      ],
+    },
+    {
+      id: 'dos-punteros',
+      titulo: 'Dos direcciones no se suman',
+      pasos: [
+        { pieza: 'llamada', texto: 'Este vector lleva las direcciones de dos enteros.' },
+        {
+          pieza: 'concepto/suma',
+          texto: 'Dos direcciones se pueden restar, pero no hay ningún `+` que las sume.',
+        },
+        { pieza: 'no', texto: 'La plantilla se retira en la primera barrera, igual que con las compras.' },
+        {
+          pieza: 'error',
+          texto: 'El error señala la llamada, que es donde hay que decidir qué se quería sumar.',
+        },
+      ],
+    },
+    {
+      id: 'un-short',
+      titulo: 'Un `short` se suma, y aun así no entra',
+      pasos: [
+        { pieza: 'llamada', texto: 'Son los mismos 5, 20 y 12, guardados en enteros más pequeños.' },
+        { pieza: 'concepto/suma', texto: 'Se pueden sumar, y de sumar dos `short` sale un `int`.' },
+        {
+          pieza: 'concepto/resultado',
+          texto: 'El concepto pide el mismo tipo, y un `int` no es un `short`.',
+        },
+        { pieza: 'no', texto: 'La segunda barrera no sube, y la plantilla se retira.' },
+        { pieza: 'error', texto: 'El error señala la llamada, aunque el cuerpo habría podido con ellos.' },
+      ],
+    },
+    {
+      id: 'con-convertible',
+      titulo: 'Pidiendo un poco menos, el `short` entra',
+      pasos: [
+        {
+          pieza: 'concepto/resultado',
+          texto: 'Aquí ponía `std::same_as`, y ahora pone `std::convertible_to`.',
+        },
+        { pieza: 'concepto/resultado', texto: 'Un `int` se puede convertir en `short`, y con eso le basta.' },
+        { pieza: 'si', texto: 'El mismo vector que antes se quedaba fuera ahora cumple.' },
+        { pieza: 'plantilla/cuerpo', texto: 'El cuerpo no ha cambiado, y escribe 37.' },
+      ],
+    },
+    {
+      id: 'sin-concepto',
+      titulo: 'Con `typename` en vez de `Sumable`',
+      pasos: [
+        {
+          pieza: 'plantilla/condicion',
+          texto: 'Donde ponía `Sumable` pone `typename`, y por ahí entra cualquier tipo.',
+        },
+        {
+          pieza: 'plantilla/cuerpo',
+          texto: 'Nadie ha preguntado nada, y la compra llega hasta la suma, que no se puede hacer.',
+        },
+        {
+          pieza: 'error',
+          texto: 'El error señala una línea de `total`, que quien llama a lo mejor no ha visto nunca.',
+        },
+      ],
+    },
+    {
+      id: 'no-pide-nada',
+      titulo: 'Un concepto que siempre dice que sí',
+      pasos: [
+        { pieza: 'concepto', texto: '`Sumable` sigue en su sitio, pero ahora es `true` con cualquier tipo.' },
+        { pieza: 'si', texto: 'Las compras también cumplen.' },
+        { pieza: 'plantilla/cuerpo', texto: 'Llegan hasta la suma, igual que si no hubiera concepto.' },
+        {
+          pieza: 'error',
+          texto: 'El error vuelve a salir dentro, porque la condición está escrita y no pregunta nada.',
+        },
+      ],
+    },
+    {
+      id: 'hay-otra',
+      titulo: 'Con otra `total` que no pide nada',
+      pasos: [
+        { pieza: 'concepto/suma', texto: 'Las compras se quedan en la primera barrera, como antes.' },
+        { pieza: 'no', texto: 'La plantilla se retira, pero esta vez hay otra con el mismo nombre.' },
+        { pieza: 'no', texto: 'Esa lleva un `typename`, no pide nada, y las compras van a ella.' },
+        { pieza: 'no', texto: 'El programa compila y escribe que son 2 cosas que no se suman.' },
+      ],
+    },
+    {
+      id: 'no-se-puede-crear',
+      titulo: 'Se puede sumar, pero no crear',
+      pasos: [
+        { pieza: 'llamada', texto: 'Son dos medidas, una de 170 centímetros y otra de 15.' },
+        { pieza: 'concepto/suma', texto: 'Las medidas tienen su `+`, y sube la primera barrera.' },
+        { pieza: 'concepto/resultado', texto: 'De sumar dos medidas sale otra medida.' },
+        { pieza: 'si', texto: 'El concepto no pregunta nada más, así que se cumple.' },
+        {
+          pieza: 'plantilla/cuerpo',
+          texto: 'La primera línea quiere una medida vacía, y para crear una hay que decir sus centímetros.',
+        },
+        {
+          pieza: 'error',
+          texto: 'El error sale en esa línea, porque es algo que el concepto no había preguntado.',
+        },
+      ],
+    },
+    {
+      id: 'pedir-que-se-cree',
+      titulo: 'El concepto pregunta también si se puede crear',
+      pasos: [
+        { pieza: 'concepto', texto: 'Lleva una línea más, `T{}`, y con ella hay otra barrera al final.' },
+        { pieza: 'concepto', texto: '`Medida{}` no se puede escribir, y la barrera nueva no sube.' },
+        { pieza: 'no', texto: 'La plantilla se retira antes de llegar al cuerpo.' },
+        {
+          pieza: 'error',
+          texto: 'Ahora el error señala la llamada, que es donde se ha dado un tipo que no sirve.',
+        },
+      ],
+    },
+    {
+      id: 'hay-que-cambiarlos',
+      titulo: 'Dos botes que se vacían al sumarlos',
+      pasos: [
+        {
+          pieza: 'llamada',
+          texto: 'Son dos botes, de 3 y de 4 litros. Su `+` los echa en uno nuevo y los deja vacíos.',
+        },
+        {
+          pieza: 'concepto/objetos',
+          texto: 'El concepto pregunta con una `a` y una `b` que se pueden cambiar.',
+        },
+        { pieza: 'concepto/suma', texto: 'Con esos dos la suma vale, y sale otro bote.' },
+        { pieza: 'si', texto: 'Se cumple todo lo que se ha preguntado.' },
+        {
+          pieza: 'plantilla/cuerpo',
+          texto: 'En el cuerpo, `uno` es un `Bote const&`, y no se le puede vaciar.',
+        },
+        {
+          pieza: 'error',
+          texto: 'El error sale dentro, porque se ha preguntado con unos botes y se han usado otros.',
+        },
+      ],
+    },
+    {
+      id: 'objetos-fijos',
+      titulo: 'La pregunta, con objetos `const` como los del cuerpo',
+      pasos: [
+        {
+          pieza: 'concepto/objetos',
+          texto: 'La `a` y la `b` llevan ahora un `const&`, igual que el `uno` del cuerpo.',
+        },
+        { pieza: 'concepto/suma', texto: 'El `+` de los botes necesita vaciarlos, y con estos no puede.' },
+        { pieza: 'no', texto: 'La plantilla se retira en la primera barrera.' },
+        {
+          pieza: 'error',
+          texto:
+            'El error señala la llamada, porque ya se ha preguntado por unos botes que no se pueden cambiar.',
+        },
       ],
     },
   ],

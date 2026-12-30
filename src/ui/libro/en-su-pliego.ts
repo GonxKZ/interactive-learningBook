@@ -30,11 +30,20 @@ interface Pieza {
   readonly origen: Comment;
 }
 
-/** Lo último que se lee antes de la lámina: un bloque entero y, si no cabe el párrafo de detrás, su primera mitad. */
+/** Lo último que se lee antes de la lámina: un bloque entero y, si se parte el párrafo de detrás, su primera mitad. */
 interface Sitio {
   readonly bloque: Bloque;
-  readonly sigue?: HTMLElement;
+  readonly lugar: number;
+  readonly parte: Parte | null;
 }
+
+/** Un párrafo que se parte, y qué letras suyas pasan al otro lado. */
+interface Parte {
+  readonly parrafo: HTMLElement;
+  readonly pasa: (letra: Range) => boolean;
+}
+
+type DondeCae = (letra: Range) => number;
 
 const vieneDespues = (origen: Node, bloque: Node): boolean =>
   (origen.compareDocumentPosition(bloque) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
@@ -119,28 +128,78 @@ function llenarElFinal(vineta: HTMLElement, paginas: HTMLElement, ancho: number)
   else vineta.style.setProperty('--queda', `${String(queda)}px`);
 }
 
+/** Un párrafo se parte una vez como mucho. */
+const sePuedePartir = ({ elemento }: Bloque): boolean =>
+  elemento.tagName === 'P' && !elemento.matches('[data-sigue]');
+
+/** Los renglones que tiene un párrafo en cada una de sus páginas. */
+function susRenglones({ elemento }: Bloque): { readonly alto: number; readonly cuantos: readonly number[] } {
+  const alto = Number.parseFloat(getComputedStyle(elemento).lineHeight);
+  return { alto, cuantos: [...elemento.getClientRects()].map(({ height }) => Math.round(height / alto)) };
+}
+
+/** Un párrafo que no cabe. De uno de tres renglones, Chrome deja el último solo al otro lado: pasa entero. */
+function porDondeAcaba(bloque: Bloque, pagina: number, caeEn: DondeCae): Parte | null {
+  if ((susRenglones(bloque).cuantos.at(-1) ?? 0) < 2) return null;
+  return { parrafo: bloque.elemento, pasa: (letra) => caeEn(letra) > pagina };
+}
+
+/**
+ * Un párrafo que cabe, pero presenta un listado que ya no, pasa con él. Si es largo pasan solo sus dos últimos renglones y
+ * los demás llenan la página: es como lo parte el navegador cuando no hay una lámina en medio.
+ */
+function susDosUltimos(bloque: Bloque, pagina: number, caeEn: DondeCae): Parte | null {
+  const { alto, cuantos } = susRenglones(bloque);
+  const suyo = [...bloque.elemento.getClientRects()].at(-1);
+  if (suyo === undefined || (cuantos.at(-1) ?? 0) < 4) return null;
+  const penultimo = suyo.bottom - 2 * alto;
+  const pasa = (letra: Range): boolean => {
+    const { top, bottom } = letra.getBoundingClientRect();
+    return caeEn(letra) >= pagina && (top + bottom) / 2 > penultimo;
+  };
+  return { parrafo: bloque.elemento, pasa };
+}
+
+/** Lo último que queda delante de una lámina que se ponga al acabar una página. */
+function alFinalDe(pagina: number, bloques: readonly Bloque[], caeEn: DondeCae): Sitio | null {
+  const siguiente = bloques.findIndex(({ hasta }) => hasta > pagina);
+  const pasa = bloques[siguiente];
+  let lugar = (siguiente === -1 ? bloques.length : siguiente) - 1;
+  if (pasa?.elemento.tagName === 'P' && pasa.desde <= pagina) {
+    const bloque = bloques[lugar];
+    if (bloque === undefined || !sePuedePartir(pasa)) return null;
+    // Con su primera mitad se queda lo que va con él, como su título.
+    const parte = porDondeAcaba(pasa, pagina, caeEn);
+    if (parte !== null) return { bloque, lugar, parte };
+  }
+  // Lo que va con lo que pasa se va también.
+  for (; ; lugar -= 1) {
+    const [antes, bloque] = [bloques[lugar - 1], bloques[lugar]];
+    if (bloque?.hasta !== pagina) return null;
+    if (!seVaConLoSiguiente(bloque.elemento)) return { bloque, lugar, parte: null };
+    const parte = antes !== undefined && sePuedePartir(bloque) ? susDosUltimos(bloque, pagina, caeEn) : null;
+    if (antes !== undefined && parte !== null) return { bloque: antes, lugar: lugar - 1, parte };
+  }
+}
+
 /** Los finales de página, de `cada` en `cada`: con dos, los de una derecha, y detrás de cada uno empieza un pliego. */
-function finales(bloques: readonly Bloque[], cada: number): readonly (Sitio & { readonly lugar: number })[] {
-  return bloques.flatMap((bloque, lugar) => {
-    const { elemento, hasta } = bloque;
-    if (hasta % cada !== 0) return [];
-    // El último que cabe en la página. Lo que va pegado a lo siguiente se va con ello.
-    const ultimo = bloques
-      .slice(lugar + 1)
-      .find((otro) => otro.hasta > hasta || !seVaConLoSiguiente(otro.elemento));
-    if ((ultimo !== undefined && ultimo.hasta <= hasta) || seVaConLoSiguiente(elemento)) return [];
-    const detras = bloques[lugar + 1];
-    if (detras?.elemento.tagName !== 'P' || detras.desde !== hasta) return [{ bloque, lugar }];
-    // Un párrafo se parte una vez como mucho: si ya sigue a una imagen, se busca otro sitio.
-    return detras.elemento.matches('[data-sigue]') ? [] : [{ bloque, lugar, sigue: detras.elemento }];
-  });
+function finales(bloques: readonly Bloque[], cada: number, caeEn: DondeCae): readonly Sitio[] {
+  const ultima = Math.max(0, ...bloques.map(({ hasta }) => hasta));
+  return Array.from({ length: Math.floor(ultima / cada) }, (_, i) =>
+    alFinalDe((i + 1) * cada, bloques, caeEn),
+  ).filter((sitio) => sitio !== null);
 }
 
 /** Del que más conviene al que menos. Delante de donde la puso el autor, para que no salga antes de que se la nombre. */
-function sitiosPara(origen: Comment, bloques: readonly Bloque[], cada: number): readonly Sitio[] {
+function sitiosPara(
+  origen: Comment,
+  bloques: readonly Bloque[],
+  cada: number,
+  caeEn: DondeCae,
+): readonly Sitio[] {
   const siguiente = bloques.findIndex(({ elemento }) => vieneDespues(origen, elemento));
   const desde = (siguiente === -1 ? bloques.length : siguiente) - 1;
-  const todos = finales(bloques, cada);
+  const todos = finales(bloques, cada, caeEn);
   return [
     ...todos.filter(({ lugar }) => lugar >= desde).slice(0, PRUEBAS.delante),
     ...todos
@@ -219,16 +278,16 @@ function colocar(paginas: HTMLElement, ancho: number, hojas: number): void {
     detrasDe.after(...todas, ...(sigue === null ? [] : [sigue]));
     for (const suyo of todas) suyo.style.removeProperty('display');
   };
+  const caeEn: DondeCae = (letra) => paginaDe(letra, paginas, ancho);
   const empiezaPliego = ({ primera }: Pieza): boolean =>
     paginaDe(primera, paginas, ancho) % hojas === 1 % hojas;
   /** Prueba los finales de página, de `cada` en `cada`, hasta dar con uno que valga. */
   const colocarla = (pieza: Pieza, bloques: readonly Bloque[], cada: number, vale: () => boolean): boolean =>
-    sitiosPara(pieza.origen, bloques, cada).some(({ bloque, sigue }) => {
-      const segunda =
-        sigue === undefined
-          ? null
-          : partirParrafo(sigue, (letra) => paginaDe(letra, paginas, ancho) > bloque.hasta);
-      ponerDetras(segunda === null ? bloque.elemento : (sigue ?? bloque.elemento), pieza, segunda);
+    sitiosPara(pieza.origen, bloques, cada, caeEn).some(({ bloque, parte }) => {
+      const segunda = parte === null ? null : partirParrafo(parte.parrafo, parte.pasa);
+      // Si no hay por dónde partirlo, pasa entero, y lo que va con él no se puede quedar.
+      if (segunda === null && seVaConLoSiguiente(bloque.elemento)) return false;
+      ponerDetras(segunda === null || parte === null ? bloque.elemento : parte.parrafo, pieza, segunda);
       if (vale()) return true;
       apartar(pieza);
       if (segunda !== null) juntarParrafo(segunda);

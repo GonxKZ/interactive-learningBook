@@ -289,8 +289,6 @@ Con tantas direcciones de sobra, un puntero estropeado casi nunca señala a algo
 
 <Lamina id="lam-mapa-de-memoria-cortex-m4" />
 
-Al leer, el procesador se queda sin el dato que esperaba y da un fallo en esa misma instrucción, con la dirección apuntada en un registro. Al escribir no se queda esperando, así que el fallo le llega cuando ya está con otra cosa. Con el puntero nulo no hay fallo, porque la 0 de este chip es de la memoria en la que está grabado el programa. A él le llegan los primeros bytes que hay en ella, y sigue adelante como si fueran un dato suyo.
-
 ## Dos memorias, y una se borra al apagar
 
 <Desarrolla tema="flash-y-sram" />
@@ -384,7 +382,7 @@ La pila empieza en `0x20002000`, el final de la SRAM, y crece hacia abajo. Los d
   </Respuesta>
 </Predice>
 
-No ha avisado el compilador, ni el enlazador, que ve 2052 bytes de variables en un chip de 8192 y no sabe cuánta pila va a hacer falta. Tampoco el procesador, porque todas esas direcciones son de SRAM y escribir en ellas es legítimo.
+No ha avisado el compilador, ni el enlazador, que ve 2052 bytes de variables en un chip de 8192 y no sabe cuánta pila va a hacer falta. Tampoco el procesador. Da un fallo cuando no le contesta nadie, en la misma instrucción si estaba leyendo y un poco después si escribía, porque a las escrituras no las espera. Pero aquí contesta la SRAM, que es la dueña de todas esas direcciones, y para el procesador es lo mismo escribir la última partícula que un punto de la pantalla.
 
 En tu ordenador, esa misma función también puede llevar la pila hasta un sitio en el que no había estado nunca, y la caja no se estropea. Mira en la lámina quién se da cuenta de que la pila ha llegado allí, y qué pasa después con la instrucción que lo ha hecho.
 
@@ -410,7 +408,7 @@ La región más baja que cabe después de las variables empieza en `0x20000820`,
 
 Se parece a la MMU en que mira cada acceso, y hay quien las confunde. La MMU cambia la dirección y la MPU la deja igual. Con la MPU, dos programas siguen viendo la misma memoria con las mismas direcciones, y lo único que se puede hacer es prohibirle a uno el trozo del otro.
 
-También arregla el puntero nulo, que en este chip no fallaba. Basta una región de 32 bytes que empiece en la 0 y en la que no se pueda ni leer, con el mapa de fondo activo para todo lo demás. En esos bytes está el principio de la tabla de vectores, donde el procesador busca qué función ejecutar en cada interrupción, y podrá seguir haciéndolo, porque la tabla es de lo que se libra. Pero la 0 y `0x08000000` llevan a la misma memoria. ¿Podrá leerla el programa desde la segunda?
+También arregla el puntero nulo, que en este chip no falla, porque la 0 es de la flash y al programa le llega lo primero que hay grabado en ella. Basta una región de 32 bytes que empiece en la 0 y en la que no se pueda ni leer, con el mapa de fondo activo para todo lo demás. En esos bytes está el principio de la tabla de vectores, donde el procesador busca qué función ejecutar en cada interrupción, y podrá seguir haciéndolo, porque la tabla es de lo que se libra. Pero la 0 y `0x08000000` llevan a la misma memoria. ¿Podrá leerla el programa desde la segunda?
 
 <Lamina id="lam-mapa-de-memoria-cortex-m4" recorrido="una-region-prohibida" />
 

@@ -497,12 +497,12 @@ const CASOS = {
   ],
   'no-caben-mas': [
     {
-      padre: { programa: 'que-abre', siguiente: 'open', topeDeFilas: '6' },
-      pantalla: ['$ ulimit -n 6', ...ORDEN],
+      padre: { programa: 'que-abre', siguiente: 'open', topeDeFilas: '5' },
+      pantalla: ['$ ulimit -n 5', ...ORDEN],
     },
-    { padre: { resultado: '5', ...conFilas(TERMINAL, SALIDA, TERMINAL, 'a.txt', 'b.txt', 'c.txt') } },
+    { padre: { resultado: '4', ...conFilas(TERMINAL, SALIDA, TERMINAL, 'a.txt', 'b.txt', LIBRE) } },
     { padre: { resultado: '−1' } },
-    { padre: { resultado: '4', ...conFilas(TERMINAL, SALIDA, TERMINAL, 'a.txt', 'd.txt', 'c.txt') } },
+    { padre: { resultado: '4', ...conFilas(TERMINAL, SALIDA, TERMINAL, 'a.txt', 'c.txt', LIBRE) } },
   ],
 
   'ctrl-c': [

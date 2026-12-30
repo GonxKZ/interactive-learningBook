@@ -34,7 +34,10 @@ const lamina: Lamina = {
     { recurso: '03-especificacion-2025-man-man2_brk', lugar: '«DESCRIPTION»' },
     { recurso: '04-especificacion-2025-man3-mallopt', lugar: '«M_TOP_PAD»' },
     { recurso: NORMA_DE_C, lugar: '§5.1.2.3.4, §7.23.3 y §7.24.4.4' },
-    { recurso: 'system-v-2025-amd64-psabi', lugar: '§3.2.2, págs. 22 y 23, y apéndice A.2.1, pág. 146' },
+    {
+      recurso: 'system-v-2025-amd64-psabi',
+      lugar: '§3.2.2, págs. 22 y 23, §3.3.2, pág. 30, y apéndice A.2.1, pág. 146',
+    },
     { recurso: '03-libro-2010-tlpi-04', lugar: '§4.3.1, pág. 74, y §4.7, pág. 83' },
   ],
   piezas: [
@@ -652,7 +655,7 @@ const lamina: Lamina = {
         },
         {
           pieza: 'terminal-abierta',
-          texto: 'Salen en la pantalla antes que la palabra, que se imprimió primero y sigue en el búfer.',
+          texto: 'Ya se ven en la pantalla, y la palabra, que se imprimió antes, sigue en el búfer.',
         },
       ],
     },
@@ -932,12 +935,12 @@ const lamina: Lamina = {
         {
           pieza: 'ficha/limites',
           texto:
-            '`ulimit -n 6` baja el límite a seis filas, de la 0 a la 5, y lo hereda lo que se lance después.',
+            '`ulimit -n 5` baja el límite a cinco filas, de la 0 a la 4, y lo hereda lo que se lance después.',
         },
-        { pieza: 'ficha/descriptores', texto: '`hola` abre tres archivos, que se llevan la 3, la 4 y la 5.' },
+        { pieza: 'ficha/descriptores', texto: '`hola` abre dos archivos, que se llevan la 3 y la 4.' },
         {
           pieza: 'registros/resultado',
-          texto: 'El cuarto `open` devuelve −1. Al archivo no le pasa nada, es que no queda ninguna fila.',
+          texto: 'El tercer `open` devuelve −1. Al archivo no le pasa nada, es que no queda ninguna fila.',
         },
         { pieza: 'ficha/descriptores', texto: 'Cierra la 4, lo intenta otra vez y le dan esa.' },
       ],
@@ -967,7 +970,8 @@ const lamina: Lamina = {
         },
         {
           pieza: 'terminal-abierta',
-          texto: 'El intérprete dice que ha acabado con un 130, que es 128 más el número de la señal.',
+          texto:
+            'Con `echo $?` el intérprete cuenta que ha acabado con un 130, que es 128 más el número de la señal.',
         },
       ],
     },
@@ -1011,7 +1015,7 @@ const lamina: Lamina = {
         {
           pieza: 'registros/siguiente',
           texto:
-            'Y cambia uno. Lo siguiente es ahora la primera instrucción de `una_mas`, que `main` no ha llamado.',
+            'Y cambia el de la siguiente instrucción, que ahora es la primera de `una_mas`. `main` no la ha llamado.',
         },
         {
           pieza: 'memoria/pila',

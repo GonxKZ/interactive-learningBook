@@ -283,6 +283,8 @@ function tabla(dibujar: Dibujar): readonly Solido[] {
     tabla: [x, ancho],
     letra,
   } = plano;
+  // Con un tope más bajo, las que no se pueden usar desaparecen.
+  const caben = Math.min(FILAS_DE_LA_TABLA.length, Number(de.topeDeFilas));
   return [
     poner(true, (id, pieza) =>
       caja(
@@ -297,7 +299,7 @@ function tabla(dibujar: Dibujar): readonly Solido[] {
     ...FILAS_DE_LA_TABLA.map((fila) => {
       const que = de.filas[fila];
       const numero = String(fila);
-      return poner(true, (id, pieza) =>
+      return poner(fila < caben, (id, pieza) =>
         caja(
           id(`fila-${numero}`),
           pieza(fila < 3 ? `ficha/descriptores/${numero}` : 'ficha/descriptores'),
@@ -321,7 +323,7 @@ function tabla(dibujar: Dibujar): readonly Solido[] {
       caja(
         id('hasta-donde'),
         pieza('ficha/descriptores'),
-        [x, EN_EL_TABLERO, 11.78],
+        [x, EN_EL_TABLERO, zDeLaFila(caben) - 0.57],
         [ancho, GRUESO, 0.9],
         'papel',
         {

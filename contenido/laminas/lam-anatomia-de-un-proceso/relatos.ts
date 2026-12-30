@@ -38,8 +38,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Casi tres megas para escribir cuatro letras',
         parrafos: [
-          'En este instante `hola` tiene apuntados 2776 KiB, y 2128 son de la biblioteca de C, de la que aprovecha muy poco. Linux da también otro número bastante menor, 1692, porque no cuenta lo mismo. El primero son las direcciones que el programa puede usar y el segundo, las que ya tienen detrás memoria de verdad, que se reparte en páginas de 4096 bytes. [En el montón se ve la diferencia](caso:pedir-mas-memoria), con 136 KiB apuntados y solo 8 gastados.',
-          'Los dos están en `/proc/6/status`, en las líneas `VmSize` y `VmRSS`. Y de los 1692 solo 104 KiB son de `hola` y de nadie más, porque el resto son páginas sacadas de archivos, que se comparten con todos los programas que usan la misma biblioteca.',
+          'En este instante `hola` tiene apuntados 2776 KiB, y 2128 son de la biblioteca de C, de la que aprovecha muy poco. Linux da también otro número bastante menor, de unos 1700, porque no cuenta lo mismo. El primero son las direcciones que el programa puede usar y el segundo, las que ya tienen detrás memoria de verdad, que se reparte en páginas de 4096 bytes. [En el montón se ve la diferencia](caso:pedir-mas-memoria), con 136 KiB apuntados y solo 8 gastados.',
+          'Los dos están en `/proc/6/status`, en las líneas `VmSize` y `VmRSS`. Y de esos 1700 solo 104 KiB son de `hola` y de nadie más, porque el resto son páginas sacadas de archivos, que se comparten con todos los programas que usan la misma biblioteca.',
         ],
       },
       {
@@ -470,7 +470,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Cualquier instante es bueno',
         parrafos: [
           '[El reloj](caso:le-quitan-el-turno) no espera a que acabe una línea de C. Puede llegar con una suma a medio camino, el primer número ya en un registro y el segundo todavía en la memoria, y da igual, porque se guardan todos y al volver se sigue por la instrucción que tocaba.',
-          'También se guardan cuando es `hola` quien entra en el núcleo a pedir algo. El núcleo corre en el mismo procesador y va a usar los mismos registros, así que lo primero que hace es ponerlos a salvo. En xv6 son 32, uno detrás de otro.{xv6 §4.2, p. 46}',
+          'También se guardan cuando es `hola` quien entra en el núcleo a pedir algo. El núcleo corre en el mismo procesador y va a usar los mismos registros, así que lo primero que hace es ponerlos a salvo. xv6 es para otro procesador, que tiene el doble, y guarda 32, uno detrás de otro.{xv6 §4.2, p. 46}',
         ],
       },
       {
@@ -482,7 +482,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Hay otra copia que sí está a su alcance',
         parrafos: [
-          'Cuando llega [una señal](caso:con-un-manejador) se hace otra copia parecida, y esa se deja en [la pila](memoria/pila) del programa. Allí `hola` la puede leer y hasta cambiar, y cuando la función del aviso acaba, el núcleo pone en el procesador lo que encuentre.',
+          'Cuando llega [una señal](caso:con-un-manejador) se hace otra copia parecida, y esa se deja en [la pila](memoria/pila) del programa. Allí `hola` la puede leer y hasta cambiar, y cuando la función del aviso acaba, el núcleo pone en el procesador lo que encuentre, salvo lo que un programa no podría cambiar por su cuenta.',
         ],
       },
     ],
@@ -511,7 +511,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: '52 KiB en vez de 256 GiB',
         parrafos: [
-          'En x86-64 un programa puede usar 128 TiB de direcciones, que son 34 359 738 368 páginas. Con 8 bytes por línea harían falta 256 GiB de tablas, más memoria de la que tiene casi cualquier ordenador, y por eso se guardan en forma de árbol, donde lo vacío no ocupa. Las de `hola` son 52 KiB.',
+          'En x86-64 un programa puede usar 128 TiB de direcciones,{abi §3.3.2, p. 30} que son 34 359 738 368 páginas. Con 8 bytes por línea harían falta 256 GiB de tablas, más memoria de la que tiene casi cualquier ordenador, y por eso se guardan en forma de árbol, donde lo vacío no ocupa. Las de `hola` son 52 KiB.',
           'Las tablas cambian cuando `hola` pide algo. [Las señales](ficha/senales) le llegan de fuera, sin que haya pedido nada.',
         ],
       },
@@ -533,9 +533,9 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         ],
       },
       {
-        titulo: 'Dos números para un solo programa',
+        titulo: 'Quién lo lanza y con qué permisos corre',
         parrafos: [
-          'En la ficha hay dos números de dueño, el de quien ha lanzado el programa y el que se usa para comparar.{estado «Uid, Gid»} Casi siempre son iguales. En [`passwd`](caso:abrir-lo-de-otro), el programa con el que se cambia la contraseña, el primero es el tuyo y el segundo es 0, porque tiene que escribir en un archivo que tú no puedes ni leer. El primero le hace falta para no dejarte cambiar la de otro.',
+          'El dueño está apuntado cuatro veces, y aquí importan dos, el de quien ha lanzado el programa y el que se usa para comparar.{estado «Uid, Gid»} Casi siempre son iguales. En [`passwd`](caso:abrir-lo-de-otro), el programa con el que se cambia la contraseña, el primero es el tuyo y el segundo es 0, porque tiene que escribir en un archivo que tú no puedes ni leer. El primero le hace falta para no dejarte cambiar la de otro.',
           'Junto a esto va otra manera de poner freno, que es [cuánto puede gastar](ficha/limites).',
         ],
       },
@@ -832,7 +832,8 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Puede que no nazca',
         parrafos: [
-          'Si ya hay demasiados procesos, `fork` devuelve −1 y no hay hijo.{fork «ERRORS»} Con `ulimit -u 1` se provoca sin esperar a que se llene la máquina, y en `salida.txt` queda una sola línea, porque no ha habido copia. `hola` no mira lo que le han contestado y acaba con un 0.',
+          'Si ya hay demasiados procesos, `fork` devuelve −1 y no hay hijo.{fork «ERRORS»} Se puede ver sin llenar la máquina, con `(ulimit -u 1; exec ./hola > salida.txt)`. El tope cuenta todos los procesos de tu usuario, y puesto sin más en la terminal dejaría a `bash` sin poder lanzar nada. Los paréntesis abren otro `bash`, que es quien se lo queda, y con `exec` ese `bash` se convierte en `hola` sin crear ningún proceso, así que el único `fork` que falla es el del programa.',
+          'En `salida.txt` queda una sola línea, porque no ha habido copia. `hola` no mira lo que le han contestado y acaba con un 0.',
         ],
       },
       {

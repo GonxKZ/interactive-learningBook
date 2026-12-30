@@ -697,20 +697,21 @@ test('en el aire, la pieza que no tiene dibujo propio se rodea por sus partes', 
   await page.goto(`${servidor.origen}/libro/coherencia/#lam-organizacion-de-la-dram`);
   const lamina = page.locator('.levantable');
   await expect(lamina).toHaveAttribute('data-viva', '');
-  /** Va a una pieza desde cualquiera de los sitios en los que se la nombra. */
-  const irA = async (pieza: string): Promise<void> => {
-    await lamina.locator(`a[data-senala="${pieza}"]`).first().dispatchEvent('click');
-    await expect(lamina.locator('.relato[data-presente]')).toHaveAttribute('data-pieza', pieza);
-    await expect(lamina).toHaveAttribute('data-en-el-aire', '', { timeout: 60_000 });
-  };
-  // El rango son sus ocho chips con sus bancos y sus patas. La celda, el transistor y el condensador, tres niveles más abajo.
-  for (const pieza of ['rango', 'celda']) {
-    await irA(pieza);
-    await expect.poll(() => rodeados(page), { message: pieza, timeout: 60_000 }).toBeGreaterThan(300);
+  // El segundo paso de «Del módulo al condensador» habla del rango, que son los ocho chips con sus bancos y sus patas.
+  await lamina.locator('[data-caso-de="bajar"] [data-paso]').nth(1).dispatchEvent('click');
+  await expect(lamina).toHaveAttribute('data-en-el-aire', '', { timeout: 60_000 });
+  for (const vez of [1, 2, 3]) {
+    await page.waitForTimeout(3000);
+    console.log(`FOTO rango ${String(vez)} ${String(await rodeados(page))} puntos`);
   }
-  // Con la primera, que es de lo que va la lámina entera, no se rodea nada.
-  await irA('linea-de-cache');
-  await expect.poll(() => rodeados(page), { timeout: 60_000 }).toBeLessThan(30);
+  await page.screenshot({ path: 'test-results/fotos/rango.png' });
+  await lamina.locator('[data-caso-de="bajar"] [data-paso]').nth(0).dispatchEvent('click');
+  for (const vez of [1, 2, 3]) {
+    await page.waitForTimeout(3000);
+    console.log(`FOTO modulo ${String(vez)} ${String(await rodeados(page))} puntos`);
+  }
+  await page.screenshot({ path: 'test-results/fotos/modulo.png' });
+  expect(1).toBe(2);
 });
 
 test('con el teclado, volver a pedir los ocho chips acerca uno, y otra vez los devuelve a su sitio', async ({

@@ -121,7 +121,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         titulo: 'Con `Compra` no se puede hacer una excepción',
         parrafos: [
-          'Una plantilla de clase se puede escribir aparte para un tipo concreto, pero un concepto no lo admite{norma §13.7.9, nota 1}, así que no hay manera de decir que `Compra` es sumable aunque le falte el `+`. Aquí lo único que se puede hacer es ponérselo. Algunos de la biblioteca sí dejan una puerta. `std::ranges::view`, además de mirar lo que el tipo sabe hacer, mira una variable, `enable_view`, que cada uno puede poner a `true` para los suyos.{norma §26.4.4, párr. 7}',
+          'Una plantilla de clase se puede escribir aparte para un tipo concreto, pero un concepto no lo admite{norma §13.7.9, nota 1}, así que no hay manera de decir que `Compra` es sumable aunque le falte el `+`. Aquí lo único que se puede hacer es ponérselo. Algunos conceptos de la biblioteca sí dejan una puerta. `std::ranges::view`, además de mirar lo que el tipo sabe hacer, mira una variable, `enable_view`, que cada uno puede poner a `true` para los suyos.{norma §26.4.4, párr. 7}',
         ],
       },
     ],
@@ -138,7 +138,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
         titulo: 'Hay que preguntar con los mismos objetos que usa el cuerpo',
         parrafos: [
           'Al sumar dos `Bote` se vacían los dos, así que su `+` necesita botes que se puedan cambiar. `T a, T b` se pueden cambiar, y [el concepto contesta que sí](caso:hay-que-cambiarlos). El cuerpo, en cambio, suma con un `T const& uno`, que no se puede tocar, y falla dentro de `total`.',
-          'Con [`T a, T const& b`](caso:como-el-cuerpo) se pregunta por la suma que se va a hacer, la de una `suma` que se puede cambiar y un `uno` que no, y el bote no entra. A la `a` no se le pone `const`, porque entonces se pediría de más. El concepto echaría, por ejemplo, a una jarra que al sumarla solo vacíe la de la izquierda, y con esa el cuerpo puede.',
+          'Con [`T a, T const& b`](caso:como-el-cuerpo) se pregunta por la suma que se va a hacer, la de una `suma` que se puede cambiar y un `uno` que no, y el bote no entra. A la `a` no se le pone `const`, porque entonces se pediría de más. El concepto echaría, por ejemplo, a una `Jarra` cuyo `+` solo vacía la de la izquierda, y con esa el cuerpo puede.',
         ],
       },
     ],

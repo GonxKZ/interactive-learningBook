@@ -168,7 +168,6 @@ const SIN_CONTAR = [
   'lam-filtro-de-bloom',
   'lam-forma-normal',
   'lam-formato-glb',
-  'lam-fuerza-de-las-referencias',
   'lam-funcion-de-fallo',
   'lam-funciones-coloreadas',
   'lam-g-buffer-y-visibilidad',
